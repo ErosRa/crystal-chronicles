@@ -37,6 +37,7 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - Etapas: jefe cada 10 (`boss()`), Valerius cuando `stage % 15 === 5` (`val()`). Zonas en `ZONES`, enemigos normales/jefes en pixel art generado (`NORMALS`, `BOSSES`).
 - Invocación: 100 gil + 5 por tirada; Radiante 1/64 (premium 1/16, 3 cristales).
 - Farmeo de madera/mineral que avanza con el juego cerrado (`farmTick`) hasta llenar el almacén (`FCAP`). Gil offline al volver: máximo 8 h (`init`).
+- Pestaña Partida: exportar/importar la partida como código de texto `CCI1:` + base64 del JSON de `S` (`svExport`, `svImport`). Al importar se sustituye `S`, se guarda y se recarga la página para que `load()` migre los campos.
 - El menú Pruebas tiene atajos de depuración; no forma parte de la progresión.
 
 ## Convenciones

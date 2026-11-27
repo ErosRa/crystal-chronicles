@@ -22,6 +22,7 @@
   <button class="tab" role="tab" data-p="shop" aria-selected="false">Tienda</button>
   <button class="tab" role="tab" data-p="farm" aria-selected="false">Farmeo</button>
   <button class="tab" role="tab" data-p="up" aria-selected="false">Mejoras</button>
+  <button class="tab" role="tab" data-p="save" aria-selected="false">Partida</button>
   <button class="tab" role="tab" data-p="test" aria-selected="false">Pruebas</button>
  </div>
 
@@ -75,7 +76,14 @@
  <div class="win panel" id="p-up" hidden>
   <h2>Mejoras</h2>
   <div id="ups"></div>
-  
+
+ </div>
+ <div class="win panel" id="p-save" hidden>
+  <h2>Partida</h2>
+  <p class="dim">Para seguir jugando en otro dispositivo: pulsa «Copiar partida» y envíate el código (por ejemplo en una nota o un mensaje). En el otro dispositivo, abre esta pestaña, pega el código abajo y pulsa «Cargar partida».</p>
+  <div class="sumrow"><button class="btn" id="svx">Copiar partida</button><button class="btn" id="svi">Cargar partida</button></div>
+  <textarea id="svt" class="svt" rows="5" spellcheck="false" autocomplete="off" placeholder="Aquí aparece el código de tu partida, o pega aquí el de otro dispositivo."></textarea>
+  <div class="dim" id="svm"></div>
  </div>
  <div class="win panel" id="p-test" hidden>
   <h2>Menú de pruebas</h2>

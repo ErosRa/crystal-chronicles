@@ -167,6 +167,8 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .fx img.us,.fx img.ui{position:absolute;translate:-50% -50%;width:auto;image-rendering:pixelated}
 .fx img.us{filter:drop-shadow(0 0 8px #9a8aff)}.fx img.ui{height:250px}
 .dmg.big{font-size:56px;color:var(--gold)}
+.svt{display:block;width:100%;margin:8px 0;padding:6px;font:inherit;font-size:14px;line-height:1.3;color:var(--txt);background:#06103a;border:2px solid #5a6af0;border-radius:6px;word-break:break-all;resize:vertical}
+.svt:focus{outline:none;border-color:var(--gold)}
 </style>
 <div class="wrap">
  <div class="win top">
@@ -182,6 +184,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
   <button class="tab" role="tab" data-p="shop" aria-selected="false">Tienda</button>
   <button class="tab" role="tab" data-p="farm" aria-selected="false">Farmeo</button>
   <button class="tab" role="tab" data-p="up" aria-selected="false">Mejoras</button>
+  <button class="tab" role="tab" data-p="save" aria-selected="false">Partida</button>
   <button class="tab" role="tab" data-p="test" aria-selected="false">Pruebas</button>
  </div>
 
@@ -235,7 +238,14 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
  <div class="win panel" id="p-up" hidden>
   <h2>Mejoras</h2>
   <div id="ups"></div>
-  
+
+ </div>
+ <div class="win panel" id="p-save" hidden>
+  <h2>Partida</h2>
+  <p class="dim">Para seguir jugando en otro dispositivo: pulsa «Copiar partida» y envíate el código (por ejemplo en una nota o un mensaje). En el otro dispositivo, abre esta pestaña, pega el código abajo y pulsa «Cargar partida».</p>
+  <div class="sumrow"><button class="btn" id="svx">Copiar partida</button><button class="btn" id="svi">Cargar partida</button></div>
+  <textarea id="svt" class="svt" rows="5" spellcheck="false" autocomplete="off" placeholder="Aquí aparece el código de tu partida, o pega aquí el de otro dispositivo."></textarea>
+  <div class="dim" id="svm"></div>
  </div>
  <div class="win panel" id="p-test" hidden>
   <h2>Menú de pruebas</h2>
@@ -1224,6 +1234,22 @@ function resetAll(){
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();
  save();render();log("Partida borrada. ¡Empiezas de cero!");
 }
+var SVP="CCI1:";
+function svExport(){
+ save();var t=$("svt"),c=SVP+btoa(unescape(encodeURIComponent(JSON.stringify(S))));t.value=c;
+ var ok=function(){$("svm").textContent="Código copiado. Pégalo en el otro dispositivo, en la pestaña Partida, y pulsa «Cargar partida»."},
+  man=function(){t.focus();t.select();$("svm").textContent="Código listo. Selecciónalo entero y cópialo a mano."};
+ try{navigator.clipboard.writeText(c).then(ok,man)}catch(e){man()}
+}
+function svParse(c){
+ c=(c||"").replace(/\s+/g,"");if(c.indexOf(SVP)!==0)return null;
+ try{var o=JSON.parse(decodeURIComponent(escape(atob(c.slice(SVP.length)))));return o&&typeof o==="object"&&typeof o.stage==="number"&&o.own&&typeof o.own==="object"?o:null}catch(e){return null}
+}
+function svImport(){
+ var o=svParse($("svt").value);
+ if(!o){$("svm").textContent="Ese código no es válido. Copia el código completo desde la pestaña Partida del otro dispositivo.";return}
+ askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
+}
 function init(){
  load();S.gift=1;giftStart();buildUps();buildShop();buildFarm();
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
@@ -1240,6 +1266,7 @@ function init(){
  $("sc").onclick=function(){if(S.cry>=3){S.cry-=3;doPull(1,true)}};
  $("team").addEventListener("click",partyClick);$("cmd").addEventListener("click",cmdClick);
  $("auto").onclick=function(){S.auto=!S.auto;render()};
+ $("svx").onclick=svExport;$("svi").onclick=svImport;
  $("ti").onclick=function(){Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});log("+5 de cada objeto (prueba).");render()};
  $("ty").onclick=function(){team().forEach(function(id){if(alive(id))YB[id]=1});log("Barras amarillas llenas (prueba).");render()};
  $("tp").onclick=function(){team().forEach(function(id){if(alive(id))PSN[id]=true});log("Equipo envenenado (prueba).");render()};

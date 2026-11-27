@@ -957,6 +957,22 @@ function resetAll(){
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();
  save();render();log("Partida borrada. ¡Empiezas de cero!");
 }
+var SVP="CCI1:";
+function svExport(){
+ save();var t=$("svt"),c=SVP+btoa(unescape(encodeURIComponent(JSON.stringify(S))));t.value=c;
+ var ok=function(){$("svm").textContent="Código copiado. Pégalo en el otro dispositivo, en la pestaña Partida, y pulsa «Cargar partida»."},
+  man=function(){t.focus();t.select();$("svm").textContent="Código listo. Selecciónalo entero y cópialo a mano."};
+ try{navigator.clipboard.writeText(c).then(ok,man)}catch(e){man()}
+}
+function svParse(c){
+ c=(c||"").replace(/\s+/g,"");if(c.indexOf(SVP)!==0)return null;
+ try{var o=JSON.parse(decodeURIComponent(escape(atob(c.slice(SVP.length)))));return o&&typeof o==="object"&&typeof o.stage==="number"&&o.own&&typeof o.own==="object"?o:null}catch(e){return null}
+}
+function svImport(){
+ var o=svParse($("svt").value);
+ if(!o){$("svm").textContent="Ese código no es válido. Copia el código completo desde la pestaña Partida del otro dispositivo.";return}
+ askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
+}
 function init(){
  load();S.gift=1;giftStart();buildUps();buildShop();buildFarm();
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
@@ -973,6 +989,7 @@ function init(){
  $("sc").onclick=function(){if(S.cry>=3){S.cry-=3;doPull(1,true)}};
  $("team").addEventListener("click",partyClick);$("cmd").addEventListener("click",cmdClick);
  $("auto").onclick=function(){S.auto=!S.auto;render()};
+ $("svx").onclick=svExport;$("svi").onclick=svImport;
  $("ti").onclick=function(){Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});log("+5 de cada objeto (prueba).");render()};
  $("ty").onclick=function(){team().forEach(function(id){if(alive(id))YB[id]=1});log("Barras amarillas llenas (prueba).");render()};
  $("tp").onclick=function(){team().forEach(function(id){if(alive(id))PSN[id]=true});log("Equipo envenenado (prueba).");render()};
