@@ -12,6 +12,9 @@ $css     = Read-Src "style.css"
 $sprites = Read-Src "sprites.js"
 $game    = Read-Src "game.js"
 
+# Quita el ?v=N (versión para saltarse la caché del navegador) antes de incrustar.
+$html = [regex]::Replace($html, '(style\.css|sprites\.js|game\.js)\?v=[0-9A-Za-z.]+', '$1')
+
 $tags = @{
   '<link rel="stylesheet" href="style.css">' = "<style>`n$css</style>"
   '<script src="sprites.js"></script>'       = "<script>`n$sprites</script>"

@@ -17,6 +17,7 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - Probar: `powershell -ExecutionPolicy Bypass -File serve.ps1` → http://localhost:8080/ (en Claude Code: preview "juego").
 - Generar el HTML único: `powershell -ExecutionPolicy Bypass -File build.ps1` → `dist/`. Ejecutarlo después de cada cambio que deba llegar al móvil o al chat.
 - `build.ps1` sustituye cada `assets/img/<nombre>.<png|jpg|webp|gif>` por un data URI, así que las imágenes nuevas deben referenciarse con esa ruta exacta.
+- `index.html` carga `style.css?v=N`, `sprites.js?v=N` y `game.js?v=N`: al cambiar esos archivos, subir N en los tres para que los móviles no se queden con la versión vieja en caché (GitHub Pages cachea 10 min y algunos navegadores más). `build.ps1` quita el `?v=N` al incrustar.
 - `.ps1` con acentos: guardar en UTF-8 con BOM (PowerShell 5.1).
 
 ## Móvil y nube

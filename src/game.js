@@ -1024,7 +1024,7 @@ $("ln").onclick=function(){
   $("tg").onclick=function(){S.gil+=10000;log("+10.000 gil (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
   $("sm").onclick=function(){goStage(S.stage-1)};$("sp").onclick=function(){goStage(S.stage+1)};$("s1st").onclick=function(){goStage(1)};
   $("reset").onclick=function(){askConfirm("¿Borrar la partida?","Perderás todos tus personajes, objetos, mejoras, cristales y el progreso de etapas. Empezarás desde cero y no se puede deshacer.","Sí, borrar todo",resetAll)};
- $("hren").onclick=function(){askName(false)};
+ if($("hren"))$("hren").onclick=function(){askName(false)};
  render();if(!S.hero)askName(true);
  var last=Date.now();
  setInterval(function(){var n=Date.now(),dt=Math.min((n-last)/1000,5);last=n;try{tick(dt);farmTick()}catch(e){console.error(e)}render()},100);setInterval(function(){try{farmAnim()}catch(e){console.error(e)}},40);setInterval(save,15000);window.addEventListener("beforeunload",save);
