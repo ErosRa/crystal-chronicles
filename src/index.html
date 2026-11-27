@@ -51,7 +51,7 @@
 
  <div class="win panel" id="p-sum" hidden>
   <h2>Invocación de cristal</h2>
-  <p class="dim">Cada invocación te da uno de los personajes disponibles (por ahora, Valerius, Lyra o Leon). Los repetidos suben las estrellas y el nivel máximo. 1 de cada 64 sale Radiante, y 1 de cada 16 en la Invocación Premium.</p>
+  <p class="dim">Cada invocación te da uno de los personajes disponibles. Valerius solo puede salir en la Invocación Premium (3 cristales); vencerle en combate solo da cristales. Los repetidos suben las estrellas y el nivel máximo. 1 de cada 64 sale Radiante, y 1 de cada 16 en la Invocación Premium.</p>
   <div class="sumrow">
    <button class="btn" id="s1"></button>
    <button class="btn" id="s10"></button>
@@ -84,14 +84,16 @@
   <div class="sumrow"><button class="btn" id="svx">Copiar partida</button><button class="btn" id="svi">Cargar partida</button></div>
   <textarea id="svt" class="svt" rows="5" spellcheck="false" autocomplete="off" placeholder="Aquí aparece el código de tu partida, o pega aquí el de otro dispositivo."></textarea>
   <div class="dim" id="svm"></div>
+  <h2 style="font-size:16px;margin-top:12px">Protagonista</h2>
+  <div class="sumrow"><button class="btn" id="hren">Cambiar nombre del protagonista</button></div>
  </div>
  <div class="win panel" id="p-test" hidden>
   <h2>Menú de pruebas</h2>
   <p class="dim">Herramientas para probar el juego. No forman parte de la progresión normal.</p>
   <h2 style="font-size:16px;margin-top:8px">Valerius</h2>
-  <div class="sumrow"><button class="btn" id="tv">Ir al combate contra Valerius</button><button class="btn" id="lv">Bloquear a Valerius (probar desbloqueo)</button></div>
+  <div class="sumrow"><button class="btn" id="tv">Ir al combate contra Valerius</button><button class="btn" id="lv">Bloquear a Valerius (prueba)</button></div>
   <h2 style="font-size:16px;margin-top:8px">Personajes</h2>
-  <div class="sumrow"><button class="btn" id="ly">Desbloquear a Lyra (prueba)</button><button class="btn" id="ln">Desbloquear a Leon (prueba)</button></div>
+  <div class="sumrow"><button class="btn" id="ly">Desbloquear a Lyra (prueba)</button><button class="btn" id="ln">Desbloquear al protagonista (prueba)</button></div>
   <h2 style="font-size:16px;margin-top:8px">Etapas</h2>
   <div class="sumrow"><button class="btn" id="sm">Etapa −1 (prueba)</button><button class="btn" id="sp">Etapa +1 (prueba)</button><button class="btn" id="s1st">Ir a la etapa 1 (prueba)</button></div>
   <h2 style="font-size:16px;margin-top:8px">Recursos</h2>

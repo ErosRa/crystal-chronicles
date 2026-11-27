@@ -5,7 +5,7 @@ var RF={B:[1,1],T:[.7,1.5],D:[1.35,.75],H:[.6,1.1]};
 var RW=[60,25,10,4,1];
 var CH=[];
 CH[24]=["Valerius","#d8dbe8|#f2c9a0|#2a3560|#d8b04a|long|katana|#9a8aff|#5a2a6a",4,"D"];
-CH[26]=["Leon","#1a1a24|#e0b090|#1a1a24|#d8b04a|short|katana|#6ab4ff",4,"D"];
+CH[26]=["Kaikias","#1a1a24|#e0b090|#1a1a24|#d8b04a|short|katana|#6ab4ff",4,"D"];
 CH[25]=["Lyra la celestial","#2a3a8a|#f2c9a0|#2a3a8a|#d8b04a|long|staff|#7be0a0",4,"H"];
 
 var SC={},EC={};
@@ -89,9 +89,21 @@ var ZONES=["Catedral en ruinas","Bosque umbrío","Cueva de cristal","Desierto ar
 var UPS=[{id:"atk",n:"Armería",d:"+10% de daño del equipo",b:100,m:1.9},{id:"hp",n:"Armaduras",d:"+10% de vida del equipo",b:100,m:1.9},{id:"gil",n:"Saqueo",d:"+15% de gil por victoria",b:150,m:2.1}];
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:0,stage:1,kills:0,pulls:0,pity:0,own:{},team:[],up:{atk:0,hp:0,gil:0},items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},t:Date.now()}}
+function fresh(){return{gil:350,cry:0,stage:1,kills:0,pulls:0,pity:0,own:{},team:[],up:{atk:0,hp:0,gil:0},items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&!S.own[F.id])F.id=null})}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));S.up=Object.assign({atk:0,hp:0,gil:0},S.up);S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.mats=Object.assign({wood:0,ore:0},S.mats);cleanOwn();return}}catch(e){}S=fresh()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));S.up=Object.assign({atk:0,hp:0,gil:0},S.up);S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
+var HDEF="Kaikias",HMAX=14;
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
+function setHero(){CH[26][0]=S.hero?cleanName(S.hero):HDEF}
+function askName(first){
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>'+(first?"¿Cómo se llama tu protagonista?":"Cambiar nombre del protagonista")+'</h2>'+art(26,"p").replace('class="vp"','class="vp" style="height:200px"')+'<p class="dim">Escribe un nombre (máximo '+HMAX+' letras) o deja el que hay.</p><input id="hnm" class="hnm" type="text" maxlength="'+HMAX+'" autocomplete="off" spellcheck="false" value="'+esc(S.hero?cleanName(S.hero):HDEF)+'"><div class="sumrow" style="justify-content:center;margin-top:10px"><button class="btn" data-y="1">Aceptar</button>'+(first?"":'<button class="btn" data-y="0">Cancelar</button>')+'</div></div>';
+ var inp=o.querySelector("input"),ok=function(){S.hero=cleanName(inp.value);setHero();dirty=true;partyKey="";arenaKey="";o.remove();save();if(!first)log("Tu protagonista ahora se llama "+S.hero+".");render()};
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.y==="1")ok();else o.remove()});
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok()}});
+ document.body.appendChild(o);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},50);
+}
 function save(){try{S.t=Date.now();localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}}
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
 function st(id){var o=S.own[id],c=CH[id],m=(1+.25*(Math.min(o.n,6)-1))*(1+.12*((o.lv||1)-1))*Math.pow(1.5,Math.floor((o.lv||1)/10)),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
@@ -107,7 +119,7 @@ function cost1(){return 100+S.pulls*5}
 function cost10(){return Math.floor(cost1()*9)}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
- var pool=[];CH.forEach(function(c,i){pool.push(i)});
+ var pool=[];CH.forEach(function(c,i){if(prem||i!==24)pool.push(i)});
  var id=pool[Math.floor(Math.random()*pool.length)],rad=Math.random()<(prem?1/16:1/64),o=S.own[id],isNew=!o;
  if(!o){o=S.own[id]={n:0,rad:false};if(team().length<3)S.team.push(id)}
  o.n++;if(rad)o.rad=true;S.pulls++;dirty=true;
@@ -184,7 +196,7 @@ function buildUps(){
 }
 function render(){
  fitArena();
- $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=S.own[26]?"Bloquear a Leon (prueba)":"Desbloquear a Leon (prueba)";
+ $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).length,rad=Object.keys(S.own).filter(function(k){return S.own[k].rad}).length;
  $("cc").textContent=tot+"/"+CH.filter(Boolean).length+(rad?" ("+rad+"★)":"");
  var t=tstats(),z=ZONES[Math.floor((S.stage-1)/10)%ZONES.length];
@@ -450,7 +462,7 @@ function dropItems(){
 }
 function win(){if(vict)return;evt("win");
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
- if(val()){var vo=S.own[24];if(vo){vo.n++;log("¡Valerius derrotado otra vez! Consigues una estrella.")}else{S.own[24]={n:1,rad:Math.random()<1/64};log("¡Valerius derrotado! Se une a tu colección.");banner(24)}dirty=true;S.cry+=3;rc=3}else if(boss()){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}
+ if(val()){log("¡Valerius derrotado! Recibes 3 cristales.");dirty=true;S.cry+=3;rc=3}else if(boss()){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}
  var dr=dropItems();giveXp();
  vict=Date.now()+1800;vShow(rg,rc,dr);victT=setTimeout(nextStage,1800);
 }
@@ -955,7 +967,7 @@ function resetAll(){
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();
- save();render();log("Partida borrada. ¡Empiezas de cero!");
+ save();render();log("Partida borrada. ¡Empiezas de cero!");askName(true);
 }
 var SVP="CCI1:";
 function svExport(){
@@ -997,11 +1009,11 @@ function init(){
  $("tm").onclick=function(){JOBK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+50});log("+50 de cada material (prueba).");render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
  $("tv").onclick=function(){S.stage+=((5-S.stage%15)+15)%15;spawn();tHP=tstats().hp;log("Te acercas a Valerius.");render()};$("lv").onclick=function(){
- if(S.own[24]){delete S.own[24];S.team=S.team.filter(function(i){return i!==24});log("Valerius bloqueado: véncelo en las etapas 5, 20, 35...")}
+ if(S.own[24]){delete S.own[24];S.team=S.team.filter(function(i){return i!==24});log("Valerius bloqueado: solo puede salir en la Invocación Premium (3 cristales).")}
  else{S.own[24]={n:1,rad:false};if(S.team.length<3)S.team.push(24);else S.team[2]=24;banner(24)}
  dirty=true;arenaKey="";fitTeam();render()};
 $("ln").onclick=function(){
-  if(S.own[26]){delete S.own[26];S.team=S.team.filter(function(i){return i!==26});log("Leon bloqueado (prueba).")}
+  if(S.own[26]){delete S.own[26];S.team=S.team.filter(function(i){return i!==26});log(CH[26][0]+" bloqueado (prueba).")}
   else{S.own[26]={n:1,rad:false};if(S.team.length<3)S.team.push(26);else S.team[2]=26;banner(26)}
   dirty=true;arenaKey="";fitTeam();render()};
   $("ly").onclick=function(){
@@ -1012,7 +1024,8 @@ $("ln").onclick=function(){
   $("tg").onclick=function(){S.gil+=10000;log("+10.000 gil (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
   $("sm").onclick=function(){goStage(S.stage-1)};$("sp").onclick=function(){goStage(S.stage+1)};$("s1st").onclick=function(){goStage(1)};
   $("reset").onclick=function(){askConfirm("¿Borrar la partida?","Perderás todos tus personajes, objetos, mejoras, cristales y el progreso de etapas. Empezarás desde cero y no se puede deshacer.","Sí, borrar todo",resetAll)};
- render();
+ $("hren").onclick=function(){askName(false)};
+ render();if(!S.hero)askName(true);
  var last=Date.now();
  setInterval(function(){var n=Date.now(),dt=Math.min((n-last)/1000,5);last=n;try{tick(dt);farmTick()}catch(e){console.error(e)}render()},100);setInterval(function(){try{farmAnim()}catch(e){console.error(e)}},40);setInterval(save,15000);window.addEventListener("beforeunload",save);
 }

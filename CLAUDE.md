@@ -32,10 +32,11 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 
 ## Mecánicas clave (game.js)
 - Estado `S` guardado en `localStorage["crystal-chronicles"]` cada 15 s y al cerrar. Al añadir campos, darles valor por defecto en `fresh()` y fusionarlos en `load()` para no romper partidas viejas.
-- Personajes en `CH[id] = [nombre, paleta, rareza 0-4, rol]`: 24 Valerius, 25 Lyra la celestial (curandera, "H"), 26 Leon. Roles: B, T, D, H (`RF`).
+- Personajes en `CH[id] = [nombre, paleta, rareza 0-4, rol]`: 24 Valerius, 25 Lyra la celestial (curandera, "H"), 26 el protagonista (antes Leon; se regala al empezar en `giftStart`). Roles: B, T, D, H (`RF`).
+- Nombre del protagonista: `S.hero` (vacío = aún sin elegir). `setHero()` lo copia a `CH[26][0]`, así que todos los textos usan `CH[26][0]`. `askName(first)` es la ventana propia (por defecto "Kaikias", máx. 14 caracteres, `cleanName` recorta y quita `<>&"`); se abre al empezar, tras "Borrar partida" y en partidas sin nombre, y se puede cambiar en la pestaña Partida (botón `hren`). Los identificadores internos (`LN`, `leonRun`, `leon_*.png`) siguen con "leon".
 - Combate por turnos con barras de turno (`TGA`, `TGE`), barra amarilla de habilidad (`YB`), menú de comandos que ralentiza el tiempo (`SLOW`), críticos tocando el aro dorado (`critTap`).
-- Etapas: jefe cada 10 (`boss()`), Valerius cuando `stage % 15 === 5` (`val()`). Zonas en `ZONES`, enemigos normales/jefes en pixel art generado (`NORMALS`, `BOSSES`).
-- Invocación: 100 gil + 5 por tirada; Radiante 1/64 (premium 1/16, 3 cristales).
+- Etapas: jefe cada 10 (`boss()`), Valerius cuando `stage % 15 === 5` (`val()`). Vencer a Valerius solo da 3 cristales: ya no lo desbloquea ni da estrella. Zonas en `ZONES`, enemigos normales/jefes en pixel art generado (`NORMALS`, `BOSSES`).
+- Invocación: 100 gil + 5 por tirada; Radiante 1/64 (premium 1/16, 3 cristales). Valerius (24) solo sale en la premium (`pull(prem)`); la de gil excluye a Valerius del pool.
 - Farmeo de madera/mineral que avanza con el juego cerrado (`farmTick`) hasta llenar el almacén (`FCAP`). Gil offline al volver: máximo 8 h (`init`).
 - Pestaña Partida: exportar/importar la partida como código de texto `CCI1:` + base64 del JSON de `S` (`svExport`, `svImport`). Al importar se sustituye `S`, se guarda y se recarga la página para que `load()` migre los campos.
 - El menú Pruebas tiene atajos de depuración; no forma parte de la progresión.
