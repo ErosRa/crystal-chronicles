@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crystal Chronicles Idle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+ <div class="win top">
+  <h1>Crystal Chronicles Idle</h1>
+  <span><span class="dim">Gil</span> <b id="gil"></b></span>
+  <span><span class="dim">Cristales</span> <b id="cry"></b></span>
+  <span><span class="dim">Colección</span> <b id="cc"></b></span>
+ </div>
+ <div class="tabs" role="tablist" id="tabs">
+  <button class="tab" role="tab" data-p="battle" aria-selected="true">Batalla</button>
+  <button class="tab" role="tab" data-p="col" aria-selected="false">Colección</button>
+  <button class="tab" role="tab" data-p="sum" aria-selected="false">Invocar</button>
+  <button class="tab" role="tab" data-p="shop" aria-selected="false">Tienda</button>
+  <button class="tab" role="tab" data-p="farm" aria-selected="false">Farmeo</button>
+  <button class="tab" role="tab" data-p="up" aria-selected="false">Mejoras</button>
+  <button class="tab" role="tab" data-p="test" aria-selected="false">Pruebas</button>
+ </div>
+
+ <div class="win panel battle" id="p-battle">
+  <h2 id="zone"></h2>
+  <div class="dim" id="stage"></div>
+  <div class="map" id="map"></div>
+  <div class="aw" id="aw"><div class="arena" id="arena"><div class="allies" id="allies"></div><div class="foe" id="foe"></div><div class="fx" id="fx"></div></div></div>
+  <div class="bar"><i id="ehp"></i></div>
+  <div class="dim" id="ehpt"></div>
+  <div class="bar thin"><i id="etg"></i></div>
+  <div class="dim" id="crt"></div>
+  <div class="team" id="team"></div>
+  <div class="cmd" id="cmd" hidden></div>
+  <div class="sumrow" style="justify-content:center"><button class="btn" id="auto">Auto habilidades: NO</button></div>
+  <div class="dim" id="itl"></div>
+  <div class="dim" id="thpt"></div>
+  <p class="dim">Combate por turnos: cada personaje y el enemigo actúan cuando se llena su turno. Cuando la barra amarilla de un personaje está llena, toca su carta para usar una habilidad o un objeto en su próximo turno; mientras eliges, el tiempo del combate se ralentiza mucho. Mantén pulsada una carta y arrástrala para cambiar el orden del equipo. Cuando aparezca el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un crítico. Los personajes del equipo ganan experiencia al superar etapas. Cada 10 etapas aparece un Guardián con premio de cristales.</p>
+ </div>
+
+ <div class="win panel" id="p-col" hidden>
+  <h2>Colección</h2>
+  <p class="dim">Toca un personaje para ponerlo o quitarlo del equipo (máx. 3). Mejora a cada uno con gil: cada nivel da +12% y cada 10 niveles ×1.5. Los repetidos suben las estrellas y el nivel máximo. Los Radiantes tienen el doble de poder.</p>
+  <div class="grid" id="grid"></div>
+ </div>
+
+ <div class="win panel" id="p-sum" hidden>
+  <h2>Invocación de cristal</h2>
+  <p class="dim">Cada invocación te da uno de los personajes disponibles (por ahora, Valerius, Lyra o Leon). Los repetidos suben las estrellas y el nivel máximo. 1 de cada 64 sale Radiante, y 1 de cada 16 en la Invocación Premium.</p>
+  <div class="sumrow">
+   <button class="btn" id="s1"></button>
+   <button class="btn" id="s10"></button>
+   <button class="btn" id="sc"></button>
+  </div>
+  <div class="dim" id="pity"></div>
+  <div class="res" id="res"></div>
+ </div>
+
+ <div class="win panel" id="p-shop" hidden>
+  <h2>Tienda</h2>
+  <p class="dim">Compra objetos con el gil que sueltan los enemigos. Después úsalos en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto. Los precios suben a medida que avanzas de etapa.</p>
+  <div class="dim">Gil disponible: <b id="shopgil" style="color:var(--gold)"></b></div>
+  <div id="shopl"></div>
+ </div>
+ <div class="win panel" id="p-farm" hidden>
+  <h2>Farmeo</h2>
+  <p class="dim">Pon a un personaje a talar o minar y se queda trabajando solo, incluso con el juego cerrado, hasta llenar el almacén. Un personaje que farmea no puede estar en el equipo de combate. Los materiales servirán para fabricar armas y armaduras.</p>
+  <div class="dim" id="mats" style="color:var(--gold)"></div>
+  <div id="farml"></div>
+ </div>
+ <div class="win panel" id="p-up" hidden>
+  <h2>Mejoras</h2>
+  <div id="ups"></div>
+  
+ </div>
+ <div class="win panel" id="p-test" hidden>
+  <h2>Menú de pruebas</h2>
+  <p class="dim">Herramientas para probar el juego. No forman parte de la progresión normal.</p>
+  <h2 style="font-size:16px;margin-top:8px">Valerius</h2>
+  <div class="sumrow"><button class="btn" id="tv">Ir al combate contra Valerius</button><button class="btn" id="lv">Bloquear a Valerius (probar desbloqueo)</button></div>
+  <h2 style="font-size:16px;margin-top:8px">Personajes</h2>
+  <div class="sumrow"><button class="btn" id="ly">Desbloquear a Lyra (prueba)</button><button class="btn" id="ln">Desbloquear a Leon (prueba)</button></div>
+  <h2 style="font-size:16px;margin-top:8px">Etapas</h2>
+  <div class="sumrow"><button class="btn" id="sm">Etapa −1 (prueba)</button><button class="btn" id="sp">Etapa +1 (prueba)</button><button class="btn" id="s1st">Ir a la etapa 1 (prueba)</button></div>
+  <h2 style="font-size:16px;margin-top:8px">Recursos</h2>
+  <div class="sumrow"><button class="btn" id="tg">+10.000 gil</button><button class="btn" id="tc">+10 cristales</button><button class="btn" id="ti">+5 de cada objeto</button></div>
+  <h2 style="font-size:16px;margin-top:8px">Combate</h2>
+  <div class="sumrow"><button class="btn" id="ty">Llenar barras amarillas</button><button class="btn" id="tp">Envenenar al equipo</button><button class="btn" id="tk">Derribar al primer aliado</button><button class="btn" id="tf">Llenar almacenes de farmeo</button><button class="btn" id="tm">+50 de cada material</button></div>
+  <h2 style="font-size:16px;margin-top:8px">Partida</h2>
+  <div class="sumrow"><button class="btn" id="reset">Borrar partida</button></div>
+ </div>
+ <div class="log" id="log"></div>
+</div>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

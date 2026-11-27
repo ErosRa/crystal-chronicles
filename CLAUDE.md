@@ -1,0 +1,39 @@
+# Crystal Chronicles Idle
+
+Juego idle/RPG por turnos para navegador, en español, pensado para jugarse también en el móvil.
+Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y se separó en archivos el 2026-11-27.
+
+## Estructura
+- `src/index.html` – HTML de la interfaz (pestañas: Batalla, Colección, Invocar, Tienda, Farmeo, Mejoras, Pruebas).
+- `src/style.css` – estilos (estética JRPG azul con fuentes Cinzel/VT323).
+- `src/sprites.js` – tablas globales de imágenes: `VIMG` (Valerius), `VX` (golpes de Valerius), `LY` (Lyra), `LN` (Leon), `FW` (farmeo). Solo rutas a `assets/img/`.
+- `src/game.js` – toda la lógica, dentro de un IIFE. El fondo de zona está en `ZBG`.
+- `src/assets/img/` – sprites y fondos usados por el juego.
+- `Leon/`, `Lyra/`, `Valerius/`, `Escenarios/` – arte original de partida (no lo carga el juego directamente).
+- `backup/` – HTML original antes de separar. No tocar.
+- `dist/Crystal_Chronicles_Idle.html` – versión de un solo archivo, GENERADA. No editar a mano.
+
+## Comandos
+- Probar: `powershell -ExecutionPolicy Bypass -File serve.ps1` → http://localhost:8080/ (en Claude Code: preview "juego").
+- Generar el HTML único: `powershell -ExecutionPolicy Bypass -File build.ps1` → `dist/`. Ejecutarlo después de cada cambio que deba llegar al móvil o al chat.
+- `build.ps1` sustituye cada `assets/img/<nombre>.<png|jpg|webp|gif>` por un data URI, así que las imágenes nuevas deben referenciarse con esa ruta exacta.
+- `.ps1` con acentos: guardar en UTF-8 con BOM (PowerShell 5.1).
+
+## Móvil
+- Versión jugable publicada como artefacto privado: https://claude.ai/artifact/AhDKtvSegqQHDg3fgasWQU
+- Para actualizarla: `build.ps1` y volver a publicar `dist/artifact.html` en esa misma URL (la partida guardada en el móvil se conserva entre versiones).
+- La partida del artefacto es distinta de la del PC y de la del chat (cada sitio tiene su propio localStorage).
+
+## Mecánicas clave (game.js)
+- Estado `S` guardado en `localStorage["crystal-chronicles"]` cada 15 s y al cerrar. Al añadir campos, darles valor por defecto en `fresh()` y fusionarlos en `load()` para no romper partidas viejas.
+- Personajes en `CH[id] = [nombre, paleta, rareza 0-4, rol]`: 24 Valerius, 25 Lyra la celestial (curandera, "H"), 26 Leon. Roles: B, T, D, H (`RF`).
+- Combate por turnos con barras de turno (`TGA`, `TGE`), barra amarilla de habilidad (`YB`), menú de comandos que ralentiza el tiempo (`SLOW`), críticos tocando el aro dorado (`critTap`).
+- Etapas: jefe cada 10 (`boss()`), Valerius cuando `stage % 15 === 5` (`val()`). Zonas en `ZONES`, enemigos normales/jefes en pixel art generado (`NORMALS`, `BOSSES`).
+- Invocación: 100 gil + 5 por tirada; Radiante 1/64 (premium 1/16, 3 cristales).
+- Farmeo de madera/mineral que avanza con el juego cerrado (`farmTick`) hasta llenar el almacén (`FCAP`). Gil offline al volver: máximo 8 h (`init`).
+- El menú Pruebas tiene atajos de depuración; no forma parte de la progresión.
+
+## Convenciones
+- Todo el texto del juego en español.
+- Código compacto estilo ES5 (`var`, funciones cortas): mantener el mismo estilo.
+- Debe funcionar en pantallas táctiles de móvil (pointer events, `viewport-fit=cover`).
