@@ -19,10 +19,16 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - `build.ps1` sustituye cada `assets/img/<nombre>.<png|jpg|webp|gif>` por un data URI, así que las imágenes nuevas deben referenciarse con esa ruta exacta.
 - `.ps1` con acentos: guardar en UTF-8 con BOM (PowerShell 5.1).
 
-## Móvil
-- Versión jugable publicada como artefacto privado: https://claude.ai/artifact/AhDKtvSegqQHDg3fgasWQU
-- Para actualizarla: `build.ps1` y volver a publicar `dist/artifact.html` en esa misma URL (la partida guardada en el móvil se conserva entre versiones).
-- La partida del artefacto es distinta de la del PC y de la del chat (cada sitio tiene su propio localStorage).
+## Móvil y nube
+- Repositorio: https://github.com/ErosRa/crystal-chronicles (público, rama `main`).
+- Web jugable (GitHub Pages, se actualiza sola al llegar cambios a `main`): https://erosra.github.io/crystal-chronicles/ — el `index.html` de la raíz redirige a `src/`.
+- El usuario trabaja a menudo desde el móvil en sesiones de Claude Code en la nube (Linux, sin PowerShell):
+  - Editar solo `src/`. No hace falta ejecutar `build.ps1`: Pages sirve `src/` directamente.
+  - Probar con `python3 -m http.server 8080 -d src`.
+  - Al terminar un cambio, llevarlo a `main` (si se trabaja en otra rama, fusionarla o abrir un PR y avisar al usuario de que lo fusione) para que llegue a la web.
+- En el PC: `git pull` antes de empezar para traer lo hecho desde el móvil.
+- Artefacto privado de claude.ai (versión anterior para el móvil): https://claude.ai/artifact/AhDKtvSegqQHDg3fgasWQU — se actualiza con `build.ps1` + publicar `dist/artifact.html` en esa URL. Opcional ahora que existe Pages.
+- Cada sitio (PC local, Pages, artefacto, chat) guarda su propia partida en localStorage.
 
 ## Mecánicas clave (game.js)
 - Estado `S` guardado en `localStorage["crystal-chronicles"]` cada 15 s y al cerrar. Al añadir campos, darles valor por defecto en `fresh()` y fusionarlos en `load()` para no romper partidas viejas.
