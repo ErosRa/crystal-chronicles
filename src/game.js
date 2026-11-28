@@ -98,7 +98,7 @@ var UPS=[{id:"atk",n:"Armería",d:"+10% de daño del equipo",b:100,m:1.9},{id:"h
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
 function fresh(){return{gil:350,cry:0,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],up:{atk:0,hp:0,gil:0},items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,eq:{},bag:{},farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
-function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.length<3&&S.team.indexOf(o)<0)S.team.push(o)}})}
+function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));S.up=Object.assign({atk:0,hp:0,gil:0},S.up);S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -117,6 +117,9 @@ function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=[
 function st(id){var o=S.own[id],c=CH[id],m=(1+.25*(Math.min(o.n,6)-1))*(1+.12*((o.lv||1)-1))*Math.pow(1.5,Math.floor((o.lv||1)/10)),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
  var q=id===26?eqBonus():{a:0,h:0};
  return{atk:b[0]*f[0]*m*r*(1+.1*S.up.atk)*(1+q.a),hp:b[1]*f[1]*m*r*(1+.1*S.up.hp)*(1+q.h),heal:c[3]==="H"}}
+function comps(){return S.team.filter(function(i){return i!==26&&CH[i]&&S.own[i]})}
+function fixTeam(){S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(comps().slice(0,2))}
+function addComp(id){var c=comps().filter(function(i){return i!==id});if(c.length>=2)c.length=1;c.push(id);S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(c)}
 function team(){return S.team.filter(function(i){return S.own[i]})}
 function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.atk;h+=s.hp;if(s.heal)rg+=s.hp*.02});return{atk:a*(buffTurns>0?1.3:1),hp:h,rg:rg}}
 function val(){return S.stage%15===5}function boss(){return S.stage%10===0||val()}
@@ -124,13 +127,11 @@ function eMax(){return 20*Math.pow(1.2,S.stage-1)*(boss()?6:1)*(val()?1.2:1)}
 function eAtk(){return 3*Math.pow(1.15,S.stage-1)*(boss()?1.5:1)*(val()?.85:1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1)*(1+.15*S.up.gil))}
 function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility=""}
-function cost1(){return 100+S.pulls*5}
-function cost10(){return Math.floor(cost1()*9)}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
- var pool=[];CH.forEach(function(c,i){if(prem||i!==24)pool.push(i)});
- var id=pool[Math.floor(Math.random()*pool.length)],rad=Math.random()<(prem?1/16:1/64),o=S.own[id],isNew=!o;
- if(!o){o=S.own[id]={n:0,rad:false};if(team().length<3)S.team.push(id)}
+ var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
+ var id=pool[Math.floor(Math.random()*pool.length)],rad=Math.random()<1/16,o=S.own[id],isNew=!o;
+ if(!o){o=S.own[id]={n:0,rad:false};if(comps().length<2)S.team.push(id)}
  o.n++;if(rad)o.rad=true;S.pulls++;dirty=true;
  return{id:id,rad:rad,isNew:isNew}
 }
@@ -151,20 +152,18 @@ function banner(id){
  A(d.firstChild,[{transform:"scale(.7)",opacity:0},{transform:"scale(1)",opacity:1}],350);
 }
 function lvMax(o){return 10+8*(Math.min(o.n,6)-1)}
-function lvCost(id){var l=S.own[id].lv||1;return Math.ceil(30*Math.pow(1.38,l-1)*(1+CH[id][2]*1.2))}
-function lvUp(id){var o=S.own[id],l=o.lv||1,c=lvCost(id);if(l<lvMax(o)&&S.gil>=c){S.gil-=c;o.lv=l+1;dirty=true;fitTeam();log(CH[id][0]+" sube a nivel "+(l+1)+".");render()}}
 function buildGrid(){
  var g=$("grid");g.innerHTML="";
  CH.forEach(function(c,i){
+  if(i===26)return;
   var o=S.own[i],w=document.createElement("div");w.className="cw";
   var b=document.createElement("button");
   b.className="card"+(o?"":" off")+(o&&o.rad?" rad":"")+(S.team.indexOf(i)>-1?" on":"");
   b.style.setProperty("--c","var(--r"+c[2]+")");
   if(o){var s=st(i);
    b.innerHTML=(o.rad?'<span class="tag">Radiante</span>':"")+'<div class="e">'+art(i,"p")+'</div><div class="n">'+c[0]+'</div>'+(farmOf(i)?'<div style="font-size:14px;color:#7be0a0">'+JOBS[farmOf(i)].tool+' Farmeando'+'</div>':"")+'<div class="s">'+"★".repeat(Math.min(o.n,6)-1)+'</div><div class="dim" style="font-size:16px">'+RN[c[2]]+' · '+c[3]+' · Nv '+(o.lv||1)+'/'+lvMax(o)+'<br>ATQ '+fmt(s.atk)+' PV '+fmt(s.hp)+'</div>';
-   b.onclick=function(){var fj=farmOf(i);if(fj){log(CH[i][0]+" está farmeando ("+JOBS[fj].mat+"). Quítalo del farmeo para ponerlo en el equipo.");return}var k=S.team.indexOf(i);if(k>-1)S.team.splice(k,1);else if(S.team.length<3)S.team.push(i);else{log("El equipo ya tiene 3. Quita a alguien primero.");return}dirty=true;fitTeam();render()};
+   b.onclick=function(){var fj=farmOf(i);if(fj){log(CH[i][0]+" está farmeando ("+JOBS[fj].mat+"). Quítalo del farmeo para ponerlo en el equipo.");return}var k=S.team.indexOf(i);if(k>-1)S.team.splice(k,1);else if(comps().length<2)S.team.push(i);else{log("Ya tienes 2 acompañantes. Quita a uno primero.");return}dirty=true;fitTeam();render()};
    w.appendChild(b);
-   var u=document.createElement("button");u.className="btn lvb";u.dataset.i=i;u.onclick=function(){lvUp(i)};w.appendChild(u);
   }else{b.innerHTML='<div class="e">❔</div><div class="n">???</div><div class="s"></div><div class="dim" style="font-size:16px">'+RN[c[2]]+'</div>';b.disabled=true;w.appendChild(b)}
   g.appendChild(w);
  });
@@ -261,8 +260,8 @@ function render(){
  $("tnpc").hidden=!S.npc;$("tnpc").classList.toggle("glow",!!S.npc&&!S.npcSeen);$("tloop").textContent="Repetir etapa: "+(S.loop?"SÍ":"NO");$("tprev").disabled=S.stage<=1;$("tnext").disabled=S.stage>S.best;
  if(!$("p-npc").hidden)updNpc();
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
- var tot=Object.keys(S.own).length,rad=Object.keys(S.own).filter(function(k){return S.own[k].rad}).length;
- $("cc").textContent=tot+"/"+CH.filter(Boolean).length+(rad?" ("+rad+"★)":"");
+ var tot=Object.keys(S.own).filter(function(k){return +k!==26}).length,rad=Object.keys(S.own).filter(function(k){return +k!==26&&S.own[k].rad}).length;
+ $("cc").textContent=tot+"/"+(CH.filter(Boolean).length-1)+(rad?" ("+rad+"★)":"");
  var t=tstats(),z=ZN[zoneIx(S.stage)].n;
  $("zone").textContent=z;
  var zi=zoneIx(S.stage),ar=$("arena"),zb=ZN[zi].bg;
@@ -273,17 +272,13 @@ function render(){
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" gil";
  buildParty();arena();updParty();updShop();
- var c1=cost1(),c10=cost10();
- $("s1").textContent="Invocar x1 · "+fmt(c1)+" gil";$("s1").disabled=S.gil<c1;
- $("s10").textContent="Invocar x10 · "+fmt(c10)+" gil";$("s10").disabled=S.gil<c10;
- $("sc").textContent="Invocación Premium · 3 cristales";$("sc").disabled=S.cry<3;
+ $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
  document.querySelectorAll("[data-u]").forEach(function(b){var o=UPS.filter(function(x){return x.id===b.dataset.u})[0],c=Math.ceil(o.b*Math.pow(o.m,S.up[o.id]));b.textContent=fmt(c)+" gil";b.disabled=S.gil<c});
  document.querySelectorAll("[data-l]").forEach(function(s){s.textContent=S.up[s.dataset.l]});
  if(dirty){buildGrid();dirty=false}
  updFarm();renderInv();
- document.querySelectorAll(".lvb").forEach(function(b){var i=+b.dataset.i,o=S.own[i],mx=(o.lv||1)>=lvMax(o),c=lvCost(i);b.textContent=mx?"Nv máx: consigue copias":"Mejorar · "+fmt(c)+" gil";b.disabled=mx||S.gil<c});
 }
 var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],["punch","#ffb060","💥"],["heal","#ff8fb0","💗"],["bash","#c8a24a"],["cast","#ff7a3a","🔥"],["dash","#dfe6f0"],["heal","#9a7aff","♪"],["shot","#ffd24a","•"],["jump","#9ad0ff"],["heal","#9ad0ff","✨"],["dash","#8a2ac0","✴"],["lunge","#ff4a6a","🌹"],["cast","#6ad0e0","🌀"],["punch","#ff6a2a","🔥"],["lunge","#9ab8ff","✨"],["cast","#c8a0ff","⏳"],["lunge","#e8eef8"],["lunge","#ffe14a","⚡"],["lunge","#aef0ff","💫"],["serafiel","#a020ff","🌑"],["heal","#ffb0d0","🌸"],["bash","#aef0ff","🌋"],["lunge","#9a8aff","✦"],["heal","#7be0a0","✚"],["lunge","#6ab4ff","✦"]];
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
@@ -728,7 +723,7 @@ function critTap(){
  var f=C($("foe"));mk("fxp","Fallo",{x:f.x,y:f.y-30},"#9aa7ff",600);
 }
 function partyDown(e){
- var c=e.target.closest(".pc[data-id]");if(!c||(e.button&&e.button>0))return;
+ var c=e.target.closest(".pc.comp[data-id]");if(!c||(e.button&&e.button>0))return;
  drag={c:c,id:+c.dataset.id,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId,tg:-1};
  drag.t=setTimeout(function(){
   if(!drag)return;drag.on=true;drag.c.classList.add("drag");
@@ -737,9 +732,9 @@ function partyDown(e){
  },320);
 }
 function dragSlot(x,y){
- var cs=[].slice.call($("team").querySelectorAll(".pc")),best=0,bd=1e9;
+ var cs=[].slice.call($("team").querySelectorAll(".pc.comp")),best=0,bd=1e9;
  cs.forEach(function(c,i){var r=c.getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2))+Math.abs(y-(r.top+r.height/2))*.3;if(d<bd){bd=d;best=i}});
- return Math.min(best,team().length-1);
+ return Math.min(best,comps().length-1);
 }
 function partyMove(e){
  if(!drag)return;
@@ -747,17 +742,17 @@ function partyMove(e){
  if(e.cancelable)e.preventDefault();
  drag.c.style.transform="translate("+(e.clientX-drag.x)+"px,"+(e.clientY-drag.y)+"px) scale(1.07)";
  var tg=dragSlot(e.clientX,e.clientY);
- if(tg!==drag.tg){drag.tg=tg;[].forEach.call($("team").querySelectorAll(".pc"),function(c,i){c.classList.toggle("droptgt",i===tg&&c!==drag.c)})}
+ if(tg!==drag.tg){drag.tg=tg;[].forEach.call($("team").querySelectorAll(".pc.comp"),function(c,i){c.classList.toggle("droptgt",i===tg&&c!==drag.c)})}
 }
 function partyUp(e){
  if(!drag)return;clearTimeout(drag.t);
  var d=drag;drag=null;
  if(!d.on)return;
- var tg=dragSlot(e.clientX,e.clientY),ids=team().slice(),from=ids.indexOf(d.id);
+ var tg=dragSlot(e.clientX,e.clientY),ids=comps(),from=ids.indexOf(d.id);
  dragEnd=Date.now()+250;
  d.c.classList.remove("drag");d.c.style.transform="";
  [].forEach.call($("team").querySelectorAll(".pc"),function(c){c.classList.remove("droptgt")});
- if(from>-1&&tg!==from){ids.splice(from,1);ids.splice(tg,0,d.id);S.team=ids;partyKey="";arenaKey="";dirty=true;save();log("Equipo reordenado.")}
+ if(from>-1&&tg!==from){ids.splice(from,1);ids.splice(tg,0,d.id);S.team=(S.team.indexOf(26)>-1?[26]:[]).concat(ids);partyKey="";arenaKey="";dirty=true;save();log("Equipo reordenado.")}
  render();
 }
 /* ===== Inventario y equipo del protagonista ===== */
@@ -840,7 +835,7 @@ function farmTick(){
   if(n>0){n=Math.min(n,FCAP-F.store);F.acc-=Math.floor(F.acc);F.store+=n;farmXp(F.id,j,n);fpop(j,n);dirty=true}
  });
 }
-function farmFree(id){if(S.team.length<3&&S.team.indexOf(id)<0&&S.own[id]){S.team.push(id);partyKey="";arenaKey="";initHP();log(CH[id][0]+" vuelve al equipo de combate.")}}
+function farmFree(id){if(id===26&&S.team.indexOf(id)<0&&S.own[id]){S.team.unshift(id);partyKey="";arenaKey="";initHP();log(CH[id][0]+" vuelve al equipo de combate.")}}
 function farmAssign(j,id){
  if(id!==26)return;
  var F=S.farm[j];if(F.id===id)return;
@@ -943,11 +938,11 @@ function updFarm(){
  $("mats").textContent=JOBK.map(function(j){return JOBS[j].ic+" "+JOBS[j].mat+": "+(S.mats[j]||0)}).join("   ");
 }
 function buildParty(){
- var ids=team(),key=ids.join(",");if(key===partyKey)return;partyKey=key;
- var h="";
- for(var i=0;i<3;i++){var id=ids[i];
-  h+=id!==undefined?'<div class="pc" data-id="'+id+'" style="--c:var(--r'+CH[id][2]+')"><div class="e">'+art(id)+'</div><div class="plv"></div><div class="pn">'+CH[id][0]+'</div><div class="pbar"><i class="php"></i></div><div class="pt"></div><div class="ybar"><i></i></div><div class="tbar"><i></i></div><div class="xbar"><i></i></div><div class="pst"></div></div>':'<div class="pc empty dim"><div class="e">➕</div>Vacío</div>';
- }
+ var ids=team(),away=!!S.own[26]&&ids.indexOf(26)<0,key=ids.join(",")+"|"+(away?1:0);if(key===partyKey)return;partyKey=key;
+ var h="",cs=ids.filter(function(i){return i!==26}),i;
+ function pcard(id){return '<div class="pc'+(id===26?" hero":" comp")+'" data-id="'+id+'" style="--c:var(--r'+CH[id][2]+')">'+(id===26?'<div class="hbadge">★ Protagonista</div>':"")+'<div class="e">'+art(id)+'</div><div class="plv"></div><div class="pn">'+CH[id][0]+'</div><div class="pbar"><i class="php"></i></div><div class="pt"></div><div class="ybar"><i></i></div><div class="tbar"><i></i></div><div class="xbar"><i></i></div><div class="pst"></div></div>'}
+ if(S.own[26])h+=away?'<div class="pc hero away dim"><div class="hbadge">★ Protagonista</div><div class="e">⛏️</div>'+CH[26][0]+'<br>Farmeando</div>':pcard(26);
+ for(i=0;i<2;i++)h+=cs[i]!==undefined?pcard(cs[i]):'<div class="pc comp empty dim"><div class="e">➕</div>Acompañante</div>';
  $("team").innerHTML=h;
 }
 function updParty(){
@@ -1084,7 +1079,7 @@ function evt(k){
 }
 function giftStart(){
  if(S.gift2)return;S.gift2=1;if(!S.own[26])S.own[26]={n:1,rad:false};
- S.team=S.team.filter(function(i){return i!==26});S.team.unshift(26);S.team=S.team.slice(0,3);dirty=true;
+ fixTeam();dirty=true;
 }
 function askConfirm(title,msg,yes,cb){
  var o=document.createElement("div");o.className="ovl";
@@ -1128,9 +1123,7 @@ function init(){
 
  $("arena").addEventListener("pointerdown",critTap);
  var tm=$("team");tm.addEventListener("pointerdown",partyDown);tm.addEventListener("pointermove",partyMove);tm.addEventListener("pointerup",partyUp);tm.addEventListener("pointercancel",partyUp);tm.addEventListener("contextmenu",function(e){e.preventDefault()});
- $("s1").onclick=function(){var c=cost1();if(S.gil>=c){S.gil-=c;doPull(1)}};
- $("s10").onclick=function(){var c=cost10();if(S.gil>=c){S.gil-=c;doPull(10)}};
- $("sc").onclick=function(){if(S.cry>=3){S.cry-=3;doPull(1,true)}};
+ $("sc").onclick=function(){if(S.cry>=3){S.cry-=3;doPull(1)}};
  $("team").addEventListener("click",partyClick);$("cmd").addEventListener("click",cmdClick);
  $("auto").onclick=function(){S.auto=!S.auto;render()};
  $("svx").onclick=svExport;$("svi").onclick=svImport;
@@ -1142,16 +1135,16 @@ function init(){
  $("tm").onclick=function(){JOBK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+50});log("+50 de cada material (prueba).");render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
  $("tv").onclick=function(){S.stage+=((5-S.stage%15)+15)%15;spawn();tHP=tstats().hp;log("Te acercas a Valerius.");render()};$("lv").onclick=function(){
- if(S.own[24]){delete S.own[24];S.team=S.team.filter(function(i){return i!==24});log("Valerius bloqueado: solo puede salir en la Invocación Premium (3 cristales).")}
- else{S.own[24]={n:1,rad:false};if(S.team.length<3)S.team.push(24);else S.team[2]=24;banner(24)}
+ if(S.own[24]){delete S.own[24];S.team=S.team.filter(function(i){return i!==24});log("Valerius bloqueado (prueba).")}
+ else{S.own[24]={n:1,rad:false};addComp(24);banner(24)}
  dirty=true;arenaKey="";fitTeam();render()};
 $("ln").onclick=function(){
   if(S.own[26]){delete S.own[26];S.team=S.team.filter(function(i){return i!==26});log(CH[26][0]+" bloqueado (prueba).")}
-  else{S.own[26]={n:1,rad:false};if(S.team.length<3)S.team.push(26);else S.team[2]=26;banner(26)}
+  else{S.own[26]={n:1,rad:false};fixTeam();banner(26)}
   dirty=true;arenaKey="";fitTeam();render()};
   $("ly").onclick=function(){
   if(S.own[25]){delete S.own[25];S.team=S.team.filter(function(i){return i!==25});buffUntil=0;log("Lyra bloqueada (prueba).")}
-  else{S.own[25]={n:1,rad:false};if(S.team.length<3)S.team.push(25);else S.team[2]=25;banner(25)}
+  else{S.own[25]={n:1,rad:false};addComp(25);banner(25)}
   dirty=true;arenaKey="";fitTeam();render()};
   function goStage(n){S.stage=Math.max(1,n);spawn();tHP=tstats().hp;log("Saltas a la etapa "+S.stage+" (prueba).");render()}
   $("tg").onclick=function(){S.gil+=10000;log("+10.000 gil (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
