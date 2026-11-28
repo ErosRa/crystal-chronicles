@@ -1213,6 +1213,7 @@ function buildMap(){
   var n=+c.dataset.n,p=n<S.stage||(n===S.stage&&vict),u=n===S.stage;
   if(p!==c.classList.contains("past")){c.classList.toggle("past",p);var q=c.querySelector(".mnum");q.textContent=(p?"✔ ":"")+n}
   c.classList.toggle("cur",u);if(u)cur=c;
+  c.classList.toggle("go",n<=cp()&&!u);
   if(c.classList.contains("cpt"))c.classList.toggle("cpg",n<=S.best);
  });
  if(cur&&mapCur!==S.stage){var first=!mapCur;mapCur=S.stage;
@@ -1224,6 +1225,11 @@ var mapCur=0;
  m.addEventListener("touchstart",u,{passive:true});m.addEventListener("wheel",u,{passive:true});
  m.addEventListener("pointerdown",function(e){u();if(e.pointerType!=="mouse")return;mapDrag={x:e.clientX,s:m.scrollLeft};m.classList.add("drag");m.setPointerCapture(e.pointerId)});
  m.addEventListener("pointermove",function(e){if(!mapDrag)return;u();m.scrollLeft=mapDrag.s-(e.clientX-mapDrag.x)});
+ var moved=0;m.addEventListener("pointerdown",function(e){moved=0;m._x=e.clientX;m._y=e.clientY});
+ m.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-m._x)+Math.abs(e.clientY-m._y)>8)moved=1});
+ m.addEventListener("click",function(e){if(moved)return;var el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest(".mn");if(!c)return;var n=+c.dataset.n;if(n===S.stage)return;
+  if(n>cp()){log(n>S.best+1?"Esa etapa aún no la has alcanzado.":"Solo puedes viajar a etapas anteriores al último punto de control (etapa "+cp()+").");return}
+  travel(n)});
  function up(){mapDrag=null;m.classList.remove("drag")}
  m.addEventListener("pointerup",up);m.addEventListener("pointercancel",up);
 })();

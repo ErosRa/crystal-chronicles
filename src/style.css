@@ -123,6 +123,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .mic img{max-width:92%;width:auto;image-rendering:pixelated}
 .mnm{font-size:10.5px;line-height:1.1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mflag{position:absolute;top:-2px;right:3px;font-size:13px;z-index:2;filter:grayscale(1) brightness(1.4);opacity:.7}.mn.cpg .mflag{filter:drop-shadow(0 0 3px #ffd86b);opacity:1}.mn.cpt{box-shadow:inset 0 -3px 0 #ffd86b66}
+.mn.go{cursor:pointer}.mn.go:hover .mic{filter:drop-shadow(0 0 5px #8fb4ff)}
 .mn.past{opacity:.4;filter:grayscale(.6)}
 .mn.cur{opacity:1}.mn.cur .mnum{color:#ffe08a;font-weight:bold}.mn.cur .mic{filter:drop-shadow(0 0 6px #ffd86b)}.mn.cur .mnm{color:#ffe08a}
 .mn.boss .mnum{color:#ff6a6a}.mn.boss .mnm::after{content:" ♛";color:#ff6a6a}
