@@ -9,7 +9,7 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - Explicar qué se ha hecho y por qué, y qué tiene que hacer él (si algo), paso a paso. Ante varias opciones, decir cuál recomiendas y qué significa cada una.
 
 ## Estructura
-- `src/index.html` – HTML de la interfaz (pestañas: Batalla, Colección, Invocar, Tienda, Farmeo, Mejoras, Pruebas).
+- `src/index.html` – HTML de la interfaz (pestañas: Batalla, Colección, Invocar, Tienda, Farmeo, Mejoras, Pruebas). El menú es una barra fija abajo en móvil y una columna a la izquierda en pantallas anchas (CSS al final de `style.css`).
 - `src/style.css` – estilos (estética JRPG azul con fuentes Cinzel/VT323).
 - `src/sprites.js` – tablas globales de imágenes: `VIMG` (Valerius), `VX` (golpes de Valerius), `LY` (Lyra), `LN` (Leon), `FW` (farmeo: `f` talar, `m` minar, `tree`). Solo rutas a `assets/img/`.
 - `src/game.js` – toda la lógica, dentro de un IIFE. El fondo de zona está en `ZBG`.
