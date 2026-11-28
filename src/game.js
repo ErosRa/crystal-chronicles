@@ -309,7 +309,9 @@ var K={slash:[{transform:"rotate(-70deg) scale(.4)",opacity:1},{transform:"rotat
 var tutSlow=false,SPD=1,spdOn=false,GTv=0,GTl=Date.now();
 function GT(){var n=Date.now();GTv+=(n-GTl)*SPD;GTl=n;return GTv}
 function ST(f,ms){return setTimeout(f,(ms||0)/SPD)}
-function syncAnim(){if(SPD===1&&!spdOn)return;document.getAnimations().forEach(function(a){if(a.playbackRate!==SPD)a.playbackRate=SPD});spdOn=SPD!==1}
+function inArena(e){return !!(e&&e.closest&&(e.closest('#aw')||!e.closest('.panel')))}
+function clk(e){return inArena(e)?GT():Date.now()}
+function syncAnim(){if(SPD===1&&!spdOn)return;document.getAnimations().forEach(function(a){var t=a.effect&&a.effect.target,v=!t||inArena(t)?SPD:1;if(a.playbackRate!==v)a.playbackRate=v});spdOn=SPD!==1}
 function spdUpd(){if(S.fast&&!canLoop()){S.fast=false;log("Velocidad x2 desactivada: este tramo aún no está superado.")}SPD=tutSlow?.2:(S.fast&&canLoop())?2:1}
 function A(el,kf,ms,o){try{var a=el.animate(kf,Object.assign({duration:ms,easing:"ease-out"},o||{}));if(SPD!==1)a.playbackRate=SPD;return a}catch(e){}}
 function bob(el,ms){A(el,[{transform:"translateY(0)"},{transform:"translateY(-5px)"}],ms,{iterations:Infinity,direction:"alternate",easing:"ease-in-out"})}
@@ -869,7 +871,7 @@ function partyUp(e){
 }
 /* ===== Inventario y equipo del protagonista ===== */
 var HEI=HE.idle.concat(HE.combat).map(function(u){var i=new Image();i.src=u;return i}),HSEQ=[0,1,2,3,2,1];
-function hcbIdx(){return HSEQ[Math.floor(GT()/230)%HSEQ.length]}
+function hcbIdx(e){return HSEQ[Math.floor(clk(e)/230)%HSEQ.length]}
 var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]],
  TN={casco:"Casco",peto:"Peto",piernas:"Piernas",botas:"Botas",guantes:"Guantes",anillo:"Anillo",colgante:"Colgante",pendientes:"Pendientes"},
  EQ={ /* id:[nombre,tipo,icono,rareza 0-4,%ATQ,%PV] */
@@ -973,10 +975,10 @@ function renderInv(){
 }
 var VIM=VIDLE.map(function(u){var i=new Image();i.src=u;return i});
 var VSEQ=[0,1,2,3,4,5,4,3,2,1];
-function valAnim(){var f=VIDLE[VSEQ[Math.floor(GT()/150)%VSEQ.length]];
- [].forEach.call(document.querySelectorAll(".vai"),function(e){var c=e.getAttribute("src");if(c!==f&&VIDLE.indexOf(c)>-1)e.src=f})}
-function heroAnim(){syncAnim();valAnim();enAnim();var i=hcbIdx(),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
- [].forEach.call(document.querySelectorAll(".hcb"),function(e){if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
+function valAnim(){
+ [].forEach.call(document.querySelectorAll(".vai"),function(e){var f=VIDLE[VSEQ[Math.floor(clk(e)/150)%VSEQ.length]],c=e.getAttribute("src");if(c!==f&&VIDLE.indexOf(c)>-1)e.src=f})}
+function heroAnim(){syncAnim();valAnim();enAnim();var i=hcbIdx($("dfig")),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
+ [].forEach.call(document.querySelectorAll(".hcb"),function(e){var i=hcbIdx(e);if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
 function initInv(){setInterval(heroAnim,60);
  ["p-eq","p-inv"].forEach(function(pid){$(pid).addEventListener("click",function(e){
   var bt=e.target.closest("button");if(!bt)return;
