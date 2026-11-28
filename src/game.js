@@ -615,7 +615,7 @@ function allyTurn(id){
 function actFx(el,ms){el.classList.add("act");setTimeout(function(){el.classList.remove("act")},ms)}
 function basicAttack(id,done){
  var el=elOf(id),foe=$("foe"),s=st(id),base=s.atk*3*(buffTurns>0?1.3:1);
- if(id===25&&!anyHurt()){TGA[id]=.55;done();return}
+ if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
  if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else dealFoe(base);done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦",from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2100);lyraHeal(el,vp,from,allyEls(),done);return}
