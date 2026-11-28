@@ -85,10 +85,11 @@ function enemyImg(k,bs){
 }
 var foeKey="";
 function setFoe(){
- var F=foeOf(S.stage),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc;
- if(key===foeKey)return;foeKey=key;
- var f=$("foe"),im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{f.innerHTML=enemyImg(k,b);im=f.firstChild}
- if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{im.style.width=((b||v?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 6px 0 #0006)";bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+F.name+'</span>');
+ var F=foeOf(S.stage),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc,lbl=F.name+"\nNv "+F.lv;
+ var f=$("foe");
+ if(key===foeKey){var en=f.querySelector(".ename");if(en&&en.textContent!==lbl)en.textContent=lbl;return}foeKey=key;
+ var im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{f.innerHTML=enemyImg(k,b);im=f.firstChild}
+ if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{im.style.width=((b||v?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 6px 0 #0006)";bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+lbl+'</span>');
 }
 var FOES=["👺","🦇","🐺","💣","🐍","🦂","👻","🦏"],BOSS=["🐉","🦑","🗿","👹"];
 var ZN=[{n:"Selva de los Antiguos",len:30,bg:"assets/img/zone_selva.jpg"},{n:"Clan Musaäshi",len:0,bg:"assets/img/zone_clan.jpg"}];
@@ -180,6 +181,21 @@ function npcImg(){
   EC.npc=fin(cv)}
  return '<img src="'+EC.npc+'" alt="NPC">';
 }
+var TUTS=[
+{ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Enemigos</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
+{ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Si tu equipo cae</h3><p>Retrocedes una etapa para recuperarte.</p><p class=\"dim\">Los cristales de los Guardianes y de Valerius solo se dan la primera vez que los vences.</p>"},
+{ic:"✨",t:"Invocación y colección",d:"Conseguir acompañantes",h:"<p>Las invocaciones se pagan solo con <b>cristales</b>. Los cristales los sueltan los Guardianes y los dan las misiones.</p><ul><li>Cada invocación te da uno de los personajes disponibles.</li><li>Si te toca uno repetido, sube sus estrellas y su nivel máximo.</li><li>1 de cada 16 sale <b>Radiante</b>, con el doble de poder.</li></ul><h3>Colección</h3><p>Ahí ves a tus personajes. Tócalos para ponerlos o quitarlos como acompañantes (máximo 2). Suben de nivel venciendo enemigos.</p>"},
+{ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
+{ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas ya superadas. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias y progreso de misiones. No suma objetos ni experiencia.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
+{ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
+{ic:"🛡️",t:"Equipo e inventario",d:"Piezas, materiales y objetos",h:"<h3>Equipo</h3><p>Es el muñeco del protagonista con sus huecos: casco, peto, piernas, botas, guantes, anillos, colgante y pendientes. Toca una pieza guardada y pulsa «Equipar». Cada pieza da un porcentaje de ataque y de vida.</p><h3>Inventario</h3><p>Aquí están tus materiales (madera, mineral) y tus objetos de combate, como las pociones.</p>"}];
+function buildTut(open){
+ var l=$("tutl"),v=$("tutv");
+ if(open===undefined||open<0){l.hidden=false;v.hidden=true;$("tuth").textContent="Tutoriales";l.innerHTML=TUTS.map(function(t,i){return '<button class="btn" data-t="'+i+'"><span class="ti2">'+t.ic+'</span><span><b>'+t.t+'</b><small>'+t.d+'</small></span></button>'}).join("");return}
+ var t=TUTS[open];l.hidden=true;v.hidden=false;$("tuth").textContent=t.ic+" "+t.t;
+ v.innerHTML='<div class="sumrow"><button class="btn" data-t="-1">◀ Volver a los tutoriales</button></div>'+t.h;
+}
+function initTut(){buildTut(-1);$("p-tut").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;buildTut(+b.dataset.t)})}
 var npcOpen=-1,npcTab="",npcKey="",sayT=0;
 function npcNotice(){
  var o=document.createElement("div");o.className="ovl";
@@ -779,38 +795,44 @@ function eqTake(s){var id=S.eq[s];if(!id)return;delete S.eq[s];S.bag[id]=(S.bag[
  dirty=true;initHP();save();log(CH[26][0]+" se quita: "+EQ[id][0]+".");renderInv()}
 function invCell(ic,n,sub,sel,att,rar){return '<button class="cell'+(sel?" on":"")+'"'+(rar!==undefined?' style="--c:var(--r'+rar+')"':"")+' '+att+'><span class="ci">'+ic+'</span><span class="cn">'+n+'</span>'+(sub?'<span class="cs">'+sub+'</span>':"")+'</button>'}
 function renderInv(){
- var pn=$("p-inv");if(!pn||pn.hidden||!S.own[26])return;
- var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,invSel,CH[26][0]]);if(key===invKey)return;invKey=key;
- var b=eqBonus(),h='';
- $("invt").textContent="Inventario de "+CH[26][0];
- $("invb").textContent="Bonificación del equipo: +"+Math.round(b.a*100)+"% ATQ · +"+Math.round(b.h*100)+"% PV";
- SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id];
-  h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
- $("eqg").innerHTML=h;
- h='';var ids=Object.keys(S.bag);
- ids.forEach(function(id){var e=EQ[id];h+=invCell(e[2],e[0],"×"+S.bag[id]+" · "+TN[e[1]],invSel&&invSel.k==="bag"&&invSel.id===id,'data-b="'+id+'"',e[3])});
- $("bagq").innerHTML=h||'<span class="dim">Aún no tienes piezas de equipo.</span>';
- h='';[["wood","🪵","Madera"],["ore","💎","Mineral"]].forEach(function(m){h+=invCell(m[1],m[2],"×"+(S.mats[m[0]]||0),invSel&&invSel.k==="mat"&&invSel.id===m[0],'data-m="'+m[0]+'"')});
- Object.keys(ITEMS).forEach(function(k){if(S.items[k])h+=invCell(ITEMS[k].i||"🧪",ITEMS[k].n,"×"+S.items[k],invSel&&invSel.k==="it"&&invSel.id===k,'data-i="'+k+'"')});
- $("bagm").innerHTML=h;
- var d='<span class="dim">Toca un hueco o un objeto para ver sus datos.</span>';
- if(invSel){
-  if(invSel.k==="bag"&&EQ[invSel.id]){var e1=EQ[invSel.id];d='<b style="color:var(--r'+e1[3]+')">'+e1[2]+' '+e1[0]+'</b><div class="dim">'+TN[e1[1]]+' · '+RN[e1[3]]+'</div><div>'+eqStat(e1)+'</div><button class="btn" data-a="eq" data-id="'+invSel.id+'">Equipar</button>'}
-  else if(invSel.k==="slot"){var id2=S.eq[invSel.s],e2=id2&&EQ[id2];d=e2?'<b style="color:var(--r'+e2[3]+')">'+e2[2]+' '+e2[0]+'</b><div class="dim">'+TN[e2[1]]+' · '+RN[e2[3]]+'</div><div>'+eqStat(e2)+'</div><button class="btn" data-a="un" data-s="'+invSel.s+'">Quitar</button>':'<span class="dim">Hueco vacío: '+SLOTS.filter(function(x){return x[0]===invSel.s})[0][1]+'. Toca una pieza de la mochila para equiparla.</span>'}
-  else if(invSel.k==="mat")d='<b>'+JOBS[invSel.id].mat+'</b><div class="dim">Material que recoges farmeando. Servirá para fabricar equipo.</div>';
-  else if(invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
+ var pe=$("p-eq"),pi=$("p-inv");if(!S.own[26]||(pe.hidden&&pi.hidden))return;
+ var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,invSel,CH[26][0],pe.hidden,pi.hidden]);if(key===invKey)return;invKey=key;
+ var h,d;
+ if(!pe.hidden){
+  var b=eqBonus();h='';
+  $("invt").textContent="Equipo de "+CH[26][0];
+  $("invb").textContent="Bonificación del equipo: +"+Math.round(b.a*100)+"% ATQ · +"+Math.round(b.h*100)+"% PV";
+  SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id];
+   h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
+  $("eqg").innerHTML=h;
+  h='';Object.keys(S.bag).forEach(function(id){var e=EQ[id];h+=invCell(e[2],e[0],"×"+S.bag[id]+" · "+TN[e[1]],invSel&&invSel.k==="bag"&&invSel.id===id,'data-b="'+id+'"',e[3])});
+  $("bagq").innerHTML=h||'<span class="dim">Aún no tienes piezas de equipo.</span>';
+  d='<span class="dim">Toca un hueco o una pieza para ver sus datos.</span>';
+  if(invSel&&invSel.k==="bag"&&EQ[invSel.id]){var e1=EQ[invSel.id];d='<b style="color:var(--r'+e1[3]+')">'+e1[2]+' '+e1[0]+'</b><div class="dim">'+TN[e1[1]]+' · '+RN[e1[3]]+'</div><div>'+eqStat(e1)+'</div><button class="btn" data-a="eq" data-id="'+invSel.id+'">Equipar</button>'}
+  else if(invSel&&invSel.k==="slot"){var id2=S.eq[invSel.s],e2=id2&&EQ[id2];d=e2?'<b style="color:var(--r'+e2[3]+')">'+e2[2]+' '+e2[0]+'</b><div class="dim">'+TN[e2[1]]+' · '+RN[e2[3]]+'</div><div>'+eqStat(e2)+'</div><button class="btn" data-a="un" data-s="'+invSel.s+'">Quitar</button>':'<span class="dim">Hueco vacío: '+SLOTS.filter(function(x){return x[0]===invSel.s})[0][1]+'. Toca una pieza guardada para equiparla.</span>'}
+  $("eqd").innerHTML=d;
  }
- $("invd").innerHTML=d;
+ if(!pi.hidden){
+  var np=Object.keys(S.bag).reduce(function(a,k){return a+S.bag[k]},0);
+  $("invn").textContent="Piezas de equipo guardadas: "+np+" (se equipan en la pestaña Equipo).";
+  h='';[["wood","🪵","Madera"],["ore","💎","Mineral"]].forEach(function(m){h+=invCell(m[1],m[2],"×"+(S.mats[m[0]]||0),invSel&&invSel.k==="mat"&&invSel.id===m[0],'data-m="'+m[0]+'"')});
+  Object.keys(ITEMS).forEach(function(k){if(S.items[k])h+=invCell(ITEMS[k].i||"🧪",ITEMS[k].n,"×"+S.items[k],invSel&&invSel.k==="it"&&invSel.id===k,'data-i="'+k+'"')});
+  $("bagm").innerHTML=h;
+  d='<span class="dim">Toca un objeto para ver sus datos.</span>';
+  if(invSel&&invSel.k==="mat")d='<b>'+JOBS[invSel.id].mat+'</b><div class="dim">Material que recoges farmeando. Servirá para fabricar equipo.</div>';
+  else if(invSel&&invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
+  $("invd").innerHTML=d;
+ }
 }
-function heroAnim(){var i=hcbIdx(),pn=$("p-inv"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
+function heroAnim(){var i=hcbIdx(),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
  [].forEach.call(document.querySelectorAll(".hcb"),function(e){if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
 function initInv(){setInterval(heroAnim,60);
- $("p-inv").addEventListener("click",function(e){
+ ["p-eq","p-inv"].forEach(function(pid){$(pid).addEventListener("click",function(e){
   var bt=e.target.closest("button");if(!bt)return;
   if(bt.dataset.a==="eq")return eqPut(bt.dataset.id);
   if(bt.dataset.a==="un")return eqTake(bt.dataset.s);
   invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:null;
-  renderInv()});
+  renderInv()})});
 }
 var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FA={wood:{k:"f",d:[260,280,120,160,160,300],hit:2},ore:{k:"m",d:[260,260,300,140,200,220],hit:3}},fbgc={};
 FW.imgs=FW.f.concat(FW.m).map(function(u){var i=new Image();i.src=u;return i});
@@ -1020,7 +1042,7 @@ var SELVA=[5,6,1,7,8,9];
 function foeOf(n){var v=n%15===5,b=(n%10===0)&&!v,z=zoneIx(n),k,cyc=0;
  if(z===0)k=b?(n>=30?4:3):SELVA[Math.floor((n-1)/5)%SELVA.length];
  else{var m=n-zoneStart(z);k=b?(n/10-1)%3:Math.floor(m/5)%5;cyc=(b||v)?0:Math.floor(m/25)}
- return{v:v,b:b,k:k,cyc:cyc,name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
+ return{v:v,b:b,k:k,cyc:cyc,lv:n+(v?3:b?2:0),name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
 var mapKey="";
 function buildMap(){
  var key=S.stage+"|"+(vict?1:0);if(key===mapKey)return;var first=!mapKey;mapKey=key;
@@ -1112,7 +1134,7 @@ function svImport(){
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
 function init(){
- load();S.gift=1;giftStart();buildUps();buildShop();initNpc();buildFarm();initInv();$("tprev").onclick=function(){travel(S.stage-1)};$("tnext").onclick=function(){travel(S.stage+1)};$("tloop").onclick=function(){S.loop=!S.loop;render()};
+ load();S.gift=1;giftStart();buildUps();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){travel(S.stage-1)};$("tnext").onclick=function(){travel(S.stage+1)};$("tloop").onclick=function(){S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();
  afk(away);

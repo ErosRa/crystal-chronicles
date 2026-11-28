@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crystal Chronicles Idle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <div class="wrap">
@@ -21,9 +21,11 @@
   <button class="tab" role="tab" data-p="sum" aria-selected="false" aria-label="Invocar"><span class="ti">✨</span><span class="tl">Invocar</span></button>
   <button class="tab" id="tnpc" role="tab" data-p="npc" aria-selected="false" aria-label="NPCs" hidden><span class="ti">🧙</span><span class="tl">NPCs</span></button>
   <button class="tab" role="tab" data-p="farm" aria-selected="false" aria-label="Farmeo"><span class="ti">⛏️</span><span class="tl">Farmeo</span></button>
+  <button class="tab" role="tab" data-p="eq" aria-selected="false" aria-label="Equipo"><span class="ti">🛡️</span><span class="tl">Equipo</span></button>
   <button class="tab" role="tab" data-p="inv" aria-selected="false" aria-label="Inventario"><span class="ti">🎒</span><span class="tl">Inventario</span></button>
   <button class="tab" role="tab" data-p="up" aria-selected="false" aria-label="Mejoras"><span class="ti">⬆️</span><span class="tl">Mejoras</span></button>
   <button class="tab" role="tab" data-p="save" aria-selected="false" aria-label="Partida"><span class="ti">💾</span><span class="tl">Partida</span></button>
+  <button class="tab" role="tab" data-p="tut" aria-selected="false" aria-label="Tutoriales"><span class="ti">❓</span><span class="tl">Tutorial</span></button>
   <button class="tab" role="tab" data-p="test" aria-selected="false" aria-label="Pruebas"><span class="ti">🧪</span><span class="tl">Pruebas</span></button>
  </div>
 
@@ -42,7 +44,6 @@
   <div class="sumrow" style="justify-content:center"><button class="btn" id="tprev" aria-label="Etapa anterior">◀</button><button class="btn" id="tloop">Repetir etapa: NO</button><button class="btn" id="tnext" aria-label="Etapa siguiente">▶</button></div>
   <div class="dim" id="itl"></div>
   <div class="dim" id="thpt"></div>
-  <p class="dim">Combate por turnos: cada personaje y el enemigo actúan cuando se llena su turno. Cuando la barra amarilla de un personaje está llena, toca su carta para usar una habilidad o un objeto en su próximo turno; mientras eliges, el tiempo del combate se ralentiza mucho. Mantén pulsada una carta y arrástrala para cambiar el orden del equipo. Cuando aparezca el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un crítico. Los personajes del equipo ganan experiencia al superar etapas. Cada 10 etapas aparece un Guardián con premio de cristales.</p>
  </div>
 
  <div class="win panel" id="p-col" hidden>
@@ -81,13 +82,25 @@
   <div class="dim" id="mats" style="color:var(--gold)"></div>
   <div id="farml"></div>
  </div>
- <div class="win panel" id="p-inv" hidden>
-  <h2 id="invt">Inventario</h2>
+ <div class="win panel" id="p-eq" hidden>
+  <h2 id="invt">Equipo</h2>
   <div class="dim" id="invb"></div>
   <div class="doll"><img class="dfig" id="dfig" alt="" src="assets/img/hero_idle_00.png"><div class="eqg" id="eqg"></div></div>
+  <div class="invd" id="eqd"></div>
+  <h3>Piezas guardadas</h3><div class="bag" id="bagq"></div>
+ </div>
+
+ <div class="win panel" id="p-inv" hidden>
+  <h2>Inventario</h2>
+  <div class="dim" id="invn"></div>
   <div class="invd" id="invd"></div>
-  <h3>Mochila · Equipo</h3><div class="bag" id="bagq"></div>
   <h3>Materiales y objetos</h3><div class="bag" id="bagm"></div>
+ </div>
+
+ <div class="win panel" id="p-tut" hidden>
+  <h2 id="tuth">Tutoriales</h2>
+  <div id="tutl"></div>
+  <div id="tutv" hidden></div>
  </div>
 
  <div class="win panel" id="p-up" hidden>
@@ -122,7 +135,7 @@
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=15"></script>
-<script src="game.js?v=15"></script>
+<script src="sprites.js?v=18"></script>
+<script src="game.js?v=18"></script>
 </body>
 </html>
