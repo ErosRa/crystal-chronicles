@@ -321,10 +321,17 @@ function wingImg(){
  return fin(cv);
 }
 function arena(){
- var ids=team(),key=ids.join(",");if(key===arenaKey)return;arenaKey=key;
- var PP=[[[140,14,1]],[[176,10,1],[70,44,.88]],[[152,8,1],[84,38,.9],[14,68,.8]]][Math.max(0,Math.min(2,ids.length-1))],sl=ids.map(function(_,i){return i}),P;
- if(ids.length===3&&ids[0]===26)sl=[1,0,2]; /* el protagonista, en medio de los otros dos */
- P=ids.map(function(_,i){return PP[sl[i]]});
+ var ids=team(),Wa=$("arena").offsetWidth||560,key=ids.join(",")+"|"+Wa;if(key===arenaKey)return;arenaKey=key;
+ /* Colocación: se ordenan de delante a atrás (con 3, el protagonista va en medio), juntos pero sin tocarse y
+    pegados a la izquierda, lejos del enemigo. Si no caben (móvil), se encogen todos a la vez. */
+ var n=ids.length,SC=[[1],[1,.88],[1,.9,.8]][Math.max(0,Math.min(2,n-1))],BT=[[14],[10,44],[8,38,68]][Math.max(0,Math.min(2,n-1))],
+  VW={26:89,24:88,25:71},PD={24:25},sl=ids.map(function(_,i){return i});
+ if(n===3&&ids[0]===26)sl=[1,0,2]; /* el protagonista, en medio de los otros dos */
+ var GAP=4,R=Wa-24-120-14,need=0,k,f,cur,P=[];
+ for(k=0;k<n;k++)need+=(VW[ids[sl.indexOf(k)]]||88)*SC[k]+(k?GAP:0);
+ f=Math.max(.6,Math.min(1,(R-8)/need));R=Math.min(R,need*f+14);cur=R;
+ for(k=0;k<n;k++){var j=sl.indexOf(k),id=ids[j],w=(VW[id]||88)*SC[k]*f;
+  P[j]=[Math.round(cur-w-(PD[id]||0)*SC[k]*f-4),BT[k],+(SC[k]*f).toFixed(3)];cur-=w+GAP}
  $("allies").innerHTML=ids.map(function(id,i){return '<div class="ally" data-i="'+i+'" data-id="'+id+'" style="--sc:'+P[i][2]+';left:'+P[i][0]+'px;bottom:'+P[i][1]+'px;z-index:'+(9-sl[i])+'">'+art(id)+'</div>'}).join("");
  [].forEach.call($("allies").children,function(el,i){el.style.position="absolute";el.style.left=P[i][0]+"px";el.style.bottom=P[i][1]+"px";el.style.zIndex=9-sl[i]});
  [].forEach.call($("allies").children,function(el,i){bob(el.firstChild,1000+i*170);if(ids[i]===21)el.insertAdjacentHTML("afterbegin",'<img class="wing" alt="" src="'+wingImg()+'">')});
