@@ -32,7 +32,8 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - El usuario trabaja a menudo desde el móvil en sesiones de Claude Code en la nube (Linux, sin PowerShell):
   - Editar solo `src/`. No hace falta ejecutar `build.ps1`: Pages sirve `src/` directamente.
   - Probar con `python3 -m http.server 8080 -d src`.
-  - Al terminar un cambio, llevarlo a `main` SIEMPRE y directamente, sin preguntar antes (orden explícita del usuario, repetida el 2026-11-28): fusionar la rama de trabajo en `main` y subirla. Después solo decir que ya está subido.
+  - Al terminar un cambio, llevarlo a `main` SIEMPRE y directamente, sin preguntar antes (orden explícita del usuario, repetida el 2026-11-28): fusionar la rama de trabajo en `main` y subirla. Después INFORMAR siempre de si el cambio ya está en `main` o no (dicho claro y al principio de la respuesta; no preguntar, solo informar).
+  - Lista de ideas pendientes (de la sesión «Notas de implementación», 2026-11-28): checkpoints (HECHO), imágenes de enemigos (lobo hecho), magias equipables y esquiva perfecta, mascotas, banda sonora. LAS MAZMORRAS ESTÁN APARCADAS: no proponerlas ni empezarlas hasta que el usuario lo diga.
   - No explicarle que Pages tarda en publicar: ya lo sabe y normalmente son segundos. No repetir ese aviso ni lo de cerrar y reabrir la pestaña.
 - En el PC: `git pull` antes de empezar para traer lo hecho desde el móvil.
 - Artefacto privado de claude.ai (versión anterior para el móvil): https://claude.ai/artifact/AhDKtvSegqQHDg3fgasWQU — se actualiza con `build.ps1` + publicar `dist/artifact.html` en esa URL. Opcional ahora que existe Pages.
