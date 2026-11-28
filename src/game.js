@@ -169,7 +169,7 @@ function buildGrid(){
   g.appendChild(w);
  });
 }
-var NPCS=[{n:"Haruki",r:"Mercader del clan",hi:"¡Hola, buenas!"}];
+var NPCS=[{n:"Daren",r:"Mercader del clan",hi:"¡Hola, buenas!"}];
 var QS=[{id:"selva1",npc:0,n:"Cazador de la selva",d:"Las bestias de la Selva de los Antiguos se acercan demasiado al clan. Derrota a 15 enemigos allí.",goal:15,zone:0,gil:1000,cry:3}];
 function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
 function qCount(k){QS.forEach(function(q){var o=qs(q);if(o.st===1&&zoneIx(S.stage)===q.zone){o.n+=k;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
