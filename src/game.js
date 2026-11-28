@@ -88,8 +88,8 @@ function setFoe(){
  var F=foeOf(S.stage),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc,lbl=F.name+"\nNv "+F.lv;
  var f=$("foe");
  if(key===foeKey){var en=f.querySelector(".ename");if(en&&en.textContent!==lbl)en.textContent=lbl;return}foeKey=key;
- var im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{f.innerHTML=(!b&&(k===5||k===2))?'<img src="assets/img/lobo_00.png" alt="Lobo">':enemyImg(k,b);im=f.firstChild}
- if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{im.style.width=((!b&&(k===5||k===2)?12:b?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 6px 0 #0006)";bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+lbl+'</span>');
+ var im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{f.innerHTML=(!b&&(k===5||k===2))?'<img src="assets/img/lobo_01.png" alt="Lobo">':enemyImg(k,b);im=f.firstChild}
+ if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{im.style.width=((!b&&(k===5||k===2)?13:b?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 6px 0 #0006)";bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+lbl+'</span>');
 }
 var FOES=["👺","🦇","🐺","💣","🐍","🦂","👻","🦏"],BOSS=["🐉","🦑","🗿","👹"];
 var ZN=[{n:"Selva de los Antiguos",len:30,bg:"assets/img/zone_selva.jpg",gnd:46},{n:"Clan Musaäshi",len:0,bg:"assets/img/zone_clan.jpg",gnd:56}];
