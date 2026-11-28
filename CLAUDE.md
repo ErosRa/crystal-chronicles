@@ -20,7 +20,7 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 
 ## Comandos
 - Probar: `powershell -ExecutionPolicy Bypass -File serve.ps1` → http://localhost:8080/ (en Claude Code: preview "juego").
-- Generar el HTML único: `powershell -ExecutionPolicy Bypass -File build.ps1` → `dist/`. Ejecutarlo después de cada cambio que deba llegar al móvil o al chat.
+- Generar el HTML único: `powershell -ExecutionPolicy Bypass -File build.ps1` → `dist/`. Solo si el usuario pide el archivo único; para jugar no hace falta.
 - Las imágenes NO llevan `?v=N`: si se cambia una imagen existente, guardarla con un NOMBRE NUEVO (p. ej. `valerius_idle3.png`) y actualizar la ruta; si no, los móviles siguen mostrando la vieja en caché.
 - `build.ps1` sustituye cada `assets/img/<nombre>.<png|jpg|webp|gif>` por un data URI, así que las imágenes nuevas deben referenciarse con esa ruta exacta.
 - `index.html` carga `style.css?v=N`, `sprites.js?v=N` y `game.js?v=N`: al cambiar esos archivos, subir N en los tres para que los móviles no se queden con la versión vieja en caché (GitHub Pages cachea 10 min y algunos navegadores más). `build.ps1` quita el `?v=N` al incrustar.
@@ -35,9 +35,9 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
   - Al terminar un cambio, llevarlo a `main` SIEMPRE y directamente, sin preguntar antes (orden explícita del usuario, repetida el 2026-11-28): fusionar la rama de trabajo en `main` y subirla. Después INFORMAR siempre de si el cambio ya está en `main` o no (dicho claro y al principio de la respuesta; no preguntar, solo informar).
   - Lista de ideas pendientes (de la sesión «Notas de implementación», 2026-11-28): checkpoints (HECHO), imágenes de enemigos (lobo hecho), magias equipables y esquiva perfecta, mascotas, banda sonora. LAS MAZMORRAS ESTÁN APARCADAS: no proponerlas ni empezarlas hasta que el usuario lo diga.
   - No explicarle que Pages tarda en publicar: ya lo sabe y normalmente son segundos. No repetir ese aviso ni lo de cerrar y reabrir la pestaña.
-- En el PC: `git pull` antes de empezar para traer lo hecho desde el móvil.
-- Artefacto privado de claude.ai (versión anterior para el móvil): https://claude.ai/artifact/AhDKtvSegqQHDg3fgasWQU — se actualiza con `build.ps1` + publicar `dist/artifact.html` en esa URL. Opcional ahora que existe Pages.
-- Cada sitio (PC local, Pages, artefacto, chat) guarda su propia partida en localStorage.
+- En el PC: `git pull` antes de empezar para traer lo hecho desde el móvil. Al terminar un cambio en el PC, probarlo en el preview "juego" y PREGUNTAR antes de hacer commit y push a `main` (al revés que en la nube).
+- El usuario solo juega en GitHub Pages. El artefacto de claude.ai ya no se mantiene: no regenerarlo ni publicarlo.
+- Cada sitio (PC local, Pages) guarda su propia partida en localStorage.
 
 ## Mecánicas clave (game.js)
 - Estado `S` guardado en `localStorage["crystal-chronicles"]` cada 15 s y al cerrar. Al añadir campos, darles valor por defecto en `fresh()` y fusionarlos en `load()` para no romper partidas viejas.
