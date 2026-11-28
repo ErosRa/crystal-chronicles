@@ -322,9 +322,11 @@ function wingImg(){
 }
 function arena(){
  var ids=team(),key=ids.join(",");if(key===arenaKey)return;arenaKey=key;
- var P=[[[140,14]],[[176,10],[70,44]],[[196,8],[104,38],[12,68]]][Math.max(0,Math.min(2,ids.length-1))];
- $("allies").innerHTML=ids.map(function(id,i){return '<div class="ally" data-i="'+i+'" data-id="'+id+'" style="left:'+P[i][0]+'px;bottom:'+P[i][1]+'px;z-index:'+(9-i)+'">'+art(id)+'</div>'}).join("");
- [].forEach.call($("allies").children,function(el,i){el.style.position="absolute";el.style.left=P[i][0]+"px";el.style.bottom=P[i][1]+"px";el.style.zIndex=9-i});
+ var PP=[[[140,14]],[[176,10],[70,44]],[[152,8],[84,38],[14,68]]][Math.max(0,Math.min(2,ids.length-1))],sl=ids.map(function(_,i){return i}),P;
+ if(ids.length===3&&ids[0]===26)sl=[1,0,2]; /* el protagonista, en medio de los otros dos */
+ P=ids.map(function(_,i){return PP[sl[i]]});
+ $("allies").innerHTML=ids.map(function(id,i){return '<div class="ally" data-i="'+i+'" data-id="'+id+'" style="left:'+P[i][0]+'px;bottom:'+P[i][1]+'px;z-index:'+(9-sl[i])+'">'+art(id)+'</div>'}).join("");
+ [].forEach.call($("allies").children,function(el,i){el.style.position="absolute";el.style.left=P[i][0]+"px";el.style.bottom=P[i][1]+"px";el.style.zIndex=9-sl[i]});
  [].forEach.call($("allies").children,function(el,i){bob(el.firstChild,1000+i*170);if(ids[i]===21)el.insertAdjacentHTML("afterbegin",'<img class="wing" alt="" src="'+wingImg()+'">')});
 }
 var arK=1;
