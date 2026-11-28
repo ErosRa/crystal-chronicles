@@ -194,10 +194,10 @@ function npcImg(){
 }
 var TUTS=[
 {ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
-{ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Si tu equipo cae</h3><p>Retrocedes una etapa para recuperarte.</p><p class=\"dim\">Los cristales de los Guardianes solo se dan la primera vez que los vences.</p>"},
+{ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Puntos de control</h3><p>Cada Guardián (etapas 10, 20, 30…) es un punto de control. Mientras no venzas al Guardián del tramo en el que estás no puedes volver atrás ni repetir etapas de ese tramo (el botón de repetir muestra un candado 🔒). Una vez vencido, todas las etapas anteriores quedan libres para viajar a ellas y repetirlas.</p><h3>Si tu equipo cae</h3><p>Vuelves a la primera etapa del tramo, justo después del último Guardián que venciste. Si estabas repitiendo una etapa libre, solo retrocedes una.</p><p class=\"dim\">Los cristales de los Guardianes solo se dan la primera vez que los vences.</p>"},
 {ic:"✨",t:"Invocación y colección",d:"Conseguir acompañantes",h:"<p>Las invocaciones se pagan solo con <b>cristales</b>. Los cristales los sueltan los Guardianes y los dan las misiones.</p><ul><li>Cada invocación te da uno de los personajes disponibles.</li><li>Si te toca uno repetido, sube una estrella (de momento solo se cuenta; más adelante dará habilidades pasivas).</li><li>Los personajes nuevos llegan con un nivel parecido al de tu protagonista.</li><li>1 de cada 16 sale <b>Radiante</b>, con el doble de poder.</li></ul><h3>Colección</h3><p>Ahí ves a tus personajes. Tócalos para ponerlos o quitarlos como acompañantes (máximo 2). Suben de nivel venciendo enemigos, hasta el nivel 40.</p>"},
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
-{ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas ya superadas. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias y progreso de misiones. No suma objetos ni experiencia.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
+{ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas anteriores al último punto de control (Guardián vencido). Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias y progreso de misiones. No suma objetos ni experiencia.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
 {ic:"🛡️",t:"Equipo e inventario",d:"Piezas, materiales y objetos",h:"<h3>Equipo</h3><p>Es el muñeco del protagonista con sus huecos: casco, peto, piernas, botas, guantes, anillos, colgante y pendientes. Toca una pieza guardada y pulsa «Equipar». Cada pieza da un porcentaje de ataque y de vida.</p><h3>Inventario</h3><p>Aquí están tus materiales (madera, mineral) y tus objetos de combate, como las pociones.</p>"}];
 function buildTut(open){
@@ -241,12 +241,15 @@ function initNpc(){
 var AFK_SLOW=.5;
 function afk(away){
  away=Math.min(away,8*3600);if(away<=30||!team().length)return;
- if(S.stage>S.best){log("Estabas en una etapa sin superar: sin conexión solo se avanza repitiendo una etapa ya superada (◀ y «Repetir etapa»).");return}
+ if(S.stage>cp()){log("Estabas en un tramo sin superar el jefe: sin conexión solo se avanza repitiendo una etapa anterior al último punto de control (◀ y «Repetir etapa»).");return}
  var t=tstats(),k=Math.floor(away/(eMax()/(t.atk*3/2.6)+2.5)*AFK_SLOW);if(k<1)return;
  var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);giveXp(k,true);
  log("Mientras no estabas: +"+fmt(g)+" gil y "+fmt(k)+" victorias.");
 }
-function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){S.stage=n;spawn();log("Viajas a la etapa "+n+".")}render()}
+function cp(){return Math.floor(S.best/10)*10}
+function canGo(n){return n>=1&&n<=S.best+1&&(n<=cp()+1||n===S.best+1)}
+function canLoop(){return S.stage<=cp()}
+function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el jefe de la etapa "+(cp()+10)+" (punto de control).");render();return}S.stage=n;spawn();log("Viajas a la etapa "+n+".")}render()}
 var SHOPB={potion:50,antidote:40,panacea:90,ultra:180,phoenix:300,elixir:400},SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
 function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,S.stage-1))}
 function buildShop(){
@@ -274,7 +277,7 @@ function updShop(){
 function render(){
  fitArena();
  if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");npcNotice()}
- $("tnpc").hidden=!S.npc;$("tnpc").classList.toggle("glow",!!S.npc&&!S.npcSeen);$("tloop").textContent="Repetir etapa: "+(S.loop?"SÍ":"NO");$("tprev").disabled=S.stage<=1;$("tnext").disabled=S.stage>S.best;
+ $("tnpc").hidden=!S.npc;$("tnpc").classList.toggle("glow",!!S.npc&&!S.npcSeen);$("tloop").textContent=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):"Repetir etapa 🔒";$("tprev").disabled=S.stage<=1||!canGo(S.stage-1);$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);
  if(!$("p-npc").hidden)updNpc();
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).filter(function(k){return +k!==26}).length,rad=Object.keys(S.own).filter(function(k){return +k!==26&&S.own[k].rad}).length;
@@ -284,7 +287,7 @@ function render(){
  var zi=zoneIx(S.stage),ar=$("arena"),zb=ZN[zi].bg;
  if(ar.dataset.z!==String(zi)){ar.dataset.z=zi;
   if(zb){ar.style.backgroundImage='url("'+zb+'")';ar.style.backgroundSize="cover";ar.style.backgroundPosition="center bottom";ar.style.backgroundRepeat="no-repeat"}
-  else{ar.style.backgroundImage=ar.style.backgroundSize=ar.style.backgroundPosition=ar.style.backgroundRepeat=""}}$("stage").textContent=(val()?"Rival · ":boss()?"Guardián · ":"")+"Etapa "+S.stage+" · "+S.kills+" victorias · Ataque "+fmt(t.atk);
+  else{ar.style.backgroundImage=ar.style.backgroundSize=ar.style.backgroundPosition=ar.style.backgroundRepeat=""}}$("stage").textContent=(val()?"Rival · ":boss()?"Guardián · ":"")+"Etapa "+S.stage+" · "+S.kills+" victorias · Ataque "+fmt(t.atk)+(S.stage>cp()?" · 🚩 etapa "+(cp()+1):"");
  setFoe();buildMap();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" gil";
@@ -614,12 +617,12 @@ function win(){if(vict)return;evt("win");
  vict=Date.now()+1800;vShow(rg,rc,dr);victT=setTimeout(nextStage,1800);
 }
 function nextStage(){
- vict=0;if(!S.loop)S.stage++;
+ vict=0;if(!(S.loop&&canLoop()))S.stage++;
  team().forEach(function(id){var m=mhp(id);if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3);else AH[id]=Math.min(m,AH[id]+m*.25);delete PSN[id]});
  spawn();render();
  var f=$("foe");if(f&&!$("p-battle").hidden)A(f,[{opacity:0,transform:"translateX(40px) scale(.9)"},{opacity:1,transform:"none"}],450);
 }
-function wipe(){evt("wipe");S.stage=Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log("Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
+function wipe(){evt("wipe");var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
 var SLOW=.08;
 function tick(dt){if(vict)return;if(!team().length)return;step(cmdFor!==null?dt*SLOW:dt)}
 function step(dt){
@@ -1209,7 +1212,7 @@ function svImport(){
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
 function init(){
- load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){travel(S.stage-1)};$("tnext").onclick=function(){travel(S.stage+1)};$("tloop").onclick=function(){S.loop=!S.loop;render()};
+ load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){travel(S.stage-1)};$("tnext").onclick=function(){travel(S.stage+1)};$("tloop").onclick=function(){if(!canLoop()){log("No puedes repetir esta etapa hasta superar el jefe de la etapa "+(cp()+10)+" (punto de control).");return}S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();
  afk(away);
