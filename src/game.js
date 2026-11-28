@@ -104,9 +104,9 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:{},farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:{},pets:{},petNew:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};if(!S.pets||typeof S.pets!=="object")S.pets={};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
@@ -122,8 +122,8 @@ function askName(first){
 function save(){try{S.t=Date.now();localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}}
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
 function st(id){var o=S.own[id],c=CH[id],m=lvM(o.lv||1),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
- var q=id===26?eqBonus():{a:0,h:0};
- return{atk:b[0]*f[0]*m*r*(1+q.a),hp:b[1]*f[1]*m*r*(1+q.h),heal:c[3]==="H"}}
+ var q=id===26?eqBonus():{a:0,h:0},pb=petBonus();
+ return{atk:b[0]*f[0]*m*r*(1+q.a)*(1+pb.a),hp:b[1]*f[1]*m*r*(1+q.h)*(1+pb.h),heal:c[3]==="H"}}
 function comps(){return S.team.filter(function(i){return i!==26&&CH[i]&&S.own[i]})}
 function fixTeam(){S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(comps().slice(0,2))}
 function addComp(id){var c=comps().filter(function(i){return i!==id});if(c.length>=2)c.length=1;c.push(id);S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(c)}
@@ -195,6 +195,7 @@ function npcImg(){
  return '<img src="'+EC.npc+'" alt="NPC">';
 }
 var TUTS=[
+{ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias consigues la mascota (★1). Con 100, 200, 350, 550 y 800 victorias sube a más estrellas. Para conseguirlas, sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Pasiva:</b> cada mascota mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. De momento el nivel no cambia nada.</li></ul>"},
 {ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
 {ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Si estás en un tramo sin superar, ◀ te lleva directamente al último punto de control. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Puntos de control</h3><p>La etapa 5 (el último lobo) y cada Guardián (etapas 10, 20, 30…) son puntos de control. Mientras no superes el punto de control del tramo en el que estás no puedes volver atrás ni repetir etapas de ese tramo (el botón de repetir muestra un candado 🔒). Una vez superado, todas las etapas anteriores quedan libres para viajar a ellas y repetirlas: sirve para conseguir gil, nivel y experiencia.</p><h3>Velocidad x2</h3><p>En las etapas libres puedes activar «Velocidad x2»: el combate y todas las animaciones van el doble de rápido. Se apaga sola si entras en un tramo sin superar. No cambia el modo AFK ni el farmeo de materiales.</p><h3>Si tu equipo cae</h3><p>Vuelves a la primera etapa del tramo, justo después del último punto de control que superaste. Si estabas repitiendo una etapa libre, solo retrocedes una.</p><p class=\"dim\">Los cristales de los Guardianes solo se dan la primera vez que los vences.</p>"},
 {ic:"✨",t:"Invocación y colección",d:"Conseguir acompañantes",h:"<p>Las invocaciones se pagan solo con <b>cristales</b>. Los cristales los sueltan los Guardianes y los dan las misiones.</p><ul><li>Cada invocación te da uno de los personajes disponibles.</li><li>Si te toca uno repetido, sube una estrella (de momento solo se cuenta; más adelante dará habilidades pasivas).</li><li>Los personajes nuevos llegan con un nivel parecido al de tu protagonista.</li><li>1 de cada 16 sale <b>Radiante</b>, con el doble de poder.</li></ul><h3>Colección</h3><p>Ahí ves a tus personajes. Tócalos para ponerlos o quitarlos como acompañantes (máximo 2). Suben de nivel venciendo enemigos, hasta el nivel 40.</p>"},
@@ -245,7 +246,7 @@ function afk(away){
  away=Math.min(away,8*3600);if(away<=30||!team().length)return;
  if(S.stage>cp()){log("Estabas en un tramo sin superar el punto de control: sin conexión solo se avanza repitiendo una etapa anterior al último punto de control (◀ y «Repetir etapa»).");return}
  var t=tstats(),k=Math.floor(away/(eMax()/(t.atk*3/2.6)+2.5)*AFK_SLOW);if(k<1)return;
- var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);giveXp(k,true);
+ var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);petKill(k);giveXp(k,true);
  log("Mientras no estabas: +"+fmt(g)+" gil y "+fmt(k)+" victorias.");
 }
 function cp(){return S.best>=10?Math.floor(S.best/10)*10:S.best>=5?5:0}
@@ -299,7 +300,7 @@ function render(){spdUpd();
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
  if(dirty){buildGrid();dirty=false}
- updFarm();renderInv();
+ updFarm();renderInv();renderPets();$("tpet").classList.toggle("glow",!!S.petNew);
 }
 var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],["punch","#ffb060","💥"],["heal","#ff8fb0","💗"],["bash","#c8a24a"],["cast","#ff7a3a","🔥"],["dash","#dfe6f0"],["heal","#9a7aff","♪"],["shot","#ffd24a","•"],["jump","#9ad0ff"],["heal","#9ad0ff","✨"],["dash","#8a2ac0","✴"],["lunge","#ff4a6a","🌹"],["cast","#6ad0e0","🌀"],["punch","#ff6a2a","🔥"],["lunge","#9ab8ff","✨"],["cast","#c8a0ff","⏳"],["lunge","#e8eef8"],["lunge","#ffe14a","⚡"],["lunge","#aef0ff","💫"],["serafiel","#a020ff","🌑"],["heal","#ffb0d0","🌸"],["bash","#aef0ff","🌋"],["lunge","#9a8aff","✦"],["heal","#7be0a0","✚"],["lunge","#6ab4ff","✦"]];
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
@@ -620,7 +621,7 @@ function win(){if(vict)return;evt("win");
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
  var nw=S.stage>S.best;
  if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
- S.best=Math.max(S.best,S.stage);qCount(1);
+ S.best=Math.max(S.best,S.stage);qCount(1);petKill(1);
  var dr=dropItems();giveXp();
  var cpn=nw&&(S.stage===5||S.stage%10===0),dur=cpn?4200:1800;
  vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);victT=ST(nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
@@ -788,7 +789,7 @@ function addXp(id,x,quiet){
  if(lv>=mx)o.xp=0;
 }
 function xpFor(id,Le,mult){var d=Le-(S.own[id].lv||1);return xpWin(Le)*mult*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d))}
-function giveXp(k,quiet){var f=foeOf(S.stage),m=(f.b||f.v)?3:1;team().forEach(function(id){var t=0,i;for(i=0;i<(k||1);i++)t+=xpFor(id,f.lv,m);addXp(id,Math.round(t),quiet)})}
+function giveXp(k,quiet){var f=foeOf(S.stage),m=(f.b||f.v)?3:1;team().forEach(function(id){var t=0,i;for(i=0;i<(k||1);i++)t+=xpFor(id,f.lv,m);addXp(id,Math.round(t),quiet)});petXp(f,m,k||1)}
 function critReady(){var n=performance.now();return n>=CR.cd&&n>=CR.lock}
 function critArm(delay){
  if(!critReady()||hdn())return false;
@@ -868,6 +869,38 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   anillo_cobre:["Anillo de cobre","anillo","💍",0,3,0],anillo_plata:["Anillo de plata","anillo","💍",2,6,0],
   colgante_cristal:["Colgante de cristal","colgante","📿",3,5,8],pend_jade:["Pendientes de jade","pendientes","✨",2,4,5]},
  invSel=null,invKey="";
+
+/* MASCOTAS: enemigos coleccionables. Matar N veces a un enemigo con dibujo propio lo desbloquea; más victorias dan estrellas y cada estrella mejora su pasiva (para todo el equipo). El nivel (1-40) sube con el equipo; de momento no da bonus (pendiente de decidir). */
+var PETS={lobo:{n:"Lobo",p:"a",d:"ataque"},jabali:{n:"Jabalí",p:"h",d:"vida (PV)"}},PKEYS=["lobo","jabali"],PSTAR=[30,100,200,350,550,800],PBASE=10,PSTEP=2;
+function petStars(n){var s=0;PSTAR.forEach(function(v){if(n>=v)s++});return s}
+function petPct(s){return s>0?PBASE+PSTEP*(s-1):0}
+function petBonus(){var a=0,h=0;PKEYS.forEach(function(k){var o=S.pets[k],s=o?petStars(o.n):0,v=petPct(s)/100;if(PETS[k].p==="a")a+=v;else h+=v});return{a:a,h:h}}
+function petKill(n){
+ var f=foeOf(S.stage);if(f.v)return;var key=enKey(f.k,f.b),P=key&&PETS[key];if(!P)return;
+ var o=S.pets[key]||(S.pets[key]={n:0,lv:1,xp:0}),s0=petStars(o.n);o.n+=n;var s1=petStars(o.n);
+ if(s1>s0){S.petNew=1;dirty=true;initHP();log(s0?"🐾 ¡"+P.n+" sube a "+s1+" ★! Su pasiva ahora da +"+petPct(s1)+"% de "+P.d+" al equipo.":"🐾 ¡Nueva mascota desbloqueada: "+P.n+"! Da +"+petPct(1)+"% de "+P.d+" a todo el equipo.")}
+}
+function petXp(f,m,k){
+ PKEYS.forEach(function(key){var o=S.pets[key];if(!o||!petStars(o.n))return;
+  var lv=o.lv||1;if(lv>=LVMAX){o.xp=0;return}
+  var d=f.lv-lv,t=xpWin(f.lv)*m*k*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d));
+  o.xp=(o.xp||0)+Math.round(t);
+  while(lv<LVMAX&&o.xp>=xpNeed(lv)){o.xp-=xpNeed(lv);o.lv=++lv;dirty=true}
+  if(lv>=LVMAX)o.xp=0})
+}
+var petKeyR="";
+function renderPets(){
+ var el=$("petl");if(!el||$("p-pet").hidden)return;
+ var key=PKEYS.map(function(k){var o=S.pets[k]||{};return(o.n||0)+"."+(o.lv||1)+"."+Math.floor((o.xp||0)/5)}).join("|");if(key===petKeyR)return;petKeyR=key;
+ el.innerHTML=PKEYS.map(function(k){
+  var P=PETS[k],o=S.pets[k]||{n:0,lv:1,xp:0},s=petStars(o.n),un=s>0,nx=PSTAR[s],pv=s?PSTAR[s-1]:0,st="",i,sp=EN[k];
+  for(i=0;i<PSTAR.length;i++)st+=i<s?"★":"☆";
+  var pr=nx?Math.min(100,(o.n-pv)/(nx-pv)*100):100;
+  return '<div class="pet'+(un?"":" lock")+'"><div class="pimg"><img src="'+sp.i[0]+'" alt=""></div><div class="pinf"><b>'+(un?P.n:"???")+'</b> <span class="pst">'+st+'</span>'
+  +(un?'<div class="dim">Nivel '+(o.lv||1)+(o.lv>=LVMAX?" (máx.)":" · exp "+Math.floor(o.xp||0)+"/"+xpNeed(o.lv||1))+'</div>':'<div class="dim">Sin descubrir</div>')
+  +'<div class="dim">Victorias: '+fmt(o.n)+(nx?" / "+nx:" (máx.)")+'</div><div class="bar thin"><i style="width:'+pr+'%"></i></div>'
+  +'<div class="pps">'+(un?'Pasiva: +'+petPct(s)+'% de '+P.d+' a todo el equipo'+(nx?' <span class="dim">(★'+(s+1)+': +'+petPct(s+1)+'%)</span>':''):'Al conseguirla: +'+petPct(1)+'% de '+P.d+' a todo el equipo')+'</div></div></div>'}).join("");
+}
 function eqBonus(){var a=0,h=0;Object.keys(S.eq).forEach(function(k){var e=EQ[S.eq[k]];if(e){a+=e[4]/100;h+=e[5]/100}});return{a:a,h:h}}
 function eqStat(e){return(e[4]?"+"+e[4]+"% ATQ":"")+(e[4]&&e[5]?" · ":"")+(e[5]?"+"+e[5]+"% PV":"")}
 function eqSlotFor(ty){if(ty!=="anillo")return ty;return!S.eq.anillo1?"anillo1":!S.eq.anillo2?"anillo2":"anillo1"}
@@ -1246,7 +1279,7 @@ function init(){
  initHP();spawn();
  afk(away);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
-  if(b.dataset.p==="npc")S.npcSeen=1;
+  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
   document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
   document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});fitArena();render()});window.addEventListener("resize",fitArena);
 
