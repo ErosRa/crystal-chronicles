@@ -78,7 +78,7 @@ Método ya probado con Valerius; usarlo SIEMPRE para sprites nuevos de IA con fo
 - Revisar siempre el resultado ampliado sobre fondo AZUL y sobre fondo OSCURO (el aro blanco solo se ve bien sobre oscuro). Queda algún defecto pequeño en el pelo; es normal.
 - Recordar: imagen cambiada = NOMBRE NUEVO (ver más arriba, caché).
 - Animación idle de Valerius: `VIDLE` (6 fotogramas `valerius_vk_NN.webp`) en `sprites.js`, secuencia ida y vuelta `VSEQ` y `valAnim()` en `game.js`; solo anima las imágenes con clase `vai` cuya ruta es un fotograma de `VIDLE` (el ataque y la guardia cambian el `src`, y al volver a `VIMG.idle` se reanuda).
-- Colocación de aliados en `arena()` (`PP`): con 3, el protagonista va en medio; ninguno debe tocar al enemigo ni taparse.
+- Colocación de aliados en `arena()` (`PP` = [x, bottom, escala]): con 3, el protagonista va en medio; ninguno debe tocar al enemigo ni taparse. El tamaño sigue a la profundidad: variable CSS `--sc` (1 delante, ~.9 en medio, ~.8 detrás) × altura base por personaje en `style.css` (`.ally .vp.ln` protagonista 126, `.vai` Valerius 139, `.ly` Lyra 116: igualadas para que midan parecido con la misma escala). Al añadir un personaje nuevo, igualar su altura visible a estas.
 
 ## Convenciones
 - Todo el texto del juego en español.
