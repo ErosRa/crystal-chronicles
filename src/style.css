@@ -253,3 +253,6 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .petb.act{animation:petact .7s ease-out}
 @keyframes petglow{from{box-shadow:0 0 4px #ffd86b55}to{box-shadow:0 0 11px #ffd86bcc}}
 @keyframes petact{0%{filter:brightness(2.4);transform:scale(1.18)}100%{filter:none;transform:none}}
+.tutc{position:absolute;left:50%;top:40px;translate:-50% 0;width:min(86%,430px);z-index:13;padding:8px 12px;border-radius:12px;background:rgba(10,15,70,.92);border:3px solid #ffe14a;color:#fff6c8;font-size:19px;line-height:1.15;text-align:center;pointer-events:none;box-shadow:0 0 16px #ffe14a99;animation:tutp .8s ease-in-out infinite alternate}
+.tutc[hidden]{display:none}
+@keyframes tutp{from{box-shadow:0 0 6px #ffe14a55}to{box-shadow:0 0 20px #ffe14acc}}
