@@ -65,6 +65,12 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - Pestaña Partida: exportar/importar la partida como código de texto `CCI1:` + base64 del JSON de `S` (`svExport`, `svImport`). Al importar se sustituye `S`, se guarda y se recarga la página para que `load()` migre los campos.
 - El menú Pruebas tiene atajos de depuración; no forma parte de la progresión.
 
+## Enemigos con animación (lobo hecho; el resto, pendiente)
+- Estilo: pixel art detallado de Gemini, NO el cuadradito de 12×12 de `NORMALS` (esos son provisionales). Se pide mirando a la izquierda, fondo blanco, y 2 hojas de 4 dibujos: reposo y ataque (la IA a veces dibuja el ataque mirando a la derecha: se gira con `--flip-ataque 1`).
+- Herramienta: `python3 tools/hoja_enemigo.py <nombre> reposo.jpg ataque.jpg [--flip-ataque 1] [--alto 82]` → `src/assets/img/<nombre>_i0..3.png` y `_a0..3.png` en lienzo común con pies abajo y paleta única. `--alto` = alto en píxeles de dibujo (menos = píxeles más gordos; el usuario quiere que se noten como en los personajes: 82 con el lobo). Pegar la salida (`lienzo W H`) en `EN` de `sprites.js`.
+- Juego: tabla `EN` (sprites.js: `w` = ancho del lienzo, `i` reposo, `a` ataque), `enSp(k,b)` dice qué enemigos la usan (de momento el lobo, k=2 y 5, no jefe). `setFoe` pone la imagen con `data-sp`, ancho = `w*.135*sc`, y NO le aplica `bob`. `enAnim()` (cada 60 ms, dentro de `heroAnim`) anima el reposo con `ESEQ`; en el ataque del enemigo se cambian las 4 poses de `a` a 0/90/220/360 ms mientras `dataset.atk` está puesto. La lista de etapas usa el primer fotograma.
+- Para otro enemigo: añadir entrada a `EN`, ajustar `enSp` y la clave del `data-sp`.
+
 ## Recortar personajes (imágenes con fondo blanco)
 Método ya probado con Valerius; usarlo SIEMPRE para sprites nuevos de IA con fondo blanco. Código en `tools/` (python3 + Pillow + numpy):
 - Una imagen: `python3 tools/recortar.py una entrada.jpg salida.png`. Hoja de animación (varios dibujos en fila/filas): `python3 tools/recortar.py hoja hoja.jpg carpeta/prefijo --ref src/assets/img/<imagen_de_referencia>.png` → `prefijo_00.png`… en un lienzo igual (378×380, pies abajo, mismo alto) para que no salten al animar. Cada fila se escala por separado (a veces la IA dibuja una fila más pequeña).
