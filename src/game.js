@@ -89,9 +89,9 @@ var ZONES=["Catedral en ruinas","Bosque umbrío","Cueva de cristal","Desierto ar
 var UPS=[{id:"atk",n:"Armería",d:"+10% de daño del equipo",b:100,m:1.9},{id:"hp",n:"Armaduras",d:"+10% de vida del equipo",b:100,m:1.9},{id:"gil",n:"Saqueo",d:"+15% de gil por victoria",b:150,m:2.1}];
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:0,stage:1,kills:0,pulls:0,pity:0,own:{},team:[],up:{atk:0,hp:0,gil:0},items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
+function fresh(){return{gil:350,cry:0,stage:1,kills:0,pulls:0,pity:0,own:{},team:[],up:{atk:0,hp:0,gil:0},items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,eq:{},bag:{},farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.length<3&&S.team.indexOf(o)<0)S.team.push(o)}})}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));S.up=Object.assign({atk:0,hp:0,gil:0},S.up);S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));S.up=Object.assign({atk:0,hp:0,gil:0},S.up);S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
@@ -107,7 +107,8 @@ function askName(first){
 function save(){try{S.t=Date.now();localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}}
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
 function st(id){var o=S.own[id],c=CH[id],m=(1+.25*(Math.min(o.n,6)-1))*(1+.12*((o.lv||1)-1))*Math.pow(1.5,Math.floor((o.lv||1)/10)),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
- return{atk:b[0]*f[0]*m*r*(1+.1*S.up.atk),hp:b[1]*f[1]*m*r*(1+.1*S.up.hp),heal:c[3]==="H"}}
+ var q=id===26?eqBonus():{a:0,h:0};
+ return{atk:b[0]*f[0]*m*r*(1+.1*S.up.atk)*(1+q.a),hp:b[1]*f[1]*m*r*(1+.1*S.up.hp)*(1+q.h),heal:c[3]==="H"}}
 function team(){return S.team.filter(function(i){return S.own[i]})}
 function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.atk;h+=s.hp;if(s.heal)rg+=s.hp*.02});return{atk:a*(buffTurns>0?1.3:1),hp:h,rg:rg}}
 function val(){return S.stage%15===5}function boss(){return S.stage%10===0||val()}
@@ -218,7 +219,7 @@ function render(){
  document.querySelectorAll("[data-u]").forEach(function(b){var o=UPS.filter(function(x){return x.id===b.dataset.u})[0],c=Math.ceil(o.b*Math.pow(o.m,S.up[o.id]));b.textContent=fmt(c)+" gil";b.disabled=S.gil<c});
  document.querySelectorAll("[data-l]").forEach(function(s){s.textContent=S.up[s.dataset.l]});
  if(dirty){buildGrid();dirty=false}
- updFarm();
+ updFarm();renderInv();
  document.querySelectorAll(".lvb").forEach(function(b){var i=+b.dataset.i,o=S.own[i],mx=(o.lv||1)>=lvMax(o),c=lvCost(i);b.textContent=mx?"Nv máx: consigue copias":"Mejorar · "+fmt(c)+" gil";b.disabled=mx||S.gil<c});
 }
 var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],["punch","#ffb060","💥"],["heal","#ff8fb0","💗"],["bash","#c8a24a"],["cast","#ff7a3a","🔥"],["dash","#dfe6f0"],["heal","#9a7aff","♪"],["shot","#ffd24a","•"],["jump","#9ad0ff"],["heal","#9ad0ff","✨"],["dash","#8a2ac0","✴"],["lunge","#ff4a6a","🌹"],["cast","#6ad0e0","🌀"],["punch","#ff6a2a","🔥"],["lunge","#9ab8ff","✨"],["cast","#c8a0ff","⏳"],["lunge","#e8eef8"],["lunge","#ffe14a","⚡"],["lunge","#aef0ff","💫"],["serafiel","#a020ff","🌑"],["heal","#ffb0d0","🌸"],["bash","#aef0ff","🌋"],["lunge","#9a8aff","✦"],["heal","#7be0a0","✚"],["lunge","#6ab4ff","✦"]];
@@ -444,6 +445,7 @@ var ITEMS={
  antidote:{n:"Antídoto",d:"cura el veneno"},
  phoenix:{n:"Pluma de fénix",d:"revive a un aliado caído (30% de PV)"}
 };
+(function(){var ic={potion:"🧪",ultra:"⚗️",panacea:"🌿",elixir:"🍷",antidote:"💧",phoenix:"🪶"};Object.keys(ic).forEach(function(k){ITEMS[k].i=ic[k]})})();
 var DROPS=[["potion",.28],["antidote",.14],["panacea",.07],["ultra",.07],["elixir",.04],["phoenix",.03]];
 function mhp(id){return st(id).hp}
 function alive(id){return (AH[id]||0)>0}
@@ -692,6 +694,60 @@ function partyUp(e){
  [].forEach.call($("team").querySelectorAll(".pc"),function(c){c.classList.remove("droptgt")});
  if(from>-1&&tg!==from){ids.splice(from,1);ids.splice(tg,0,d.id);S.team=ids;partyKey="";arenaKey="";dirty=true;save();log("Equipo reordenado.")}
  render();
+}
+/* ===== Inventario y equipo del protagonista ===== */
+var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]],
+ SLAY=["pendientes","casco","colgante","anillo1","peto","anillo2","guantes","piernas","","","botas",""],
+ TN={casco:"Casco",peto:"Peto",piernas:"Piernas",botas:"Botas",guantes:"Guantes",anillo:"Anillo",colgante:"Colgante",pendientes:"Pendientes"},
+ EQ={ /* id:[nombre,tipo,icono,rareza 0-4,%ATQ,%PV] */
+  capucha:["Capucha de tela","casco","🪖",0,0,5],casco_hierro:["Casco de hierro","casco","⛑️",1,0,10],
+  peto_cuero:["Peto de cuero","peto","🥋",0,0,8],peto_hierro:["Peto de hierro","peto","🛡️",1,0,16],
+  pant_cuero:["Pantalones de cuero","piernas","👖",0,0,6],pant_hierro:["Grebas de hierro","piernas","🦿",1,0,12],
+  botas_cuero:["Botas de cuero","botas","🥾",0,0,4],botas_hierro:["Botas de hierro","botas","👢",1,2,8],
+  guantes_cuero:["Guantes de cuero","guantes","🧤",0,3,2],guantes_hierro:["Guantes de hierro","guantes","🥊",1,6,4],
+  anillo_cobre:["Anillo de cobre","anillo","💍",0,3,0],anillo_plata:["Anillo de plata","anillo","💍",2,6,0],
+  colgante_cristal:["Colgante de cristal","colgante","📿",3,5,8],pend_jade:["Pendientes de jade","pendientes","✨",2,4,5]},
+ invSel=null,invKey="";
+function eqBonus(){var a=0,h=0;Object.keys(S.eq).forEach(function(k){var e=EQ[S.eq[k]];if(e){a+=e[4]/100;h+=e[5]/100}});return{a:a,h:h}}
+function eqStat(e){return(e[4]?"+"+e[4]+"% ATQ":"")+(e[4]&&e[5]?" · ":"")+(e[5]?"+"+e[5]+"% PV":"")}
+function eqSlotFor(ty){if(ty!=="anillo")return ty;return!S.eq.anillo1?"anillo1":!S.eq.anillo2?"anillo2":"anillo1"}
+function eqPut(id){var e=EQ[id];if(!e||!(S.bag[id]>0))return;var s=eqSlotFor(e[1]),old=S.eq[s];
+ S.bag[id]--;if(!S.bag[id])delete S.bag[id];if(old)S.bag[old]=(S.bag[old]||0)+1;S.eq[s]=id;invSel={k:"slot",s:s};
+ dirty=true;initHP();save();log(CH[26][0]+" se equipa: "+e[0]+".");renderInv()}
+function eqTake(s){var id=S.eq[s];if(!id)return;delete S.eq[s];S.bag[id]=(S.bag[id]||0)+1;invSel={k:"bag",id:id};
+ dirty=true;initHP();save();log(CH[26][0]+" se quita: "+EQ[id][0]+".");renderInv()}
+function invCell(ic,n,sub,sel,att,rar){return '<button class="cell'+(sel?" on":"")+'"'+(rar!==undefined?' style="--c:var(--r'+rar+')"':"")+' '+att+'><span class="ci">'+ic+'</span><span class="cn">'+n+'</span>'+(sub?'<span class="cs">'+sub+'</span>':"")+'</button>'}
+function renderInv(){
+ var pn=$("p-inv");if(!pn||pn.hidden||!S.own[26])return;
+ var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,invSel,CH[26][0]]);if(key===invKey)return;invKey=key;
+ var b=eqBonus(),h='';
+ $("invt").textContent="Inventario de "+CH[26][0];
+ $("invb").textContent="Bonificación del equipo: +"+Math.round(b.a*100)+"% ATQ · +"+Math.round(b.h*100)+"% PV";
+ SLAY.forEach(function(s){if(!s){h+='<span></span>';return}var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id];
+  h+='<button class="slot'+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
+ $("eqg").innerHTML=h;
+ h='';var ids=Object.keys(S.bag);
+ ids.forEach(function(id){var e=EQ[id];h+=invCell(e[2],e[0],"×"+S.bag[id]+" · "+TN[e[1]],invSel&&invSel.k==="bag"&&invSel.id===id,'data-b="'+id+'"',e[3])});
+ $("bagq").innerHTML=h||'<span class="dim">Aún no tienes piezas de equipo.</span>';
+ h='';[["wood","🪵","Madera"],["ore","💎","Mineral"]].forEach(function(m){h+=invCell(m[1],m[2],"×"+(S.mats[m[0]]||0),invSel&&invSel.k==="mat"&&invSel.id===m[0],'data-m="'+m[0]+'"')});
+ Object.keys(ITEMS).forEach(function(k){if(S.items[k])h+=invCell(ITEMS[k].i||"🧪",ITEMS[k].n,"×"+S.items[k],invSel&&invSel.k==="it"&&invSel.id===k,'data-i="'+k+'"')});
+ $("bagm").innerHTML=h;
+ var d='<span class="dim">Toca un hueco o un objeto para ver sus datos.</span>';
+ if(invSel){
+  if(invSel.k==="bag"&&EQ[invSel.id]){var e1=EQ[invSel.id];d='<b style="color:var(--r'+e1[3]+')">'+e1[2]+' '+e1[0]+'</b><div class="dim">'+TN[e1[1]]+' · '+RN[e1[3]]+'</div><div>'+eqStat(e1)+'</div><button class="btn" data-a="eq" data-id="'+invSel.id+'">Equipar</button>'}
+  else if(invSel.k==="slot"){var id2=S.eq[invSel.s],e2=id2&&EQ[id2];d=e2?'<b style="color:var(--r'+e2[3]+')">'+e2[2]+' '+e2[0]+'</b><div class="dim">'+TN[e2[1]]+' · '+RN[e2[3]]+'</div><div>'+eqStat(e2)+'</div><button class="btn" data-a="un" data-s="'+invSel.s+'">Quitar</button>':'<span class="dim">Hueco vacío: '+SLOTS.filter(function(x){return x[0]===invSel.s})[0][1]+'. Toca una pieza de la mochila para equiparla.</span>'}
+  else if(invSel.k==="mat")d='<b>'+JOBS[invSel.id].mat+'</b><div class="dim">Material que recoges farmeando. Servirá para fabricar equipo.</div>';
+  else if(invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
+ }
+ $("invd").innerHTML=d;
+}
+function initInv(){
+ $("p-inv").addEventListener("click",function(e){
+  var bt=e.target.closest("button");if(!bt)return;
+  if(bt.dataset.a==="eq")return eqPut(bt.dataset.id);
+  if(bt.dataset.a==="un")return eqTake(bt.dataset.s);
+  invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:null;
+  renderInv()});
 }
 var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FA={wood:{k:"f",d:[260,280,120,160,160,300],hit:2},ore:{k:"m",d:[260,260,300,140,200,220],hit:3}},fbgc={};
 FW.imgs=FW.f.concat(FW.m).map(function(u){var i=new Image();i.src=u;return i});
@@ -989,7 +1045,7 @@ function svImport(){
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
 function init(){
- load();S.gift=1;giftStart();buildUps();buildShop();buildFarm();
+ load();S.gift=1;giftStart();buildUps();buildShop();buildFarm();initInv();
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();
  if(away>30&&team().length){var t=tstats(),k=Math.floor(t.atk*away*.3/eMax()),g=k*rew();S.gil+=g;if(g)log("Mientras no estabas: +"+fmt(g)+" gil.")}
@@ -1009,6 +1065,7 @@ function init(){
  $("ty").onclick=function(){team().forEach(function(id){if(alive(id))YB[id]=1});log("Barras amarillas llenas (prueba).");render()};
  $("tp").onclick=function(){team().forEach(function(id){if(alive(id))PSN[id]=true});log("Equipo envenenado (prueba).");render()};
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
+ $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag[k]=(S.bag[k]||0)+1});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
  $("tm").onclick=function(){JOBK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+50});log("+50 de cada material (prueba).");render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
  $("tv").onclick=function(){S.stage+=((5-S.stage%15)+15)%15;spawn();tHP=tstats().hp;log("Te acercas a Valerius.");render()};$("lv").onclick=function(){

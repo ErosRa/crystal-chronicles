@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crystal Chronicles Idle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="wrap">
@@ -21,6 +21,7 @@
   <button class="tab" role="tab" data-p="sum" aria-selected="false" aria-label="Invocar"><span class="ti">✨</span><span class="tl">Invocar</span></button>
   <button class="tab" role="tab" data-p="shop" aria-selected="false" aria-label="Tienda"><span class="ti">🛒</span><span class="tl">Tienda</span></button>
   <button class="tab" role="tab" data-p="farm" aria-selected="false" aria-label="Farmeo"><span class="ti">⛏️</span><span class="tl">Farmeo</span></button>
+  <button class="tab" role="tab" data-p="inv" aria-selected="false" aria-label="Inventario"><span class="ti">🎒</span><span class="tl">Inventario</span></button>
   <button class="tab" role="tab" data-p="up" aria-selected="false" aria-label="Mejoras"><span class="ti">⬆️</span><span class="tl">Mejoras</span></button>
   <button class="tab" role="tab" data-p="save" aria-selected="false" aria-label="Partida"><span class="ti">💾</span><span class="tl">Partida</span></button>
   <button class="tab" role="tab" data-p="test" aria-selected="false" aria-label="Pruebas"><span class="ti">🧪</span><span class="tl">Pruebas</span></button>
@@ -73,6 +74,15 @@
   <div class="dim" id="mats" style="color:var(--gold)"></div>
   <div id="farml"></div>
  </div>
+ <div class="win panel" id="p-inv" hidden>
+  <h2 id="invt">Inventario</h2>
+  <div class="dim" id="invb"></div>
+  <div class="eqg" id="eqg"></div>
+  <div class="invd" id="invd"></div>
+  <h3>Mochila · Equipo</h3><div class="bag" id="bagq"></div>
+  <h3>Materiales y objetos</h3><div class="bag" id="bagm"></div>
+ </div>
+
  <div class="win panel" id="p-up" hidden>
   <h2>Mejoras</h2>
   <div id="ups"></div>
@@ -99,13 +109,13 @@
   <h2 style="font-size:16px;margin-top:8px">Recursos</h2>
   <div class="sumrow"><button class="btn" id="tg">+10.000 gil</button><button class="btn" id="tc">+10 cristales</button><button class="btn" id="ti">+5 de cada objeto</button></div>
   <h2 style="font-size:16px;margin-top:8px">Combate</h2>
-  <div class="sumrow"><button class="btn" id="ty">Llenar barras amarillas</button><button class="btn" id="tp">Envenenar al equipo</button><button class="btn" id="tk">Derribar al primer aliado</button><button class="btn" id="tf">Llenar almacenes de farmeo</button><button class="btn" id="tm">+50 de cada material</button></div>
+  <div class="sumrow"><button class="btn" id="ty">Llenar barras amarillas</button><button class="btn" id="tp">Envenenar al equipo</button><button class="btn" id="tk">Derribar al primer aliado</button><button class="btn" id="tf">Llenar almacenes de farmeo</button><button class="btn" id="te">+1 de cada pieza de equipo</button><button class="btn" id="tm">+50 de cada material</button></div>
   <h2 style="font-size:16px;margin-top:8px">Partida</h2>
   <div class="sumrow"><button class="btn" id="reset">Borrar partida</button></div>
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="sprites.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
