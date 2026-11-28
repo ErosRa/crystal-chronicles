@@ -633,7 +633,7 @@ function basicAttack(id,done){
    vp.src=VIMG.atk;setTimeout(function(){vp.src=VIMG.atk2},180);setTimeout(function(){vp.src=VIMG.idle},560);
    A(vp,[{transform:"rotate(0)"},{transform:"rotate(-14deg)",offset:.3},{transform:"rotate(12deg)",offset:.55},{transform:"rotate(0)"}],520,{easing:"ease-in-out"});
    setTimeout(function(){mk("arc","",{x:(from.x+to.x)/2+30,y:to.y-5},col,550)},200);
-   valSlash(el,vp);dust(el,4);trail(el,0,200);setTimeout(function(){dust(el,6)},195);setTimeout(function(){dust(el,4)},560);trail(el,560,720);setTimeout(function(){dust(el,5)},725);
+   valSlash(el,vp);dust(el,5);trail(el,0,200);[55,110,160].forEach(function(t){setTimeout(function(){dust(el,2)},t)});setTimeout(function(){dust(el,6)},195);setTimeout(function(){dust(el,4)},560);setTimeout(function(){dust(el,5)},725);
    var N0={transform:"none"};A(el,[N0,{transform:"translateX("+dx+"px)",offset:.27},{transform:"translateX("+dx+"px)",offset:.78},N0],720);
    setTimeout(function(){hitFoe(base*.55,"lunge",col,par,true)},330);
    setTimeout(function(){hitFoe(base*.45,"dash",col,par)},480);
