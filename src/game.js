@@ -1203,7 +1203,7 @@ function buildMap(){
   for(z=0;z<ZN.length;z++){
    a=zoneStart(z);e=ZN[z].len?a+ZN[z].len-1:end;if(a>end)break;e=Math.min(e,end);
    h+='<div class="mz" style="--zc:'+ZN[z].c+'"><div class="mzn"><span>'+ZN[z].n+'</span><small>etapas '+a+(ZN[z].len?'–'+(a+ZN[z].len-1):'+')+'</small></div><div class="mzr">';
-   for(i=a;i<=e;i++){f=foeOf(i);h+='<div class="mn'+(f.b?" boss":"")+(f.v?" vboss":"")+(i===a?" zst":"")+'" data-n="'+i+'"><div class="mnum">'+i+'</div><div class="mic">'+mapIc(i,f)+'</div><div class="mnm">'+f.name+'</div></div>'}
+   for(i=a;i<=e;i++){f=foeOf(i);h+='<div class="mn'+(f.b?" boss":"")+(f.v?" vboss":"")+(i===a?" zst":"")+(i===5||i%10===0?" cpt":"")+'" data-n="'+i+'">'+(i===5||i%10===0?'<span class="mflag">🚩</span>':"")+'<div class="mnum">'+i+'</div><div class="mic">'+mapIc(i,f)+'</div><div class="mnm">'+f.name+'</div></div>'}
    h+='</div></div>';
   }
   m.innerHTML=h;mapCells=[].slice.call(m.querySelectorAll(".mn"));mapCur=0;
@@ -1213,6 +1213,7 @@ function buildMap(){
   var n=+c.dataset.n,p=n<S.stage||(n===S.stage&&vict),u=n===S.stage;
   if(p!==c.classList.contains("past")){c.classList.toggle("past",p);var q=c.querySelector(".mnum");q.textContent=(p?"✔ ":"")+n}
   c.classList.toggle("cur",u);if(u)cur=c;
+  if(c.classList.contains("cpt"))c.classList.toggle("cpg",n<=S.best);
  });
  if(cur&&mapCur!==S.stage){var first=!mapCur;mapCur=S.stage;
   if(first||Date.now()-mapUser>5000){var x=cur.offsetLeft+cur.offsetWidth/2-m.clientWidth/2;if(first)m.scrollLeft=x;else m.scrollTo({left:x,behavior:"smooth"})}}
