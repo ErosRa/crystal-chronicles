@@ -245,3 +245,11 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .pet.lock .pimg img{filter:brightness(0);opacity:.55}
 .pinf{flex:1;min-width:0}.pst{color:var(--gold);letter-spacing:1px}.pps{margin-top:4px;color:#9be8b8}
 .pet .bar.thin{max-width:none;margin:3px 0}.pet .bar.thin i{background:#ffd86b}
+.pet.eqd{border-color:var(--gold);box-shadow:0 0 10px #ffd86b66}.peq{font-size:13px;color:#0a0f4a;background:var(--gold);border-radius:4px;padding:0 5px}
+.pet .btn{margin-top:6px}
+.petb{position:absolute;left:8px;top:8px;z-index:11;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 4px;border-radius:10px;background:rgba(10,15,70,.78);border:2px solid var(--gold);box-shadow:0 0 8px #ffd86b88;pointer-events:none;animation:petglow 2.4s ease-in-out infinite alternate}
+.petb[hidden]{display:none}.petb img{height:28px;max-width:44px;object-fit:contain;image-rendering:pixelated}
+.petb span{display:flex;flex-direction:column;text-align:left;line-height:1}.petb b{font-size:13px;color:var(--gold)}.petb small{font-size:12px;color:#9be8b8}
+.petb.act{animation:petact .7s ease-out}
+@keyframes petglow{from{box-shadow:0 0 4px #ffd86b55}to{box-shadow:0 0 11px #ffd86bcc}}
+@keyframes petact{0%{filter:brightness(2.4);transform:scale(1.18)}100%{filter:none;transform:none}}
