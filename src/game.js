@@ -85,6 +85,7 @@ function enemyImg(k,bs){
 }
 var foeKey="";
 function enKey(k,b){return b?(k===3?"alfa":null):(k===5||k===2)?"lobo":k===6?"jabali":null}
+function reach(){var f=$("foe"),im=f&&f.firstChild,s=im&&im.dataset&&im.dataset.sp?EN[im.dataset.sp]:null;return s&&s.r?s.r*($("arena").clientWidth>=480?10:7)/7:0}
 function enSp(k,b){var n=enKey(k,b);return n?EN[n]:null}
 Object.keys(EN).forEach(function(n){[].concat(EN[n].i,EN[n].a).forEach(function(u){new Image().src=u})});
 var ESEQ=[0,1,2,3,2,1];
@@ -411,7 +412,7 @@ function ult(done){
  dim.style.cssText="position:absolute;inset:0;background:rgba(10,0,30,.65)";fx.appendChild(dim);A(dim,[{opacity:0},{opacity:1}],400,{fill:"forwards"});
  sp.className="us";fx.appendChild(sp);
  function pose(k,x,y){sp.src=VIMG[k];sp.style.height=(UH[k]*1.15*uz)+"px";sp.style.left=x+"px";sp.style.top=y+"px"}
- var hx=to.x-85,lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*30*(buffTurns>0?1.3:1),d1=dmg*.3,d2=dmg*.7;
+ var hx=to.x-85-reach(),lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*30*(buffTurns>0?1.3:1),d1=dmg*.3,d2=dmg*.7;
  pose("u1",from.x,from.y);
  mk("skill","Ataque final: Filo del Olvido",{x:Math.max(110,from.x+60),y:30},"#9a8aff",2600);
  var T=[
@@ -678,7 +679,7 @@ function basicAttack(id,done){
  var el=elOf(id),foe=$("foe"),s=st(id),base=s.atk*3*(buffTurns>0?1.3:1);
  if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
  if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else dealFoe(base);done();return}
- var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦",from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70),vp=el.querySelector(".vp");
+ var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦",from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2100);lyraHeal(el,vp,from,allyEls(),done);return}
  var pre=(id===24||id===26)&&critReady()?430:0;
  if(id===26){
