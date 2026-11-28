@@ -97,7 +97,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:0,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,eq:{},bag:{},farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,eq:{},bag:{},farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -114,7 +114,7 @@ function askName(first){
 }
 function save(){try{S.t=Date.now();localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}}
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
-function st(id){var o=S.own[id],c=CH[id],m=(1+.25*(Math.min(o.n,6)-1))*(1+.12*((o.lv||1)-1))*Math.pow(1.5,Math.floor((o.lv||1)/10)),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
+function st(id){var o=S.own[id],c=CH[id],m=lvM(o.lv||1),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
  var q=id===26?eqBonus():{a:0,h:0};
  return{atk:b[0]*f[0]*m*r*(1+q.a),hp:b[1]*f[1]*m*r*(1+q.h),heal:c[3]==="H"}}
 function comps(){return S.team.filter(function(i){return i!==26&&CH[i]&&S.own[i]})}
@@ -123,15 +123,15 @@ function addComp(id){var c=comps().filter(function(i){return i!==id});if(c.lengt
 function team(){return S.team.filter(function(i){return S.own[i]})}
 function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.atk;h+=s.hp;if(s.heal)rg+=s.hp*.02});return{atk:a*(buffTurns>0?1.3:1),hp:h,rg:rg}}
 function val(){return S.stage%15===5}function boss(){return S.stage%10===0||val()}
-function eMax(){return 20*Math.pow(1.2,S.stage-1)*(boss()?6:1)*(val()?1.2:1)}
-function eAtk(){return 3*Math.pow(1.15,S.stage-1)*(boss()?1.5:1)*(val()?.85:1)}
+function eMax(){var f=foeOf(S.stage);return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?2.2:1)}
+function eAtk(){var f=foeOf(S.stage);return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:1)/3}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
 function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility=""}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
  var id=pool[Math.floor(Math.random()*pool.length)],rad=Math.random()<1/16,o=S.own[id],isNew=!o;
- if(!o){o=S.own[id]={n:0,rad:false};if(comps().length<2)S.team.push(id)}
+ if(!o){o=S.own[id]={n:0,rad:false,lv:Math.max(1,((S.own[26]||{}).lv||1)-2)};if(comps().length<2)S.team.push(id)}
  o.n++;if(rad)o.rad=true;S.pulls++;dirty=true;
  return{id:id,rad:rad,isNew:isNew}
 }
@@ -151,7 +151,13 @@ function banner(id){
  d.querySelector("button").onclick=function(){d.remove()};document.body.appendChild(d);
  A(d.firstChild,[{transform:"scale(.7)",opacity:0},{transform:"scale(1)",opacity:1}],350);
 }
-function lvMax(o){return 10+8*(Math.min(o.n,6)-1)}
+var LVMAX=40,HIT_REF=142,EHIT=40,LYH=.07;
+function ehpHits(L){return 5+Math.min(L,30)/4}
+function lvM(L){return Math.pow(1.1,L-1)}
+function lvMax(){return LVMAX}
+function lvOfStage(n){return n<=30?n:n<=50?30+Math.ceil((n-30)/2):40+(n-50)}
+function kLv(l){return 4.8+.4*l}
+function xpWin(Le){return 10*Le}
 function buildGrid(){
  var g=$("grid");g.innerHTML="";
  CH.forEach(function(c,i){
@@ -181,9 +187,9 @@ function npcImg(){
  return '<img src="'+EC.npc+'" alt="NPC">';
 }
 var TUTS=[
-{ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Enemigos</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
+{ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
 {ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Si tu equipo cae</h3><p>Retrocedes una etapa para recuperarte.</p><p class=\"dim\">Los cristales de los Guardianes y de Valerius solo se dan la primera vez que los vences.</p>"},
-{ic:"✨",t:"Invocación y colección",d:"Conseguir acompañantes",h:"<p>Las invocaciones se pagan solo con <b>cristales</b>. Los cristales los sueltan los Guardianes y los dan las misiones.</p><ul><li>Cada invocación te da uno de los personajes disponibles.</li><li>Si te toca uno repetido, sube sus estrellas y su nivel máximo.</li><li>1 de cada 16 sale <b>Radiante</b>, con el doble de poder.</li></ul><h3>Colección</h3><p>Ahí ves a tus personajes. Tócalos para ponerlos o quitarlos como acompañantes (máximo 2). Suben de nivel venciendo enemigos.</p>"},
+{ic:"✨",t:"Invocación y colección",d:"Conseguir acompañantes",h:"<p>Las invocaciones se pagan solo con <b>cristales</b>. Los cristales los sueltan los Guardianes y los dan las misiones.</p><ul><li>Cada invocación te da uno de los personajes disponibles.</li><li>Si te toca uno repetido, sube una estrella (de momento solo se cuenta; más adelante dará habilidades pasivas).</li><li>Los personajes nuevos llegan con un nivel parecido al de tu protagonista.</li><li>1 de cada 16 sale <b>Radiante</b>, con el doble de poder.</li></ul><h3>Colección</h3><p>Ahí ves a tus personajes. Tócalos para ponerlos o quitarlos como acompañantes (máximo 2). Suben de nivel venciendo enemigos, hasta el nivel 40.</p>"},
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
 {ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas ya superadas. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias y progreso de misiones. No suma objetos ni experiencia.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
@@ -230,8 +236,8 @@ var AFK_SLOW=.5;
 function afk(away){
  away=Math.min(away,8*3600);if(away<=30||!team().length)return;
  if(S.stage>S.best){log("Estabas en una etapa sin superar: sin conexión solo se avanza repitiendo una etapa ya superada (◀ y «Repetir etapa»).");return}
- var t=tstats(),k=Math.floor(t.atk*away*.3*AFK_SLOW/eMax());if(k<1)return;
- var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);
+ var t=tstats(),k=Math.floor(away/(eMax()/(t.atk*3/2.6)+2.5)*AFK_SLOW);if(k<1)return;
+ var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);giveXp(k,true);
  log("Mientras no estabas: +"+fmt(g)+" gil y "+fmt(k)+" victorias.");
 }
 function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){S.stage=n;spawn();log("Viajas a la etapa "+n+".")}render()}
@@ -447,7 +453,7 @@ function lyraHeal(el,vi,from,al,done){
  at(800,function(){cur=lyFade(el,cur,F[2],280)});
  at(1500,function(){cur=lyFade(el,cur,F[3],280)});
  [900,1200,1500].forEach(function(t,i){at(t,function(){
-  ids.forEach(function(x,j){var id=+x.dataset.id;if(!alive(id))return;var g=healNow(id,mhp(id)*.05);if(g>.5){var p=C(x);mk("dmg g","+"+fmt(g),{x:p.x+(i-1)*14,y:p.y-40-i*6},null,900)}
+  ids.forEach(function(x,j){var id=+x.dataset.id;if(!alive(id))return;var g=healNow(id,mhp(id)*LYH/3);if(g>.5){var p=C(x);mk("dmg g","+"+fmt(g),{x:p.x+(i-1)*14,y:p.y-40-i*6},null,900)}
    if(i===0)setTimeout(function(){var p=C(x);lyIcon("plus",p.x,p.y-30,34)},j*110)});
   if(i===0)lyIcon("cure",from.x,from.y-110,54);
   ids.forEach(function(x){A(x,[{filter:"none"},{filter:"drop-shadow(0 0 10px "+col+") brightness(1.3)"},{filter:"none"}],600)});
@@ -584,7 +590,7 @@ function actFx(el,ms){el.classList.add("act");setTimeout(function(){el.classList
 function basicAttack(id,done){
  var el=elOf(id),foe=$("foe"),s=st(id),base=s.atk*3*(buffTurns>0?1.3:1);
  if(id===25&&!anyHurt()){TGA[id]=.55;done();return}
- if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*.15)})}else dealFoe(base);done();return}
+ if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else dealFoe(base);done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦",from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2100);lyraHeal(el,vp,from,allyEls(),done);return}
  var pre=(id===24||id===26)&&critReady()?430:0;
@@ -680,19 +686,20 @@ function enemyTurn(){
  setTimeout(function(){foe.classList.remove("act");done()},isV?780:560);
 }
 var CR={cd:0,lock:0,win:null,last:null},CRIT_CD=9000,CRIT_MULT=2.5,drag=null,dragEnd=0;
-function xpNeed(l){return Math.round(24*Math.pow(1.3,l-1))}
-function addXp(id,x){
+function xpNeed(l){return Math.round(kLv(l)*xpWin(l))}
+function addXp(id,x,quiet){
  var o=S.own[id];if(!o)return;var lv=o.lv||1,mx=lvMax(o);
  if(lv>=mx){o.xp=0;return}
  o.xp=(o.xp||0)+x;
  while(lv<mx&&o.xp>=xpNeed(lv)){
   o.xp-=xpNeed(lv);var old=mhp(id);o.lv=++lv;var nw=mhp(id);if(alive(id))AH[id]=(AH[id]||0)+(nw-old);
-  log(CH[id][0]+" sube a nivel "+lv+".");dirty=true;
-  var el=!hdn()&&elOf(id);if(el){var p=C(el);mk("fxp","¡Nivel "+lv+"!",{x:p.x,y:p.y-80},"#b49aff",1400)}
+  if(!quiet)log(CH[id][0]+" sube a nivel "+lv+".");dirty=true;
+  var el=!quiet&&!hdn()&&elOf(id);if(el){var p=C(el);mk("fxp","¡Nivel "+lv+"!",{x:p.x,y:p.y-80},"#b49aff",1400)}
  }
  if(lv>=mx)o.xp=0;
 }
-function giveXp(){var g=8+S.stage*1.5*(boss()?2:1);team().forEach(function(id){addXp(id,g)})}
+function xpFor(id,Le,mult){var d=Le-(S.own[id].lv||1);return xpWin(Le)*mult*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d))}
+function giveXp(k,quiet){var f=foeOf(S.stage),m=(f.b||f.v)?3:1;team().forEach(function(id){var t=0,i;for(i=0;i<(k||1);i++)t+=xpFor(id,f.lv,m);addXp(id,Math.round(t),quiet)})}
 function critReady(){var n=performance.now();return n>=CR.cd&&n>=CR.lock}
 function critArm(delay){
  if(!critReady()||hdn())return false;
@@ -1029,7 +1036,7 @@ var SELVA=[5,6,1,7,8,9];
 function foeOf(n){var v=n%15===5,b=(n%10===0)&&!v,z=zoneIx(n),k,cyc=0;
  if(z===0)k=b?(n>=30?4:3):SELVA[Math.floor((n-1)/5)%SELVA.length];
  else{var m=n-zoneStart(z);k=b?(n/10-1)%3:Math.floor(m/5)%5;cyc=(b||v)?0:Math.floor(m/25)}
- return{v:v,b:b,k:k,cyc:cyc,lv:n+(v?3:b?2:0),name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
+ return{v:v,b:b,k:k,cyc:cyc,lv:lvOfStage(n)+(v?3:b?2:0),name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
 var mapKey="";
 function buildMap(){
  var key=S.stage+"|"+(vict?1:0);if(key===mapKey)return;var first=!mapKey;mapKey=key;
