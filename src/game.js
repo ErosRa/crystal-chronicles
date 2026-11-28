@@ -322,7 +322,7 @@ function wingImg(){
 }
 function arena(){
  var ids=team(),key=ids.join(",");if(key===arenaKey)return;arenaKey=key;
- var P=[[122,12],[76,36],[30,60]];
+ var P=[[[140,14]],[[176,10],[70,44]],[[196,8],[104,38],[12,68]]][Math.max(0,Math.min(2,ids.length-1))];
  $("allies").innerHTML=ids.map(function(id,i){return '<div class="ally" data-i="'+i+'" data-id="'+id+'" style="left:'+P[i][0]+'px;bottom:'+P[i][1]+'px;z-index:'+(9-i)+'">'+art(id)+'</div>'}).join("");
  [].forEach.call($("allies").children,function(el,i){el.style.position="absolute";el.style.left=P[i][0]+"px";el.style.bottom=P[i][1]+"px";el.style.zIndex=9-i});
  [].forEach.call($("allies").children,function(el,i){bob(el.firstChild,1000+i*170);if(ids[i]===21)el.insertAdjacentHTML("afterbegin",'<img class="wing" alt="" src="'+wingImg()+'">')});
@@ -820,7 +820,8 @@ function renderInv(){
  }
 }
 var VIM=VIDLE.map(function(u){var i=new Image();i.src=u;return i});
-function valAnim(){var f=VIDLE[Math.floor(Date.now()/110)%VIDLE.length];
+var VSEQ=[0,1,2,3,4,5,4,3,2,1];
+function valAnim(){var f=VIDLE[VSEQ[Math.floor(Date.now()/150)%VSEQ.length]];
  [].forEach.call(document.querySelectorAll(".vai"),function(e){var c=e.getAttribute("src");if(c!==f&&VIDLE.indexOf(c)>-1)e.src=f})}
 function heroAnim(){valAnim();var i=hcbIdx(),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
  [].forEach.call(document.querySelectorAll(".hcb"),function(e){if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
