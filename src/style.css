@@ -153,6 +153,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .foe::after{content:"";position:absolute;left:4%;right:4%;bottom:-7px;height:16px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.7) 0,rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 72%);z-index:-1;pointer-events:none}
 .ally::before{content:"";position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--vw,80px)*-.09);width:calc(var(--vw,80px)*1.15);height:calc(var(--vw,80px)*.3);border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.95) 0,rgba(0,0,0,.8) 40%,rgba(0,0,0,.35) 65%,rgba(0,0,0,0) 78%);z-index:-1;pointer-events:none}
 .ally .vp,.ally .vx{filter:brightness(var(--dk,1))}
+.gh{position:absolute;pointer-events:none;z-index:0;filter:brightness(1.5) sepia(1) saturate(2.2) hue-rotate(195deg) drop-shadow(0 0 5px #9a8aff)}
 .dst{position:absolute;border-radius:50%;translate:-50% -50%;pointer-events:none;background:radial-gradient(circle,rgba(214,200,168,.9) 0,rgba(170,155,125,.55) 55%,rgba(150,135,105,0) 72%)}
 .ename{position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:20px;color:#fff;text-shadow:2px 2px 0 #000}
 .vp{image-rendering:pixelated;display:block;margin:0 auto;height:110px;width:auto}
