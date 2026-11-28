@@ -693,8 +693,8 @@ function partyUp(e){
  if(from>-1&&tg!==from){ids.splice(from,1);ids.splice(tg,0,d.id);S.team=ids;partyKey="";arenaKey="";dirty=true;save();log("Equipo reordenado.")}
  render();
 }
-var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FD=[260,280,120,160,160,300],FCY=FD.reduce(function(a,b){return a+b},0),fbgc={};
-FW.imgs=FW.f.map(function(u){var i=new Image();i.src=u;return i});
+var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FA={wood:{k:"f",d:[260,280,120,160,160,300],hit:2},ore:{k:"m",d:[260,260,300,140,200,220],hit:3}},fbgc={};
+FW.imgs=FW.f.concat(FW.m).map(function(u){var i=new Image();i.src=u;return i});
 function fLv(id,j){var f=(S.farmLv[id]=S.farmLv[id]||{});return f[j]=f[j]||{lv:1,xp:0}}
 function fNeed(l){return Math.round(20*Math.pow(1.25,l-1))}
 function fRate(j){var F=S.farm[j];if(F.id===null)return 0;return JOBS[j].base*(1+.12*(fLv(F.id,j).lv-1))}
@@ -771,27 +771,29 @@ function buildFarm(){
  });
 }
 function fScene(j){
- var F=S.farm[j],sc=$("fs-"+j),id=F.id,mode=id===null?"empty":(j==="wood"&&id===26?"anim":"idle"),key=mode+"|"+id;
+ var F=S.farm[j],sc=$("fs-"+j),id=F.id,mode=id===null?"empty":(id===26?"anim":"idle"),key=mode+"|"+id;
  if(fsKey[j]===key)return;fsKey[j]=key;
  var q=function(s){return sc.querySelector(s)};
  q(".fempty").hidden=mode!=="empty";q(".fsp").hidden=mode!=="anim";
  var idle=mode==="idle";
- q(".ftr").hidden=!(idle&&j==="wood");q(".frock").hidden=!(idle&&j==="ore");q(".fch").hidden=!idle;q(".fsoon").hidden=!(idle&&j==="ore");
+ q(".ftr").hidden=!(idle&&j==="wood");q(".frock").hidden=!(idle&&j==="ore");q(".fch").hidden=!idle;q(".fsoon").hidden=true;
  if(idle){q(".ftr").src=FW.tree;q(".fch").innerHTML=art(id);var im=q(".fch img");if(im)A(im,[{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],1400,{iterations:Infinity})}
- if(mode==="anim")q(".fsp").src=FW.f[0];
+ if(mode==="anim"){q(".fsp").src=FW[FA[j].k][0];fIdx[j]=-1}
 }
 function fpop(j,n){
  if($("p-farm").hidden)return;var sc=$("fs-"+j);if(!sc)return;
  var p=document.createElement("div");p.className="fpop";p.textContent="+"+n+" "+JOBS[j].ic;sc.appendChild(p);
  A(p,[{transform:"translateY(0)",opacity:1},{transform:"translateY(-60px)",opacity:0}],1100);setTimeout(function(){p.remove()},1100);
 }
-var fIdx=-1;
+var fIdx={};
 function farmAnim(){
  if($("p-farm").hidden)return;
- var F=S.farm.wood;if(F.id!==26)return;
- var t=Date.now()%FCY,i=0,a=0;while(i<FD.length-1&&t>=a+FD[i]){a+=FD[i];i++}
- if(i!==fIdx){fIdx=i;var im=$("fs-wood").querySelector(".fsp");if(im&&!im.hidden)im.src=FW.f[i];
-  if(i===2)A($("fs-wood"),[{transform:"translate(0,0)"},{transform:"translate(-3px,2px)"},{transform:"translate(3px,-1px)"},{transform:"translate(0,0)"}],150)}
+ JOBK.forEach(function(j){
+  if(S.farm[j].id!==26)return;
+  var c=FA[j],d=c.d,cy=d.reduce(function(a,b){return a+b},0),t=Date.now()%cy,i=0,a=0;while(i<d.length-1&&t>=a+d[i]){a+=d[i];i++}
+  if(i!==fIdx[j]){fIdx[j]=i;var sc=$("fs-"+j),im=sc.querySelector(".fsp");if(im&&!im.hidden)im.src=FW[c.k][i];
+   if(i===c.hit)A(sc,[{transform:"translate(0,0)"},{transform:"translate(-3px,2px)"},{transform:"translate(3px,-1px)"},{transform:"translate(0,0)"}],150)}
+ });
 }
 function updFarm(){
  JOBK.forEach(function(j){

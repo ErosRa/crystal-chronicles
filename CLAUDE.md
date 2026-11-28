@@ -6,7 +6,7 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 ## Estructura
 - `src/index.html` – HTML de la interfaz (pestañas: Batalla, Colección, Invocar, Tienda, Farmeo, Mejoras, Pruebas).
 - `src/style.css` – estilos (estética JRPG azul con fuentes Cinzel/VT323).
-- `src/sprites.js` – tablas globales de imágenes: `VIMG` (Valerius), `VX` (golpes de Valerius), `LY` (Lyra), `LN` (Leon), `FW` (farmeo). Solo rutas a `assets/img/`.
+- `src/sprites.js` – tablas globales de imágenes: `VIMG` (Valerius), `VX` (golpes de Valerius), `LY` (Lyra), `LN` (Leon), `FW` (farmeo: `f` talar, `m` minar, `tree`). Solo rutas a `assets/img/`.
 - `src/game.js` – toda la lógica, dentro de un IIFE. El fondo de zona está en `ZBG`.
 - `src/assets/img/` – sprites y fondos usados por el juego.
 - `Leon/`, `Lyra/`, `Valerius/`, `Escenarios/` – arte original de partida (no lo carga el juego directamente).
@@ -38,6 +38,7 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - Combate por turnos con barras de turno (`TGA`, `TGE`), barra amarilla de habilidad (`YB`), menú de comandos que ralentiza el tiempo (`SLOW`), críticos tocando el aro dorado (`critTap`).
 - Etapas: jefe cada 10 (`boss()`), Valerius cuando `stage % 15 === 5` (`val()`). Vencer a Valerius solo da 3 cristales: ya no lo desbloquea ni da estrella. Zonas en `ZONES`, enemigos normales/jefes en pixel art generado (`NORMALS`, `BOSSES`).
 - Invocación: 100 gil + 5 por tirada; Radiante 1/64 (premium 1/16, 3 cristales). Valerius (24) solo sale en la premium (`pull(prem)`); la de gil excluye a Valerius del pool.
+- Animación de farmeo: solo el protagonista (26) tiene sprites propios al talar (`FW.f`) y minar (`FW.m`); config en `FA` (duraciones por fotograma y fotograma de golpe), `farmAnim()`. Otros personajes se ven en pose estática.
 - Farmeo de madera/mineral que avanza con el juego cerrado (`farmTick`) hasta llenar el almacén (`FCAP`). Gil offline al volver: máximo 8 h (`init`).
 - Pestaña Partida: exportar/importar la partida como código de texto `CCI1:` + base64 del JSON de `S` (`svExport`, `svImport`). Al importar se sustituye `S`, se guarda y se recarga la página para que `load()` migre los campos.
 - El menú Pruebas tiene atajos de depuración; no forma parte de la progresión.
