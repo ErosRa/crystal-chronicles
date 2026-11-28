@@ -58,11 +58,18 @@ var NORMALS=[
 {p:["......","bb....","bbb..b","bbbbbb","bbbbba","bbbaea",".bbapa","..b.am","....aa","......","......","......"],c:["#8a6fd0","#4a3a80","#bba8ff","#ff5a5a"]},
 {p:["......",".bb...",".bab..",".baaaa","..aaaa","..aeaa","..apaa","..aacc","..accp","..aamm","...aaa","......"],c:["#9096b0","#4a4f68","#d0d4e8","#fff"]},
 {p:["....mm",".....m","..aaaa",".aaaaa",".caaaa",".aaeaa",".aapaa",".aaaaa",".aaamm","..aaaa","...bbb","......"],c:["#3a3a4e","#1e1e2c","#9a9ab4","#ff9a2a"]},
-{p:["......","..cccc",".caaaa","caaaaa","aaaaaa","aappaa","aappaa","aaaaaa","aaaapp","aaaaaa","a.aa.a","......"],c:["#e8f0ff","#9ab0e0","#ffffff","#111"]}];
+{p:["......","..cccc",".caaaa","caaaaa","aaaaaa","aappaa","aappaa","aaaaaa","aaaapp","aaaaaa","a.aa.a","......"],c:["#e8f0ff","#9ab0e0","#ffffff","#111"]},
+{p:["bb....","bab...","baaaaa","baaaaa","aaeaaa","aapaaa","aaaccc","aacccc","aaccpp","baacmm","bbaaaa",".bbbbb"],c:["#8a93a3","#444b5a","#d6dbe6","#e0525a"]},
+{p:["......","bbbbbb","baaaaa","aaaaaa","aaeaaa","aapaaa","aaaccc","aaccpc","ammccc","baaccc","bbaaaa",".bbbbb"],c:["#8a5a3a","#4a2c1a","#e8d8a8","#f4ecd0"]},
+{p:["...bbb","..baaa",".baaaa","baaeaa","baapaa",".baaaa","..baam","...bam",".baaaa","bacaca","baaaaa",".bbbbb"],c:["#5aa04a","#2a5a2a","#c8e070","#e0405a"]},
+{p:["b.....","bb....",".bbbbb","..baaa",".baama","bbaaam","b.baaa","..bbaa",".b.baa","b..bba","....bb","......"],c:["#3a2a4e","#15101e","#c0a0ff","#ff4a4a"]},
+{p:["bbb...","bab...","baaaaa","baaaaa","aaeaaa","aapaaa","aaaccc","aacccc","aacppp","baaccc","bbaaaa","bbbbbb"],c:["#7a4a2a","#3a2210","#d0a070","#d0a070"]}];
 var BOSSES=[
 {p:[".m......",".mm.....","..mbbbbb","..baaaaa",".baaaaaa",".baaeaaa",".baapaaa",".baaaaaa","..bacccc","..baccpc","..baammm","...baaaa","....bbbb",".....bbb","......bb","........"],c:["#c0392b","#6a1a1a","#f0a060","#fff2b0"]},
 {p:["........","..bbbbbb",".baaaaaa",".baaaaaa",".baaeaaa",".baapaaa",".baaaaaa","..bbbbbb","bbaaaaaa","baaaaacc","baaaammm","baaaammm","baaaaaaa",".bbaaaaa","..baaaaa","..bbbbbb"],c:["#8a8f9a","#444a58","#c0c6d0","#ffb030"]},
-{p:["........","...bbbbb","..baaaaa",".baaaaaa",".baacaaa",".baaaaaa",".baaeaaa",".baapaaa",".baaaaaa","..baaamm","..bbaaaa",".b.baa.b","b..b.b.b","b.b..b.b","bb.b..b.",".b.b.b.."],c:["#7a3ad0","#3a1a70","#c8a0ff","#ff6ab0"]}];
+{p:["........","...bbbbb","..baaaaa",".baaaaaa",".baacaaa",".baaaaaa",".baaeaaa",".baapaaa",".baaaaaa","..baaamm","..bbaaaa",".b.baa.b","b..b.b.b","b.b..b.b","bb.b..b.",".b.b.b.."],c:["#7a3ad0","#3a1a70","#c8a0ff","#ff6ab0"]},
+{p:["bb......","bab.....","bab.....","baaaaaaa","baaaaaaa","baaaaaaa","baaeaaaa","baapaaaa","baaaaccc","baaacccc","baacccpp","baacceee","bbaaaaaa","bbbaaaaa",".bbbbbbb","..bb.bb."],c:["#5a6070","#262a36","#c8d0e0","#ffd24a"]},
+{p:["m.......","mm......","bmbbbbbb","baaaaaaa","baaaaaaa","baaaaamm","baaeaaaa","baapaaaa","baaaaaaa","baaaaccc","baacccpp","baaceeee","bbaaaaaa","bbmaaaaa",".bbbbbbb","..bb.bb."],c:["#4a2a6a","#1a0a2a","#b050ff","#ff3a8a"]}];
 function enemyImg(k,bs){
  var key=k+(bs?"b":"");
  if(!EC[key]){
@@ -78,14 +85,15 @@ function enemyImg(k,bs){
 }
 var foeKey="";
 function setFoe(){
- var v=val(),b=boss()&&!v,k=b?(S.stage/10-1)%3:Math.floor((S.stage-1)/5)%5,cyc=(b||v)?0:Math.floor((S.stage-1)/25),sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc;
+ var F=foeOf(S.stage),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc;
  if(key===foeKey)return;foeKey=key;
  var f=$("foe"),im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{f.innerHTML=enemyImg(k,b);im=f.firstChild}
- if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{im.style.width=((b||v?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 6px 0 #0006)";bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+(v?"Valerius":b?["Dragón","Gólem","Kraken"][k]:["Limo","Murciélago","Lobo","Bomba","Fantasma"][k])+'</span>');
+ if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{im.style.width=((b||v?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 6px 0 #0006)";bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+F.name+'</span>');
 }
 var FOES=["👺","🦇","🐺","💣","🐍","🦂","👻","🦏"],BOSS=["🐉","🦑","🗿","👹"];
-var ZBG=["assets/img/zone_00.jpg"];
-var ZONES=["Catedral en ruinas","Bosque umbrío","Cueva de cristal","Desierto ardiente","Torre antigua","Cumbre helada","Castillo flotante","Fosa del abismo"];
+var ZN=[{n:"Selva de los Antiguos",len:30,bg:"assets/img/zone_selva.jpg"},{n:"Clan Musaäshi",len:0,bg:"assets/img/zone_clan.jpg"}];
+function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+=ZN[z].len;z++}return z}
+function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var UPS=[{id:"atk",n:"Armería",d:"+10% de daño del equipo",b:100,m:1.9},{id:"hp",n:"Armaduras",d:"+10% de vida del equipo",b:100,m:1.9},{id:"gil",n:"Saqueo",d:"+15% de gil por victoria",b:150,m:2.1}];
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
@@ -200,9 +208,9 @@ function render(){
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).length,rad=Object.keys(S.own).filter(function(k){return S.own[k].rad}).length;
  $("cc").textContent=tot+"/"+CH.filter(Boolean).length+(rad?" ("+rad+"★)":"");
- var t=tstats(),z=ZONES[Math.floor((S.stage-1)/10)%ZONES.length];
+ var t=tstats(),z=ZN[zoneIx(S.stage)].n;
  $("zone").textContent=z;
- var zi=Math.floor((S.stage-1)/10)%ZONES.length,ar=$("arena"),zb=ZBG[zi]||ZBG[0];
+ var zi=zoneIx(S.stage),ar=$("arena"),zb=ZN[zi].bg;
  if(ar.dataset.z!==String(zi)){ar.dataset.z=zi;
   if(zb){ar.style.backgroundImage='url("'+zb+'")';ar.style.backgroundSize="cover";ar.style.backgroundPosition="center bottom";ar.style.backgroundRepeat="no-repeat"}
   else{ar.style.backgroundImage=ar.style.backgroundSize=ar.style.backgroundPosition=ar.style.backgroundRepeat=""}}$("stage").textContent=(val()?"Rival · ":boss()?"Guardián · ":"")+"Etapa "+S.stage+" · "+S.kills+" victorias · Ataque "+fmt(t.atk);
@@ -504,7 +512,7 @@ function dealAlly(id,d,hid){
 }
 function healNow(id,h){var b=AH[id]||0;AH[id]=Math.min(mhp(id),b+h);return AH[id]-b}
 function anyHurt(){return team().some(function(i){return alive(i)&&AH[i]<mhp(i)*.97})}
-function poisoners(){var f=foeOf(S.stage);return !f.v&&((!f.b&&(f.k===1||f.k===4))||(f.b&&f.k===2))}
+function poisoners(){var f=foeOf(S.stage);return !f.v&&((!f.b&&(f.k===1||f.k===4||f.k===7||f.k===8))||(f.b&&(f.k===2||f.k===4)))}
 function maybePoison(id){if(alive(id)&&!PSN[id]&&poisoners()&&Math.random()<.4){PSN[id]=true;var el=elOf(id);if(el&&!hdn()){var p=C(el);mk("fxp","☠ Veneno",{x:p.x,y:p.y-60},"#c070ff",1000)}log(CH[id][0]+" ha sido envenenado.")}}
 function allyTurn(id){
  TGA[id]=0;busy=true;var g=gen,sk=SKL[id];
@@ -955,8 +963,12 @@ function cmdClick(e){
  render();
 }
 
-var FN_N=["Limo","Murciélago","Lobo","Bomba","Fantasma"],FN_B=["Dragón","Gólem","Kraken"];
-function foeOf(n){var v=n%15===5,b=(n%10===0)&&!v,k=b?(n/10-1)%3:Math.floor((n-1)/5)%5;return{v:v,b:b,k:k,cyc:(b||v)?0:Math.floor((n-1)/25),name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
+var FN_N=["Limo","Murciélago","Lobo","Bomba","Fantasma","Lobo","Jabalí","Serpiente","Araña","Oso"],FN_B=["Dragón","Gólem","Kraken","Lobo alfa","Bestia invocada"];
+var SELVA=[5,6,1,7,8,9];
+function foeOf(n){var v=n%15===5,b=(n%10===0)&&!v,z=zoneIx(n),k,cyc=0;
+ if(z===0)k=b?(n>=30?4:3):SELVA[Math.floor((n-1)/5)%SELVA.length];
+ else{var m=n-zoneStart(z);k=b?(n/10-1)%3:Math.floor(m/5)%5;cyc=(b||v)?0:Math.floor(m/25)}
+ return{v:v,b:b,k:k,cyc:cyc,name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
 var mapKey="";
 function buildMap(){
  var key=S.stage+"|"+(vict?1:0);if(key===mapKey)return;var first=!mapKey;mapKey=key;
