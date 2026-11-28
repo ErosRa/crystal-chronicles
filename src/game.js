@@ -195,7 +195,7 @@ function npcImg(){
  return '<img src="'+EC.npc+'" alt="NPC">';
 }
 var TUTS=[
-{ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias (10 en el Lobo alfa) consigues la mascota (★1). Con más victorias sube a más estrellas. Sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Subestadística:</b> cada mascota desbloqueada da un pequeño bonus fijo a todos tus personajes (+1 ataque o +1 vida). Se SUMAN todas.</li><li><b>Pasiva:</b> mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus. Solo funciona la de la mascota que tengas <b>equipada</b> (solo una); la ves en un recuadro arriba a la izquierda del combate.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. De momento el nivel no cambia nada.</li></ul>"},
+{ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias (10 en el Lobo alfa) consigues la mascota (★1). Con más victorias sube a más estrellas. Sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Subestadísticas:</b> cada mascota desbloqueada da un pequeño bonus fijo a todos tus personajes (+1 ataque o +1 vida). Al subir la mascota a nivel 10, 20 y 30 da una más (hasta 4). El Lobo tiende al ataque y el Jabalí a la vida. Se SUMAN todas las de todas las mascotas.</li><li><b>Pasiva:</b> mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus. Solo funciona la de la mascota que tengas <b>equipada</b> (solo una); la ves en un recuadro arriba a la izquierda del combate.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. Los niveles 10, 20 y 30 desbloquean subestadísticas.</li></ul>"},
 {ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
 {ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Si estás en un tramo sin superar, ◀ te lleva directamente al último punto de control. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Puntos de control</h3><p>La etapa 5 (el último lobo) y cada Guardián (etapas 10, 20, 30…) son puntos de control. Mientras no superes el punto de control del tramo en el que estás no puedes volver atrás ni repetir etapas de ese tramo (el botón de repetir muestra un candado 🔒). Una vez superado, todas las etapas anteriores quedan libres para viajar a ellas y repetirlas: sirve para conseguir gil, nivel y experiencia.</p><h3>Velocidad x2</h3><p>En las etapas libres puedes activar «Velocidad x2»: el combate y todas las animaciones van el doble de rápido. Se apaga sola si entras en un tramo sin superar. No cambia el modo AFK ni el farmeo de materiales.</p><h3>Si tu equipo cae</h3><p>Vuelves a la primera etapa del tramo, justo después del último punto de control que superaste. Si estabas repitiendo una etapa libre, solo retrocedes una.</p><p class=\"dim\">Los cristales de los Guardianes solo se dan la primera vez que los vences.</p>"},
 {ic:"✨",t:"Invocación y colección",d:"Conseguir acompañantes",h:"<p>Las invocaciones se pagan solo con <b>cristales</b>. Los cristales los sueltan los Guardianes y los dan las misiones.</p><ul><li>Cada invocación te da uno de los personajes disponibles.</li><li>Si te toca uno repetido, sube una estrella (de momento solo se cuenta; más adelante dará habilidades pasivas).</li><li>Los personajes nuevos llegan con un nivel parecido al de tu protagonista.</li><li>1 de cada 16 sale <b>Radiante</b>, con el doble de poder.</li></ul><h3>Colección</h3><p>Ahí ves a tus personajes. Tócalos para ponerlos o quitarlos como acompañantes (máximo 2). Suben de nivel venciendo enemigos, hasta el nivel 40.</p>"},
@@ -873,20 +873,23 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
 /* MASCOTAS: enemigos coleccionables. Matar N veces a un enemigo con dibujo propio lo desbloquea; más victorias dan estrellas.
    - Subestadística (sa/sh = ataque/vida PLANOS por personaje): se suma la de TODAS las mascotas desbloqueadas.
    - Pasiva (% para todo el equipo, mejora con las estrellas): SOLO la de la mascota equipada (S.petEq). Una sola equipada.
-   - Nivel 1-40 sube con el equipo; de momento no da bonus. La mascota equipada sale en un recuadro arriba a la izquierda del combate (#petb).
+   - Nivel 1-40 sube con el equipo; en los niveles 10, 20 y 30 da una subestadística más (PETS[k].g = orden fijo, sin azar). La mascota equipada sale en un recuadro arriba a la izquierda del combate (#petb).
    Para añadir una: entrada en PETS (clave = la de enKey/EN) y en PKEYS. */
-var PETS={lobo:{n:"Lobo",p:"a",d:"ataque",sa:1,sh:0,s:[30,100,200,350,550,800]},jabali:{n:"Jabalí",p:"h",d:"vida (PV)",sa:0,sh:1,s:[30,100,200,350,550,800]},alfa:{n:"Lobo alfa",p:"a",d:"ataque",sa:2,sh:0,s:[10,30,60,100,150,220]}},PKEYS=["lobo","jabali","alfa"],PBASE=10,PSTEP=2;
+var PETS={lobo:{n:"Lobo",p:"a",d:"ataque",g:"aaha",u:1,s:[30,100,200,350,550,800]},jabali:{n:"Jabalí",p:"h",d:"vida (PV)",g:"hhah",u:1,s:[30,100,200,350,550,800]},alfa:{n:"Lobo alfa",p:"a",d:"ataque",g:"aaha",u:2,s:[10,30,60,100,150,220]}},PKEYS=["lobo","jabali","alfa"],PBASE=10,PSTEP=2;
 function petStars(k,n){var s=0;PETS[k].s.forEach(function(v){if(n>=v)s++});return s}
 function petPct(s){return s>0?PBASE+PSTEP*(s-1):0}
 function petEqd(){var k=S.petEq,o=k&&S.pets[k];return o&&PETS[k]&&petStars(k,o.n)>0?k:""}
 function petBonus(){var k=petEqd(),a=0,h=0;if(k){var v=petPct(petStars(k,S.pets[k].n))/100;if(PETS[k].p==="a")a=v;else h=v}return{a:a,h:h}}
-function petSub(){var a=0,h=0;PKEYS.forEach(function(k){var o=S.pets[k];if(o&&petStars(k,o.n)>0){a+=PETS[k].sa;h+=PETS[k].sh}});return{a:a,h:h}}
+function petN(o){var l=o.lv||1;return 1+(l>=10)+(l>=20)+(l>=30)}
+function petOne(k){var o=S.pets[k],a=0,h=0;if(o&&petStars(k,o.n)>0){var P=PETS[k],i,n=petN(o);for(i=0;i<n;i++){if(P.g[i]==="a")a+=P.u;else h+=P.u}}return{a:a,h:h}}
+function petSub(){var a=0,h=0;PKEYS.forEach(function(k){var s=petOne(k);a+=s.a;h+=s.h});return{a:a,h:h}}
+function petSubTxt(k){var s=petOne(k),t=[];if(s.a)t.push("+"+s.a+" ataque");if(s.h)t.push("+"+s.h+" vida");return t.join(" y ")}
 function petKill(n){
  var f=foeOf(S.stage);if(f.v)return;var key=enKey(f.k,f.b),P=key&&PETS[key];if(!P)return;
  var o=S.pets[key]||(S.pets[key]={n:0,lv:1,xp:0}),s0=petStars(key,o.n);o.n+=n;var s1=petStars(key,o.n);
  if(s1>s0){S.petNew=1;dirty=true;
-  if(!s0&&!petEqd()){S.petEq=key;log("🐾 ¡Nueva mascota: "+P.n+"! La equipo para que no estés sin ninguna. Subestadística: +"+(P.sa?P.sa+" ataque":P.sh+" vida")+". Pasiva: +"+petPct(1)+"% de "+P.d+" al equipo.")}
-  else log(s0?"🐾 ¡"+P.n+" sube a "+s1+" ★! Su pasiva da ahora +"+petPct(s1)+"% de "+P.d+"."+(petEqd()===key?"":" (No está equipada.)"):"🐾 ¡Nueva mascota desbloqueada: "+P.n+"! Subestadística: +"+(P.sa?P.sa+" ataque":P.sh+" vida")+". Equípala en Mascotas para usar su pasiva.");
+  if(!s0&&!petEqd()){S.petEq=key;log("🐾 ¡Nueva mascota: "+P.n+"! La equipo para que no estés sin ninguna. Subestadística: "+petSubTxt(key)+". Pasiva: +"+petPct(1)+"% de "+P.d+" al equipo.")}
+  else log(s0?"🐾 ¡"+P.n+" sube a "+s1+" ★! Su pasiva da ahora +"+petPct(s1)+"% de "+P.d+"."+(petEqd()===key?"":" (No está equipada.)"):"🐾 ¡Nueva mascota desbloqueada: "+P.n+"! Subestadística: "+petSubTxt(key)+". Equípala en Mascotas para usar su pasiva.");
   initHP()}
 }
 function petXp(f,m,k){
@@ -894,12 +897,11 @@ function petXp(f,m,k){
   var lv=o.lv||1;if(lv>=LVMAX){o.xp=0;return}
   var d=f.lv-lv,t=xpWin(f.lv)*m*k*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d));
   o.xp=(o.xp||0)+Math.round(t);
-  while(lv<LVMAX&&o.xp>=xpNeed(lv)){o.xp-=xpNeed(lv);o.lv=++lv;dirty=true}
+  while(lv<LVMAX&&o.xp>=xpNeed(lv)){o.xp-=xpNeed(lv);o.lv=++lv;dirty=true;if(lv===10||lv===20||lv===30){log("🐾 ¡"+PETS[key].n+" llega al nivel "+lv+"! Nueva subestadística: "+(PETS[key].g[petN(o)-1]==="a"?"+"+PETS[key].u+" ataque":"+"+PETS[key].u+" vida")+" (a cada personaje).");initHP()}}
   if(lv>=LVMAX)o.xp=0})
 }
 var petKeyR="",petbR="";
 function petEquip(k){var o=S.pets[k];if(!o||!petStars(k,o.n))return;S.petEq=S.petEq===k?"":k;initHP();log(S.petEq?"🐾 Equipas a "+PETS[k].n+".":"🐾 Quitas a "+PETS[k].n+": ninguna mascota equipada.");render()}
-function petSubTxt(P){return"+"+(P.sa?P.sa+" ataque":P.sh+" vida")+" a cada personaje"}
 function renderPets(){
  var eq=petEqd(),pb=$("petb"),bk=eq+"|"+(eq?petStars(eq,S.pets[eq].n):0);
  if(pb&&bk!==petbR){petbR=bk;
@@ -915,7 +917,7 @@ function renderPets(){
   +(un?'<div class="dim">Nivel '+(o.lv||1)+(o.lv>=LVMAX?" (máx.)":" · exp "+Math.floor(o.xp||0)+"/"+xpNeed(o.lv||1))+'</div>':'<div class="dim">Sin descubrir</div>')
   +'<div class="dim">Victorias: '+fmt(o.n)+(nx?" / "+nx:" (máx.)")+'</div><div class="bar thin"><i style="width:'+pr+'%"></i></div>'
   +'<div class="pps">'+(un?'Pasiva (solo equipada): +'+petPct(s)+'% de '+P.d+' al equipo'+(nx?' <span class="dim">(★'+(s+1)+': +'+petPct(s+1)+'%)</span>':''):'Pasiva al conseguirla: +'+petPct(1)+'% de '+P.d+' al equipo')+'</div>'
-  +'<div class="dim">Siempre activa: '+petSubTxt(P)+'</div>'
+  +(un?'<div class="dim">Subestadísticas (siempre activas): '+petSubTxt(k)+' · '+petN(o)+'/4'+(o.lv<30?' <span class="dim">(próxima: nivel '+(o.lv<10?10:o.lv<20?20:30)+')</span>':'')+'</div>':'<div class="dim">Al conseguirla: subestadística '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.u+" vida")+'</div>')
   +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
 }
 function eqBonus(){var a=0,h=0;Object.keys(S.eq).forEach(function(k){var e=EQ[S.eq[k]];if(e){a+=e[4]/100;h+=e[5]/100}});return{a:a,h:h}}
