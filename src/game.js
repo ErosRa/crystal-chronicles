@@ -334,7 +334,7 @@ function arena(){
   P[j]=[Math.round(cur-w-(PD[id]||0)*SC[k]*f-4),BT[k],+(SC[k]*f).toFixed(3),Math.round(w*1.25),[1,.93,.86][k]];cur-=w+GAP}
  $("allies").innerHTML=ids.map(function(id,i){return '<div class="ally" data-i="'+i+'" data-id="'+id+'" style="--sc:'+P[i][2]+';--vw:'+P[i][3]+'px;--dk:'+P[i][4]+';left:'+P[i][0]+'px;bottom:'+P[i][1]+'px;z-index:'+(9-sl[i])+'">'+art(id)+'</div>'}).join("");
  [].forEach.call($("allies").children,function(el,i){el.style.position="absolute";el.style.left=P[i][0]+"px";el.style.bottom=P[i][1]+"px";el.style.zIndex=9-sl[i]});
- [].forEach.call($("allies").children,function(el,i){bob(el.firstChild,1000+i*170);if(ids[i]===21)el.insertAdjacentHTML("afterbegin",'<img class="wing" alt="" src="'+wingImg()+'">')});
+ [].forEach.call($("allies").children,function(el,i){if(ids[i]===26)bob(el.firstChild,1000+i*170);if(ids[i]===21)el.insertAdjacentHTML("afterbegin",'<img class="wing" alt="" src="'+wingImg()+'">')});
 }
 var arK=1;
 function fitArena(){
@@ -1195,7 +1195,7 @@ $("ln").onclick=function(){
   dirty=true;arenaKey="";fitTeam();render()};
   function goStage(n){S.stage=Math.max(1,n);spawn();tHP=tstats().hp;log("Saltas a la etapa "+S.stage+" (prueba).");render()}
   $("tg").onclick=function(){S.gil+=10000;log("+10.000 gil (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
-  $("sm").onclick=function(){goStage(S.stage-1)};$("sp").onclick=function(){goStage(S.stage+1)};$("s1st").onclick=function(){goStage(1)};
+  $("sm").onclick=function(){goStage(S.stage-1)};$("sp").onclick=function(){goStage(S.stage+1)};$("s1st").onclick=function(){goStage(1)};$("s31").onclick=function(){goStage(31)};
   $("reset").onclick=function(){askConfirm("¿Borrar la partida?","Perderás todos tus personajes, objetos, mejoras, cristales y el progreso de etapas. Empezarás desde cero y no se puede deshacer.","Sí, borrar todo",resetAll)};
  if($("hren"))$("hren").onclick=function(){askName(false)};
  render();if(!S.hero)askName(true);
