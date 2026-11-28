@@ -144,7 +144,7 @@ function card(id,extra){
  var c=CH[id],o=S.own[id],stars=o?"★".repeat(Math.min(o.n,6)-1):"";
  return '<div class="n">'+c[0]+'</div>'
 }
-function vimg(k){return '<img class="vp" alt="" src="'+VIMG[k]+'">'}
+function vimg(k){return '<img class="vp'+(k==="idle"?" vai":"")+'" alt="" src="'+VIMG[k]+'">'}
 function art(id,m){return id===24?vimg(m==="p"?"portrait":"idle"):id===26?'<img class="vp'+(m==="p"?"":" ln hcb")+'" alt="" style="image-rendering:auto" src="'+(m==="p"?LN.portrait:HE.combat[hcbIdx()])+'">':id===25?'<img class="vp'+(m==="p"?"":" ly")+'" alt="" style="image-rendering:auto" src="'+(m==="p"?LY.portrait:LY.idle)+'">':pic(CH[id][1], CH[id][2])}
 function banner(id){
  var d=document.createElement("div");d.className="ovl";
@@ -819,7 +819,10 @@ function renderInv(){
   $("invd").innerHTML=d;
  }
 }
-function heroAnim(){var i=hcbIdx(),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
+var VIM=VIDLE.map(function(u){var i=new Image();i.src=u;return i});
+function valAnim(){var f=VIDLE[Math.floor(Date.now()/110)%VIDLE.length];
+ [].forEach.call(document.querySelectorAll(".vai"),function(e){var c=e.getAttribute("src");if(c!==f&&VIDLE.indexOf(c)>-1)e.src=f})}
+function heroAnim(){valAnim();var i=hcbIdx(),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
  [].forEach.call(document.querySelectorAll(".hcb"),function(e){if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
 function initInv(){setInterval(heroAnim,60);
  ["p-eq","p-inv"].forEach(function(pid){$(pid).addEventListener("click",function(e){
