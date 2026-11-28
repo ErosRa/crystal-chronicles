@@ -3,6 +3,11 @@
 Juego idle/RPG por turnos para navegador, en español, pensado para jugarse también en el móvil.
 Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y se separó en archivos el 2026-11-27.
 
+## Cómo hablar con el usuario
+- El usuario NO es programador y entiende muy poco de informática. Hablarle siempre en lenguaje sencillo, sin jerga.
+- Si hay que usar un término técnico (PR, rama, commit, fusionar, caché, push...), explicarlo en una frase con una comparación cotidiana la primera vez, y ayudarle a ir aprendiendo poco a poco.
+- Explicar qué se ha hecho y por qué, y qué tiene que hacer él (si algo), paso a paso. Ante varias opciones, decir cuál recomiendas y qué significa cada una.
+
 ## Estructura
 - `src/index.html` – HTML de la interfaz (pestañas: Batalla, Colección, Invocar, Tienda, Farmeo, Mejoras, Pruebas).
 - `src/style.css` – estilos (estética JRPG azul con fuentes Cinzel/VT323).
