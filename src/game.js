@@ -97,9 +97,9 @@ function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var UPS=[{id:"atk",n:"Armería",d:"+10% de daño del equipo",b:100,m:1.9},{id:"hp",n:"Armaduras",d:"+10% de vida del equipo",b:100,m:1.9},{id:"gil",n:"Saqueo",d:"+15% de gil por victoria",b:150,m:2.1}];
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:0,stage:1,kills:0,pulls:0,pity:0,own:{},team:[],up:{atk:0,hp:0,gil:0},items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,eq:{},bag:{},farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
+function fresh(){return{gil:350,cry:0,stage:1,best:0,loop:false,npc:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],up:{atk:0,hp:0,gil:0},items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,eq:{},bag:{},farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.length<3&&S.team.indexOf(o)<0)S.team.push(o)}})}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));S.up=Object.assign({atk:0,hp:0,gil:0},S.up);S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));S.up=Object.assign({atk:0,hp:0,gil:0},S.up);S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
@@ -169,6 +169,44 @@ function buildGrid(){
   g.appendChild(w);
  });
 }
+var NPCS=[{n:"Haruki",r:"Mercader del clan",hi:"¡Hola, buenas!"}];
+var QS=[{id:"selva1",npc:0,n:"Cazador de la selva",d:"Las bestias de la Selva de los Antiguos se acercan demasiado al clan. Derrota a 15 enemigos allí.",goal:15,zone:0,gil:1000,cry:3}];
+function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
+function qCount(){QS.forEach(function(q){var o=qs(q);if(o.st===1&&zoneIx(S.stage)===q.zone){o.n++;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
+function qClaim(q){var o=qs(q);if(o.st!==2)return;var ids=Object.keys(EQ),id=ids[Math.floor(Math.random()*ids.length)];o.st=3;S.gil+=q.gil;S.cry+=q.cry;S.bag[id]=(S.bag[id]||0)+1;invKey="";o.got=EQ[id][2]+" "+EQ[id][0];log("Misión completada: +"+fmt(q.gil)+" gil, +"+q.cry+" cristales y "+EQ[id][0]+".")}
+function npcImg(){
+ if(!EC.npc){var P=["..bbbb",".bbbbb","bbcccc","baaaaa","baapaa","baaaaa","baabbb","baaaaa",".baaaa","..bbbb",".mmmmm","mmmmmm"],C=["#e8b88a","#2a1a14","#e8e0d0","#c0392b"],cv=document.createElement("canvas");cv.width=cv.height=14;
+  var x=cv.getContext("2d");x.translate(1,1);
+  P.forEach(function(row,y){var full=row+row.split("").reverse().join("");for(var i=0;i<12;i++){var col={a:C[0],b:C[1],c:C[2],m:C[3],e:"#fff",p:"#111"}[full[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1)}}});
+  EC.npc=fin(cv)}
+ return '<img src="'+EC.npc+'" alt="NPC">';
+}
+var npcOpen=-1,npcTab="",npcKey="",sayT=0;
+function say(t){clearInterval(sayT);var e=$("npcsay"),i=0;e.textContent="";sayT=setInterval(function(){i++;e.textContent=t.slice(0,i);if(i>=t.length)clearInterval(sayT)},25)}
+function npcQuestLine(q){var o=qs(q);return o.st===0?"Tengo un encargo para ti. ¿Te interesa?":o.st===1?"¿Cómo va el encargo? Aún te faltan "+(q.goal-o.n)+".":o.st===2?"¡Lo lograste! Toma tu recompensa.":"Gracias por tu ayuda. Por ahora no tengo más encargos."}
+function updNpc(){
+ var k=npcOpen+"|"+npcTab+"|"+QS.map(function(q){var o=qs(q);return o.st+"."+o.n}).join(",");if(k===npcKey)return;npcKey=k;
+ $("npcl").hidden=npcOpen>=0;$("npcv").hidden=npcOpen<0;
+ if(npcOpen<0){$("npcl").innerHTML=NPCS.map(function(n,i){var f=QS.some(function(q){return q.npc===i&&qs(q).st<=0||q.npc===i&&qs(q).st===2});return '<div class="up"><div><span class="npcmini">'+npcImg()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span>'+(f?' <b style="color:#ff8">❗</b>':'')+'</div><button class="btn" data-hab="'+i+'">Hablar</button></div>'}).join("");return}
+ var n=NPCS[npcOpen];$("npcshop").hidden=npcTab!=="shop";$("npcquest").hidden=npcTab!=="quest";
+ var h="";QS.forEach(function(q){if(q.npc!==npcOpen)return;var o=qs(q);
+  h+='<div class="qbox"><b style="color:var(--gold)">📜 '+q.n+'</b><div class="dim">'+q.d+'</div><div class="bar"><i style="width:'+(o.n/q.goal*100)+'%;background:var(--hp)"></i></div><div class="dim">Progreso: '+o.n+' / '+q.goal+'</div><div class="dim">Recompensa: '+fmt(q.gil)+' gil · '+q.cry+' cristales · 1 pieza de equipo al azar</div>'+
+  (o.st===0?'<div class="sumrow"><button class="btn" data-q="acc">Aceptar misión</button></div>':o.st===1?'<div class="sumrow"><button class="btn" data-q="go">Viajar a la Selva</button></div><div class="dim">Se combate en la pestaña Batalla. También puedes usar ◀ ▶ y «Repetir etapa» allí.</div>':o.st===2?'<div class="sumrow"><button class="btn" data-q="claim">Recoger recompensa</button></div>':'<div class="dim" style="color:#7be07b">✔ Completada · recibiste '+(o.got||"")+'</div>')+'</div>'});
+ $("npcquest").innerHTML=h;
+}
+function initNpc(){
+ $("npcl").addEventListener("click",function(e){var b=e.target.closest("button[data-hab]");if(!b)return;npcOpen=+b.dataset.hab;npcTab="";var n=NPCS[npcOpen];$("npcface").innerHTML=npcImg();bob($("npcface").firstChild,1400);$("npcname").textContent=n.n+" · "+n.r;say(n.hi);npcKey="";render()});
+ $("npcmenu").addEventListener("click",function(e){var b=e.target.closest("button[data-n]");if(!b)return;var d=b.dataset.n;
+  if(d==="exit"){say("¡Hasta luego!");npcOpen=-1;npcTab=""}
+  else{npcTab=d;say(d==="shop"?"Mira lo que tengo. ¡Todo a buen precio!":npcQuestLine(QS[0]))}
+  npcKey="";render()});
+ $("npcquest").addEventListener("click",function(e){var b=e.target.closest("button[data-q]");if(!b)return;var q=QS[0],o=qs(q),d=b.dataset.q;
+  if(d==="acc"){o.st=1;o.n=0;log("Misión aceptada: "+q.n+".")}
+  else if(d==="claim"){qClaim(q)}
+  else if(d==="go"){S.loop=true;travel(24);document.querySelector('.tab[data-p="battle"]').click();return}
+  say(npcQuestLine(q));npcKey="";render()});
+}
+function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){S.stage=n;spawn();log("Viajas a la etapa "+n+".")}render()}
 var SHOPB={potion:50,antidote:40,panacea:90,ultra:180,phoenix:300,elixir:400},SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
 function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,S.stage-1))}
 function buildShop(){
@@ -205,6 +243,9 @@ function buildUps(){
 }
 function render(){
  fitArena();
+ if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;log("¡Has llegado al Clan Musaäshi! Se desbloquea la pestaña NPCs.")}
+ $("tnpc").hidden=!S.npc;$("tloop").textContent="Repetir etapa: "+(S.loop?"SÍ":"NO");$("tprev").disabled=S.stage<=1;$("tnext").disabled=S.stage>S.best;
+ if(!$("p-npc").hidden)updNpc();
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).length,rad=Object.keys(S.own).filter(function(k){return S.own[k].rad}).length;
  $("cc").textContent=tot+"/"+CH.filter(Boolean).length+(rad?" ("+rad+"★)":"");
@@ -472,12 +513,14 @@ function dropItems(){
 }
 function win(){if(vict)return;evt("win");
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
- if(val()){log("¡Valerius derrotado! Recibes 3 cristales.");dirty=true;S.cry+=3;rc=3}else if(boss()){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}
+ var nw=S.stage>S.best;
+ if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
+ S.best=Math.max(S.best,S.stage);qCount();
  var dr=dropItems();giveXp();
  vict=Date.now()+1800;vShow(rg,rc,dr);victT=setTimeout(nextStage,1800);
 }
 function nextStage(){
- vict=0;S.stage++;
+ vict=0;if(!S.loop)S.stage++;
  team().forEach(function(id){var m=mhp(id);if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3);else AH[id]=Math.min(m,AH[id]+m*.25);delete PSN[id]});
  spawn();render();
  var f=$("foe");if(f&&!$("p-battle").hidden)A(f,[{opacity:0,transform:"translateX(40px) scale(.9)"},{opacity:1,transform:"none"}],450);
@@ -1060,7 +1103,7 @@ function svImport(){
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
 function init(){
- load();S.gift=1;giftStart();buildUps();buildShop();buildFarm();initInv();
+ load();S.gift=1;giftStart();buildUps();buildShop();initNpc();buildFarm();initInv();$("tprev").onclick=function(){travel(S.stage-1)};$("tnext").onclick=function(){travel(S.stage+1)};$("tloop").onclick=function(){S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();
  if(away>30&&team().length){var t=tstats(),k=Math.floor(t.atk*away*.3/eMax()),g=k*rew();S.gil+=g;if(g)log("Mientras no estabas: +"+fmt(g)+" gil.")}
