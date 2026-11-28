@@ -84,8 +84,9 @@ function enemyImg(k,bs){
  return '<img src="'+EC[key]+'" alt="enemigo" onerror="this.outerHTML=&quot;👾&quot;">';
 }
 var foeKey="";
-function enSp(k,b){return !b&&(k===5||k===2)?EN.lobo:null}
-[].concat(EN.lobo.i,EN.lobo.a).forEach(function(u){new Image().src=u});
+function enKey(k,b){return b?null:(k===5||k===2)?"lobo":k===6?"jabali":null}
+function enSp(k,b){var n=enKey(k,b);return n?EN[n]:null}
+Object.keys(EN).forEach(function(n){[].concat(EN[n].i,EN[n].a).forEach(function(u){new Image().src=u})});
 var ESEQ=[0,1,2,3,2,1];
 function enAnim(){var fo=$("foe"),im=fo&&fo.firstChild;if(!im||!im.dataset||!im.dataset.sp||im.dataset.atk)return;
  var u=EN[im.dataset.sp].i[ESEQ[Math.floor(GT()/220)%ESEQ.length]];if(im.getAttribute("src")!==u)im.src=u}
@@ -93,7 +94,7 @@ function setFoe(){
  var F=foeOf(S.stage),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc,lbl=F.name+"\nNv "+F.lv;
  var f=$("foe");
  if(key===foeKey){var en=f.querySelector(".ename");if(en&&en.textContent!==lbl)en.textContent=lbl;return}foeKey=key;
- var im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{var sp=enSp(k,b);f.innerHTML=sp?'<img src="'+sp.i[0]+'" alt="'+F.name+'" data-sp="lobo">':enemyImg(k,b);im=f.firstChild}
+ var im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{var sp=enSp(k,b);f.innerHTML=sp?'<img src="'+sp.i[0]+'" alt="'+F.name+'" data-sp="'+enKey(k,b)+'">':enemyImg(k,b);im=f.firstChild}
  if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{var sp2=enSp(k,b);im.style.width=(sp2?sp2.w*.135*sc:(b?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 6px 0 #0006)";if(!im.dataset.sp)bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+lbl+'</span>');
 }
 var FOES=["👺","🦇","🐺","💣","🐍","🦂","👻","🦏"],BOSS=["🐉","🦑","🗿","👹"];
@@ -765,7 +766,7 @@ function enemyTurn(){
  if(foe.dataset.v&&!eUlt&&eHP/eMax()<=.3){eUltGo(done);return}
  var isV=foe.dataset.v&&foe.firstChild&&foe.firstChild.tagName==="IMG";
  foe.classList.add("act");
- var wi=foe.firstChild;if(!isV&&wi&&wi.dataset&&wi.dataset.sp){var wa=EN[wi.dataset.sp].a;wi.dataset.atk=1;[0,90,220,360].forEach(function(t,j){ST(function(){wi.src=wa[j]},t)});ST(function(){delete wi.dataset.atk},450)}
+ var wi=foe.firstChild;if(!isV&&wi&&wi.dataset&&wi.dataset.sp){var wa=EN[wi.dataset.sp].a;wi.dataset.atk=1;(EN[wi.dataset.sp].t||[0,90,220,360]).forEach(function(t,j){ST(function(){wi.src=wa[j]},t)});ST(function(){delete wi.dataset.atk},450)}
  if(isV)A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.27},{transform:"translateX(-110px) scale(1.1)",offset:.78},{transform:"none"}],720);
  else A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.4},{transform:"none"}],450);
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}

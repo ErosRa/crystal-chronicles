@@ -9,7 +9,22 @@ import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cutlib import *
 from PIL import Image
+def frames_alfa(im):
+    """PNG con transparencia real: se separan los dibujos por columnas (huecos > 40 px) y se conserva el polvo semitransparente."""
+    a=np.array(im.convert('RGBA'));al=a[:,:,3];a[al<16]=0;al=a[:,:,3]
+    xs=np.where((al>=100).any(axis=0))[0];bands=[];st=pv=xs[0]
+    for x in xs[1:]:
+        if x-pv>40:bands.append([st,pv]);st=x
+        pv=x
+    bands.append([st,pv]);out=[]
+    for i,(x0,x1) in enumerate(bands):
+        lo=(bands[i-1][1]+x0)//2 if i else 0;hi=(x1+bands[i+1][0])//2 if i<len(bands)-1 else a.shape[1]
+        sub=a[:,lo:hi];ys,xx=np.where(sub[:,:,3]>0)
+        out.append(np.ascontiguousarray(sub[ys.min():ys.max()+1,xx.min():xx.max()+1]))
+    return out
 def frames(path,minpx=300):
+    im0=Image.open(path)
+    if im0.mode=='RGBA' and (np.array(im0)[:,:,3]==0).mean()>.2:return frames_alfa(im0)
     rgb=np.array(Image.open(path).convert('RGB'));a=rgb.astype(int);fg=background(rgb)
     edge=fg&~er(fg);fg&=~(edge&(a.min(axis=2)>=170))
     lab,cs=comps(fg);keep=[i+1 for i,p in enumerate(cs) if len(p)>=minpx];out=[]
@@ -30,14 +45,18 @@ def main():
     def red(r,k):
         im=Image.fromarray(r,'RGBA');w=max(1,round(im.width*s*k));h=max(1,round(im.height*s*k));return np.array(im.resize((w,h),Image.BOX))
     R=[red(r,1) for r in I]+[red(r,ke) for r in A]
-    for i,r in enumerate(R):r[:,:,3]=np.where(r[:,:,3]>110,255,0)
+    suave=opt.get('--suave','0')=='1'   # 1 = conserva el polvo/bordes semitransparentes (PNG con alfa)
+    for i,r in enumerate(R):r[:,:,3]=np.where(r[:,:,3]>=170,255,np.where(r[:,:,3]>=40,r[:,:,3],0)) if suave else np.where(r[:,:,3]>110,255,0)
     def bx(r):
-        yy,xx=np.where(r[:,:,3]>0);return np.median(xx[yy>yy.max()-max(3,int(r.shape[0]*.1))])
-    B=[bx(r) for r in R];L=int(max(b for b in B))+1;Rr=int(max(r.shape[1]-b for r,b in zip(R,B)))+1
-    LW=L+Rr;LH=max(r.shape[0] for r in R)
+        yy,xx=np.where(r[:,:,3]>=230);return np.median(xx[yy>yy.max()-max(3,int(r.shape[0]*.1))])
+    def fy(r):
+        yy,xx=np.where(r[:,:,3]>=230);return int(yy.max())   # fila de las pezuñas (el polvo puede asomar por debajo)
+    B=[bx(r) for r in R];F=[fy(r) for r in R];L=int(max(b for b in B))+1;Rr=int(max(r.shape[1]-b for r,b in zip(R,B)))+1
+    Up=max(F)+1;Dn=max(r.shape[0]-f-1 for r,f in zip(R,F))
+    LW=L+Rr;LH=Up+Dn
     cv=[]
-    for r,b in zip(R,B):
-        c=np.zeros((LH,LW,4),np.uint8);x=int(round(L-b));c[LH-r.shape[0]:,x:x+r.shape[1]]=r;cv.append(c)
+    for r,b,f in zip(R,B,F):
+        c=np.zeros((LH,LW,4),np.uint8);x=int(round(L-b));y=Up-(f+1);c[y:y+r.shape[0],x:x+r.shape[1]]=r;cv.append(c)
     # paleta comun
     big=np.concatenate([c[:,:,:3] for c in cv],axis=0);q=Image.fromarray(big).quantize(nc,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).convert('RGB')
     q=np.array(q);d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','assets','img')
