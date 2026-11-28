@@ -135,7 +135,7 @@ function card(id,extra){
  return '<div class="n">'+c[0]+'</div>'
 }
 function vimg(k){return '<img class="vp" alt="" src="'+VIMG[k]+'">'}
-function art(id,m){return id===24?vimg(m==="p"?"portrait":"idle"):id===26?'<img class="vp'+(m==="p"?"":" ln")+'" alt="" style="image-rendering:auto" src="'+(m==="p"?LN.portrait:LN.idle)+'">':id===25?'<img class="vp'+(m==="p"?"":" ly")+'" alt="" style="image-rendering:auto" src="'+(m==="p"?LY.portrait:LY.idle)+'">':pic(CH[id][1], CH[id][2])}
+function art(id,m){return id===24?vimg(m==="p"?"portrait":"idle"):id===26?'<img class="vp'+(m==="p"?"":" ln hcb")+'" alt="" style="image-rendering:auto" src="'+(m==="p"?LN.portrait:HE.combat[hcbIdx()])+'">':id===25?'<img class="vp'+(m==="p"?"":" ly")+'" alt="" style="image-rendering:auto" src="'+(m==="p"?LY.portrait:LY.idle)+'">':pic(CH[id][1], CH[id][2])}
 function banner(id){
  var d=document.createElement("div");d.className="ovl";
  d.innerHTML='<div class="win"><h2>¡Nuevo personaje!</h2>'+art(id,"p").replace('class="vp"','class="vp" style="height:300px"')+'<div style="color:var(--gold);font-size:26px;margin:6px 0">'+CH[id][0]+'</div><div class="dim">Legendario · ahora puedes usarlo en tu equipo</div><p><button class="btn">Continuar</button></p></div>';
@@ -696,7 +696,8 @@ function partyUp(e){
  render();
 }
 /* ===== Inventario y equipo del protagonista ===== */
-var HEI=HE.idle.map(function(u){var i=new Image();i.src=u;return i}),HSEQ=[0,1,2,3,2,1];
+var HEI=HE.idle.concat(HE.combat).map(function(u){var i=new Image();i.src=u;return i}),HSEQ=[0,1,2,3,2,1];
+function hcbIdx(){return HSEQ[Math.floor(Date.now()/230)%HSEQ.length]}
 var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]],
  TN={casco:"Casco",peto:"Peto",piernas:"Piernas",botas:"Botas",guantes:"Guantes",anillo:"Anillo",colgante:"Colgante",pendientes:"Pendientes"},
  EQ={ /* id:[nombre,tipo,icono,rareza 0-4,%ATQ,%PV] */
@@ -741,7 +742,8 @@ function renderInv(){
  }
  $("invd").innerHTML=d;
 }
-function heroAnim(){var pn=$("p-inv");if(!pn||pn.hidden)return;var i=HSEQ[Math.floor(Date.now()/230)%HSEQ.length],im=$("dfig");if(im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}}
+function heroAnim(){var i=hcbIdx(),pn=$("p-inv"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
+ [].forEach.call(document.querySelectorAll(".hcb"),function(e){if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
 function initInv(){setInterval(heroAnim,60);
  $("p-inv").addEventListener("click",function(e){
   var bt=e.target.closest("button");if(!bt)return;
