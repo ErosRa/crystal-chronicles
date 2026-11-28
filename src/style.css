@@ -184,7 +184,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 }
 
 /* Inventario */
-#p-inv h3{font-size:16px;color:var(--gold);margin:12px 0 6px}
+#p-inv h3,#p-eq h3{font-size:16px;color:var(--gold);margin:12px 0 6px}
 .doll{position:relative;width:min(100%,360px);height:420px;margin:10px auto;background:radial-gradient(ellipse at 50% 70%,#1a2a9a 0,#070d4a 75%);border:2px solid #5a6af0;border-radius:10px}
 .dfig{position:absolute;left:50%;bottom:6px;height:330px;width:auto;max-width:none;transform:translateX(-46%);pointer-events:none}
 .eqg{position:absolute;inset:0;pointer-events:none}
@@ -218,3 +218,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .pc.hero .hbadge{position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:#ffd24a;color:#2a1a00;font-size:13px;line-height:1;padding:3px 8px;border-radius:10px;white-space:nowrap}
 .pc.hero.away{opacity:.7}
 .pc.comp{width:min(26%,130px);min-width:96px;margin-top:10px}
+#tutl button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:8px 12px}
+#tutl .ti2{font-size:26px;line-height:1}#tutl small{display:block;color:var(--dim);font-size:15px}
+#tutv h3{font-size:18px;color:var(--gold);margin:12px 0 4px}#tutv p,#tutv li{margin:4px 0;line-height:1.25}#tutv ul{padding-left:20px}
+.ename{white-space:pre;text-align:center;line-height:1.05;top:-44px}.ename::first-line{font-size:20px}
