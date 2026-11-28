@@ -1131,7 +1131,7 @@ function foeOf(n){var v=VAL_ON&&n%15===5,b=(n%10===0)&&!v,z=zoneIx(n),k,cyc=0;
  else{var m=n-zoneStart(z);k=b?(n/10-1)%3:Math.floor(m/5)%5;cyc=(b||v)?0:Math.floor(m/25)}
  return{v:v,b:b,k:k,cyc:cyc,lv:lvOfStage(n)+(v?3:b?2:0),name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
 var mapKey="",mapCells=[],mapUser=0,mapDrag=null;
-function mapIc(i,f){return f.v?'<img src="'+VIMG.idle+'" alt="" style="height:46px">':enSp(f.k,f.b)?'<img src="'+enSp(f.k,f.b).i[0]+'" alt="" style="width:'+(f.b?56:44)+'px;height:'+(f.b?40:32)+'px;object-fit:contain">':enemyImg(f.k,f.b).replace("<img",'<img style="height:'+(f.b?40:32)+'px;filter:hue-rotate('+f.cyc*55+'deg)"')}
+function mapIc(i,f){return f.v?'<img src="'+VIMG.idle+'" alt="" style="height:46px">':enSp(f.k,f.b)?'<img src="'+enSp(f.k,f.b).i[0]+'" alt="" class="'+(f.b?"big":"")+'" style="width:'+(f.b?66:44)+'px;height:'+(f.b?48:32)+'px;object-fit:contain">':enemyImg(f.k,f.b).replace("<img",'<img style="height:'+(f.b?40:32)+'px;filter:hue-rotate('+f.cyc*55+'deg)"')}
 function buildMap(){
  var m=$("map"),W=m.clientWidth||360,end=Math.max(60,Math.ceil((S.stage+25)/10)*10),key=W+"|"+end;
  if(key!==mapKey){
