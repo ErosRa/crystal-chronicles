@@ -172,7 +172,7 @@ function buildGrid(){
 var NPCS=[{n:"Haruki",r:"Mercader del clan",hi:"¡Hola, buenas!"}];
 var QS=[{id:"selva1",npc:0,n:"Cazador de la selva",d:"Las bestias de la Selva de los Antiguos se acercan demasiado al clan. Derrota a 15 enemigos allí.",goal:15,zone:0,gil:1000,cry:3}];
 function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
-function qCount(){QS.forEach(function(q){var o=qs(q);if(o.st===1&&zoneIx(S.stage)===q.zone){o.n++;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
+function qCount(k){QS.forEach(function(q){var o=qs(q);if(o.st===1&&zoneIx(S.stage)===q.zone){o.n+=k;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
 function qClaim(q){var o=qs(q);if(o.st!==2)return;var ids=Object.keys(EQ),id=ids[Math.floor(Math.random()*ids.length)];o.st=3;S.gil+=q.gil;S.cry+=q.cry;S.bag[id]=(S.bag[id]||0)+1;invKey="";o.got=EQ[id][2]+" "+EQ[id][0];log("Misión completada: +"+fmt(q.gil)+" gil, +"+q.cry+" cristales y "+EQ[id][0]+".")}
 function npcImg(){
  if(!EC.npc){var P=["..bbbb",".bbbbb","bbcccc","baaaaa","baapaa","baaaaa","baabbb","baaaaa",".baaaa","..bbbb",".mmmmm","mmmmmm"],C=["#e8b88a","#2a1a14","#e8e0d0","#c0392b"],cv=document.createElement("canvas");cv.width=cv.height=14;
@@ -191,7 +191,7 @@ function updNpc(){
  var n=NPCS[npcOpen];$("npcshop").hidden=npcTab!=="shop";$("npcquest").hidden=npcTab!=="quest";
  var h="";QS.forEach(function(q){if(q.npc!==npcOpen)return;var o=qs(q);
   h+='<div class="qbox"><b style="color:var(--gold)">📜 '+q.n+'</b><div class="dim">'+q.d+'</div><div class="bar"><i style="width:'+(o.n/q.goal*100)+'%;background:var(--hp)"></i></div><div class="dim">Progreso: '+o.n+' / '+q.goal+'</div><div class="dim">Recompensa: '+fmt(q.gil)+' gil · '+q.cry+' cristales · 1 pieza de equipo al azar</div>'+
-  (o.st===0?'<div class="sumrow"><button class="btn" data-q="acc">Aceptar misión</button></div>':o.st===1?'<div class="sumrow"><button class="btn" data-q="go">Viajar a la Selva</button></div><div class="dim">Se combate en la pestaña Batalla. También puedes usar ◀ ▶ y «Repetir etapa» allí.</div>':o.st===2?'<div class="sumrow"><button class="btn" data-q="claim">Recoger recompensa</button></div>':'<div class="dim" style="color:#7be07b">✔ Completada · recibiste '+(o.got||"")+'</div>')+'</div>'});
+  (o.st===0?'<div class="sumrow"><button class="btn" data-q="acc">Aceptar misión</button></div>':o.st===1?'<div class="sumrow"><button class="btn" data-q="go">Viajar a la Selva</button></div><div class="dim">Se combate en la pestaña Batalla. También puedes usar ◀ ▶ y «Repetir etapa» allí. Con el juego cerrado o en segundo plano también cuenta (a la mitad de velocidad), pero solo en etapas ya superadas.</div>':o.st===2?'<div class="sumrow"><button class="btn" data-q="claim">Recoger recompensa</button></div>':'<div class="dim" style="color:#7be07b">✔ Completada · recibiste '+(o.got||"")+'</div>')+'</div>'});
  $("npcquest").innerHTML=h;
 }
 function initNpc(){
@@ -205,6 +205,14 @@ function initNpc(){
   else if(d==="claim"){qClaim(q)}
   else if(d==="go"){S.loop=true;travel(24);document.querySelector('.tab[data-p="battle"]').click();return}
   say(npcQuestLine(q));npcKey="";render()});
+}
+var AFK_SLOW=.5;
+function afk(away){
+ away=Math.min(away,8*3600);if(away<=30||!team().length)return;
+ if(S.stage>S.best){log("Estabas en una etapa sin superar: sin conexión solo se avanza repitiendo una etapa ya superada (◀ y «Repetir etapa»).");return}
+ var t=tstats(),k=Math.floor(t.atk*away*.3*AFK_SLOW/eMax());if(k<1)return;
+ var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);
+ log("Mientras no estabas: +"+fmt(g)+" gil y "+fmt(k)+" victorias.");
 }
 function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){S.stage=n;spawn();log("Viajas a la etapa "+n+".")}render()}
 var SHOPB={potion:50,antidote:40,panacea:90,ultra:180,phoenix:300,elixir:400},SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
@@ -515,7 +523,7 @@ function win(){if(vict)return;evt("win");
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
  var nw=S.stage>S.best;
  if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
- S.best=Math.max(S.best,S.stage);qCount();
+ S.best=Math.max(S.best,S.stage);qCount(1);
  var dr=dropItems();giveXp();
  vict=Date.now()+1800;vShow(rg,rc,dr);victT=setTimeout(nextStage,1800);
 }
@@ -1106,7 +1114,7 @@ function init(){
  load();S.gift=1;giftStart();buildUps();buildShop();initNpc();buildFarm();initInv();$("tprev").onclick=function(){travel(S.stage-1)};$("tnext").onclick=function(){travel(S.stage+1)};$("tloop").onclick=function(){S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();
- if(away>30&&team().length){var t=tstats(),k=Math.floor(t.atk*away*.3/eMax()),g=k*rew();S.gil+=g;if(g)log("Mientras no estabas: +"+fmt(g)+" gil.")}
+ afk(away);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
   document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});fitArena();render()});window.addEventListener("resize",fitArena);
@@ -1145,7 +1153,7 @@ $("ln").onclick=function(){
  if($("hren"))$("hren").onclick=function(){askName(false)};
  render();if(!S.hero)askName(true);
  var last=Date.now();
- setInterval(function(){var n=Date.now(),dt=Math.min((n-last)/1000,5);last=n;try{tick(dt);farmTick()}catch(e){console.error(e)}render()},100);setInterval(function(){try{farmAnim()}catch(e){console.error(e)}},40);setInterval(save,15000);window.addEventListener("beforeunload",save);
+ setInterval(function(){var n=Date.now(),gap=(n-last)/1000,dt=Math.min(gap,5);last=n;try{if(gap>30)afk(gap-5);tick(dt);farmTick()}catch(e){console.error(e)}render()},100);setInterval(function(){try{farmAnim()}catch(e){console.error(e)}},40);setInterval(save,15000);window.addEventListener("beforeunload",save);
 }
 init();
 })();
