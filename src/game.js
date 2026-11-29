@@ -243,18 +243,27 @@ function rumor(){ /* pista para quien se saltó a Orin en la etapa 5: de vez en 
  if(S.mt||S.stage<=5||zoneIx(S.stage)!==0||hdn()||Date.now()-rumT<75000||Math.random()>.25)return;
  var a=$("arena");if(!a)return;rumT=Date.now();var t=["Se oyen ruidos más atrás, entre los árboles…","Algo se mueve en la selva, más atrás…","Se escucha un susurro lejano… viene de más atrás."],e=document.createElement("div");
  e.className="rum";e.textContent=t[Math.floor(Math.random()*t.length)];a.appendChild(e);setTimeout(function(){e.remove()},5300)}
-function wandHide(now){clearTimeout(wandT);var w=$("wand");if(!w)return;if(now){w.remove();return}w.classList.add("out");setTimeout(function(){w.remove()},520)}
+function wandHide(now){clearTimeout(wandT);var w=$("wand"),l=$("wwl");if(!w)return;if(now){w.remove();if(l)l.remove();return}w.classList.add("out");setTimeout(function(){w.remove();if(l)l.remove()},520)}
 function wandRoll(){ /* al empezar cada combate: ¿sale Orin? Sale casi al instante (hay quien mata de un golpe) y NO se esconde al ganar/cambiar de etapa: se va solo a los 10 s. Tiempo real, no depende de la velocidad. */
  clearTimeout(wandR);
  var p=!S.mt?(S.stage===5?1:0):(wandBiz(S.stage)?(APP[S.stage]||0):0);
  if(p&&Math.random()<p)wandR=setTimeout(function(){if(!hdn()&&!$("wand"))wandShow()},500+Math.random()*900)
 }
+/* Orin se esconde detrás del MURO DE RUINAS del fondo de la Selva (zone_selva.jpg, a la derecha). Truco: encima de él se pone una copia del propio fondo recortada con la silueta del muro (`WALLP`, en píxeles de la imagen original 1375×768); como es el mismo dibujo en la misma posición, no se nota, y Orin parece asomar desde detrás. La posición se calcula igual que el fondo de la arena (cover, centrado abajo). Si se cambia el fondo de la Selva, rehacer `WALLP`. */
+var WALLP=[[1062,236],[1375,236],[1375,530],[905,530],[915,480],[912,440],[918,405],[935,372],[950,340],[975,305],[1000,282],[1040,262]];
 function wandShow(){
- var a=$("arena");if(!a)return;var wst=S.stage,w=document.createElement("div");w.className="wand";w.id="wand";
- w.innerHTML=wandImg().replace('class="orin"','class="orin wf"')+'<div class="wtr"></div><div class="wb">Tss…</div>';
+ var a=$("arena");if(!a||zoneIx(S.stage)!==0||!a.style.backgroundImage)return;
+ var W=a.offsetWidth,H=a.offsetHeight,sc=Math.max(W/1375,H/768),ox=(W-1375*sc)/2,oy=H-768*sc,
+  X=function(x){return Math.round(x*sc+ox)},Y=function(y){return Math.round(y*sc+oy)},
+  ww=Math.round(220*sc),wh=Math.round(ww*364/340),ex=X(930),fy=Y(385),wst=S.stage,
+  wl=document.createElement("div"),w=document.createElement("div");
+ wl.className="wwl";wl.id="wwl";wl.style.backgroundImage=a.style.backgroundImage;wl.style.backgroundSize=(1375*sc)+"px "+(768*sc)+"px";wl.style.backgroundPosition=ox+"px "+oy+"px";
+ wl.style.clipPath="polygon("+WALLP.map(function(q){return X(q[0])+"px "+Y(q[1])+"px"}).join(",")+")";
+ w.className="wand";w.id="wand";w.style.width=ww+"px";w.style.left=(ex-8-Math.round(.4*ww))+"px";w.style.top=(fy-Math.round(.35*wh))+"px";
+ w.innerHTML=wandImg().replace('class="orin"','class="orin wf"')+'<div class="wb">Tss…</div>';
  w.addEventListener("pointerdown",function(e){e.stopPropagation()});
  w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk(wst)});
- a.appendChild(w);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
+ a.appendChild(w);a.appendChild(wl);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
 }
 function wandTalk(st){
  var first=!S.mt,o=document.createElement("div");o.className="ovl";o.dataset.st=st;
