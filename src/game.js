@@ -163,7 +163,8 @@ var LVMAX=40,HIT_REF=142,EHIT=40,LYH=.07;
 function ehpHits(L){return 5+Math.min(L,30)/4}
 function lvM(L){return Math.pow(1.1,L-1)}
 function lvMax(){return Math.max(1,Math.min(LVMAX,lvOfStage(S.best||0)))}
-function lvOfStage(n){return n<=30?n:n<=50?30+Math.ceil((n-30)/2):40+(n-50)}
+var FLVMAX=50;
+function lvOfStage(n){return Math.min(FLVMAX,n<=30?n:n<=50?30+Math.ceil((n-30)/2):40+(n-50))}
 function kLv(l){return 4.8+.4*l}
 function xpWin(Le){return 10*Le}
 function buildGrid(){
@@ -1206,7 +1207,7 @@ var SELVA=[5,6,1,7,8,9];
 function foeOf(n){var v=VAL_ON&&n%15===5,b=(n%10===0)&&!v,z=zoneIx(n),k,cyc=0;
  if(z===0)k=b?(n>=30?4:3):SELVA[Math.floor((n-1)/5)%SELVA.length];
  else{var m=n-zoneStart(z);k=b?(n/10-1)%3:Math.floor(m/5)%5;cyc=(b||v)?0:Math.floor(m/25)}
- return{v:v,b:b,k:k,cyc:cyc,lv:lvOfStage(n)+(v?3:b?2:0),name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
+ return{v:v,b:b,k:k,cyc:cyc,lv:Math.min(FLVMAX,lvOfStage(n)+(v?3:b?2:0)),name:v?"Valerius":b?FN_B[k]:FN_N[k]}}
 var mapKey="",mapCells=[],mapUser=0,mapDrag=null;
 function mapIc(i,f){return f.v?'<img src="'+VIMG.idle+'" alt="" style="height:46px">':enSp(f.k,f.b)?'<img src="'+enSp(f.k,f.b).i[0]+'" alt="" class="'+(f.b?"big":"")+'" style="width:'+(f.b?66:44)+'px;height:'+(f.b?48:32)+'px;object-fit:contain">':enemyImg(f.k,f.b).replace("<img",'<img style="height:'+(f.b?40:32)+'px;filter:hue-rotate('+f.cyc*55+'deg)"')}
 function buildMap(){
