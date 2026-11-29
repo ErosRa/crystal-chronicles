@@ -203,7 +203,8 @@ var NPCS=[{n:"Daren",r:"Mercader del clan",hi:"¡Hola, buenas!"}];
 var QS=[{id:"selva1",npc:0,n:"Cazador de la selva",d:"Las bestias de la Selva de los Antiguos se acercan demasiado al clan. Derrota a 15 enemigos allí.",goal:15,zone:0,gil:1000,cry:3}];
 function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
 function qCount(k){QS.forEach(function(q){var o=qs(q);if(o.st===1&&zoneIx(S.stage)===q.zone){o.n+=k;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
-function qClaim(q){var o=qs(q);if(o.st!==2)return;var ids=Object.keys(EQ),id=ids[Math.floor(Math.random()*ids.length)];o.st=3;S.gil+=q.gil;S.cry+=q.cry;S.bag.push(rollPiece(id));invKey="";o.got=EQ[id][2]+" "+EQ[id][0];log("Misión completada: +"+fmt(q.gil)+" gil, +"+q.cry+" cristales y "+EQ[id][0]+".")}
+var QLVMAX=30; /* las misiones dan equipo de nivel de armamento 30 como máximo; a partir de ahí, solo crafteo (y más adelante mazmorras) */
+function qClaim(q){var o=qs(q);if(o.st!==2)return;var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX}),id=ids[Math.floor(Math.random()*ids.length)];o.st=3;S.gil+=q.gil;S.cry+=q.cry;S.bag.push(rollPiece(id));invKey="";o.got=EQ[id][2]+" "+EQ[id][0];log("Misión completada: +"+fmt(q.gil)+" gil, +"+q.cry+" cristales y "+EQ[id][0]+".")}
 function npcImg(){
  if(!EC.npc){var P=["..bbbb",".bbbbb","bbcccc","baaaaa","baapaa","baaaaa","baabbb","baaaaa",".baaaa","..bbbb",".mmmmm","mmmmmm"],C=["#e8b88a","#2a1a14","#e8e0d0","#c0392b"],cv=document.createElement("canvas");cv.width=cv.height=14;
   var x=cv.getContext("2d");x.translate(1,1);
