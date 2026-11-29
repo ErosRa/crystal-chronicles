@@ -1147,7 +1147,7 @@ var NST=[1,1,2,3,4],LREF=30,
  SN={a:"Ataque",h:"Vida",d:"Defensa",pa:"% Ataque",ph:"% Vida",c:"Daño crítico",pc:"Prob. crítico",v:"Velocidad"},
  FLAT={a:[12,18,30,52,82],h:[70,105,176,308,484],d:[9,13,23,43,73]},
  PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5;
-/* STATS AL AZAR (sorteo): las «especiales» (RP) salen con una probabilidad FIJA, igual en todas las rarezas (la rareza solo cambia el valor de la stat, no lo fácil que es que salga). Las «normales» (a, h, d: planas, las malas) rellenan los huecos que queden. Si salen más especiales que huecos, se eligen al azar entre ellas. La stat fija del tipo de pieza también puede salir al azar. ORD = orden fijo en que se muestran las stats en TODOS los paneles. */
+/* STATS AL AZAR (sorteo): las «especiales» (RP) salen (al menos una vez) con una probabilidad FIJA, igual en todas las rarezas (la rareza solo cambia el valor de la stat, no lo fácil que es que salga). Las «normales» (a, h, d: planas, las malas) rellenan el resto de cada hueco. Las stats se pueden repetir y la fija del tipo también puede salir al azar. ORD = orden fijo en que se muestran las stats en TODOS los paneles. */
 var RP={ph:.15,c:.12,v:.06,pc:.06,pa:.06},ORD=["a","h","d","pa","ph","pc","c","v"];
 function lvF(l){return Math.pow(1.1,l-LREF)}
 function fixedVal(p){var e=EQ[p.t];return Math.max(1,Math.round(FLAT[SLF[e[1]]][e[3]]*lvF(p.l)))}
@@ -1155,20 +1155,12 @@ function pstats(p){return[[SLF[EQ[p.t][1]],fixedVal(p)]].concat(p.s.slice().sort
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
 function rollStat(k,r,l){var g=statRange(k,r,l);return Math.round(g[0]+Math.random()*(g[1]-g[0]))}
 function sPool(ty){var f=SLF[ty],a=SLP[ty].slice();if(a.indexOf(f)<0)a.push(f);return a}
-function rnd(a){return a.splice(Math.floor(Math.random()*a.length),1)[0]}
-function pickStats(ty,m){
- var pool=sPool(ty),rs=pool.filter(function(k){return RP[k]}),cs=pool.filter(function(k){return!RP[k]}),R=rs.filter(function(k){return Math.random()<RP[k]}),out=[];
- if(R.length>m){while(out.length<m)out.push(rnd(R));return out}
- out=R.slice();var rest=rs.filter(function(k){return R.indexOf(k)<0}),f=m-out.length;
- while(f>0&&cs.length){out.push(rnd(cs));f--}while(f>0&&rest.length){out.push(rnd(rest));f--}return out}
-function statProb(ty,m){ /* probabilidad exacta de que salga cada stat (misma lógica que pickStats) */
- var pool=sPool(ty),rs=pool.filter(function(k){return RP[k]}),cs=pool.filter(function(k){return!RP[k]}),pr={};pool.forEach(function(k){pr[k]=0});
- for(var mask=0;mask<(1<<rs.length);mask++){
-  var R=[],p=1;rs.forEach(function(k,i){if(mask>>i&1){R.push(k);p*=RP[k]}else p*=1-RP[k]});
-  var rest=rs.filter(function(k){return R.indexOf(k)<0});
-  if(R.length>m)R.forEach(function(k){pr[k]+=p*m/R.length});
-  else{R.forEach(function(k){pr[k]+=p});var f=m-R.length,fc=Math.min(f,cs.length),fr=f-fc;cs.forEach(function(k){pr[k]+=p*fc/cs.length});if(fr>0&&rest.length)rest.forEach(function(k){pr[k]+=p*fr/rest.length})}}
- return pr}
+/* Cada hueco al azar se sortea por separado y SE PUEDE REPETIR (puedes sacar 2 defensas: un arma mala). La probabilidad de que una stat especial salga AL MENOS UNA VEZ en la pieza es RP[k] con cualquier número de huecos: por hueco vale 1-(1-RP)^(1/huecos). El resto del hueco lo llenan las planas (a, h, d) a partes iguales. */
+function slotQ(ty,m){var pool=sPool(ty),q={},tot=0,cs=pool.filter(function(k){return!RP[k]});
+ pool.forEach(function(k){if(RP[k]){q[k]=1-Math.pow(1-RP[k],1/m);tot+=q[k]}});cs.forEach(function(k){q[k]=(1-tot)/cs.length});return q}
+function pickStats(ty,m){var q=slotQ(ty,m),ks=Object.keys(q),out=[],i,j,x;
+ for(i=0;i<m;i++){x=Math.random();for(j=0;j<ks.length-1;j++){x-=q[ks[j]];if(x<0)break}out.push(ks[j])}return out}
+function statProb(ty,m){var q=slotQ(ty,m),pr={};Object.keys(q).forEach(function(k){pr[k]=1-Math.pow(1-q[k],m)});return pr}
 function rollPiece(t){
  var e=EQ[t],r=e[3],ty=e[1],l=e[4],st=pickStats(ty,NST[r]-1).map(function(k){return[k,rollStat(k,r,l)]});
  st.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])});
@@ -1188,7 +1180,7 @@ function rngTxt(k,r,l){var g=statRange(k,r,l);return"+"+(g[0]===g[1]?g[0]:g[0]+"
 function probTxt(t){var e=EQ[t],r=e[3],ty=e[1],fx=SLF[ty],n=NST[r]-1,pool=sPool(ty),pr=statProb(ty,n);
  var h='<div><b>Stat fija:</b> '+stLine([fx,fixedVal({t:t,l:e[4]})])+' (siempre igual)</div>';
  if(n<1)return h+'<div class="dim">Esta pieza solo lleva su stat fija: no tiene stats al azar.</div>';
- h+='<div class="dim">Lleva '+n+' stat'+(n>1?'s':'')+' al azar, distintas entre sí (nunca se repiten; pueden coincidir con la fija). Probabilidad de que salga cada una:</div>';
+ h+='<div class="dim">Lleva '+n+' stat'+(n>1?'s':'')+' al azar, que pueden repetirse (incluso coincidir con la fija). Probabilidad de que salga al menos una vez:</div>';
  ORD.forEach(function(k){var nm=k==="pa"?"% Ataque":k==="ph"?"% Vida":SN[k];
   if(pool.indexOf(k)<0){h+='<div class="crpr off"><span>'+nm+'</span><b>—</b><span class="dim">no sale</span></div>';return}
   var q=pr[k]*100;h+='<div class="crpr"><span>'+nm+(k===fx?" <small>(como la fija)</small>":"")+'</span><b>'+(q<10?q.toFixed(1):Math.round(q))+' %</b><span class="dim">'+rngTxt(k,r,e[4])+'</span></div>'});
