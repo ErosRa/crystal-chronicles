@@ -201,15 +201,16 @@ function buildGrid(){
 }
 var NPCS=[{n:"Daren",r:"Mercader del clan",hi:"¡Hola, buenas!",img:function(){return npcImg()}},{n:"Orin",r:"El Errante",hi:"Tss…",img:function(){return wandImg()}}];
 /* ORIN EL ERRANTE (nombre provisional): NPC escondido que solo da misiones (sin tienda) y reparte el equipo hasta nivel 30. Se le encuentra en combate: en la etapa 5 sale por un lateral con un globo «Tss…» (S.mt = ya lo conoces). Después aparece en las etapas de APP con esa probabilidad, SOLO si tiene algo que dar o recoger. */
-var APP={5:.4,8:.25,12:.3,15:.4,18:.25,22:.3,25:.4,28:.25};
+var APP={5:.5,8:.5,12:.5,16:.5,20:.5,25:.5,30:.5},ORIN_END=30;
+/* Recorrido de Orin: cada etapa de APP sirve UNA vez: en ella te entrega la misión anterior (dv) y te da la siguiente (at); una vez aceptada, en esa etapa no vuelve a salir. Solo sale si hay algo que entregar o dar (wandBiz). En la última (ORIN_END) se queda para siempre y da acceso a su tienda especial (de momento vacía). */
 var QS=[{id:"selva1",npc:0,n:"Cazador de la selva",d:"Las bestias de la Selva de los Antiguos se acercan demasiado al clan. Derrota a 15 enemigos allí.",goal:15,zone:0,gil:1000,cry:3},
  /* Cadena de Orin: cada una pide la anterior; da `pcs` piezas al azar (de cualquier hueco) del escalón `tier` de QT (nivel de armamento y rareza). */
- {id:"err1",npc:1,n:"Ojos atentos",d:"Los lobos de la selva vigilan a quien camina sin cuidado. Derrota a 8 enemigos en la Selva y te daré con qué protegerte.",goal:8,zone:0,gil:200,cry:0,tier:0,pcs:2},
- {id:"err2",npc:1,req:"err1",n:"Colmillos y sombras",d:"Hay demasiadas bestias en la espesura. Derrota a 15 enemigos en la Selva.",goal:15,zone:0,gil:400,cry:0,tier:1,pcs:2},
- {id:"err3",npc:1,req:"err2",n:"El rastro del lobo",d:"Sigue el rastro y acaba con 25 enemigos de la Selva. El bosque te lo agradecerá.",goal:25,zone:0,gil:700,cry:1,tier:2,pcs:2},
- {id:"err4",npc:1,req:"err3",n:"Cazador paciente",d:"Quien aguanta, gana. Derrota a 40 enemigos de la Selva.",goal:40,zone:0,gil:1200,cry:2,tier:3,pcs:2},
- {id:"err5",npc:1,req:"err4",n:"Susurros del bosque",d:"Los árboles hablan de ti. Derrota a 60 enemigos de la Selva y te daré algo de lo bueno.",goal:60,zone:0,gil:2000,cry:2,tier:4,pcs:2},
- {id:"err6",npc:1,req:"err5",n:"El pacto del Errante",d:"La última prueba. Derrota a 90 enemigos de la Selva y te daré lo mejor que tengo.",goal:90,zone:0,gil:3500,cry:3,tier:5,pcs:3}];
+ {id:"err1",npc:1,at:5,dv:8,n:"Ojos atentos",d:"Los lobos de la selva vigilan a quien camina sin cuidado. Derrota a 3 enemigos en la Selva y te daré con qué protegerte.",goal:3,zone:0,gil:200,cry:0,tier:0,pcs:2},
+ {id:"err2",npc:1,req:"err1",at:8,dv:12,n:"Colmillos y sombras",d:"Hay demasiadas bestias en la espesura. Derrota a 4 enemigos en la Selva.",goal:4,zone:0,gil:400,cry:0,tier:1,pcs:2},
+ {id:"err3",npc:1,req:"err2",at:12,dv:16,n:"El rastro del lobo",d:"Sigue el rastro y acaba con 4 enemigos de la Selva. El bosque te lo agradecerá.",goal:4,zone:0,gil:700,cry:1,tier:2,pcs:2},
+ {id:"err4",npc:1,req:"err3",at:16,dv:20,n:"Cazador paciente",d:"Quien aguanta, gana. Derrota a 4 enemigos de la Selva.",goal:4,zone:0,gil:1200,cry:2,tier:3,pcs:2},
+ {id:"err5",npc:1,req:"err4",at:20,dv:25,n:"Susurros del bosque",d:"Los árboles hablan de ti. Derrota a 5 enemigos de la Selva y te daré algo de lo bueno.",goal:5,zone:0,gil:2000,cry:2,tier:4,pcs:2},
+ {id:"err6",npc:1,req:"err5",at:25,dv:30,n:"El pacto del Errante",d:"La última prueba. Derrota a 5 enemigos de la Selva y te daré lo mejor que tengo.",goal:5,zone:0,gil:3500,cry:3,tier:5,pcs:3}];
 function qById(id){return QS.filter(function(q){return q.id===id})[0]}
 function qOpen(q){return q.npc===0||(!!S.mt&&(!q.req||qs(qById(q.req)).st===3))}
 function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
@@ -236,38 +237,47 @@ function wandImg(){
  return '<img src="'+EC.wand+'" alt="Orin">';
 }
 var wandT=0,wandR=0;
-function wandBiz(){var q=QS.filter(function(q){return q.npc===1&&qOpen(q)&&qs(q).st===2})[0]||QS.filter(function(q){return q.npc===1&&qOpen(q)&&qs(q).st===0})[0];return q||null}
+function orinDone(){return qs(qById("err6")).st===3}
+function wandBiz(st){ /* ¿qué puede hacer Orin en la etapa st? d = misión que entregar, o = misión que dar, s = tienda especial */
+ var d=QS.filter(function(q){return q.npc===1&&q.dv===st&&qs(q).st===2})[0],
+  o=QS.filter(function(q){return q.npc===1&&q.at===st&&qs(q).st===0&&(!q.req||qs(qById(q.req)).st===3||(d&&q.req===d.id))})[0],
+  sh=st===ORIN_END&&orinDone();
+ return(d||o||sh)?{d:d,o:o,s:sh}:null}
 function wandHide(now){clearTimeout(wandT);var w=$("wand");if(!w)return;if(now){w.remove();return}w.classList.add("out");setTimeout(function(){w.remove()},520)}
 function wandRoll(){ /* al empezar cada combate: ¿sale Orin? Sale casi al instante (hay quien mata de un golpe) y NO se esconde al ganar/cambiar de etapa: se va solo a los 10 s. Tiempo real, no depende de la velocidad. */
  clearTimeout(wandR);
- var p=!S.mt?(S.stage===5?1:0):(wandBiz()?(APP[S.stage]||0):0);
+ var p=!S.mt?(S.stage===5?1:0):(wandBiz(S.stage)?(APP[S.stage]||0):0);
  if(p&&Math.random()<p)wandR=setTimeout(function(){if(!hdn()&&!$("wand"))wandShow()},500+Math.random()*900)
 }
 function wandShow(){
- var a=$("arena");if(!a)return;var w=document.createElement("div");w.className="wand";w.id="wand";
+ var a=$("arena");if(!a)return;var wst=S.stage,w=document.createElement("div");w.className="wand";w.id="wand";
  w.innerHTML=wandImg()+'<div class="wb">Tss…</div>';
  w.addEventListener("pointerdown",function(e){e.stopPropagation()});
- w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk()});
+ w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk(wst)});
  a.appendChild(w);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
 }
-function wandTalk(){
- var first=!S.mt,o=document.createElement("div");o.className="ovl";
+function wandTalk(st){
+ var first=!S.mt,o=document.createElement("div");o.className="ovl";o.dataset.st=st;
  if(first){S.mt=1;S.npcSeen=0;dirty=true;log("Has conocido a Orin, el Errante. Búscalo en la pestaña NPCs: allí verás en qué etapas puede aparecer.")}
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.w;
   if(a==="x"){o.remove();render();return}
-  var q=wandBiz();
-  if(q&&a==="acc"){var r=qs(q);r.st=1;r.n=0;log("Misión aceptada: "+q.n+".");o.dataset.msg=""}
-  else if(q&&a==="claim"){qClaim(q);o.dataset.msg="Recibes: "+qs(q).got+"."}
+  var z=wandBiz(st);
+  if(a==="shop"){o.dataset.mode="shop"}
+  else if(a==="back"){o.dataset.mode=""}
+  else if(z&&z.o&&a==="acc"){var r=qs(z.o);r.st=1;r.n=0;log("Misión aceptada: "+z.o.n+".");o.dataset.msg="Hecho. Nos veremos más adelante, en otra etapa: entonces me cuentas cómo te ha ido."}
+  else if(z&&z.d&&a==="claim"){qClaim(z.d);o.dataset.msg="Recibes: "+qs(z.d).got+"."}
   wandView(o)});
  document.body.appendChild(o);wandView(o,first);render();
 }
 function wandView(o,first){
- var q=wandBiz(),r=q&&qs(q),t,b="";
+ var st=+o.dataset.st,z=wandBiz(st),t,b="",msg=o.dataset.msg||"";
+ if(o.dataset.mode==="shop"){
+  o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+wandImg()+'</div><div class="npcsay"><b>Orin · Tienda especial</b><div>Mi tienda está vacía por ahora, viajero. Cuando reúna algo digno de ti, lo verás aquí.</div></div></div><div class="qbox"><b style="color:var(--gold)">🛍️ Tienda especial</b><div class="dim">Pronto.</div></div><div class="sumrow"><button class="btn" data-w="back">◀ Volver</button><button class="btn" data-w="x">Hasta luego</button></div></div>';return}
  if(first)t="Tss… Qué ojo tienes, viajero: pocos me ven entre los árboles. Me llaman Orin, el Errante. Tengo equipo de sobra para quien me haga algún favor. Si quieres encontrarme, estaré más adelante: aparezco en ciertas etapas, y no siempre. En la pestaña NPCs verás dónde.";
- else if(o.dataset.msg)t=o.dataset.msg+" Que te sirva en el camino.";
- else t=q?(r.st===2?"Lo lograste. Toma lo prometido.":"Tengo un encargo para ti."):"Por ahora no tengo nada para ti. Búscame más adelante: ando por la selva.";
- if(q&&r.st===0)b='<div class="qbox"><b style="color:var(--gold)">📜 '+q.n+'</b><div class="dim">'+q.d+'</div><div class="dim">Recompensa: '+fmt(q.gil)+' gil'+(q.cry?' · '+q.cry+' cristales':'')+' · '+q.pcs+' piezas de equipo (nivel '+QT[q.tier][0]+')</div></div><div class="sumrow"><button class="btn" data-w="acc">Aceptar encargo</button><button class="btn" data-w="x">Luego</button></div>';
- else if(q&&r.st===2)b='<div class="qbox"><b style="color:var(--gold)">📜 '+q.n+'</b><div class="dim">¡Completada!</div></div><div class="sumrow"><button class="btn" data-w="claim">Recoger recompensa</button><button class="btn" data-w="x">Luego</button></div>';
+ else t=(msg?msg+" ":"")+(z?(z.d?"Lo lograste. Toma lo prometido.":z.o?"Tengo un encargo para ti.":"Has demostrado de sobra lo que vales. Desde ahora me quedo aquí, en esta etapa. Ven cuando quieras: tengo una tienda especial para ti."):(msg?"":"Por ahora no tengo nada más para ti."));
+ if(z&&z.d)b='<div class="qbox"><b style="color:var(--gold)">📜 '+z.d.n+'</b><div class="dim">¡Completada!</div></div><div class="sumrow"><button class="btn" data-w="claim">Recoger recompensa</button><button class="btn" data-w="x">Luego</button></div>';
+ else if(z&&z.o)b='<div class="qbox"><b style="color:var(--gold)">📜 '+z.o.n+'</b><div class="dim">'+z.o.d+'</div><div class="dim">Recompensa: '+fmt(z.o.gil)+' gil'+(z.o.cry?' · '+z.o.cry+' cristales':'')+' · '+z.o.pcs+' piezas de equipo (nivel '+QT[z.o.tier][0]+')</div></div><div class="sumrow"><button class="btn" data-w="acc">Aceptar encargo</button><button class="btn" data-w="x">Luego</button></div>';
+ else if(z&&z.s)b='<div class="sumrow"><button class="btn" data-w="shop">🛍️ Tienda especial</button><button class="btn" data-w="x">Hasta luego</button></div>';
  else b='<div class="sumrow"><button class="btn" data-w="x">Hasta luego</button></div>';
  o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+wandImg()+'</div><div class="npcsay"><b>Orin · El Errante</b><div>'+t+'</div></div></div>'+b+'</div>';
 }
@@ -313,12 +323,18 @@ function updNpc(){
 }
 /* Ficha de Orin en la pestaña NPCs: no se le puede «hablar» desde aquí; hay que encontrarlo en combate. */
 function orinCard(){
- var n=NPCS[1],biz=wandBiz(),ap=Object.keys(APP).map(Number).sort(function(a,b){return a-b}).map(function(e){return 'Etapa '+e+' · '+Math.round(APP[e]*100)+' %'}).join('<br>');
+ var n=NPCS[1],done=orinDone(),stages=Object.keys(APP).map(Number).sort(function(a,b){return a-b}),nxt=-1;
+ var rows=stages.map(function(e,i){
+  var qa=QS.filter(function(q){return q.npc===1&&q.at===e})[0],used=e===ORIN_END?done:(qa&&qs(qa).st>=1);
+  if(!used&&nxt<0)nxt=e;
+  var pc=Math.round(APP[e]*100)+' %';
+  return e===ORIN_END?'<div>'+(done?'⭐':'🔒')+' Etapa '+e+' · '+pc+' <span class="dim">· su sitio definitivo: tienda especial</span></div>':used?'<div style="color:#7be07b">✔ Etapa '+e+' <span class="dim">· ya la visitaste</span></div>':'<div>'+(e===nxt?'👉':'🔒')+' Etapa '+e+' · '+pc+'</div>'}).join("");
+ var act=QS.filter(function(q){return q.npc===1&&qs(q).st===1})[0],hint=act?'<div class="dim" style="margin-top:6px">Cuando termines «'+act.n+'» ('+qs(act).n+' / '+act.goal+'), búscalo en la etapa '+act.dv+' para entregarla.</div>':'';
  var ql=QS.filter(function(q){return q.npc===1}).map(function(q){var o=qs(q);
-  return !qOpen(q)?'<div class="dim">🔒 ???</div>':o.st===3?'<div style="color:#7be07b">✔ '+q.n+' <span class="dim">· '+(o.got||"")+'</span></div>':o.st===2?'<div><b style="color:#ff8">❗ '+q.n+'</b> · ¡completada! Entrégasela a Orin.</div>':o.st===1?'<div>📜 '+q.n+' <span class="dim">· '+o.n+' / '+q.goal+'</span></div>':'<div><b style="color:#ff8">❗ '+q.n+'</b> <span class="dim">· sin aceptar</span></div>'}).join("");
- return '<div class="up" style="display:block"><div><span class="npcmini">'+n.img()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span>'+(biz?' <b style="color:#ff8">❗</b>':'')+'</div>'+
-  '<div class="dim" style="margin-top:6px">No tiene tienda: solo da misiones y reparte equipo hasta nivel 30. No se le puede buscar aquí: tienes que encontrarlo <b>en combate</b> (sale por un lateral con un «Tss…»; tócalo). Solo aparece si tiene algo que darte o recoger, y con esta probabilidad al empezar cada combate en esas etapas (también sirve repetir etapas ya superadas):</div>'+
-  '<div class="qbox" style="margin-top:6px">'+ap+'</div><div style="margin-top:8px"><b>Misiones</b></div>'+ql+'</div>';
+  return !qOpen(q)?'<div class="dim">🔒 ???</div>':o.st===3?'<div style="color:#7be07b">✔ '+q.n+' <span class="dim">· '+(o.got||"")+'</span></div>':o.st===2?'<div><b style="color:#ff8">❗ '+q.n+'</b> · ¡completada! Entrégasela a Orin en la etapa '+q.dv+'.</div>':o.st===1?'<div>📜 '+q.n+' <span class="dim">· '+o.n+' / '+q.goal+'</span></div>':'<div><b style="color:#ff8">❗ '+q.n+'</b> <span class="dim">· sin aceptar</span></div>'}).join("");
+ return '<div class="up" style="display:block"><div><span class="npcmini">'+n.img()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span></div>'+
+  '<div class="dim" style="margin-top:6px">No tiene tienda normal: da misiones y reparte equipo hasta nivel 30. No se le puede buscar aquí: tienes que encontrarlo <b>en combate</b> (asoma por un lateral con un «Tss…»; tócalo). Cada etapa de su recorrido sirve una vez: en ella te entrega la misión anterior y te da la siguiente. Solo sale si tiene algo que darte o recoger, con esta probabilidad al empezar cada combate (también sirve repetir etapas ya superadas):</div>'+
+  '<div class="qbox" style="margin-top:6px">'+rows+'</div>'+hint+'<div style="margin-top:8px"><b>Misiones</b></div>'+ql+'</div>';
 }
 function initNpc(){
  $("npcl").addEventListener("click",function(e){var b=e.target.closest("button[data-hab]");if(!b)return;npcOpen=+b.dataset.hab;npcTab="";var n=NPCS[npcOpen];$("npcface").innerHTML=n.img();bob($("npcface").firstChild,1400);$("npcname").textContent=n.n+" · "+n.r;say(n.hi);npcKey="";render()});
