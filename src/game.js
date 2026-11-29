@@ -207,7 +207,7 @@ function buildGrid(){
 var NPCS=[{n:"Daren padre",r:"Mercader del clan",hi:"¡Hola, buenas!",img:function(){return npcImg()}},{n:"Orin",r:"El Errante",hi:"Tss…",img:function(){return orinBusto()}}];
 /* ORIN EL ERRANTE (nombre provisional): NPC escondido que solo da misiones (sin tienda) y reparte el equipo hasta nivel 30. Se le encuentra en combate: en la etapa 5 sale por un lateral con un globo «Tss…» (S.mt = ya lo conoces). Después aparece en las etapas de APP con esa probabilidad, SOLO si tiene algo que dar o recoger. */
 var APP={5:1,8:1,12:1,16:1,20:1,25:1,30:1},ORIN_END=30,ORIN_CD=2*3600*1000,ORIN_PX=.35; /* 2026-11-29: en SU etapa sale siempre; además hace visitas «de paso» al azar (≥2 h reales entre una y otra, también con el juego cerrado) */
-/* Recorrido de Orin: cada etapa de APP sirve UNA vez: en ella te entrega la misión anterior (dv) y te da la siguiente (at); una vez aceptada, en esa etapa no vuelve a salir. Solo sale si hay algo que entregar o dar (wandBiz). En la última (ORIN_END) se queda para siempre y da acceso a su tienda especial (de momento vacía). */
+/* Recorrido de Orin: cada etapa de APP sirve UNA vez: en ella te entrega la misión anterior (dv) y te da la siguiente (at); una vez aceptada, en esa etapa no vuelve a salir. Solo sale si hay algo que entregar o dar (wandBiz). En la última (ORIN_END=30) solo entrega la última misión; ya NO se queda ahí para siempre (decisión del usuario): después solo hace visitas de paso. */
 var QS=[{id:"tut1",npc:0,kind:"craft",item:"katana_colmillo",rw:["anillo_plata","pend_jade"],n:"Tu primera pieza forjada",gil:1000,cry:3,
   d:"<p>Escucha, joven: a partir del nivel 30 ya no encontrarás equipo por ahí. <b>Tendrás que fabricártelo</b> en el Taller 🔨. Pero lo que forjes será mucho mejor que cualquier cosa que te den por encargo.</p><p><b>Paso 1:</b> consigue los materiales. Los enemigos los sueltan al azar al ganar. Para esta katana necesitas <b>Acero del Clan 🔩</b>, que solo sueltan los enemigos del Clan Musaäshi (a partir de la etapa 31).</p><p><b>Paso 2:</b> abre el Taller, toca la <b>Katana de colmillo</b> para ver lo que pide y pulsa «Fabricar». El botón ℹ️ te enseña qué stats al azar pueden salirle.</p><p><b>Paso 3:</b> vuelve conmigo y te daré <b>otra pieza forjada de más de nivel 30</b>, para que ya tengas dos.</p>"},
  /* Cadena de Orin: cada una pide la anterior; da `pcs` piezas al azar (de cualquier hueco) del escalón `tier` de QT (nivel de armamento y rareza). */
@@ -252,8 +252,7 @@ function wandBiz(st,ex){ /* ¿qué puede hacer Orin en la etapa st? d = misión 
   o=QS.filter(function(q){return q.npc===1&&q.at<=S.best&&qs(q).st===0&&(!q.req||qs(qById(q.req)).st===3||(d&&q.req===d.id))})[0];return{d:d,o:o,s:false}}
  d=QS.filter(function(q){return q.npc===1&&q.dv===st&&qs(q).st===2})[0];
  o=QS.filter(function(q){return q.npc===1&&q.at===st&&qs(q).st===0&&(!q.req||qs(qById(q.req)).st===3||(d&&q.req===d.id))})[0];
- sh=st===ORIN_END&&orinDone();
- return(d||o||sh)?{d:d,o:o,s:sh}:null}
+ return(d||o)?{d:d,o:o,s:false}:null}
 function orinCdLeft(){return Math.max(0,ORIN_CD-(Date.now()-(S.orinT||0)))}
 var rumT=0;
 function rumor(){ /* pista para quien se saltó a Orin en la etapa 5: de vez en cuando, un mensaje discreto en la selva */
@@ -310,7 +309,7 @@ function wandView(o,first){
  if(o.dataset.mode==="talk"){
   o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+orinBusto()+'</div><div class="npcsay"><b>Orin · El Errante</b><div>'+o.dataset.line+'</div></div></div><div class="sumrow"><button class="btn" data-w="talk">💬 Otra cosa</button><button class="btn" data-w="back">◀ Volver</button><button class="btn" data-w="x">Hasta luego</button></div></div>';return}
  if(first)t="Tss… Qué ojo tienes, viajero: pocos me ven entre los árboles. Me llaman Orin, el Errante. Tengo equipo de sobra para quien me haga algún favor. Si quieres encontrarme, estaré más adelante: aparezco en ciertas etapas, y no siempre. En la pestaña NPCs verás dónde.";
- else t=(msg?msg+" ":"")+(z?(z.d?"Lo lograste. Toma lo prometido.":z.o?"Tengo un encargo para ti.":ex?"Ando de paso por la selva. ¿Te interesa algo de lo que llevo?":"Has demostrado de sobra lo que vales. Desde ahora me quedo aquí, en esta etapa. Ven cuando quieras."):(msg?"":"Por ahora no tengo nada más para ti."));
+ else t=(msg?msg+" ":"")+(z?(z.d?"Lo lograste. Toma lo prometido.":z.o?"Tengo un encargo para ti.":"Ando de paso por la selva. ¿Te interesa algo de lo que llevo?"):(msg?"":"Por ahora no tengo nada más para ti."));
  if(z&&z.d)b='<div class="qbox"><b style="color:var(--gold)">📜 '+z.d.n+'</b><div class="dim">¡Completada!</div></div><div class="sumrow"><button class="btn" data-w="claim">Recoger recompensa</button><button class="btn" data-w="x">Luego</button></div>';
  else if(z&&z.o)b='<div class="qbox"><b style="color:var(--gold)">📜 '+z.o.n+'</b><div class="dim">'+z.o.d+'</div><div class="dim">Recompensa: '+fmt(z.o.gil)+' gil'+(z.o.cry?' · '+z.o.cry+' cristales':'')+' · '+z.o.pcs+' piezas de equipo (nivel '+QT[z.o.tier][0]+')</div></div><div class="sumrow"><button class="btn" data-w="acc">Aceptar encargo</button><button class="btn" data-w="x">Luego</button></div>';
  else b='<div class="sumrow"><button class="btn" data-w="x">Hasta luego</button></div>';
@@ -373,10 +372,10 @@ function updNpc(){
 function orinCard(){
  var n=NPCS[1],done=orinDone(),stages=Object.keys(APP).map(Number).sort(function(a,b){return a-b}),nxt=-1;
  var rows=stages.map(function(e,i){
-  var qa=QS.filter(function(q){return q.npc===1&&q.at===e})[0],used=e===ORIN_END?done:(qa&&qs(qa).st>=1);
+  var qa=QS.filter(function(q){return q.npc===1&&q.at===e})[0],used=e===ORIN_END?done:(qa&&qs(qa).st>=1); /* en la 30 solo entrega la última misión; después ya no vuelve a esa etapa, solo hace visitas de paso */
   if(!used&&nxt<0)nxt=e;
   var pc='siempre';
-  return e===ORIN_END?'<div>'+(done?'⭐':'🔒')+' Etapa '+e+' · '+pc+' <span class="dim">· su sitio definitivo</span></div>':used?'<div style="color:#7be07b">✔ Etapa '+e+' <span class="dim">· ya la visitaste</span></div>':'<div>'+(e===nxt?'👉':'🔒')+' Etapa '+e+' · '+pc+'</div>'}).join("");
+  return used?'<div style="color:#7be07b">✔ Etapa '+e+' <span class="dim">· ya la visitaste</span></div>':'<div>'+(e===nxt?'👉':'🔒')+' Etapa '+e+' · '+pc+'</div>'}).join("");
  var act=QS.filter(function(q){return q.npc===1&&qs(q).st===1})[0],hint=act?'<div class="dim" style="margin-top:6px">Cuando termines «'+act.n+'» ('+qs(act).n+' / '+act.goal+'), búscalo en la etapa '+act.dv+' para entregarla.</div>':'';
  var ql=QS.filter(function(q){return q.npc===1}).map(function(q){var o=qs(q);
   return !qOpen(q)?'<div class="dim">🔒 ???</div>':o.st===3?'<div style="color:#7be07b">✔ '+q.n+' <span class="dim">· '+(o.got||"")+'</span></div>':o.st===2?'<div><b style="color:#ff8">❗ '+q.n+'</b> · ¡completada! Entrégasela a Orin en la etapa '+q.dv+'.</div>':o.st===1?'<div>📜 '+q.n+' <span class="dim">· '+o.n+' / '+q.goal+'</span></div>':'<div><b style="color:#ff8">❗ '+q.n+'</b> <span class="dim">· sin aceptar</span></div>'}).join("");
