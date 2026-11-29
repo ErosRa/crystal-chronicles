@@ -1768,6 +1768,7 @@ function updStrip(){
 function pressFx(c){A2(c,[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(.92)",filter:"brightness(.75)",offset:.45},{transform:"scale(1)",filter:"brightness(1)"}],150);buzz(8)}
 function ST0(f,ms){return setTimeout(f,ms)}
 function A2(el,k,ms){try{el.animate(k,{duration:ms,easing:"ease-out"})}catch(e){}}
+function segTag(n){return '<span class="seg" title="Gasta '+n+(n>1?" segmentos":" segmento")+' de la barra amarilla"><i class="on"></i><i'+(n>1?' class="on"':"")+'></i></span>'}
 function renderCmd(){
  var c=$("cmd"),want=cmdFor!==null;
  if(want!==slowOn){slowOn=want;slowFx(want)}
@@ -1775,11 +1776,11 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===3){
-  h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+MG[m].ic+' '+MG[m].n+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
+  h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(2)+MG[m].ic+' '+MG[m].n+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===1){
-  h+='<div class="cg">';Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+(ITEMS[k].i||"")+' '+ITEMS[k].n+' ×'+n+'<small>'+ITEMS[k].d+'</small></button>'});
+  h+='<div class="cg">';Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+segTag(1)+(ITEMS[k].i||"")+' '+ITEMS[k].n+' ×'+n+'<small>'+ITEMS[k].d+'</small></button>'});
   h+='</div><button class="btn" data-a="back">« Volver</button>';
  }else{
   h+='<div class="pkt">'+ITEMS[cmdIt].n+': escoge un aliado</div>'+cmdStrip(true);
@@ -1814,7 +1815,7 @@ function cmdClick(e){
  else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="it"){cmdIt=b.dataset.k;cmdStep=2;renderCmd()}
  else if(a==="back"){cmdStep=cmdStep===2?1:0;renderCmd()}
- else if(a==="tg"){CQ[cmdFor]={t:"item",i:cmdIt,tg:+b.dataset.t};log(CH[cmdFor][0]+" usará "+ITEMS[cmdIt].n+" en "+CH[+b.dataset.t][0]+((YB[cmdFor]||0)>=IBAR?" en su turno.":" en cuanto tenga media barra amarilla."));closeCmd()}
+ else if(a==="tg"){CQ[cmdFor]={t:"item",i:cmdIt,tg:+b.dataset.t};log(CH[cmdFor][0]+" usará "+ITEMS[cmdIt].n+" en "+CH[+b.dataset.t][0]+((YB[cmdFor]||0)>=IBAR?" en su turno.":" en cuanto tenga 1 segmento de barra amarilla."));closeCmd()}
  render();
 }
 
