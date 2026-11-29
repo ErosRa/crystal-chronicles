@@ -1,16 +1,16 @@
-// Copia fiel de las fórmulas de src/game.js (2026-11-29) para simular sin navegador.
+// Copia fiel de las fórmulas de src/game.js (2026-11-29, ya con el equilibrio nuevo) para simular sin navegador.
 'use strict';
 var P = {}; // parámetros modificables (para probar propuestas)
 function defaults(){return {
  LVMAX:40,HIT_REF:142,EHIT:40,LYH:.06,ULTM:22,FLVMAX:50,AFK_SLOW:.5,
  ehpHits:function(L){return 5+Math.min(L,30)/4},
  eAtkF:function(lv,b){return P.EHIT*lvM(lv)*Math.min(1,(lv+4)/19)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
- bossHp:2.2,bossLv:2,nHp:1,nAtk:1,itemBar:1,dropMul:1,afkReal:false,afkPet:1,pity:false,prisaT:15,reflN:1, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
+ bossHp:2.2,bossLv:2,bossLvZ:[2,4],bossHpN:{20:1.25,30:.62,40:.9},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
  kLv:function(l){return 4.8+.4*l}, xpWin:function(L){return 10*L},
- petS:{lobo:[30,100,200,350,550,800],jabali:[30,100,200,350,550,800],alfa:[10,30,60,100,150,220]},
+ petS:{lobo:[30,400,800,1400,2200,3200],jabali:[30,400,800,1400,2200,3200],alfa:[10,120,240,400,600,880]},
  petU:{n:[3,10],b:[6,20]}, PBASE:10,PSTEP:2,
  FRP:.1,FRLV:8,GEMN:25,FCAP:100,
- DROPS:[["potion",.28],["antidote",.14],["panacea",.07],["ultra",.07],["elixir",.04],["phoenix",.03]],
+ DROPS:[["potion",.1],["antidote",.05],["panacea",.025],["ultra",.025],["elixir",.014],["phoenix",.01]],
  rew:function(n,b){return Math.ceil(8*Math.pow(1.15,n-1)*(b?8:1))},
  bossCry:function(n){return 2+Math.floor(n/10)},
 }}
@@ -26,10 +26,10 @@ function zoneIx(n){return n<=30?0:1}
 function foeOf(n){var b=n%10===0,z=zoneIx(n),k;
  if(z===0)k=b?(n>=30?4:3):SELVA[Math.floor((n-1)/5)%SELVA.length];
  else{var m=n-31;k=b?(n/10-1)%3:Math.floor(m/5)%5}
- var lv=Math.min(P.FLVMAX,lvOfStage(n)+(b?P.bossLv:0));
+ var lv=Math.min(P.FLVMAX,lvOfStage(n)+(b?(P.bossLvZ?P.bossLvZ[Math.min(z,P.bossLvZ.length-1)]:P.bossLv):0));
  return{b:b,k:k,lv:lv,n:n,name:b?FN_B[k]:FN_N[k]}}
 function foeStats(n){var f=foeOf(n);
- f.max=P.HIT_REF*P.ehpHits(f.lv)*lvM(f.lv)*(f.b?P.bossHp:P.nHp);
+ f.max=P.HIT_REF*P.ehpHits(f.lv)*lvM(f.lv)*(f.b?P.bossHp*((P.bossHpN&&P.bossHpN[n])||1):P.nHp);
  f.hit=P.eAtkF(f.lv,f.b)*3*(f.b?1:P.nAtk);
  f.def=(f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+f.lv);
  f.vel=Math.max(VMIN,Math.min(VMAX,94*(f.b?(FVEL_B[f.k]||1)*1.14:FVEL_N[f.k]||1)));
