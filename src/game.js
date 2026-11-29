@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -150,7 +150,7 @@ function val(){return VAL_ON&&S.stage%15===5}function boss(){return S.stage%10==
 function eMax(){var f=foeOf(S.stage);return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?2.2:1)}
 function eAtk(){var f=foeOf(S.stage);return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*(FP>0?.9:1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility=""}
+function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -199,18 +199,77 @@ function buildGrid(){
   g.appendChild(w);
  });
 }
-var NPCS=[{n:"Daren",r:"Mercader del clan",hi:"¡Hola, buenas!"}];
-var QS=[{id:"selva1",npc:0,n:"Cazador de la selva",d:"Las bestias de la Selva de los Antiguos se acercan demasiado al clan. Derrota a 15 enemigos allí.",goal:15,zone:0,gil:1000,cry:3}];
+var NPCS=[{n:"Daren",r:"Mercader del clan",hi:"¡Hola, buenas!",img:function(){return npcImg()}},{n:"Orin",r:"El Errante",hi:"Tss…",img:function(){return wandImg()}}];
+/* ORIN EL ERRANTE (nombre provisional): NPC escondido que solo da misiones (sin tienda) y reparte el equipo hasta nivel 30. Se le encuentra en combate: en la etapa 5 sale por un lateral con un globo «Tss…» (S.mt = ya lo conoces). Después aparece en las etapas de APP con esa probabilidad, SOLO si tiene algo que dar o recoger. */
+var APP={5:.4,8:.25,12:.3,15:.4,18:.25,22:.3,25:.4,28:.25};
+var QS=[{id:"selva1",npc:0,n:"Cazador de la selva",d:"Las bestias de la Selva de los Antiguos se acercan demasiado al clan. Derrota a 15 enemigos allí.",goal:15,zone:0,gil:1000,cry:3},
+ /* Cadena de Orin: cada una pide la anterior; da `pcs` piezas al azar (de cualquier hueco) del escalón `tier` de QT (nivel de armamento y rareza). */
+ {id:"err1",npc:1,n:"Ojos atentos",d:"Los lobos de la selva vigilan a quien camina sin cuidado. Derrota a 8 enemigos en la Selva y te daré con qué protegerte.",goal:8,zone:0,gil:200,cry:0,tier:0,pcs:2},
+ {id:"err2",npc:1,req:"err1",n:"Colmillos y sombras",d:"Hay demasiadas bestias en la espesura. Derrota a 15 enemigos en la Selva.",goal:15,zone:0,gil:400,cry:0,tier:1,pcs:2},
+ {id:"err3",npc:1,req:"err2",n:"El rastro del lobo",d:"Sigue el rastro y acaba con 25 enemigos de la Selva. El bosque te lo agradecerá.",goal:25,zone:0,gil:700,cry:1,tier:2,pcs:2},
+ {id:"err4",npc:1,req:"err3",n:"Cazador paciente",d:"Quien aguanta, gana. Derrota a 40 enemigos de la Selva.",goal:40,zone:0,gil:1200,cry:2,tier:3,pcs:2},
+ {id:"err5",npc:1,req:"err4",n:"Susurros del bosque",d:"Los árboles hablan de ti. Derrota a 60 enemigos de la Selva y te daré algo de lo bueno.",goal:60,zone:0,gil:2000,cry:2,tier:4,pcs:2},
+ {id:"err6",npc:1,req:"err5",n:"El pacto del Errante",d:"La última prueba. Derrota a 90 enemigos de la Selva y te daré lo mejor que tengo.",goal:90,zone:0,gil:3500,cry:3,tier:5,pcs:3}];
+function qById(id){return QS.filter(function(q){return q.id===id})[0]}
+function qOpen(q){return q.npc===0||(!!S.mt&&(!q.req||qs(qById(q.req)).st===3))}
 function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
 function qCount(k){QS.forEach(function(q){var o=qs(q);if(o.st===1&&zoneIx(S.stage)===q.zone){o.n+=k;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
 var QLVMAX=30; /* las misiones dan equipo de nivel de armamento 30 como máximo; a partir de ahí, solo crafteo (y más adelante mazmorras) */
-function qClaim(q){var o=qs(q);if(o.st!==2)return;var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX}),id=ids[Math.floor(Math.random()*ids.length)];o.st=3;S.gil+=q.gil;S.cry+=q.cry;S.bag.push(rollPiece(id));invKey="";o.got=EQ[id][2]+" "+EQ[id][0];log("Misión completada: +"+fmt(q.gil)+" gil, +"+q.cry+" cristales y "+EQ[id][0]+".")}
+function qClaim(q){var o=qs(q);if(o.st!==2)return;o.st=3;S.gil+=q.gil;S.cry+=q.cry;invKey="";var got=[],i;
+ if(q.tier!==undefined){for(i=0;i<(q.pcs||1);i++){var ty=QTY[Math.floor(Math.random()*QTY.length)][0],id="q"+q.tier+"_"+ty;S.bag.push(rollPiece(id));got.push(EQ[id][2]+" "+EQ[id][0]+" (Nv "+EQ[id][4]+")")}}
+ else{var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]}),id2=ids[Math.floor(Math.random()*ids.length)];S.bag.push(rollPiece(id2));got.push(EQ[id2][2]+" "+EQ[id2][0])}
+ o.got=got.join(", ");log("Misión completada: +"+fmt(q.gil)+" gil"+(q.cry?", +"+q.cry+" cristales":"")+" y "+o.got+".")}
 function npcImg(){
  if(!EC.npc){var P=["..bbbb",".bbbbb","bbcccc","baaaaa","baapaa","baaaaa","baabbb","baaaaa",".baaaa","..bbbb",".mmmmm","mmmmmm"],C=["#e8b88a","#2a1a14","#e8e0d0","#c0392b"],cv=document.createElement("canvas");cv.width=cv.height=14;
   var x=cv.getContext("2d");x.translate(1,1);
   P.forEach(function(row,y){var full=row+row.split("").reverse().join("");for(var i=0;i<12;i++){var col={a:C[0],b:C[1],c:C[2],m:C[3],e:"#fff",p:"#111"}[full[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1)}}});
   EC.npc=fin(cv)}
  return '<img src="'+EC.npc+'" alt="NPC">';
+}
+/* Orin, medio cuerpo con capucha (pixel art generado por código; provisional hasta tener un dibujo bueno). */
+function wandImg(){
+ if(!EC.wand){var P=[".....ooo","...ooHHH","..oHHhhh",".oHhhhhh",".ohhofff",".ohhoeff",".ohhofff",".ohhhhof","..ohhhhh",".oHcccgg","oHccccgg","occcccch","occcccch","occcccch","occcccch"],
+  C={o:"#1a0f2e",H:"#7b4bc8",h:"#4b2a7a",f:"#0d0818",e:"#ffe36e",c:"#3a2060",g:"#d8b04a"},cv=document.createElement("canvas");cv.width=18;cv.height=17;
+  var x=cv.getContext("2d");x.translate(1,1);
+  P.forEach(function(row,y){var full=row+row.split("").reverse().join("");for(var i=0;i<16;i++){var col=C[full[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1)}}});
+  EC.wand=fin(cv)}
+ return '<img src="'+EC.wand+'" alt="Orin">';
+}
+var wandT=0,wandR=0;
+function wandBiz(){var q=QS.filter(function(q){return q.npc===1&&qOpen(q)&&qs(q).st===2})[0]||QS.filter(function(q){return q.npc===1&&qOpen(q)&&qs(q).st===0})[0];return q||null}
+function wandHide(now){clearTimeout(wandT);var w=$("wand");if(!w)return;if(now){w.remove();return}w.classList.add("out");setTimeout(function(){w.remove()},520)}
+function wandRoll(){ /* al empezar cada combate: ¿sale Orin? (tiempo real, no depende de la velocidad) */
+ wandHide(true);clearTimeout(wandR);
+ var p=!S.mt?(S.stage===5?1:0):(wandBiz()?(APP[S.stage]||0):0);
+ if(p&&Math.random()<p){var g=gen;wandR=setTimeout(function(){if(g===gen&&!vict&&!hdn()&&!$("wand"))wandShow()},2500+Math.random()*3500)}
+}
+function wandShow(){
+ var a=$("arena");if(!a)return;var w=document.createElement("div");w.className="wand";w.id="wand";
+ w.innerHTML=wandImg()+'<div class="wb">Tss…</div>';
+ w.addEventListener("pointerdown",function(e){e.stopPropagation()});
+ w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk()});
+ a.appendChild(w);wandT=setTimeout(wandHide,9000);
+}
+function wandTalk(){
+ var first=!S.mt,o=document.createElement("div");o.className="ovl";
+ if(first){S.mt=1;S.npcSeen=0;dirty=true;log("Has conocido a Orin, el Errante. Búscalo en la pestaña NPCs: allí verás en qué etapas puede aparecer.")}
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.w;
+  if(a==="x"){o.remove();render();return}
+  var q=wandBiz();
+  if(q&&a==="acc"){var r=qs(q);r.st=1;r.n=0;log("Misión aceptada: "+q.n+".");o.dataset.msg=""}
+  else if(q&&a==="claim"){qClaim(q);o.dataset.msg="Recibes: "+qs(q).got+"."}
+  wandView(o)});
+ document.body.appendChild(o);wandView(o,first);render();
+}
+function wandView(o,first){
+ var q=wandBiz(),r=q&&qs(q),t,b="";
+ if(first)t="Tss… Qué ojo tienes, viajero: pocos me ven entre los árboles. Me llaman Orin, el Errante. Tengo equipo de sobra para quien me haga algún favor. Si quieres encontrarme, estaré más adelante: aparezco en ciertas etapas, y no siempre. En la pestaña NPCs verás dónde.";
+ else if(o.dataset.msg)t=o.dataset.msg+" Que te sirva en el camino.";
+ else t=q?(r.st===2?"Lo lograste. Toma lo prometido.":"Tengo un encargo para ti."):"Por ahora no tengo nada para ti. Búscame más adelante: ando por la selva.";
+ if(q&&r.st===0)b='<div class="qbox"><b style="color:var(--gold)">📜 '+q.n+'</b><div class="dim">'+q.d+'</div><div class="dim">Recompensa: '+fmt(q.gil)+' gil'+(q.cry?' · '+q.cry+' cristales':'')+' · '+q.pcs+' piezas de equipo (nivel '+QT[q.tier][0]+')</div></div><div class="sumrow"><button class="btn" data-w="acc">Aceptar encargo</button><button class="btn" data-w="x">Luego</button></div>';
+ else if(q&&r.st===2)b='<div class="qbox"><b style="color:var(--gold)">📜 '+q.n+'</b><div class="dim">¡Completada!</div></div><div class="sumrow"><button class="btn" data-w="claim">Recoger recompensa</button><button class="btn" data-w="x">Luego</button></div>';
+ else b='<div class="sumrow"><button class="btn" data-w="x">Hasta luego</button></div>';
+ o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+wandImg()+'</div><div class="npcsay"><b>Orin · El Errante</b><div>'+t+'</div></div></div>'+b+'</div>';
 }
 var TUTS=[
 {ic:"🔨",t:"Taller y materiales",d:"Fabricar equipo",h:"<p>Al ganar combates los enemigos <b>sueltan materiales al azar</b>: colmillos, pieles, escamas... Los jefes sueltan los raros (los jefes especiales). También caen mientras estás ausente (AFK).</p><ul><li><b>Taller:</b> ahí fabricas armas y armaduras gastando materiales. Es instantáneo. La pieza va a la pestaña <b>Equipo</b>, donde la equipas.</li><li><b>Armas:</b> hay un hueco nuevo de arma. Dan mucho ataque; las mejores piden materiales de jefe.</li><li><b>Vender:</b> en el <b>Inventario</b>, toca un material y pulsa «Vender» si te sobra.</li><li>Cuanto más raro es el material, menos cae: repite la etapa del jefe (o déjala en AFK) hasta conseguirlo.</li></ul>"},
@@ -240,22 +299,34 @@ function npcNotice(){
 function say(t){clearInterval(sayT);var e=$("npcsay"),i=0;e.textContent="";sayT=setInterval(function(){i++;e.textContent=t.slice(0,i);if(i>=t.length)clearInterval(sayT)},25)}
 function npcQuestLine(q){var o=qs(q);return o.st===0?"Tengo un encargo para ti. ¿Te interesa?":o.st===1?"¿Cómo va el encargo? Aún te faltan "+(q.goal-o.n)+".":o.st===2?"¡Lo lograste! Toma tu recompensa.":"Gracias por tu ayuda. Por ahora no tengo más encargos."}
 function updNpc(){
- var k=npcOpen+"|"+npcTab+"|"+QS.map(function(q){var o=qs(q);return o.st+"."+o.n}).join(",");if(k===npcKey)return;npcKey=k;
+ var k=npcOpen+"|"+npcTab+"|"+(S.npc?1:0)+(S.mt?1:0)+"|"+QS.map(function(q){var o=qs(q);return o.st+"."+o.n}).join(",");if(k===npcKey)return;npcKey=k;
  $("npcl").hidden=npcOpen>=0;$("npcv").hidden=npcOpen<0;
- if(npcOpen<0){$("npcl").innerHTML=NPCS.map(function(n,i){var f=QS.some(function(q){return q.npc===i&&qs(q).st<=0||q.npc===i&&qs(q).st===2});return '<div class="up"><div><span class="npcmini">'+npcImg()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span>'+(f?' <b style="color:#ff8">❗</b>':'')+'</div><button class="btn" data-hab="'+i+'">Hablar</button></div>'}).join("");return}
+ if(npcOpen<0){$("npcl").innerHTML=NPCS.map(function(n,i){
+   if(i===1){if(!S.mt)return"";return orinCard()}
+   if(!S.npc)return"";
+   var f=QS.some(function(q){return q.npc===i&&qs(q).st<=0||q.npc===i&&qs(q).st===2});return '<div class="up"><div><span class="npcmini">'+n.img()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span>'+(f?' <b style="color:#ff8">❗</b>':'')+'</div><button class="btn" data-hab="'+i+'">Hablar</button></div>'}).join("");return}
  var n=NPCS[npcOpen];$("npcshop").hidden=npcTab!=="shop";$("npcquest").hidden=npcTab!=="quest";
  var h="";QS.forEach(function(q){if(q.npc!==npcOpen)return;var o=qs(q);
   h+='<div class="qbox"><b style="color:var(--gold)">📜 '+q.n+'</b><div class="dim">'+q.d+'</div><div class="bar"><i style="width:'+(o.n/q.goal*100)+'%;background:var(--hp)"></i></div><div class="dim">Progreso: '+o.n+' / '+q.goal+'</div><div class="dim">Recompensa: '+fmt(q.gil)+' gil · '+q.cry+' cristales · 1 pieza de equipo al azar</div>'+
-  (o.st===0?'<div class="sumrow"><button class="btn" data-q="acc">Aceptar misión</button></div>':o.st===1?'<div class="sumrow"><button class="btn" data-q="go">Viajar a la Selva</button></div><div class="dim">Se combate en la pestaña Batalla. También puedes usar ◀ ▶ y «Repetir etapa» allí. Con el juego cerrado o en segundo plano también cuenta (a la mitad de velocidad), pero solo en etapas ya superadas.</div>':o.st===2?'<div class="sumrow"><button class="btn" data-q="claim">Recoger recompensa</button></div>':'<div class="dim" style="color:#7be07b">✔ Completada · recibiste '+(o.got||"")+'</div>')+'</div>'});
+  (o.st===0?'<div class="sumrow"><button class="btn" data-q="acc" data-id="'+q.id+'">Aceptar misión</button></div>':o.st===1?'<div class="sumrow"><button class="btn" data-q="go" data-id="'+q.id+'">Viajar a la Selva</button></div><div class="dim">Se combate en la pestaña Batalla. También puedes usar ◀ ▶ y «Repetir etapa» allí. Con el juego cerrado o en segundo plano también cuenta (a la mitad de velocidad), pero solo en etapas ya superadas.</div>':o.st===2?'<div class="sumrow"><button class="btn" data-q="claim" data-id="'+q.id+'">Recoger recompensa</button></div>':'<div class="dim" style="color:#7be07b">✔ Completada · recibiste '+(o.got||"")+'</div>')+'</div>'});
  $("npcquest").innerHTML=h;
 }
+/* Ficha de Orin en la pestaña NPCs: no se le puede «hablar» desde aquí; hay que encontrarlo en combate. */
+function orinCard(){
+ var n=NPCS[1],biz=wandBiz(),ap=Object.keys(APP).map(Number).sort(function(a,b){return a-b}).map(function(e){return 'Etapa '+e+' · '+Math.round(APP[e]*100)+' %'}).join('<br>');
+ var ql=QS.filter(function(q){return q.npc===1}).map(function(q){var o=qs(q);
+  return !qOpen(q)?'<div class="dim">🔒 ???</div>':o.st===3?'<div style="color:#7be07b">✔ '+q.n+' <span class="dim">· '+(o.got||"")+'</span></div>':o.st===2?'<div><b style="color:#ff8">❗ '+q.n+'</b> · ¡completada! Entrégasela a Orin.</div>':o.st===1?'<div>📜 '+q.n+' <span class="dim">· '+o.n+' / '+q.goal+'</span></div>':'<div><b style="color:#ff8">❗ '+q.n+'</b> <span class="dim">· sin aceptar</span></div>'}).join("");
+ return '<div class="up" style="display:block"><div><span class="npcmini">'+n.img()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span>'+(biz?' <b style="color:#ff8">❗</b>':'')+'</div>'+
+  '<div class="dim" style="margin-top:6px">No tiene tienda: solo da misiones y reparte equipo hasta nivel 30. No se le puede buscar aquí: tienes que encontrarlo <b>en combate</b> (sale por un lateral con un «Tss…»; tócalo). Solo aparece si tiene algo que darte o recoger, y con esta probabilidad al empezar cada combate en esas etapas (también sirve repetir etapas ya superadas):</div>'+
+  '<div class="qbox" style="margin-top:6px">'+ap+'</div><div style="margin-top:8px"><b>Misiones</b></div>'+ql+'</div>';
+}
 function initNpc(){
- $("npcl").addEventListener("click",function(e){var b=e.target.closest("button[data-hab]");if(!b)return;npcOpen=+b.dataset.hab;npcTab="";var n=NPCS[npcOpen];$("npcface").innerHTML=npcImg();bob($("npcface").firstChild,1400);$("npcname").textContent=n.n+" · "+n.r;say(n.hi);npcKey="";render()});
+ $("npcl").addEventListener("click",function(e){var b=e.target.closest("button[data-hab]");if(!b)return;npcOpen=+b.dataset.hab;npcTab="";var n=NPCS[npcOpen];$("npcface").innerHTML=n.img();bob($("npcface").firstChild,1400);$("npcname").textContent=n.n+" · "+n.r;say(n.hi);npcKey="";render()});
  $("npcmenu").addEventListener("click",function(e){var b=e.target.closest("button[data-n]");if(!b)return;var d=b.dataset.n;
   if(d==="exit"){say("¡Hasta luego!");npcOpen=-1;npcTab=""}
-  else{npcTab=d;say(d==="shop"?"Mira lo que tengo. ¡Todo a buen precio!":npcQuestLine(QS[0]))}
+  else{npcTab=d;say(d==="shop"?"Mira lo que tengo. ¡Todo a buen precio!":npcQuestLine(QS.filter(function(q){return q.npc===npcOpen})[0]))}
   npcKey="";render()});
- $("npcquest").addEventListener("click",function(e){var b=e.target.closest("button[data-q]");if(!b)return;var q=QS[0],o=qs(q),d=b.dataset.q;
+ $("npcquest").addEventListener("click",function(e){var b=e.target.closest("button[data-q]");if(!b)return;var q=qById(b.dataset.id)||QS[0],o=qs(q),d=b.dataset.q;
   if(d==="acc"){o.st=1;o.n=0;log("Misión aceptada: "+q.n+".")}
   else if(d==="claim"){qClaim(q)}
   else if(d==="go"){S.loop=true;travel(24);document.querySelector('.tab[data-p="battle"]').click();return}
@@ -318,8 +389,8 @@ function syncNav(){
 }
 function render(){spdUpd();syncNav();
  fitArena();
- if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");npcNotice()}
- $("ttest").hidden=!S.dev;$("tnpc").hidden=!S.npc;$("tnpc").classList.toggle("glow",!!S.npc&&!S.npcSeen);$("tloop").textContent=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):"Repetir etapa 🔒";$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").textContent=canLoop()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):"Velocidad x2 🔒";
+ if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;S.npcSeen=0;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");npcNotice()}
+ $("ttest").hidden=!S.dev;$("tnpc").hidden=!(S.npc||S.mt);$("tnpc").classList.toggle("glow",!!(S.npc||S.mt)&&!S.npcSeen);$("tloop").textContent=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):"Repetir etapa 🔒";$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").textContent=canLoop()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):"Velocidad x2 🔒";
  if(!$("p-npc").hidden)updNpc();
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";[["rdl",25,"Lyra"],["rdv",24,"Valerius"]].forEach(function(q){var o=S.own[q[1]];$(q[0]).textContent=q[2]+": "+(o?(o.rad?"RADIANTE (pulsa para quitar)":"normal (pulsa para poner Radiante)"):"no desbloqueada")});$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).filter(function(k){return +k!==26}).length,rad=Object.keys(S.own).filter(function(k){return +k!==26&&S.own[k].rad}).length;
@@ -722,7 +793,7 @@ function dropItems(){
  matDrops(foeOf(S.stage)).forEach(function(d){if(Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0]);LD.push(MAT[d[0]][1])}});
  return nm.join(", ");
 }
-function win(){if(vict)return;evt("win");fightClear();
+function win(){if(vict)return;evt("win");fightClear();wandHide(true);
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
  var nw=S.stage>S.best;
  if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
@@ -1027,6 +1098,9 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   katana_ent:["Katana de entrenamiento","arma","🗡️",0,5],katana_hierro:["Katana de hierro","arma","🗡️",1,10],katana_colmillo:["Katana de colmillo","arma","🗡️",2,32],
   katana_alfa:["Katana del alfa","arma","⚔️",3,36],filo_bestia:["Filo de la Bestia","arma","⚔️",4,40]},
  invSel=null,invKey="";
+/* Equipo de las misiones de Orin: 6 escalones (nivel de armamento, rareza) × 9 huecos, generado aquí. EQ[id][5]=1 lo marca como pieza de misión (no se fabrica). Hasta nivel 30: lo más alto, verde; las azules, moradas y legendarias son de crafteo y de más de nivel 30. */
+var QT=[[5,0],[10,0],[15,1],[20,1],[25,1],[30,1]],QTY=[["arma","Katana","🗡️"],["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Pantalones","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]];
+QT.forEach(function(t,i){QTY.forEach(function(y){EQ["q"+i+"_"+y[0]]=[y[1]+" del Errante",y[0],y[2],t[1],t[0],1]})});
 /* ===== Materiales, drops y crafteo ===== */
 /* MAT[id] = [nombre, icono, precio de venta, rareza 0-4, descripción]. Madera y mineral vienen del farmeo (S.mats.wood/ore); el resto, de los enemigos. */
 var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Farmeo)."],ore:["Mineral","💎",3,0,"Se consigue minando con el protagonista (Farmeo)."],
