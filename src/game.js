@@ -299,7 +299,7 @@ function buildTut(open){
  v.innerHTML='<div class="sumrow"><button class="btn" data-t="-1">◀ Volver a los tutoriales</button></div>'+t.h;
 }
 function initTut(){buildTut(-1);$("p-tut").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;buildTut(+b.dataset.t)})}
-var npcOpen=-1,npcTab="",npcKey="",sayT=0;
+var npcOpen=-1,npcTab="",npcKey="",sayT=0,orinOpen=false;
 function npcNotice(){
  var o=document.createElement("div");o.className="ovl";
  o.innerHTML='<div class="win"><h2>¡Has llegado al Clan Musaäshi!</h2><div class="npcface" style="margin:0 auto 8px">'+npcImg()+'</div><p>Un NPC quiere verte en el clan. Busca la pestaña <b style="color:var(--gold)">🧙 NPCs</b>, que ahora brilla.</p><div class="sumrow" style="justify-content:center"><button class="btn">Entendido</button></div></div>';
@@ -309,7 +309,7 @@ function npcNotice(){
 function say(t){clearInterval(sayT);var e=$("npcsay"),i=0;e.textContent="";sayT=setInterval(function(){i++;e.textContent=t.slice(0,i);if(i>=t.length)clearInterval(sayT)},25)}
 function npcQuestLine(q){var o=qs(q);return o.st===0?"Tengo un encargo para ti. ¿Te interesa?":o.st===1?"¿Cómo va el encargo? Aún te faltan "+(q.goal-o.n)+".":o.st===2?"¡Lo lograste! Toma tu recompensa.":"Gracias por tu ayuda. Por ahora no tengo más encargos."}
 function updNpc(){
- var k=npcOpen+"|"+npcTab+"|"+(S.npc?1:0)+(S.mt?1:0)+"|"+QS.map(function(q){var o=qs(q);return o.st+"."+o.n}).join(",");if(k===npcKey)return;npcKey=k;
+ var k=npcOpen+"|"+npcTab+"|"+(S.npc?1:0)+(S.mt?1:0)+(orinOpen?1:0)+"|"+QS.map(function(q){var o=qs(q);return o.st+"."+o.n}).join(",");if(k===npcKey)return;npcKey=k;
  $("npcl").hidden=npcOpen>=0;$("npcv").hidden=npcOpen<0;
  if(npcOpen<0){$("npcl").innerHTML=NPCS.map(function(n,i){
    if(i===1){if(!S.mt)return"";return orinCard()}
@@ -332,12 +332,13 @@ function orinCard(){
  var act=QS.filter(function(q){return q.npc===1&&qs(q).st===1})[0],hint=act?'<div class="dim" style="margin-top:6px">Cuando termines «'+act.n+'» ('+qs(act).n+' / '+act.goal+'), búscalo en la etapa '+act.dv+' para entregarla.</div>':'';
  var ql=QS.filter(function(q){return q.npc===1}).map(function(q){var o=qs(q);
   return !qOpen(q)?'<div class="dim">🔒 ???</div>':o.st===3?'<div style="color:#7be07b">✔ '+q.n+' <span class="dim">· '+(o.got||"")+'</span></div>':o.st===2?'<div><b style="color:#ff8">❗ '+q.n+'</b> · ¡completada! Entrégasela a Orin en la etapa '+q.dv+'.</div>':o.st===1?'<div>📜 '+q.n+' <span class="dim">· '+o.n+' / '+q.goal+'</span></div>':'<div><b style="color:#ff8">❗ '+q.n+'</b> <span class="dim">· sin aceptar</span></div>'}).join("");
- return '<div class="up" style="display:block"><div><span class="npcmini">'+n.img()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span></div>'+
-  '<div class="dim" style="margin-top:6px">No tiene tienda normal: da misiones y reparte equipo hasta nivel 30. No se le puede buscar aquí: tienes que encontrarlo <b>en combate</b> (asoma por un lateral con un «Tss…»; tócalo). Cada etapa de su recorrido sirve una vez: en ella te entrega la misión anterior y te da la siguiente. Solo sale si tiene algo que darte o recoger, con esta probabilidad al empezar cada combate (también sirve repetir etapas ya superadas):</div>'+
-  '<div class="qbox" style="margin-top:6px">'+rows+'</div>'+hint+'<div style="margin-top:8px"><b>Misiones</b></div>'+ql+'</div>';
+ var pend=QS.some(function(q){return q.npc===1&&qs(q).st===2});
+ return '<div class="up"><div><span class="npcmini">'+n.img()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span>'+(pend?' <b style="color:#ff8">❗</b>':'')+'</div><button class="btn" data-orin="1">'+(orinOpen?'▴ Ocultar':'▾ Ver info')+'</button></div>'+
+  (orinOpen?'<div class="qbox" style="margin:0 0 8px"><div class="dim">Solo da misiones y reparte equipo hasta nivel 30. No se le habla desde aquí: búscalo <b>en combate</b>, asoma por un lateral («Tss…»; tócalo). Cada etapa de su recorrido sirve una vez y solo sale si tiene algo que darte o recoger.</div>'+
+  '<div style="margin-top:6px"><b>Dónde encontrarlo</b> <span class="dim">(probabilidad al empezar cada combate)</span></div><div style="margin-top:4px">'+rows+'</div>'+hint+'<div style="margin-top:8px"><b>Misiones</b></div>'+ql+'</div>':'');
 }
 function initNpc(){
- $("npcl").addEventListener("click",function(e){var b=e.target.closest("button[data-hab]");if(!b)return;npcOpen=+b.dataset.hab;npcTab="";var n=NPCS[npcOpen];$("npcface").innerHTML=n.img();bob($("npcface").firstChild,1400);$("npcname").textContent=n.n+" · "+n.r;say(n.hi);npcKey="";render()});
+ $("npcl").addEventListener("click",function(e){if(e.target.closest("button[data-orin]")){orinOpen=!orinOpen;npcKey="";render();return}var b=e.target.closest("button[data-hab]");if(!b)return;npcOpen=+b.dataset.hab;npcTab="";var n=NPCS[npcOpen];$("npcface").innerHTML=n.img();bob($("npcface").firstChild,1400);$("npcname").textContent=n.n+" · "+n.r;say(n.hi);npcKey="";render()});
  $("npcmenu").addEventListener("click",function(e){var b=e.target.closest("button[data-n]");if(!b)return;var d=b.dataset.n;
   if(d==="exit"){say("¡Hasta luego!");npcOpen=-1;npcTab=""}
   else{npcTab=d;say(d==="shop"?"Mira lo que tengo. ¡Todo a buen precio!":npcQuestLine(QS.filter(function(q){return q.npc===npcOpen})[0]))}
