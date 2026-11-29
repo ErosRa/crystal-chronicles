@@ -1146,15 +1146,20 @@ var NST=[1,1,2,3,4],LREF=30,
  SLP={arma:["pa","c","pc","v","h","d"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","pc","d","h","ph"],anillo:["c","pc","h","d","ph"],colgante:["c","pc","ph","d","a"],pendientes:["c","pc","h","d","ph"]},
  SN={a:"Ataque",h:"Vida",d:"Defensa",pa:"% Ataque",ph:"% Vida",c:"Daño crítico",pc:"Prob. crítico",v:"Velocidad"},
  FLAT={a:[12,18,30,52,82],h:[70,105,176,308,484],d:[9,13,23,43,73]},
- PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5;
+ PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5,
+ /* PESOS: probabilidad relativa de cada stat al sortear las stats al azar. Las planas (mala suerte) salen mucho más que las buscadas (% ataque, prob. de crítico, velocidad). La stat fija del tipo de pieza también puede salir al azar (suma). */
+ SW={a:4,h:4,d:4,ph:2.5,c:2,v:1,pc:1,pa:1};
 function lvF(l){return Math.pow(1.1,l-LREF)}
 function fixedVal(p){var e=EQ[p.t];return Math.max(1,Math.round(FLAT[SLF[e[1]]][e[3]]*lvF(p.l)))}
 function pstats(p){return[[SLF[EQ[p.t][1]],fixedVal(p)]].concat(p.s)}
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
 function rollStat(k,r,l){var g=statRange(k,r,l);return Math.round(g[0]+Math.random()*(g[1]-g[0]))}
+function sPool(ty){var f=SLF[ty],a=SLP[ty].slice();if(a.indexOf(f)<0)a.push(f);return a}
+function inclProb(ks,n){var out={};ks.forEach(function(k){out[k]=0});
+ (function rec(rem,left,pr){if(left<1||!rem.length)return;var tot=0;rem.forEach(function(k){tot+=SW[k]});rem.forEach(function(k){var q=pr*SW[k]/tot;out[k]+=q;rec(rem.filter(function(x){return x!==k}),left-1,q)})})(ks,n,1);return out}
 function rollPiece(t){
- var e=EQ[t],r=e[3],ty=e[1],l=e[4],n=NST[r],pool=SLP[ty].filter(function(x){return x!==SLF[ty]}),st=[];
- while(st.length<n-1&&pool.length){var i=Math.floor(Math.random()*pool.length),k=pool.splice(i,1)[0];st.push([k,rollStat(k,r,l)])}
+ var e=EQ[t],r=e[3],ty=e[1],l=e[4],n=NST[r],pool=sPool(ty),st=[];
+ while(st.length<n-1&&pool.length){var tot=0,i=0,x;pool.forEach(function(k){tot+=SW[k]});x=Math.random()*tot;for(;i<pool.length-1;i++){x-=SW[pool[i]];if(x<0)break}var k=pool.splice(i,1)[0];st.push([k,rollStat(k,r,l)])}
  return{u:++S.nu,t:t,l:l,s:st}}
 function eqMigrate(){
  var nb=[],old=S.bag;S.nu=S.nu||0;
@@ -1168,11 +1173,11 @@ function eqStat(p){return pstats(p).map(stLine).join(" · ")}
 function pcHtml(p){return'<div class="dim">Nivel de armamento <b>'+p.l+'</b></div>'+pstats(p).map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
 function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" · Fija: "+stLine([SLF[e[1]],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
 function rngTxt(k,r,l){var g=statRange(k,r,l);return"+"+(g[0]===g[1]?g[0]:g[0]+"-"+g[1])+(k==="pa"||k==="ph"||k==="c"||k==="pc"?" %":"")}
-function probTxt(t){var e=EQ[t],r=e[3],ty=e[1],fx=SLF[ty],n=NST[r]-1,pool=SLP[ty].filter(function(x){return x!==fx});
+function probTxt(t){var e=EQ[t],r=e[3],ty=e[1],fx=SLF[ty],n=NST[r]-1,pool=sPool(ty),pr=inclProb(pool,n);
  var h='<div><b>Stat fija:</b> '+stLine([fx,fixedVal({t:t,l:e[4]})])+' (siempre igual)</div>';
  if(n<1)return h+'<div class="dim">Esta pieza solo lleva su stat fija: no tiene stats al azar.</div>';
- h+='<div class="dim">Lleva '+n+' stat'+(n>1?'s':'')+' al azar, distintas entre sí (nunca se repiten). Probabilidad de que salga cada una:</div>';
- pool.forEach(function(k){h+='<div class="crpr"><span>'+(k==="pa"?"% Ataque":k==="ph"?"% Vida":SN[k])+'</span><b>'+Math.round(n/pool.length*100)+' %</b><span class="dim">'+rngTxt(k,r,e[4])+'</span></div>'});
+ h+='<div class="dim">Lleva '+n+' stat'+(n>1?'s':'')+' al azar, distintas entre sí (nunca se repiten; pueden coincidir con la fija). Probabilidad de que salga cada una:</div>';
+ pool.slice().sort(function(a,b){return pr[b]-pr[a]}).forEach(function(k){var q=pr[k]*100;h+='<div class="crpr"><span>'+(k==="pa"?"% Ataque":k==="ph"?"% Vida":SN[k])+(k===fx?" <small>(como la fija)</small>":"")+'</span><b>'+(q<10?q.toFixed(1):Math.round(q))+' %</b><span class="dim">'+rngTxt(k,r,e[4])+'</span></div>'});
  return h}
 function bagIx(u){for(var i=0;i<S.bag.length;i++)if(S.bag[i].u===u)return i;return-1}
 function eqBonus(){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0};Object.keys(S.eq).forEach(function(k){pstats(S.eq[k]).forEach(function(x){var q=x[0],v=x[1];
