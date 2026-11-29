@@ -1346,7 +1346,7 @@ var NST=[1,1,2,3,4],LREF=30,
  PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5;
 /* STATS AL AZAR (sorteo): cada hueco (stat 1, 2, 3…) se sortea por separado con la MISMA tabla de probabilidades en todas las rarezas: las «especiales» (RP) con su probabilidad fija y las «normales» (a, h, d: planas, las malas) se reparten el resto. La rareza solo cambia el valor y el nº de huecos. Las stats se pueden repetir y la fija del tipo también puede salir al azar. ORD = orden fijo en que se muestran las stats en TODOS los paneles. */
 var RP={ph:.15,c:.12,v:.06,pc:.06,pa:.06},ORD=["a","h","d","pa","ph","pc","c","v"];
-function lvF(l){return Math.pow(1.1,l-LREF)}
+function lvF(l){return l<LREF?l/LREF:Math.pow(1.1,l-LREF)} /* 2026-11-29: por debajo de nivel 30 las piezas suben en LINEA (nivel/30): la de nivel 10 da 1/3 de la de nivel 30 (antes 0,15, casi nada) */
 function fixedVal(p){var e=EQ[p.t];return Math.max(1,Math.round(FLAT[SLF[e[1]]][e[3]]*lvF(p.l)))}
 function pstats(p){return[[SLF[EQ[p.t][1]],fixedVal(p)]].concat(p.s.slice().sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])}))}
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
