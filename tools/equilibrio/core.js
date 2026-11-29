@@ -5,7 +5,7 @@ function defaults(){return {
  LVMAX:40,HIT_REF:142,EHIT:40,LYH:.06,ULTM:22,FLVMAX:50,AFK_SLOW:.5,
  ehpHits:function(L){return 5+Math.min(L,30)/4},
  eAtkF:function(lv,b){return P.EHIT*lvM(lv)*Math.min(1,(lv+4)/19)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
- bossHp:2.2,bossLv:2,bossLvZ:[2,4],bossHpN:{20:1.25,30:.62,40:.9},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
+ bossHp:2.2,bossLv:2,bossLvZ:[2,4],bossHpN:{10:.5,20:1.25,30:.62,40:.9},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
  kLv:function(l){return 4.8+.4*l}, xpWin:function(L){return 10*L},
  petS:{lobo:[30,400,800,1400,2200,3200],jabali:[30,400,800,1400,2200,3200],alfa:[10,120,240,400,600,880]},
  petU:{n:[3,10],b:[6,20]}, PBASE:10,PSTEP:2,
