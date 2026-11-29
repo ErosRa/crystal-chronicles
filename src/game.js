@@ -147,7 +147,7 @@ function team(){return S.team.filter(function(i){return S.own[i]})}
 function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.atk*bm(i);h+=s.hp;if(s.heal)rg+=s.hp*.02});return{atk:a,hp:h,rg:rg}}
 var VAL_ON=false; /* Valerius como enemigo/rival: desactivado (se reactivará más adelante como jefe final) */
 function val(){return VAL_ON&&S.stage%15===5}function boss(){return S.stage%10===0||val()}
-var NHP=1.35,NATK=1.6,BHP=2.2,BLVZ=[2,4],BHPN={10:.5,20:1.25,30:.62,40:.9}; /* jefes: nivel extra por zona (Selva +2, Clan +4) y retoque de vida por etapa (20 algo más duro, 30 más blando): equilibrio 2026-11-29 con tools/equilibrio */ /* enemigos normales: +35 % vida y +60 % ataque (equilibrio 2026-11-29: antes se ganaba el 95 % a la primera) */
+var NHP=1.35,NATK=1.6,BHP=2.2,BLVZ=[2,4],BHPN={10:.75,20:1.25,30:.62,40:.9}; /* jefes: nivel extra por zona (Selva +2, Clan +4) y retoque de vida por etapa (20 algo más duro, 30 más blando): equilibrio 2026-11-29 con tools/equilibrio */ /* enemigos normales: +35 % vida y +60 % ataque (equilibrio 2026-11-29: antes se ganaba el 95 % a la primera) */
 function eMax(){var f=foeOf(S.stage);return eMaxOf(f)}
 function eMaxOf(f){return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?BHP*(BHPN[f.n]||1):NHP)}
 function eAtk(){return eAtkOf(foeOf(S.stage))*(FP>0?.9:1)}
