@@ -1014,16 +1014,16 @@ var HEI=HE.idle.concat(HE.combat).map(function(u){var i=new Image();i.src=u;retu
 function hcbIdx(e){return HSEQ[Math.floor(clk(e)/230)%HSEQ.length]}
 var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"],["arma","Arma","🗡️"]],
  TN={arma:"Arma",casco:"Casco",peto:"Peto",piernas:"Piernas",botas:"Botas",guantes:"Guantes",anillo:"Anillo",colgante:"Colgante",pendientes:"Pendientes"},
- EQ={ /* plantilla id:[nombre,tipo,icono,rareza 0-4]; las stats de cada pieza real salen al azar (ver rollPiece) */
-  capucha:["Capucha de tela","casco","🪖",0],casco_hierro:["Casco de hierro","casco","⛑️",1],
-  peto_cuero:["Peto de cuero","peto","🥋",0],peto_hierro:["Peto de hierro","peto","🛡️",1],
-  pant_cuero:["Pantalones de cuero","piernas","👖",0],pant_hierro:["Grebas de hierro","piernas","🦿",1],
-  botas_cuero:["Botas de cuero","botas","🥾",0],botas_hierro:["Botas de hierro","botas","👢",1],
-  guantes_cuero:["Guantes de cuero","guantes","🧤",0],guantes_hierro:["Guantes de hierro","guantes","🥊",1],
-  anillo_cobre:["Anillo de cobre","anillo","💍",0],anillo_plata:["Anillo de plata","anillo","💍",2],
-  colgante_cristal:["Colgante de cristal","colgante","📿",3],pend_jade:["Pendientes de jade","pendientes","✨",2],
-  katana_ent:["Katana de entrenamiento","arma","🗡️",0],katana_hierro:["Katana de hierro","arma","🗡️",1],katana_colmillo:["Katana de colmillo","arma","🗡️",2],
-  katana_alfa:["Katana del alfa","arma","⚔️",3],filo_bestia:["Filo de la Bestia","arma","⚔️",4]},
+ EQ={ /* plantilla id:[nombre,tipo,icono,rareza 0-4,nivel de armamento]; las stats de cada pieza real salen al azar (ver rollPiece) */
+  capucha:["Capucha de tela","casco","🪖",0,5],casco_hierro:["Casco de hierro","casco","⛑️",1,10],
+  peto_cuero:["Peto de cuero","peto","🥋",0,5],peto_hierro:["Peto de hierro","peto","🛡️",1,10],
+  pant_cuero:["Pantalones de cuero","piernas","👖",0,5],pant_hierro:["Grebas de hierro","piernas","🦿",1,10],
+  botas_cuero:["Botas de cuero","botas","🥾",0,5],botas_hierro:["Botas de hierro","botas","👢",1,10],
+  guantes_cuero:["Guantes de cuero","guantes","🧤",0,5],guantes_hierro:["Guantes de hierro","guantes","🥊",1,10],
+  anillo_cobre:["Anillo de cobre","anillo","💍",0,5],anillo_plata:["Anillo de plata","anillo","💍",2,15],
+  colgante_cristal:["Colgante de cristal","colgante","📿",3,25],pend_jade:["Pendientes de jade","pendientes","✨",2,15],
+  katana_ent:["Katana de entrenamiento","arma","🗡️",0,5],katana_hierro:["Katana de hierro","arma","🗡️",1,10],katana_colmillo:["Katana de colmillo","arma","🗡️",2,15],
+  katana_alfa:["Katana del alfa","arma","⚔️",3,25],filo_bestia:["Filo de la Bestia","arma","⚔️",4,35]},
  invSel=null,invKey="";
 /* ===== Materiales, drops y crafteo ===== */
 /* MAT[id] = [nombre, icono, precio de venta, rareza 0-4, descripción]. Madera y mineral vienen del farmeo (S.mats.wood/ore); el resto, de los enemigos. */
@@ -1130,34 +1130,38 @@ function renderPets(){
   +(un?petStatTxt(k)+petDropTxt(k):'')+(un?'<div class="dim">Subestadísticas (siempre activas): '+petSubTxt(k)+' · '+petN(o)+'/4'+(o.lv<30?' <span class="dim">(próxima: nivel '+(o.lv<10?10:o.lv<20?20:30)+')</span>':'')+'</div>':'<div class="dim">Al conseguirla: subestadística '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.uh+" vida")+'</div>')
   +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
 }
-/* PIEZAS DE EQUIPO ÚNICAS (2026-11-29). EQ[id]=[nombre,tipo,icono,rareza] es solo la plantilla. Cada pieza real es {u:id único,t:plantilla,s:[[stat,valor],...]}:
-   la 1.ª stat es la FIJA del tipo de pieza (SLF) y las demás salen al azar de SLP (sin repetir). Nº de stats por rareza: NST (común y poco común solo la fija; el verde la tira mejor).
-   Stats: a=ataque, h=vida, d=defensa (planos), pa=% ataque (solo arma), ph=% vida, c=% daño crítico, v=velocidad (solo botas). Valores FLAT (tirada máxima de la fija por rareza) y PCT (rangos).
-   Las stats planas AL AZAR valen RNDF (la mitad) de las fijas. Al añadir stats nuevas: SN, SLP, rangos y eqBonus. */
-var NST=[1,1,2,3,4],
+/* PIEZAS DE EQUIPO ÚNICAS (2026-11-29). EQ[id]=[nombre,tipo,icono,rareza,nivel de armamento] es solo la plantilla. Cada pieza real es {u:id único,t:plantilla,l:nivel de armamento,s:[[stat,valor],...]}.
+   - STAT FIJA (SLF, sin azar): no se guarda, se calcula con fixedVal(p) = FLAT[stat][rareza] × 1,1^(nivel−30). FLAT son los valores a nivel 30; la misma curva ×1,1 por nivel que los personajes, así el set pesa lo mismo (8 %…55 % del personaje según rareza) a cualquier nivel.
+   - STATS AL AZAR (p.s): salen de SLP (sin repetir) dentro del rango de la rareza; las planas también escalan con el nivel y valen RNDF (la mitad). Nº de stats por rareza: NST (común y poco común solo la fija).
+   Stats: a=ataque, h=vida, d=defensa (planos), pa=% ataque (solo arma), ph=% vida, c=% daño crítico, v=velocidad (solo botas). Al añadir stats nuevas: SN, SLP, rangos y eqBonus. El nivel de armamento sube con las mejoras del set (aún por hacer). */
+var NST=[1,1,2,3,4],LREF=30,
  SLF={arma:"a",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
  SLP={arma:["pa","c","h","d"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","d","h","ph"],anillo:["c","h","d","ph"],colgante:["c","ph","d","a"],pendientes:["c","h","d","ph"]},
  SN={a:"Ataque",h:"Vida",d:"Defensa",pa:"% Ataque",ph:"% Vida",c:"Daño crítico",v:"Velocidad"},
  FLAT={a:[12,18,30,52,82],h:[70,105,176,308,484],d:[9,13,23,43,73]},
  PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5;
-function statRange(k,r,fixed){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*(fixed?1:RNDF);return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
-function rollStat(k,r,fixed){var g=statRange(k,r,fixed);return Math.round(g[0]+Math.random()*(g[1]-g[0]))}
+function lvF(l){return Math.pow(1.1,l-LREF)}
+function fixedVal(p){var e=EQ[p.t];return Math.max(1,Math.round(FLAT[SLF[e[1]]][e[3]]*lvF(p.l)))}
+function pstats(p){return[[SLF[EQ[p.t][1]],fixedVal(p)]].concat(p.s)}
+function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
+function rollStat(k,r,l){var g=statRange(k,r,l);return Math.round(g[0]+Math.random()*(g[1]-g[0]))}
 function rollPiece(t){
- var e=EQ[t],r=e[3],ty=e[1],fx=SLF[ty],n=NST[r],pool=SLP[ty].filter(function(x){return x!==fx}),st=[[fx,rollStat(fx,r,true)]];
- while(st.length<n&&pool.length){var i=Math.floor(Math.random()*pool.length),k=pool.splice(i,1)[0];st.push([k,rollStat(k,r,false)])}
- return{u:++S.nu,t:t,s:st}}
+ var e=EQ[t],r=e[3],ty=e[1],l=e[4],n=NST[r],pool=SLP[ty].filter(function(x){return x!==SLF[ty]}),st=[];
+ while(st.length<n-1&&pool.length){var i=Math.floor(Math.random()*pool.length),k=pool.splice(i,1)[0];st.push([k,rollStat(k,r,l)])}
+ return{u:++S.nu,t:t,l:l,s:st}}
 function eqMigrate(){
  var nb=[],old=S.bag;S.nu=S.nu||0;
- if(Array.isArray(old))old.forEach(function(p){if(p&&EQ[p.t]&&Array.isArray(p.s))nb.push(p)});
+ function fix(p){if(!p||typeof p!=="object"||!EQ[p.t]||!Array.isArray(p.s))return null;if(p.l===undefined){p.l=EQ[p.t][4];p.s=p.s.slice(1)}return p}
+ if(Array.isArray(old))old.forEach(function(p){p=fix(p);if(p)nb.push(p)});
  else if(old&&typeof old==="object")Object.keys(old).forEach(function(id){var n=+old[id]||0,i;if(EQ[id])for(i=0;i<n;i++)nb.push(rollPiece(id))});
  S.bag=nb;
- Object.keys(S.eq).forEach(function(k){var p=S.eq[k];if(typeof p==="string"&&EQ[p])p=S.eq[k]=rollPiece(p);if(!p||typeof p!=="object"||!EQ[p.t]||!Array.isArray(p.s))delete S.eq[k]})}
+ Object.keys(S.eq).forEach(function(k){var p=S.eq[k];if(typeof p==="string"&&EQ[p])p=rollPiece(p);p=fix(p);if(p)S.eq[k]=p;else delete S.eq[k]})}
 function stLine(x){var k=x[0],v=x[1];return(k==="pa"||k==="ph"||k==="c"?"+"+v+"% ":"+"+v+" ")+(k==="pa"?"Ataque":k==="ph"?"Vida":SN[k])}
-function eqStat(p){return p.s.map(stLine).join(" · ")}
-function pcHtml(p){return p.s.map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
-function tplTxt(t){var e=EQ[t],fx=SLF[e[1]],g=statRange(fx,e[3],true),n=NST[e[3]]-1;return"Fija: "+SN[fx]+" "+g[0]+"-"+g[1]+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
+function eqStat(p){return pstats(p).map(stLine).join(" · ")}
+function pcHtml(p){return'<div class="dim">Nivel de armamento <b>'+p.l+'</b></div>'+pstats(p).map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
+function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" · Fija: "+stLine([SLF[e[1]],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
 function bagIx(u){for(var i=0;i<S.bag.length;i++)if(S.bag[i].u===u)return i;return-1}
-function eqBonus(){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0};Object.keys(S.eq).forEach(function(k){S.eq[k].s.forEach(function(x){var q=x[0],v=x[1];
+function eqBonus(){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0};Object.keys(S.eq).forEach(function(k){pstats(S.eq[k]).forEach(function(x){var q=x[0],v=x[1];
  if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v})});return o}
 function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% crít.":""].filter(Boolean).join(" · ")||"ninguna"}
 function eqSlotFor(ty){if(ty!=="anillo")return ty;return!S.eq.anillo1?"anillo1":!S.eq.anillo2?"anillo2":"anillo1"}
@@ -1178,7 +1182,7 @@ function renderInv(){
   SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id.t];
    h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
   $("eqg").innerHTML=h;
-  h='';S.bag.slice().sort(function(a,b){return EQ[b.t][3]-EQ[a.t][3]||(EQ[a.t][1]<EQ[b.t][1]?-1:EQ[a.t][1]>EQ[b.t][1]?1:0)||a.u-b.u}).forEach(function(p){var e=EQ[p.t];h+=invCell(e[2],e[0],TN[e[1]]+" · "+stLine(p.s[0]),invSel&&invSel.k==="bag"&&invSel.id===p.u,'data-b="'+p.u+'"',e[3])});
+  h='';S.bag.slice().sort(function(a,b){return EQ[b.t][3]-EQ[a.t][3]||(EQ[a.t][1]<EQ[b.t][1]?-1:EQ[a.t][1]>EQ[b.t][1]?1:0)||a.u-b.u}).forEach(function(p){var e=EQ[p.t];h+=invCell(e[2],e[0],TN[e[1]]+" Nv "+p.l+" · "+stLine(pstats(p)[0]),invSel&&invSel.k==="bag"&&invSel.id===p.u,'data-b="'+p.u+'"',e[3])});
   $("bagq").innerHTML=h||'<span class="dim">Aún no tienes piezas de equipo.</span>';
   d='<span class="dim">Toca un hueco o una pieza para ver sus datos.</span>';
   if(invSel&&invSel.k==="bag"&&bagIx(invSel.id)>-1){var p1=S.bag[bagIx(invSel.id)],e1=EQ[p1.t];d='<b style="color:var(--r'+e1[3]+')">'+e1[2]+' '+e1[0]+'</b><div class="dim">'+TN[e1[1]]+' · '+RN[e1[3]]+'</div>'+pcHtml(p1)+'<button class="btn" data-a="eq" data-id="'+p1.u+'">Equipar</button>'}
