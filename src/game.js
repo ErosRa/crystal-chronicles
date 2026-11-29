@@ -679,8 +679,8 @@ function allyTurn(id){
  TGA[id]=0;busy=true;var g=gen,sk=SKL[id];
  function done(){if(g===gen){busy=false;if(buffTurns>0)buffTurns--}}
  if(PSN[id]){var pd=Math.max(1,Math.floor(mhp(id)*.07)),pe=elOf(id);AH[id]=Math.max(1,AH[id]-pd);if(pe&&!hdn()){var pp=C(pe);mk("dmg r","☠ -"+fmt(pd),{x:pp.x,y:pp.y-40},"#c070ff",800);A(pe,[{filter:"none"},{filter:"hue-rotate(80deg) brightness(1.3)"},{filter:"none"}],500)}}
- var q=CQ[id],act="atk";delete CQ[id];
- if(q&&(YB[id]||0)>=1)act=q.t;
+ var q=CQ[id],act="atk";
+ if(q&&(YB[id]||0)>=1){delete CQ[id];act=q.t}
  else if(S.auto&&sk&&(YB[id]||0)>=1&&!(id===25&&buffTurns>1))act="skill";
  if(act==="item"){useItem(id,q,done);return}
  if(act==="skill"&&sk){YB[id]=0;useSkill(id,done);return}
@@ -1142,10 +1142,10 @@ function updParty(){
   c.querySelector(".ybar i").style.width=(y*100)+"%";
   c.querySelector(".tbar i").style.width=Math.min(100,(TGA[id]||0)*100)+"%";
   var o=S.own[id],lv=o.lv||1,mx=lvMax(o);c.querySelector(".plv").textContent=lv>=mx?(mx>=LVMAX?"Nv MAX":"Nv "+lv+" (tope)"):"Nv "+lv;c.querySelector(".xbar i").style.width=(lv>=mx?100:Math.min(100,(o.xp||0)/xpNeed(lv)*100))+"%";
-  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?SKL[id].n:ITEMS[q.i].n)):(PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":""));
+  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?SKL[id].n:ITEMS[q.i].n)+(y>=1?"":" (al cargar)")):(PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":"Toca para preparar"));
  });
  allyEls().forEach(function(x){x.classList.toggle("ko",!alive(+x.dataset.id))});
- if(cmdFor!==null&&((YB[cmdFor]||0)<1||!alive(cmdFor)||CQ[cmdFor]))closeCmd();
+ if(cmdFor!==null&&(!alive(cmdFor)||CQ[cmdFor]))closeCmd();
  $("etg").style.width=Math.min(100,TGE*100)+"%";
  var nw=performance.now(),cr=$("crt");
  if(nw<CR.cd)cr.textContent="⚡ Crítico recargando… "+Math.ceil((CR.cd-nw)/1000)+" s";
@@ -1171,7 +1171,7 @@ function renderCmd(){
  var c=$("cmd"),want=cmdFor!==null;
  if(want!==slowOn){slowOn=want;slowFx(want)}
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
- c.hidden=false;var id=cmdFor,sk=SKL[id],h='<div class="ct">'+CH[id][0]+' · barra amarilla cargada</div>';
+ c.hidden=false;var id=cmdFor,sk=SKL[id],h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra amarilla')+'</div>';
  if(cmdStep===0){
   h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+" — "+sk.d:"✦ Habilidad (próximamente)")+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===1){
@@ -1188,13 +1188,12 @@ function partyClick(e){
  if(Date.now()<dragEnd)return;var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
  if(CQ[id]){delete CQ[id];log("Acción de "+CH[id][0]+" cancelada.");render();return}
  if(!alive(id))return;
- if((YB[id]||0)<1){log(CH[id][0]+": la barra amarilla aún no está cargada.");return}
  openCmd(id);
 }
 function cmdClick(e){
  var b=e.target.closest("button");if(!b||b.disabled)return;var a=b.dataset.a;
  if(a==="x")closeCmd();
- else if(a==="skill"){CQ[cmdFor]={t:"skill"};log(CH[cmdFor][0]+" usará "+SKL[cmdFor].n+" en su turno.");closeCmd()}
+ else if(a==="skill"){CQ[cmdFor]={t:"skill"};log(CH[cmdFor][0]+" usará "+SKL[cmdFor].n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
  else if(a==="it"){cmdIt=b.dataset.k;cmdStep=2;renderCmd()}
  else if(a==="back"){cmdStep=cmdStep===2?1:0;renderCmd()}
