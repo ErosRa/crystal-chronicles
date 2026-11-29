@@ -238,17 +238,17 @@ function wandImg(){
 var wandT=0,wandR=0;
 function wandBiz(){var q=QS.filter(function(q){return q.npc===1&&qOpen(q)&&qs(q).st===2})[0]||QS.filter(function(q){return q.npc===1&&qOpen(q)&&qs(q).st===0})[0];return q||null}
 function wandHide(now){clearTimeout(wandT);var w=$("wand");if(!w)return;if(now){w.remove();return}w.classList.add("out");setTimeout(function(){w.remove()},520)}
-function wandRoll(){ /* al empezar cada combate: ¿sale Orin? (tiempo real, no depende de la velocidad) */
- wandHide(true);clearTimeout(wandR);
+function wandRoll(){ /* al empezar cada combate: ¿sale Orin? Sale casi al instante (hay quien mata de un golpe) y NO se esconde al ganar/cambiar de etapa: se va solo a los 10 s. Tiempo real, no depende de la velocidad. */
+ clearTimeout(wandR);
  var p=!S.mt?(S.stage===5?1:0):(wandBiz()?(APP[S.stage]||0):0);
- if(p&&Math.random()<p){var g=gen;wandR=setTimeout(function(){if(g===gen&&!vict&&!hdn()&&!$("wand"))wandShow()},2500+Math.random()*3500)}
+ if(p&&Math.random()<p)wandR=setTimeout(function(){if(!hdn()&&!$("wand"))wandShow()},500+Math.random()*900)
 }
 function wandShow(){
  var a=$("arena");if(!a)return;var w=document.createElement("div");w.className="wand";w.id="wand";
  w.innerHTML=wandImg()+'<div class="wb">Tss…</div>';
  w.addEventListener("pointerdown",function(e){e.stopPropagation()});
  w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk()});
- a.appendChild(w);var g=gen;wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(g===gen&&!vict&&!hdn()&&!S.mt&&!$("wand"))wandShow()},5000+Math.random()*4000)},10000);
+ a.appendChild(w);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
 }
 function wandTalk(){
  var first=!S.mt,o=document.createElement("div");o.className="ovl";
@@ -793,7 +793,7 @@ function dropItems(){
  matDrops(foeOf(S.stage)).forEach(function(d){if(Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0]);LD.push(MAT[d[0]][1])}});
  return nm.join(", ");
 }
-function win(){if(vict)return;evt("win");fightClear();wandHide(true);
+function win(){if(vict)return;evt("win");fightClear();
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
  var nw=S.stage>S.best;
  if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
