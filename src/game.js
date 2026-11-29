@@ -1372,7 +1372,7 @@ function slowFx(on){
 }
 var slowOn=false;
 /* Franja con la vida y la barra amarilla de los aliados, arriba del menú (las cartas quedan ocultas debajo) */
-function cmdStrip(){return '<div class="cst">'+team().map(function(i){return '<div class="cs1" data-id="'+i+'"><b>'+esc(CH[i][0].split(" ")[0])+' <span class="cst2"></span></b><div class="chb"><i></i></div><span class="cpt"></span><div class="ycb"><i></i></div></div>'}).join("")+'</div>'}
+function cmdStrip(pick){return '<div class="cst">'+team().map(function(i){var ok=cmdIt==="phoenix"?!alive(i):alive(i),tg=pick?'button':'div';return '<'+tg+' class="cs1'+(pick?' pk':'')+'"'+(pick?' data-a="tg" data-t="'+i+'"'+(ok?'':' disabled'):'')+' data-id="'+i+'"><b>'+esc(CH[i][0].split(" ")[0])+' <span class="cst2"></span></b><div class="chb"><i></i></div><span class="cpt"></span><div class="ycb"><i></i></div></'+tg+'>'}).join("")+'</div>'}
 function updStrip(){
  [].forEach.call(document.querySelectorAll("#cmd .cs1"),function(e){var id=+e.dataset.id,m=mhp(id),hp=Math.max(0,AH[id]||0);
   e.classList.toggle("ko",hp<=0);e.classList.toggle("me",id===cmdFor);
@@ -1388,15 +1388,14 @@ function renderCmd(){
  if(want!==slowOn){slowOn=want;slowFx(want)}
  c.parentNode.classList.toggle("cm",want);
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
- c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+cmdStrip();
+ c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
   h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===1){
   h+='<div class="cg">';Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+(ITEMS[k].i||"")+' '+ITEMS[k].n+' ×'+n+'<small>'+ITEMS[k].d+'</small></button>'});
   h+='</div><button class="btn" data-a="back">« Volver</button>';
  }else{
-  h+='<div class="dim">'+ITEMS[cmdIt].n+': elige objetivo</div>';
-  team().forEach(function(t){var ok=cmdIt==="phoenix"?!alive(t):alive(t);h+='<button class="btn" data-a="tg" data-t="'+t+'"'+(ok?"":" disabled")+'>'+CH[t][0]+' · PV '+fmt(Math.max(0,AH[t]||0))+'/'+fmt(mhp(t))+(PSN[t]?" ☠":"")+'</button>'});
+  h+='<div class="pkt">'+ITEMS[cmdIt].n+': escoge un aliado</div>'+cmdStrip(true);
   h+='<button class="btn" data-a="back">« Volver</button>';
  }
  c.innerHTML=h;updStrip();
