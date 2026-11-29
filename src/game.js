@@ -128,7 +128,7 @@ function comps(){return S.team.filter(function(i){return i!==26&&CH[i]&&S.own[i]
 function fixTeam(){S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(comps().slice(0,2))}
 function addComp(id){var c=comps().filter(function(i){return i!==id});if(c.length>=2)c.length=1;c.push(id);S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(c)}
 function team(){return S.team.filter(function(i){return S.own[i]})}
-function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.atk;h+=s.hp;if(s.heal)rg+=s.hp*.02});return{atk:a*(buffTurns>0?1.3:1),hp:h,rg:rg}}
+function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.atk*bm(i);h+=s.hp;if(s.heal)rg+=s.hp*.02});return{atk:a,hp:h,rg:rg}}
 var VAL_ON=false; /* Valerius como enemigo/rival: desactivado (se reactivará más adelante como jefe final) */
 function val(){return VAL_ON&&S.stage%15===5}function boss(){return S.stage%10===0||val()}
 function eMax(){var f=foeOf(S.stage);return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?2.2:1)}
@@ -416,7 +416,7 @@ function ult(done){
  dim.style.cssText="position:absolute;inset:0;background:rgba(10,0,30,.65)";fx.appendChild(dim);A(dim,[{opacity:0},{opacity:1}],400,{fill:"forwards"});
  sp.className="us";fx.appendChild(sp);
  function pose(k,x,y){sp.src=VIMG[k];sp.style.height=(UH[k]*1.15*uz)+"px";sp.style.left=x+"px";sp.style.top=y+"px"}
- var hx=to.x-85-reach(),lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*30*(buffTurns>0?1.3:1),d1=dmg*.3,d2=dmg*.7;
+ var hx=to.x-85-reach(),lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*30*bm(24),d1=dmg*.3,d2=dmg*.7;
  pose("u1",from.x,from.y);
  mk("skill","Ataque final: Filo del Olvido",{x:Math.max(110,from.x+60),y:30},"#9a8aff",2600);
  var T=[
@@ -560,7 +560,7 @@ function lyraBuff(el,vi,from,al,done){
  at(1350,function(){var c=tip();lyGlow(c.x,c.y,130*z,130*z,650,.15,1);sparks(c.x,c.y,18,col);lyRing(from.x,fy,z*1.3,1);
   fxGo(fxEl("lypulse",c.x,c.y,"width:"+40*z+"px;height:"+40*z+"px"),[{transform:"scale(.2)",opacity:1},{transform:"scale(7)",opacity:0}],700);buzz(25)});
  at(1470,function(){
-  buffTurns=7;log("Bendición celestial: +30% de ataque durante 6 turnos.");
+  bless();log("Bendición celestial: +30% de ataque durante "+BUFT+" turnos de cada uno.");
   [].forEach.call(al,function(x,j){ST(function(){if(!x.isConnected)return;var p=C(x),b=p.y+x.offsetHeight/2-4;lyRing(p.x,b,z,1);lyGlow(p.x,b-55*z,60*z,150*z,850,.3,1);lyGlow(p.x,b,100*z,32*z,850,.3,1);lyMotes(p.x,b,z,9,40,1);
    mk("fxp","⚔ +30%",{x:p.x,y:p.y-30},col,1000);A(x,[{filter:"none"},{filter:"drop-shadow(0 0 12px "+col+") brightness(1.4)"},{filter:"none"}],800)},j*90)});
   render();
@@ -600,9 +600,11 @@ function leonRun(el,vi,dx,hit1,hit2){
  at(960,function(){dust(el,4);cyc(true);a1.cancel();a2=el.animate([{transform:"translateX("+dx+"px)"},{transform:"none"}],{duration:330,easing:"ease-in-out",fill:"forwards"})});
  ST(function(){T.forEach(clearTimeout);clearInterval(tm);im.remove();vi.style.visibility="";if(a2)a2.cancel();else a1.cancel();el._ln=false;dust(el,5)},1300);
 }
-var AH={},YB={},TGA={},PSN={},CQ={},TGE=0,busy=false,gen=0,buffTurns=0,cmdFor=null,cmdStep=0,cmdIt=null,partyKey="";
+function bm(id){return BF[id]>0?1.3:1}
+function bless(){team().forEach(function(i){if(alive(i))BF[i]=BUFT+(i===25?1:0)})}
+var AH={},YB={},TGA={},PSN={},CQ={},TGE=0,busy=false,gen=0,BF={},BUFT=3,cmdFor=null,cmdStep=0,cmdIt=null,partyKey="";
 var CMDT={24:28,25:24,26:20};
-var SKL={24:{n:"Ataque final",d:"golpe devastador al enemigo"},25:{n:"Bendición celestial",d:"+30% de ataque al equipo durante 6 turnos"}};
+var SKL={24:{n:"Ataque final",d:"golpe devastador al enemigo"},25:{n:"Bendición celestial",d:"+30% de ataque al equipo durante 3 turnos de cada uno"}};
 var ITEMS={
  potion:{n:"Poción",d:"restaura el 35% de PV"},
  ultra:{n:"Ultra poción",d:"restaura el 80% de PV"},
@@ -649,14 +651,14 @@ function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
 function fightSave(force){
  var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
  try{if(vict||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
-  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,eh:eHP,bt:buffTurns}))}catch(e){}
+  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,eh:eHP,bt:BF}))}catch(e){}
 }
 function fightRestore(){
  try{var r=localStorage.getItem(FK);if(!r)return;var d=JSON.parse(r);
   if(!d||d.st!==S.stage||S.stage<=cp()||d.tm!==team().join(","))return;
   var ids=team();if(!ids.some(function(i){return (d.ah[i]||0)>0}))return;
   ids.forEach(function(i){AH[i]=Math.max(0,Math.min(mhp(i),+d.ah[i]||0));if(d.yb&&d.yb[i]!==undefined)YB[i]=Math.min(1,+d.yb[i]||0);if(d.ps&&d.ps[i])PSN[i]=true});
-  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));buffTurns=Math.max(0,Math.min(7,+d.bt||0));
+  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
  }catch(e){}
 }
 function wipe(){evt("wipe");fightClear();var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
@@ -693,18 +695,18 @@ function poisoners(){var f=foeOf(S.stage);return !f.v&&((!f.b&&(f.k===1||f.k===4
 function maybePoison(id){if(alive(id)&&!PSN[id]&&poisoners()&&Math.random()<.4){PSN[id]=true;var el=elOf(id);if(el&&!hdn()){var p=C(el);mk("fxp","☠ Veneno",{x:p.x,y:p.y-60},"#c070ff",1000)}log(CH[id][0]+" ha sido envenenado.")}}
 function allyTurn(id){
  TGA[id]=0;busy=true;var g=gen,sk=SKL[id];
- function done(){if(g===gen){busy=false;if(buffTurns>0)buffTurns--}}
+ function done(){if(g===gen){busy=false;if(BF[id]>0)BF[id]--}}
  if(PSN[id]){var pd=Math.max(1,Math.floor(mhp(id)*.07)),pe=elOf(id);AH[id]=Math.max(1,AH[id]-pd);if(pe&&!hdn()){var pp=C(pe);mk("dmg r","☠ -"+fmt(pd),{x:pp.x,y:pp.y-40},"#c070ff",800);A(pe,[{filter:"none"},{filter:"hue-rotate(80deg) brightness(1.3)"},{filter:"none"}],500)}}
  var q=CQ[id],act="atk";
  if(q&&(YB[id]||0)>=1){delete CQ[id];act=q.t}
- else if(S.auto&&sk&&(YB[id]||0)>=1&&!(id===25&&buffTurns>1))act="skill";
+ else if(S.auto&&sk&&(YB[id]||0)>=1&&!(id===25&&team().every(function(i){return !alive(i)||BF[i]>1})))act="skill";
  if(act==="item"){useItem(id,q,done);return}
  if(act==="skill"&&sk){YB[id]=0;useSkill(id,done);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
 function basicAttack(id,done){
- var el=elOf(id),foe=$("foe"),s=st(id),base=s.atk*3*(buffTurns>0?1.3:1);
+ var el=elOf(id),foe=$("foe"),s=st(id),base=s.atk*3*bm(id);
  if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
  if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else dealFoe(base);done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦",from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
@@ -738,7 +740,7 @@ function basicAttack(id,done){
  ST(done,700);
 }
 function useSkill(id,done){
- if(hdn()){if(id===24)dealFoe(st(24).atk*30*(buffTurns>0?1.3:1));if(id===25)buffTurns=7;done();return}
+ if(hdn()){if(id===24)dealFoe(st(24).atk*30*bm(24));if(id===25)bless();done();return}
  var el=elOf(id);
  if(id===24){ult(done);return}
  if(id===25&&el){lyraBuff(el,el.querySelector(".vp"),C(el),allyEls(),done);return}
@@ -1169,13 +1171,13 @@ function updParty(){
  else cr.textContent="⚡ Crítico listo: toca la arena justo cuando el golpe impacte";
  $("auto").textContent="Auto habilidades: "+(S.auto?"SÍ":"NO");
  $("itl").textContent="Objetos: "+Object.keys(ITEMS).map(function(k){return ITEMS[k].n+" ×"+(S.items[k]||0)}).join(" · ");
- var bl=buffTurns>0?"Bendición celestial: +30% de ataque ("+buffTurns+" turnos)":"";
+ var bl=team().filter(function(i){return BF[i]>0}).map(function(i){return CH[i][0]+" "+BF[i]}).join(", ");bl=bl?"Bendición celestial +30% ataque (turnos: "+bl+")":"";
  var ps=team().filter(function(i){return PSN[i]}).map(function(i){return CH[i][0]}).join(", ");
 updBadges();
  $("thpt").textContent=team().length?(bl+(bl&&ps?" · ":"")+(ps?"Envenenado: "+ps:"")):"Sin equipo: invoca personajes";
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
-function stOf(id){var l=[];if(buffTurns>0)l.push(["✨","g",buffTurns,"Bendición celestial: +30% de ataque"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
+function stOf(id){var l=[];if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
 function foeSt(){return []}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
@@ -1328,7 +1330,7 @@ function askConfirm(title,msg,yes,cb){
 }
 function resetAll(){
  clearTimeout(victT);vHide();vict=0;
- S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};CQ={};TGE=0;buffTurns=0;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
+ S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};CQ={};TGE=0;BF={};busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();
