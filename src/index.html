@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crystal Chronicles Idle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=71">
+<link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
 <div class="wrap">
@@ -23,6 +23,7 @@
   <button class="tab" id="tnpc" role="tab" data-p="npc" aria-selected="false" aria-label="NPCs" hidden><span class="ti">🧙</span><span class="tl">NPCs</span></button>
   <button class="tab" role="tab" data-p="farm" aria-selected="false" aria-label="Farmeo"><span class="ti">⛏️</span><span class="tl">Farmeo</span></button>
   <button class="tab" role="tab" data-p="eq" aria-selected="false" aria-label="Equipo"><span class="ti">🛡️</span><span class="tl">Equipo</span></button>
+  <button class="tab" id="tsk" role="tab" data-p="sk" aria-selected="false" aria-label="Habilidades"><span class="ti">🌟</span><span class="tl">Habilidades</span></button>
   <button class="tab" role="tab" data-p="inv" aria-selected="false" aria-label="Inventario"><span class="ti">🎒</span><span class="tl">Inventario</span></button>
   <button class="tab" role="tab" data-p="save" aria-selected="false" aria-label="Partida"><span class="ti">💾</span><span class="tl">Partida</span></button>
   <button class="tab" role="tab" data-p="tut" aria-selected="false" aria-label="Tutoriales"><span class="ti">❓</span><span class="tl">Tutorial</span></button>
@@ -97,6 +98,11 @@
   <h3>Piezas guardadas</h3><div class="bag" id="bagq"></div>
  </div>
 
+ <div class="win panel" id="p-sk" hidden>
+  <h2>Habilidades</h2>
+  <div id="skbody"></div>
+ </div>
+
  <div class="win panel" id="p-inv" hidden>
   <h2>Inventario</h2>
   <div class="dim" id="invn"></div>
@@ -137,7 +143,7 @@
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=71"></script>
-<script src="game.js?v=71"></script>
+<script src="sprites.js?v=72"></script>
+<script src="game.js?v=72"></script>
 </body>
 </html>

@@ -104,9 +104,9 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:{},pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:{},pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};S.bag=S.bag||{};if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};Object.keys(S.eq).forEach(function(k){if(!EQ[S.eq[k]])delete S.eq[k]});Object.keys(S.bag).forEach(function(k){if(!EQ[k]||!(S.bag[k]>0))delete S.bag[k]});S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
@@ -132,9 +132,9 @@ function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.a
 var VAL_ON=false; /* Valerius como enemigo/rival: desactivado (se reactivará más adelante como jefe final) */
 function val(){return VAL_ON&&S.stage%15===5}function boss(){return S.stage%10===0||val()}
 function eMax(){var f=foeOf(S.stage);return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?2.2:1)}
-function eAtk(){var f=foeOf(S.stage);return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:1)/3}
+function eAtk(){var f=foeOf(S.stage);return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:1)/3*(FP>0?.9:1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility=""}
+function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility=""}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -196,6 +196,7 @@ function npcImg(){
  return '<img src="'+EC.npc+'" alt="NPC">';
 }
 var TUTS=[
+{ic:"🌟",t:"Habilidades",d:"Árbol de habilidades de cada personaje",h:"<p>En la pestaña <b>Habilidades</b> están las mejoras de cada personaje. Usa ◀ ▶ para pasar de uno a otro.</p><ul><li><b>Protagonista, nivel 5:</b> eliges una habilidad entre dos. 🩸 <b>Tajo sangrante</b>: daño según tu ataque durante 3 turnos y se acumula. ☠ <b>Estocada venenosa</b>: 3% de la vida máxima del enemigo durante 5 turnos (mitad en jefes) y le baja el ataque un 10%.</li><li>Se usa como las demás habilidades: con la barra amarilla cargada (o preparada antes).</li><li><b>Restablecer habilidades</b> es gratis por ahora: pulsas, se borran y vuelves a elegir.</li></ul>"},
 {ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias (10 en el Lobo alfa) consigues la mascota (★1). Con más victorias sube a más estrellas. Sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Subestadísticas:</b> cada mascota desbloqueada da un pequeño bonus fijo a todos tus personajes (+1 ataque o +1 vida). Al subir la mascota a nivel 10, 20 y 30 da una más (hasta 4). El Lobo tiende al ataque y el Jabalí a la vida. Se SUMAN todas las de todas las mascotas.</li><li><b>Pasiva:</b> mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus. Solo funciona la de la mascota que tengas <b>equipada</b> (solo una); la ves en un recuadro arriba a la izquierda del combate.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. Los niveles 10, 20 y 30 desbloquean subestadísticas.</li></ul>"},
 {ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
 {ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Si estás en un tramo sin superar, ◀ te lleva directamente al último punto de control. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Puntos de control</h3><p>La etapa 5 (el último lobo) y cada Guardián (etapas 10, 20, 30…) son puntos de control. Mientras no superes el punto de control del tramo en el que estás no puedes volver atrás ni repetir etapas de ese tramo (el botón de repetir muestra un candado 🔒). Una vez superado, todas las etapas anteriores quedan libres para viajar a ellas y repetirlas: sirve para conseguir gil, nivel y experiencia.</p><h3>Velocidad x2</h3><p>En las etapas libres puedes activar «Velocidad x2»: el combate y todas las animaciones van el doble de rápido. Se apaga sola si entras en un tramo sin superar. No cambia el modo AFK ni el farmeo de materiales.</p><h3>Si tu equipo cae</h3><p>Vuelves a la primera etapa del tramo, justo después del último punto de control que superaste. Si estabas repitiendo una etapa libre, solo retrocedes una.</p><p class=\"dim\">Los cristales de los Guardianes solo se dan la primera vez que los vences.</p>"},
@@ -296,7 +297,7 @@ function render(){spdUpd();
  setFoe();buildMap();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" gil";
- buildParty();arena();updParty();updShop();
+ buildParty();arena();updParty();updShop();renderSk();$("tsk").classList.toggle("glow",skPending());
  $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
@@ -604,6 +605,12 @@ function bm(id){return BF[id]>0?1.3:1}
 function bless(){team().forEach(function(i){if(alive(i))BF[i]=BUFT+(i===25?1:0)})}
 var AH={},YB={},TGA={},PSN={},CQ={},TGE=0,busy=false,gen=0,BF={},BUFT=3,cmdFor=null,cmdStep=0,cmdIt=null,partyKey="";
 var CMDT={24:28,25:24,26:20};
+/* Árboles de habilidades: SKT[id] = niveles con elección. S.sk[id][nivel] = clave elegida. Habilidades del protagonista (26): */
+var HSK={bleed:{k:"bleed",n:"Tajo sangrante",ic:"🩸",col:"#e0314b",par:"🩸",d:"Tu golpe hace sangrar al enemigo: 3 turnos de daño según tu ataque. Se acumula (hasta 4 a la vez). Ideal contra enemigos normales."},venom:{k:"venom",n:"Estocada venenosa",ic:"🧪",col:"#5be06a",par:"☠",d:"Tu golpe envenena al enemigo: 5 turnos de daño del 3% de su vida máxima (la mitad en jefes) y su ataque baja un 10%. No se acumula, se renueva. Ideal contra jefes."}};
+var SKT={26:[{lv:5,opts:["bleed","venom"]}]};
+function skPick(id,lv){return S.sk&&S.sk[id]&&S.sk[id][lv]}
+function skl(id){if(id===26){var k=skPick(26,5);return k?HSK[k]:null}return SKL[id]}
+var FB=[],FP=0;
 var SKL={24:{n:"Ataque final",d:"golpe devastador al enemigo"},25:{n:"Bendición celestial",d:"+30% de ataque al equipo durante 3 turnos de cada uno"}};
 var ITEMS={
  potion:{n:"Poción",d:"restaura el 35% de PV"},
@@ -651,14 +658,14 @@ function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
 function fightSave(force){
  var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
  try{if(vict||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
-  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,eh:eHP,bt:BF}))}catch(e){}
+  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,eh:eHP,bt:BF,fb:FB,fp:FP}))}catch(e){}
 }
 function fightRestore(){
  try{var r=localStorage.getItem(FK);if(!r)return;var d=JSON.parse(r);
   if(!d||d.st!==S.stage||S.stage<=cp()||d.tm!==team().join(","))return;
   var ids=team();if(!ids.some(function(i){return (d.ah[i]||0)>0}))return;
   ids.forEach(function(i){AH[i]=Math.max(0,Math.min(mhp(i),+d.ah[i]||0));if(d.yb&&d.yb[i]!==undefined)YB[i]=Math.min(1,+d.yb[i]||0);if(d.ps&&d.ps[i])PSN[i]=true});
-  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
+  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
  }catch(e){}
 }
 function wipe(){evt("wipe");fightClear();var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
@@ -674,6 +681,21 @@ function step(dt){
  TGE+=dt/eTime();
  if(TGE>bv){enemyTurn();return}
  if(bi!==null)allyTurn(bi);
+}
+function applyFoeSkill(k,base){
+ var fo=$("foe"),p=!hdn()&&fo?C(fo):null;
+ if(k==="bleed"){if(FB.length>=4)FB.shift();FB.push({t:3,d:base*.5});if(p)mk("fxp","🩸 Sangrado",{x:p.x,y:p.y-70},"#ff5470",1000)}
+ else if(k==="venom"){FP=5;if(p)mk("fxp","☠ Veneno",{x:p.x,y:p.y-70},"#7be08a",1000)}
+}
+function foeDots(){
+ var fo=$("foe"),p=!hdn()&&fo?C(fo):null,f=foeOf(S.stage),tot=0,v=0;
+ FB.forEach(function(b){tot+=b.d;b.t--});FB=FB.filter(function(b){return b.t>0});
+ if(FP>0){v=eMax()*.03*((f.b||f.v)?.5:1);FP--}
+ if(tot>0){eHP-=tot;if(p)mk("dmg","🩸 -"+fmt(tot),{x:p.x-10,y:p.y-30},"#ff5470",900)}
+ if(v>0){eHP-=v;if(p)mk("dmg","☠ -"+fmt(v),{x:p.x+16,y:p.y-52},"#7be08a",900)}
+ if((tot>0||v>0)&&p){A(fo,[{filter:"none"},{filter:"brightness(1.6)"},{filter:"none"}],300)}
+ if(eHP<=0&&!vict){win();return true}
+ return false;
 }
 function dealFoe(d){eHP-=d;if(eHP<=0&&!vict)win()}
 function hitFoe(d,kind,col,par,main){
@@ -694,29 +716,30 @@ function anyHurt(){return team().some(function(i){return alive(i)&&AH[i]<mhp(i)*
 function poisoners(){var f=foeOf(S.stage);return !f.v&&((!f.b&&(f.k===1||f.k===4||f.k===7||f.k===8))||(f.b&&(f.k===2||f.k===4)))}
 function maybePoison(id){if(alive(id)&&!PSN[id]&&poisoners()&&Math.random()<.4){PSN[id]=true;var el=elOf(id);if(el&&!hdn()){var p=C(el);mk("fxp","☠ Veneno",{x:p.x,y:p.y-60},"#c070ff",1000)}log(CH[id][0]+" ha sido envenenado.")}}
 function allyTurn(id){
- TGA[id]=0;busy=true;var g=gen,sk=SKL[id];
+ TGA[id]=0;busy=true;var g=gen,sk=skl(id);
  function done(){if(g===gen){busy=false;if(BF[id]>0)BF[id]--}}
  if(PSN[id]){var pd=Math.max(1,Math.floor(mhp(id)*.07)),pe=elOf(id);AH[id]=Math.max(1,AH[id]-pd);if(pe&&!hdn()){var pp=C(pe);mk("dmg r","☠ -"+fmt(pd),{x:pp.x,y:pp.y-40},"#c070ff",800);A(pe,[{filter:"none"},{filter:"hue-rotate(80deg) brightness(1.3)"},{filter:"none"}],500)}}
  var q=CQ[id],act="atk";
  if(q&&(YB[id]||0)>=1){delete CQ[id];act=q.t}
- else if(S.auto&&sk&&(YB[id]||0)>=1&&!(id===25&&team().every(function(i){return !alive(i)||BF[i]>1})))act="skill";
+ else if(S.auto&&sk&&(YB[id]||0)>=1&&!(id===26&&sk.k==="venom"&&FP>1)&&!(id===25&&team().every(function(i){return !alive(i)||BF[i]>1})))act="skill";
  if(act==="item"){useItem(id,q,done);return}
  if(act==="skill"&&sk){YB[id]=0;useSkill(id,done);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
-function basicAttack(id,done){
+function basicAttack(id,done,skk){
  var el=elOf(id),foe=$("foe"),s=st(id),base=s.atk*3*bm(id);
  if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
- if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else dealFoe(base);done();return}
- var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦",from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
+ if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else{dealFoe(base);if(skk)applyFoeSkill(skk.k,base)}done();return}
+ var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦";if(skk){col=skk.col;par=skk.par}var from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2350);lyraHeal(el,vp,from,allyEls(),done);return}
  var pre=(id===24||id===26)&&critReady()?430:0;
  if(id===26){
   if(pre&&!S.tutCrit&&(S.tutCritN||0)<3&&!tutSlow)tutCritStart(1330+pre);
   actFx(el,1300+pre);if(pre)critArm(pre+620);
+  if(skk){mk("skill",skk.n,{x:from.x,y:from.y-70},col,1200);A(el,[{filter:"none"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.3)"},{filter:"none"}],1300)}
   ST(function(){
-   leonRun(el,vp,dx,function(){hitFoe(base*.55,"lunge",col,par,true);mk("arc","",{x:to.x-30,y:to.y-5},col,500)},function(){hitFoe(base*.45,"dash",col,par)});
+   leonRun(el,vp,dx,function(){hitFoe(base*.55,"lunge",col,par,true);mk("arc","",{x:to.x-30,y:to.y-5},col,500)},function(){hitFoe(base*.45,"dash",col,par);if(skk)ST(function(){applyFoeSkill(skk.k,base)},100)});
   },pre);
   ST(done,1330+pre);return;
  }
@@ -740,6 +763,7 @@ function basicAttack(id,done){
  ST(done,700);
 }
 function useSkill(id,done){
+ if(id===26){var hk=skl(26);if(hk)basicAttack(26,done,hk);else done();return}
  if(hdn()){if(id===24)dealFoe(st(24).atk*30*bm(24));if(id===25)bless();done();return}
  var el=elOf(id);
  if(id===24){ult(done);return}
@@ -788,7 +812,7 @@ function useItem(id,q,done){
  ST(done,1000);
 }
 function enemyTurn(){
- TGE=0;
+ TGE=0;if(foeDots())return;
  var al=allyEls().filter(function(x){return alive(+x.dataset.id)});
  if(!al.length){wipe();return}
  busy=true;var g=gen,foe=$("foe");
@@ -813,7 +837,7 @@ function addXp(id,x,quiet){
  o.xp=(o.xp||0)+x;
  while(lv<mx&&o.xp>=xpNeed(lv)){
   o.xp-=xpNeed(lv);var old=mhp(id);o.lv=++lv;var nw=mhp(id);if(alive(id))AH[id]=(AH[id]||0)+(nw-old);
-  if(!quiet)log(CH[id][0]+" sube a nivel "+lv+".");dirty=true;
+  if(!quiet)log(CH[id][0]+" sube a nivel "+lv+".");dirty=true;if(id===26&&lv>=5)ST(skCheck,600);
   var el=!quiet&&!hdn()&&elOf(id);if(el){var p=C(el);mk("fxp","¡Nivel "+lv+"!",{x:p.x,y:p.y-80},"#b49aff",1400)}
  }
  if(lv>=mx)o.xp=0;
@@ -1160,7 +1184,7 @@ function updParty(){
   c.querySelector(".ybar i").style.width=(y*100)+"%";
   c.querySelector(".tbar i").style.width=Math.min(100,(TGA[id]||0)*100)+"%";
   var o=S.own[id],lv=o.lv||1,mx=lvMax(o);c.querySelector(".plv").textContent=lv>=mx?(mx>=LVMAX?"Nv MAX":"Nv "+lv+" (tope)"):"Nv "+lv;c.querySelector(".xbar i").style.width=(lv>=mx?100:Math.min(100,(o.xp||0)/xpNeed(lv)*100))+"%";
-  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?SKL[id].n:ITEMS[q.i].n)+(y>=1?"":" (al cargar)")):(PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":"Toca para preparar"));
+  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?skl(id).n:ITEMS[q.i].n)+(y>=1?"":" (al cargar)")):(PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":"Toca para preparar"));
  });
  allyEls().forEach(function(x){x.classList.toggle("ko",!alive(+x.dataset.id))});
  if(cmdFor!==null&&(!alive(cmdFor)||CQ[cmdFor]))closeCmd();
@@ -1178,13 +1202,49 @@ updBadges();
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
 function stOf(id){var l=[];if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
-function foeSt(){return []}
+function foeSt(){var l=FB.map(function(b){return ["🩸","d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push(["☠","d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
  if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
 }
 function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[])});var f=$("foe");if(f)putBadges(f,vict?[]:foeSt())}
+/* ---- Pestaña Habilidades ---- */
+var skSel=26,skKey="",skAsked=false;
+function skPending(){return !!S.own[26]&&(S.own[26].lv||1)>=5&&!skPick(26,5)}
+function skIds(){return Object.keys(S.own).map(Number).sort(function(a,b){return a===26?-1:b===26?1:a-b})}
+function skCard(k,state){var h=HSK[k];return '<div class="skc'+(state==="on"?" on":state==="off"?" off":"")+'"><div class="skt"><span class="ski" style="border-color:'+h.col+'">'+h.ic+'</span><b>'+h.n+'</b></div><div class="dim">'+h.d+'</div>'+(state==="pick"?'<button class="btn" data-a="pick" data-k="'+k+'">Elegir esta habilidad</button>':state==="on"?'<div class="sko">✔ Elegida</div>':'')+'</div>'}
+function renderSk(){
+ if($("p-sk").hidden)return;
+ var ids=skIds();if(!ids.length)return;if(ids.indexOf(skSel)<0)skSel=ids[0];
+ var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0];if(key===skKey)return;skKey=key;
+ var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+lv+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
+ var tr=SKT[id];
+ if(tr){tr.forEach(function(nd){
+  var pk=skPick(id,nd.lv);
+  h+='<h3 class="skl">Nivel '+nd.lv+(pk?"":lv>=nd.lv?" · ¡elige una!":" · 🔒 bloqueado")+'</h3>';
+  if(!pk&&lv<nd.lv)h+='<div class="dim">Se desbloquea al llegar al nivel '+nd.lv+' (ahora Nv '+lv+'). Podrás elegir una de estas dos:</div>';
+  nd.opts.forEach(function(k){h+=skCard(k,pk?(pk===k?"on":"off"):lv>=nd.lv?"pick":"lock")});
+ })}
+ else{var b=SKL[id];h+='<h3 class="skl">Habilidad base</h3><div class="skc on"><div class="skt"><b>✦ '+(b?b.n:"—")+'</b></div><div class="dim">'+(b?b.d:"")+'</div></div><div class="dim" style="margin-top:8px">Su árbol de habilidades llegará más adelante.</div>'}
+ h+='<div class="sumrow" style="margin-top:12px"><button class="btn" data-a="reset"'+(S.sk[id]&&Object.keys(S.sk[id]).length?"":" disabled")+'>↺ Restablecer habilidades (gratis)</button></div>';
+ $("skbody").innerHTML=h;
+}
+function skClick(e){
+ var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var a=b.dataset.a,ids=skIds(),i=ids.indexOf(skSel);
+ if(a==="prev")skSel=ids[(i+ids.length-1)%ids.length];
+ else if(a==="next")skSel=ids[(i+1)%ids.length];
+ else if(a==="pick"&&HSK[b.dataset.k]){S.sk[skSel]=S.sk[skSel]||{};S.sk[skSel][5]=b.dataset.k;dirty=true;save();log(CH[skSel][0]+" aprende "+HSK[b.dataset.k].n+".")}
+ else if(a==="reset"){delete S.sk[skSel];if(skSel===26&&CQ[26]&&CQ[26].t==="skill")delete CQ[26];dirty=true;save();log("Habilidades de "+CH[skSel][0]+" restablecidas.")}
+ skKey="";render();
+}
+function skCheck(){
+ if(skAsked||!skPending())return;skAsked=true;
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>¡Nueva habilidad!</h2><p>'+CH[26][0]+' ha llegado al nivel 5 y puede aprender una habilidad: <b>🩸 Tajo sangrante</b> o <b>🧪 Estocada venenosa</b>.</p><p><button class="btn" data-y="1">Elegir ahora</button> <button class="btn" data-y="0">Luego</button></p></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1")document.querySelector('.tab[data-p="sk"]').click()});
+ document.body.appendChild(o);
+}
 function openCmd(id){cmdFor=id;cmdStep=0;cmdIt=null;renderCmd()}
 function closeCmd(){cmdFor=null;renderCmd()}
 function slowFx(on){
@@ -1199,9 +1259,9 @@ function renderCmd(){
  var c=$("cmd"),want=cmdFor!==null;
  if(want!==slowOn){slowOn=want;slowFx(want)}
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
- c.hidden=false;var id=cmdFor,sk=SKL[id],h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra amarilla')+'</div>';
+ c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra amarilla')+'</div>';
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+" — "+sk.d:"✦ Habilidad (próximamente)")+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+" — "+sk.d:(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===1){
   Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+ITEMS[k].n+' ×'+n+' — '+ITEMS[k].d+'</button>'});
   h+='<button class="btn" data-a="back">« Volver</button>';
@@ -1221,7 +1281,7 @@ function partyClick(e){
 function cmdClick(e){
  var b=e.target.closest("button");if(!b||b.disabled)return;var a=b.dataset.a;
  if(a==="x")closeCmd();
- else if(a==="skill"){CQ[cmdFor]={t:"skill"};log(CH[cmdFor][0]+" usará "+SKL[cmdFor].n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
+ else if(a==="skill"){CQ[cmdFor]={t:"skill"};log(CH[cmdFor][0]+" usará "+skl(cmdFor).n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
  else if(a==="it"){cmdIt=b.dataset.k;cmdStep=2;renderCmd()}
  else if(a==="back"){cmdStep=cmdStep===2?1:0;renderCmd()}
@@ -1357,6 +1417,7 @@ function init(){
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();fightRestore();
  afk(away);
+ $("p-sk").addEventListener("click",skClick);ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
   document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
