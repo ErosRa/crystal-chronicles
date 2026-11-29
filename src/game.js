@@ -122,8 +122,22 @@ function askName(first){
 function save(){try{S.t=Date.now();localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}}
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
 function st(id){var o=S.own[id],c=CH[id],m=lvM(o.lv||1),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
- var q=id===26?eqBonus():{a:0,h:0},pb=petBonus(),ps=petSub();
- return{atk:(b[0]*f[0]*m*r*(1+q.a)+ps.a)*(1+pb.a),hp:(b[1]*f[1]*m*r*(1+q.h)+ps.h)*(1+pb.h),heal:c[3]==="H"}}
+ var q=id===26?eqBonus():{a:0,h:0,d:0,v:0,c:0},pb=petBonus(),ps=petSub();
+ return{atk:(b[0]*f[0]*m*r*(1+q.a)+ps.a)*(1+pb.a),hp:(b[1]*f[1]*m*r*(1+q.h)+ps.h)*(1+pb.h),heal:c[3]==="H",def:dBase(id)+q.d,vel:Math.max(VMIN,Math.min(VMAX,vBase(id)+q.v)),cd:CD0+q.c}}
+/* Estadísticas nuevas (2026-11-29). Casi no suben con el nivel: dependen del equipo.
+ DEFENSA (puntos): reduce el daño directo. Reducción = def/(def+100+8*nivel del atacante), tope 75 %. No afecta a sangrado, veneno ni ataques de % de vida.
+ VELOCIDAD (puntos): la barra azul tarda 300/vel segundos (100 = 3 s). Tope VMIN..VMAX.
+ DAÑO CRÍTICO (%): bonus del crítico (150 % = x2,5 como antes). Solo aliados. */
+var CD0=150,VMIN=40,VMAX=200,RDEF={B:6,T:10,D:3,H:4},RVEL={B:100,T:83,D:115,H:94};
+function dBase(id){var o=S.own[id],c=CH[id];return RDEF[c[3]]+c[2]*1.5+((o.lv||1)-1)*.1}
+function vBase(id){return RVEL[CH[id][3]]}
+function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*L))}
+function allyRed(id){return dred(st(id).def,foeOf(S.stage).lv)}
+function foeRed(id){return dred(foeDef(),S.own[id].lv||1)}
+/* Enemigos: coef. de defensa y de velocidad por tipo (k de foeOf; jefes aparte). Valores propios de cada bicho para darles personalidad. */
+var FDEF_N=[.4,.3,.5,.3,.6,.5,1.2,.6,.8,1.5],FDEF_B=[1.3,2,1,1,1.3],FVEL_N=[.9,1.15,1.12,.9,1.1,1.12,.88,1.05,1,.85],FVEL_B=[1,.85,1,1.15,1];
+function foeDef(){var f=foeOf(S.stage);return(f.v?1.2:f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+f.lv)}
+function foeVel(){var f=foeOf(S.stage),b=f.v?1.1:f.b?(FVEL_B[f.k]||1)*1.14:FVEL_N[f.k]||1;return Math.max(VMIN,Math.min(VMAX,94*b))}
 function comps(){return S.team.filter(function(i){return i!==26&&CH[i]&&S.own[i]})}
 function fixTeam(){S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(comps().slice(0,2))}
 function addComp(id){var c=comps().filter(function(i){return i!==id});if(c.length>=2)c.length=1;c.push(id);S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(c)}
@@ -437,7 +451,7 @@ function ult(done){
  dim.style.cssText="position:absolute;inset:0;background:rgba(10,0,30,.65)";fx.appendChild(dim);A(dim,[{opacity:0},{opacity:1}],400,{fill:"forwards"});
  sp.className="us";fx.appendChild(sp);
  function pose(k,x,y){sp.src=VIMG[k];sp.style.height=(UH[k]*1.15*uz)+"px";sp.style.left=x+"px";sp.style.top=y+"px"}
- var hx=to.x-85-reach(),lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*ULTM*bm(24),d1=dmg*.3,d2=dmg*.7;
+ var hx=to.x-85-reach(),lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*ULTM*bm(24)*(1-foeRed(24)),d1=dmg*.3,d2=dmg*.7;
  pose("u1",from.x,from.y);
  mk("skill","Ataque final: Filo del Olvido",{x:Math.max(110,from.x+60),y:30},"#9a8aff",2600);
  var T=[
@@ -687,8 +701,8 @@ function mhp(id){return st(id).hp}
 function alive(id){return (AH[id]||0)>0}
 function allyEls(){return [].slice.call($("allies").children)}
 function elOf(id){return allyEls().filter(function(x){return +x.dataset.id===id})[0]}
-function turnTime(id){return {D:2.6,B:3.0,T:3.6,H:3.2}[CH[id][3]]||3}
-function eTime(){return boss()?2.8:3.2}
+function turnTime(id){return 300/st(id).vel}
+function eTime(){return 300/foeVel()}
 function hdn(){return $("p-battle").hidden}
 function initHP(){team().forEach(function(id){var m=mhp(id);if(AH[id]===undefined||AH[id]>m)AH[id]=m;if(YB[id]===undefined)YB[id]=.35;if(TGA[id]===undefined)TGA[id]=Math.random()*.35})}
 function fitTeam(){initHP()}
@@ -763,7 +777,7 @@ function foeDots(){
 function dealFoe(d){eHP-=d;if(eHP<=0&&!vict)win()}
 function hitFoe(d,kind,col,par,main){
  var w=CR.win,crit=false;
- if(main&&w&&!w.used){if(w.tapped){crit=true;w.used=true;CR.cd=performance.now()+CRIT_CD/SPD;d*=CRIT_MULT}else CR.last={w:w,d:d}}
+ if(main&&w&&!w.used){if(w.tapped){crit=true;w.used=true;CR.cd=performance.now()+CRIT_CD/SPD;d*=w.m}else CR.last={w:w,d:d}}
  eHP-=d;impact(kind,col,par,d);if(crit)showCrit(d);
  if(eHP<=0&&!vict)win();render();
 }
@@ -791,9 +805,9 @@ function allyTurn(id){
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
 function basicAttack(id,done,skk){
- var el=elOf(id),foe=$("foe"),s=st(id),base=s.atk*3*bm(id);
+ var el=elOf(id),foe=$("foe"),s=st(id),raw=s.atk*3*bm(id),base=raw*(1-foeRed(id));curAtk=id;
  if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
- if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else{dealFoe(base);if(skk)applyFoeSkill(skk.k,base)}done();return}
+ if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else{dealFoe(base);if(skk)applyFoeSkill(skk.k,raw)}done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦";if(skk){col=skk.col;par=skk.par}var from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2350);lyraHeal(el,vp,from,allyEls(),done);return}
  var pre=(id===24||(id===26&&!skk))&&critReady()?430:0;
@@ -801,7 +815,7 @@ function basicAttack(id,done,skk){
   if(skk){
    var P=620,sk2=skk.k==="bleed"?"skb":"skv",hue=skk.k==="bleed"?"hue-rotate(135deg) saturate(1.6)":"hue-rotate(-95deg) saturate(1.5)";
    actFx(el,1300+P);el.classList.add("sk-"+skk.k);ST(function(){el.classList.remove("sk-"+skk.k)},1300+P);
-   leonRun(el,vp,dx,function(){hitFoe(base*.55,sk2,col,"1",true)},function(){hitFoe(base*.45,sk2,col,"2");ST(function(){applyFoeSkill(skk.k,base)},100)},{pre:P,col:col,hue:hue,k:skk.k});
+   leonRun(el,vp,dx,function(){hitFoe(base*.55,sk2,col,"1",true)},function(){hitFoe(base*.45,sk2,col,"2");ST(function(){applyFoeSkill(skk.k,raw)},100)},{pre:P,col:col,hue:hue,k:skk.k});
    ST(done,1330+P);return;
   }
   if(pre&&!S.tutCrit&&(S.tutCritN||0)<3&&!tutSlow)tutCritStart(1330+pre);
@@ -832,7 +846,7 @@ function basicAttack(id,done,skk){
 }
 function useSkill(id,done){
  if(id===26){var hk=skl(26);if(hk)basicAttack(26,done,hk);else done();return}
- if(hdn()){if(id===24)dealFoe(st(24).atk*ULTM*bm(24));if(id===25)bless();done();return}
+ if(hdn()){if(id===24)dealFoe(st(24).atk*ULTM*bm(24)*(1-foeRed(24)));if(id===25)bless();done();return}
  var el=elOf(id);
  if(id===24){ult(done);return}
  if(id===25&&el){lyraBuff(el,el.querySelector(".vp"),C(el),allyEls(),done);return}
@@ -885,7 +899,7 @@ function enemyTurn(){
  if(!al.length){wipe();return}
  busy=true;var g=gen,foe=$("foe");
  function done(){if(g===gen)busy=false}
- var vic=al[Math.floor(Math.random()*al.length)],vid=+vic.dataset.id,d=eAtk()*3;
+ var vic=al[Math.floor(Math.random()*al.length)],vid=+vic.dataset.id,d=eAtk()*3*(1-allyRed(vid));
  if(hdn()){dealAlly(vid,d,true);maybePoison(vid);done();return}
  if(foe.dataset.v&&!eUlt&&eHP/eMax()<=.3){eUltGo(done);return}
  var isV=foe.dataset.v&&foe.firstChild&&foe.firstChild.tagName==="IMG";
@@ -897,7 +911,7 @@ function enemyTurn(){
  ST(function(){dealAlly(vid,d);maybePoison(vid)},isV?330:250);
  ST(function(){foe.classList.remove("act");done()},isV?780:560);
 }
-var CR={cd:0,lock:0,win:null,last:null},CRIT_CD=9000,CRIT_MULT=2.5,drag=null,dragEnd=0;
+var CR={cd:0,lock:0,win:null,last:null},CRIT_CD=9000,curAtk=26,drag=null,dragEnd=0;
 function xpNeed(l){return Math.round(kLv(l)*xpWin(l))}
 function addXp(id,x,quiet){
  var o=S.own[id];if(!o)return;var lv=o.lv||1,mx=lvMax(o);
@@ -924,7 +938,7 @@ function tutCritEnd(){
 function critReady(){var n=performance.now();return n>=CR.cd&&n>=CR.lock}
 function critArm(delay){
  if(!critReady()||hdn())return false;
- var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false};CR.win=w;
+ var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false,m:1+st(curAtk).cd/100};CR.win=w;
  var f=C($("foe")),r=document.createElement("div");r.className="crcue";r.style.left=f.x+"px";r.style.top=f.y+"px";r.style.animationDuration=delay+"ms";$("fx").appendChild(r);syncAnim();
  ST(function(){r.remove()},delay+240);
  ST(function(){if(CR.win===w)CR.win=null},delay+500);
@@ -939,7 +953,7 @@ function showCrit(d){
  A($("arena"),[{translate:"0 0"},{translate:"-4px 2px"},{translate:"4px -2px"},{translate:"0 0"}],220);
 }
 function critLate(w){
- w.used=true;var extra=CR.last.d*(CRIT_MULT-1);eHP-=extra;
+ w.used=true;var extra=CR.last.d*(CR.last.w.m-1);eHP-=extra;
  impact("lunge","#ffd870","✦",extra);showCrit(extra);
  CR.cd=performance.now()+CRIT_CD/SPD;if(eHP<=0&&!vict)win();render();
 }
@@ -993,7 +1007,7 @@ var HEI=HE.idle.concat(HE.combat).map(function(u){var i=new Image();i.src=u;retu
 function hcbIdx(e){return HSEQ[Math.floor(clk(e)/230)%HSEQ.length]}
 var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"],["arma","Arma","🗡️"]],
  TN={arma:"Arma",casco:"Casco",peto:"Peto",piernas:"Piernas",botas:"Botas",guantes:"Guantes",anillo:"Anillo",colgante:"Colgante",pendientes:"Pendientes"},
- EQ={ /* id:[nombre,tipo,icono,rareza 0-4,%ATQ,%PV] */
+ EQ={ /* id:[nombre,tipo,icono,rareza 0-4,%ATQ,%PV, (opc.) defensa, velocidad, %daño crítico] */
   capucha:["Capucha de tela","casco","🪖",0,0,5],casco_hierro:["Casco de hierro","casco","⛑️",1,0,10],
   peto_cuero:["Peto de cuero","peto","🥋",0,0,8],peto_hierro:["Peto de hierro","peto","🛡️",1,0,16],
   pant_cuero:["Pantalones de cuero","piernas","👖",0,0,6],pant_hierro:["Grebas de hierro","piernas","🦿",1,0,12],
@@ -1107,8 +1121,8 @@ function renderPets(){
   +(un?petDropTxt(k):'')+(un?'<div class="dim">Subestadísticas (siempre activas): '+petSubTxt(k)+' · '+petN(o)+'/4'+(o.lv<30?' <span class="dim">(próxima: nivel '+(o.lv<10?10:o.lv<20?20:30)+')</span>':'')+'</div>':'<div class="dim">Al conseguirla: subestadística '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.u+" vida")+'</div>')
   +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
 }
-function eqBonus(){var a=0,h=0;Object.keys(S.eq).forEach(function(k){var e=EQ[S.eq[k]];if(e){a+=e[4]/100;h+=e[5]/100}});return{a:a,h:h}}
-function eqStat(e){return(e[4]?"+"+e[4]+"% ATQ":"")+(e[4]&&e[5]?" · ":"")+(e[5]?"+"+e[5]+"% PV":"")}
+function eqBonus(){var a=0,h=0,d=0,v=0,c=0;Object.keys(S.eq).forEach(function(k){var e=EQ[S.eq[k]];if(e){a+=e[4]/100;h+=e[5]/100;d+=e[6]||0;v+=e[7]||0;c+=e[8]||0}});return{a:a,h:h,d:d,v:v,c:c}}
+function eqStat(e){return[e[4]?"+"+e[4]+"% ATQ":"",e[5]?"+"+e[5]+"% PV":"",e[6]?"+"+e[6]+" DEF":"",e[7]?"+"+e[7]+" VEL":"",e[8]?"+"+e[8]+"% crít.":""].filter(Boolean).join(" · ")}
 function eqSlotFor(ty){if(ty!=="anillo")return ty;return!S.eq.anillo1?"anillo1":!S.eq.anillo2?"anillo2":"anillo1"}
 function eqPut(id){var e=EQ[id];if(!e||!(S.bag[id]>0))return;var s=eqSlotFor(e[1]),old=S.eq[s];
  S.bag[id]--;if(!S.bag[id])delete S.bag[id];if(old)S.bag[old]=(S.bag[old]||0)+1;S.eq[s]=id;invSel={k:"slot",s:s};
@@ -1338,23 +1352,31 @@ function stBreak(id){
  var o=S.own[id],c=CH[id],m=lvM(o.lv||1),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]],q=id===26?eqBonus():{a:0,h:0},pb=petBonus(),ps=petSub(),out={};
  [["a",0],["h",1]].forEach(function(z){var k=z[0],base=b[z[1]]*f[z[1]],A1=base*m*r,pf=k==="a"?ps.a:ps.h,eq=A1*q[k],sub=A1+eq+pf;
   out[k]={base:base,lv:base*(m-1),rad:base*m*(r-1),eq:eq,eqp:q[k],pet:pf,pas:sub*pb[k],pasp:pb[k],tot:sub*(1+pb[k])}});
+ var s=st(id),qq=id===26?eqBonus():{d:0,v:0,c:0},d0=RDEF[c[3]]+c[2]*1.5;
+ out.d={base:d0,lv:dBase(id)-d0,eq:qq.d,tot:s.def};
+ out.v={base:vBase(id),lv:0,eq:s.vel-vBase(id),tot:s.vel};
+ out.c={base:CD0,lv:0,eq:qq.c,tot:s.cd};
  return out;
 }
-function stBlock(ic,name,d,col){
+function stBlock(ic,name,d,suf,txt){suf=suf||"";
  var seg=[["Base","#6f7fd8",d.base],["Nivel","#4aa8ff",d.lv],["Radiante","#ffd24a",d.rad],["Equipo","#38d27a",d.eq],["Mascotas (subestadística)","#ff9a4a",d.pet],["Mascota equipada (pasiva)","#b070ff",d.pas]],
   tot=d.tot||1,pc=function(x){return Math.round(x*1000)/10};
- var h='<div class="stb"><div class="sth"><span>'+ic+' '+name+'</span><b>'+fmt(d.tot)+'</b></div><div class="stbar">'+seg.map(function(x){return x[2]>0?'<i style="width:'+(x[2]/tot*100)+'%;background:'+x[1]+'" title="'+x[0]+'"></i>':""}).join("")+'</div><div class="stl">';
+ var h='<div class="stb"><div class="sth"><span>'+ic+' '+name+'</span><b>'+fmt(d.tot)+suf+'</b></div><div class="stbar">'+seg.map(function(x){return x[2]>0?'<i style="width:'+(x[2]/tot*100)+'%;background:'+x[1]+'" title="'+x[0]+'"></i>':""}).join("")+'</div><div class="stl">';
  seg.forEach(function(x,i){if(!(x[2]>0))return;var ex=i===3&&d.eqp?" <small>(+"+pc(d.eqp)+"%)</small>":i===5&&d.pasp?" <small>(+"+pc(d.pasp)+"%)</small>":"";
-  h+='<div><span class="dot" style="background:'+x[1]+'"></span>'+x[0]+ex+'<b>'+(i===0?"":"+")+fmt(x[2])+'</b></div>'});
- return h+'</div></div>';
+  h+='<div><span class="dot" style="background:'+x[1]+'"></span>'+x[0]+ex+'<b>'+(i===0?"":x[2]<0?"":"+")+fmt(x[2])+suf+'</b></div>'});
+ return h+'</div>'+(txt?'<div class="dim" style="margin-top:4px">'+txt+'</div>':"")+'</div>';
 }
 function renderStats(){
  var pn=$("p-stats");if(pn.hidden)return;
  var ids=skIds();if(!ids.length)return;if(ids.indexOf(stSel)<0)stSel=ids[0];
- var id=stSel,o=S.own[id],key=JSON.stringify([id,o,S.eq,S.pets,S.petEq,CH[26][0],BF[id]||0,ids]);if(key===stKey)return;stKey=key;
- var c=CH[id],B=stBreak(id),h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+esc(c[0])+'</div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
+ var id=stSel,o=S.own[id],key=JSON.stringify([id,o,S.eq,S.pets,S.petEq,CH[26][0],BF[id]||0,ids,S.stage]);if(key===stKey)return;stKey=key;
+ var c=CH[id],B=stBreak(id),fl=foeOf(S.stage),h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+esc(c[0])+'</div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
  h+='<div class="stp" style="--c:var(--r'+c[2]+')"><div class="stf">'+art(id,"p")+'</div><div class="sti"><div class="stn">'+esc(c[0])+'</div><div>Nivel <b>'+(o.lv||1)+'</b>'+((o.lv||1)>=lvMax()?' <small>(tope)</small>':"")+'</div><div class="dim">'+RN[c[2]]+' · '+ROLN[c[3]]+(o.rad?' · <span style="color:#ffd24a">Radiante ×2</span>':"")+'</div><div class="dim">'+(id===26?"Protagonista":"Copias: "+(o.n||1))+'</div></div></div>';
  h+=stBlock("⚔️","Ataque",B.a)+stBlock("❤️","Vida (PV)",B.h);
+ h+=stBlock("🛡️","Defensa",B.d,"","Quita un <b>"+Math.round(allyRed(id)*100)+" %</b> del daño de un enemigo de la etapa actual (Nv "+fl.lv+"). No frena sangrado ni veneno.");
+ h+=stBlock("⚡","Velocidad",B.v,"","Su barra de turno tarda <b>"+(300/B.v.tot).toFixed(2)+" s</b> en llenarse (100 = 3 s; más es más rápido).");
+ if(id===24||id===26)h+=stBlock("💥","Daño crítico",B.c,"%","Un crítico hace x<b>"+(1+B.c.tot/100).toFixed(2)+"</b> de daño.");
+ h+='<div class="stx"><b>Enemigo actual: '+fl.name+'</b> <small>Nv '+fl.lv+'</small><div>🛡️ Defensa <b>'+fmt(foeDef())+'</b> · le quitas un '+Math.round(foeRed(id)*100)+' % al daño que haces</div><div>⚡ Velocidad <b>'+Math.round(foeVel())+'</b> · turno cada '+(300/foeVel()).toFixed(2)+' s</div></div>';
  if(BF[id]>0)h+='<div class="stx">✨ Bendición activa (+30 % ataque, '+BF[id]+' turnos): en combate el ataque es <b>'+fmt(B.a.tot*1.3)+'</b></div>';
  if(id===26){var eqs=Object.keys(S.eq).map(function(k){var e=EQ[S.eq[k]];return e?'<div>'+e[2]+' '+e[0]+' <b>'+eqStat(e)+'</b></div>':""}).join("");h+='<h3 class="skl">Equipo puesto</h3><div class="stx">'+(eqs||'<span class="dim">Sin equipo. Fabrica piezas en el Taller.</span>')+'</div>'}
  var pk=PKEYS.filter(function(k){return S.pets[k]&&petStars(k,S.pets[k].n)>0}),pe=petEqd();
