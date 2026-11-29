@@ -342,7 +342,7 @@ function render(){spdUpd();syncNav();
 var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],["punch","#ffb060","💥"],["heal","#ff8fb0","💗"],["bash","#c8a24a"],["cast","#ff7a3a","🔥"],["dash","#dfe6f0"],["heal","#9a7aff","♪"],["shot","#ffd24a","•"],["jump","#9ad0ff"],["heal","#9ad0ff","✨"],["dash","#8a2ac0","✴"],["lunge","#ff4a6a","🌹"],["cast","#6ad0e0","🌀"],["punch","#ff6a2a","🔥"],["lunge","#9ab8ff","✨"],["cast","#c8a0ff","⏳"],["lunge","#e8eef8"],["lunge","#ffe14a","⚡"],["lunge","#aef0ff","💫"],["serafiel","#a020ff","🌑"],["heal","#ffb0d0","🌸"],["bash","#aef0ff","🌋"],["lunge","#9a8aff","✦"],["heal","#7be0a0","✚"],["lunge","#6ab4ff","✦"]];
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
 var arenaKey="",AT=[],eNext=0;
-var K={slash:[{transform:"rotate(-70deg) scale(.4)",opacity:1},{transform:"rotate(40deg) scale(1.2)",opacity:0}],burst:[{transform:"scale(.3)",opacity:1},{transform:"scale(1.6)",opacity:0}],dmg:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-40px)",opacity:0}],ghost:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-50px) rotate(30deg) scale(.5)",opacity:0}]};K.fxp=K.dmg;K.ring=[{transform:"scale(.3)",opacity:.9},{transform:"scale(2.2)",opacity:0}];K.arc=[{transform:"rotate(-35deg) scaleX(.2)",opacity:1},{transform:"rotate(15deg) scaleX(1)",opacity:1,offset:.5},{transform:"rotate(30deg) scaleX(1.1)",opacity:0}];K.skill=[{transform:"translateY(0)",opacity:1},{transform:"translateY(-24px)",opacity:0}];
+var K={drp:[{transform:"translateY(14px) scale(.3)",opacity:0},{transform:"translateY(-14px) scale(1.3)",opacity:1,offset:.2},{transform:"translateY(-30px) scale(1)",opacity:1,offset:.7},{transform:"translateY(-64px) scale(1)",opacity:0}],slash:[{transform:"rotate(-70deg) scale(.4)",opacity:1},{transform:"rotate(40deg) scale(1.2)",opacity:0}],burst:[{transform:"scale(.3)",opacity:1},{transform:"scale(1.6)",opacity:0}],dmg:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-40px)",opacity:0}],ghost:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-50px) rotate(30deg) scale(.5)",opacity:0}]};K.fxp=K.dmg;K.ring=[{transform:"scale(.3)",opacity:.9},{transform:"scale(2.2)",opacity:0}];K.arc=[{transform:"rotate(-35deg) scaleX(.2)",opacity:1},{transform:"rotate(15deg) scaleX(1)",opacity:1,offset:.5},{transform:"rotate(30deg) scaleX(1.1)",opacity:0}];K.skill=[{transform:"translateY(0)",opacity:1},{transform:"translateY(-24px)",opacity:0}];
 var tutSlow=false,SPD=1,spdOn=false,GTv=0,GTl=Date.now();
 function GT(){var n=Date.now();GTv+=(n-GTl)*SPD;GTl=n;return GTv}
 function ST(f,ms){return setTimeout(f,(ms||0)/SPD)}
@@ -708,12 +708,17 @@ function eTime(){return 300/foeVel()}
 function hdn(){return $("p-battle").hidden}
 function initHP(){team().forEach(function(id){var m=mhp(id);if(AH[id]===undefined||AH[id]>m)AH[id]=m;if(YB[id]===undefined)YB[id]=.35;if(TGA[id]===undefined)TGA[id]=Math.random()*.35})}
 function fitTeam(){initHP()}
+var LD=[];
+function dropFx(){
+ if(hdn()||!LD.length)return;var f=$("foe"),n=LD.length,p=C(f),w=$("arena").clientWidth;
+ LD.forEach(function(ic,i){ST(function(){var x=Math.min(Math.max(p.x+(i-(n-1)/2)*56,30),w-30);mk("drp",ic+" +1",{x:x,y:Math.max(70,p.y-30)},null,1600)},200+i*260)});
+}
 function dropItems(){
- var r=[],b=boss(),nm=[];
+ var r=[],b=boss(),nm=[];LD=[];
  DROPS.forEach(function(d){if(Math.random()<d[1]*(b?3:1)){S.items[d[0]]=(S.items[d[0]]||0)+1;r.push(d[0])}});
  if(b&&!r.length){S.items.ultra=(S.items.ultra||0)+1;r.push("ultra")}
- r.forEach(function(k){nm.push(ITEMS[k].n)});
- matDrops(foeOf(S.stage)).forEach(function(d){if(Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0])}});
+ r.forEach(function(k){nm.push(ITEMS[k].n);LD.push(ITEMS[k].i)});
+ matDrops(foeOf(S.stage)).forEach(function(d){if(Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0]);LD.push(MAT[d[0]][1])}});
  return nm.join(", ");
 }
 function win(){if(vict)return;evt("win");fightClear();
@@ -721,7 +726,7 @@ function win(){if(vict)return;evt("win");fightClear();
  var nw=S.stage>S.best;
  if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
  S.best=Math.max(S.best,S.stage);qCount(1);petKill(1);
- var dr=dropItems();giveXp();
+ var dr=dropItems();dropFx();giveXp();
  var cpn=nw&&(S.stage===5||S.stage%10===0),dur=cpn?4200:1800;
  vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);victT=ST(nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
 }

@@ -99,7 +99,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .allies{position:absolute;left:4px;top:0;bottom:0;width:62%}
 .ally{position:absolute}.ally .px{width:64px;height:64px;filter:drop-shadow(0 4px 0 #0007)}
 .arena .foe{position:absolute;right:24px;bottom:22px;margin:0;line-height:1;--s:10}.foe img{max-width:none}
-.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:10}
 .fx span{position:absolute;margin:-12px 0 0 -12px}
 .proj{font-size:40px;color:var(--c);text-shadow:0 0 8px var(--c);transition:transform .32s linear}
 .slash{width:70px;height:70px;margin:-35px 0 0 -35px!important;border-radius:50%;border-top:6px solid var(--c);filter:drop-shadow(0 0 6px var(--c));animation:sl .35s forwards}
@@ -155,6 +155,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .cw{display:grid;gap:4px;align-content:start}.lvb{font-size:17px;padding:3px 4px}
 .ally .px{width:90px;height:90px}
 @media(max-width:520px){.ally .px{width:72px;height:72px}.allies{width:58%}}
+.fx span.drp{margin:0;translate:-50% -50%;white-space:nowrap;font-size:28px;color:#fff;text-shadow:0 0 8px #ffd870,2px 2px 0 #000;z-index:6}
 .fx span.skill{width:110px;margin-left:-55px;text-align:center;font-size:19px;color:#fff;text-shadow:0 0 6px var(--c),2px 2px 0 #000;white-space:nowrap}
 .wing{position:absolute;left:-35px;top:-14px;width:160px;image-rendering:pixelated;z-index:-1;transform:scaleX(.55);pointer-events:none}
 .fx span.ring{width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 14px var(--c)}
