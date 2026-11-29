@@ -391,12 +391,32 @@ function afkRate(){var f=foeOf(S.stage),tm=team(),dps=0,hp=0,heal=0,red=0,fd=foe
   else dps+=s.atk*3*(1-dred(fd,S.own[id].lv||1))/(turn+(id===26?1.33:.76))+(id===24?s.atk*ULTM/CMDT[24]:0)});
  var T=eMaxOf(f)/Math.max(1e-9,dps)+4,ed=eAtkOf(f)*3*(1-red)/(300/foeVelOf(f)+.56),sv=ed<=heal?99:hp/((ed-heal)*(T-4));
  return{t:(T*1.35+3)/AFK_SLOW,w:Math.max(0,Math.min(1,(sv-.6)/.6))}}
+/* Resumen al volver del AFK: foto del estado antes y después; si cambió algo sale una ventana con gil, victorias, experiencia, materiales, misiones… */
+function afkSnap(){var o={gil:S.gil,kills:S.kills,cry:S.cry,mats:JSON.parse(JSON.stringify(S.mats)),lv:{},xp:{},fm:{},q:{},items:JSON.parse(JSON.stringify(S.items))};
+ Object.keys(S.own).forEach(function(id){o.lv[id]=S.own[id].lv||1;o.xp[id]=S.own[id].xp||0});
+ JOBK.forEach(function(j){o.fm[j]=S.farm[j].store});QS.forEach(function(q){o.q[q.id]=qs(q).st});return o}
+function afkHours(t){t=Math.round(t/60);var h=Math.floor(t/60),m=t%60;return(h?h+" h":"")+(h&&m?" ":"")+(m||!h?m+" min":"")}
 function afk(away){
- away=Math.min(away,8*3600);if(away<=30||!team().length)return;
- if(S.stage>cp()){log("Estabas en un tramo sin superar el punto de control: sin conexión solo se avanza repitiendo una etapa anterior al último punto de control (◀ y «Repetir etapa»).");return}
+ var full=Math.min(away,8*3600);if(full<=30)return;
+ var b=afkSnap(),msg=afkCore(away);farmTick();
+ var a=afkSnap(),ln=[],g=a.gil-b.gil,k=a.kills-b.kills,mt=[],xl=[],i;
+ if(k>0)ln.push("<li>⚔️ <b>"+fmt(k)+"</b> victorias</li>");
+ if(g>0)ln.push("<li>💰 <b>+"+fmt(g)+"</b> gil</li>");
+ if(a.cry>b.cry)ln.push("<li>🔮 <b>+"+(a.cry-b.cry)+"</b> cristales</li>");
+ Object.keys(S.own).forEach(function(id){var l0=b.lv[id],l1=a.lv[id];if(l0===undefined)return;var t=a.xp[id]-b.xp[id],l;for(l=l0;l<l1;l++)t+=xpNeed(l);if(t>0||l1>l0)xl.push("<li>"+esc(CH[id][0])+": <b>+"+fmt(Math.round(t))+"</b> exp"+(l1>l0?" · ¡sube de nivel "+l0+" → <b>"+l1+"</b>!":"")+"</li>")});
+ Object.keys(a.mats).forEach(function(m){var d=(a.mats[m]||0)-(b.mats[m]||0);if(d>0&&MAT[m])mt.push(MAT[m][1]+" "+MAT[m][0]+" ×"+d)});
+ JOBK.forEach(function(j){var d=a.fm[j]-b.fm[j];if(d>0)mt.push((j==="wood"?"🪵 Madera":"⛏️ Mineral")+" ×"+d+" <span class='dim'>(en el almacén de Farmeo)</span>")});
+ var qd=QS.filter(function(q){return b.q[q.id]!==undefined&&b.q[q.id]<2&&a.q[q.id]>=2}).map(function(q){return "<li>📜 Misión lista: <b>"+esc(q.n)+"</b></li>"});
+ if(!ln.length&&!xl.length&&!mt.length&&!qd.length&&!msg)return;
+ ST0(function(){var o=document.createElement("div");o.className="ovl";
+  o.innerHTML='<div class="win long"><h2>💤 Mientras estabas fuera</h2><p class="dim" style="text-align:center">Has estado fuera <b>'+afkHours(away)+'</b>'+(away>8*3600?" (se cuentan 8 h como máximo)":"")+'.</p>'+(msg?'<p>'+msg+'</p>':"")+(ln.length?'<ul>'+ln.join("")+'</ul>':"")+(xl.length?'<h3>Experiencia</h3><ul>'+xl.join("")+'</ul>':"")+(mt.length?'<h3>Materiales</h3><ul><li>'+mt.join("</li><li>")+'</li></ul>':"")+(qd.length?'<ul>'+qd.join("")+'</ul>':"")+'<p><button class="btn">¡Genial!</button></p></div>';
+  o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});document.body.appendChild(o)},1200)}
+function afkCore(away){
+ away=Math.min(away,8*3600);if(away<=30||!team().length)return "";
+ if(S.stage>cp()){var m1="Estabas en un tramo sin superar el punto de control: sin conexión solo se avanza repitiendo una etapa anterior al último punto de control (◀ y «Repetir etapa»).";log(m1);return m1}
  var r=afkRate(),k=Math.floor(away/r.t*r.w);
- if(r.w<=0){log("Mientras no estabas tu equipo no pudo con esta etapa: sin conexión no consiguió victorias. Antes de salir, déjalo en una etapa que gane con soltura.");return}
- if(k<1)return;
+ if(r.w<=0){var m2="Tu equipo no pudo con esta etapa: sin conexión no consiguió victorias. Antes de salir, déjalo en una etapa que gane con soltura.";log(m2);return m2}
+ if(k<1)return "";
  var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);petKill(k);giveXp(k,true);
  var mt=matBulk(k);log("Mientras no estabas: +"+fmt(g)+" gil y "+fmt(k)+" victorias."+(Object.keys(mt).length?" Materiales: "+matTxt(mt)+".":""));
 }
