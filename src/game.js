@@ -162,7 +162,7 @@ function banner(id){
 var LVMAX=40,HIT_REF=142,EHIT=40,LYH=.07;
 function ehpHits(L){return 5+Math.min(L,30)/4}
 function lvM(L){return Math.pow(1.1,L-1)}
-function lvMax(){return LVMAX}
+function lvMax(){return Math.max(1,Math.min(LVMAX,lvOfStage(S.best||0)))}
 function lvOfStage(n){return n<=30?n:n<=50?30+Math.ceil((n-30)/2):40+(n-50)}
 function kLv(l){return 4.8+.4*l}
 function xpWin(Le){return 10*Le}
@@ -1140,7 +1140,7 @@ function updParty(){
   c.querySelector(".pt").textContent="PV "+fmt(hp)+" / "+fmt(m);
   c.querySelector(".ybar i").style.width=(y*100)+"%";
   c.querySelector(".tbar i").style.width=Math.min(100,(TGA[id]||0)*100)+"%";
-  var o=S.own[id],lv=o.lv||1,mx=lvMax(o);c.querySelector(".plv").textContent=lv>=mx?"Nv MAX":"Nv "+lv;c.querySelector(".xbar i").style.width=(lv>=mx?100:Math.min(100,(o.xp||0)/xpNeed(lv)*100))+"%";
+  var o=S.own[id],lv=o.lv||1,mx=lvMax(o);c.querySelector(".plv").textContent=lv>=mx?(mx>=LVMAX?"Nv MAX":"Nv "+lv+" (tope)"):"Nv "+lv;c.querySelector(".xbar i").style.width=(lv>=mx?100:Math.min(100,(o.xp||0)/xpNeed(lv)*100))+"%";
   c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?SKL[id].n:ITEMS[q.i].n)):(PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":""));
  });
  allyEls().forEach(function(x){x.classList.toggle("ko",!alive(+x.dataset.id))});
