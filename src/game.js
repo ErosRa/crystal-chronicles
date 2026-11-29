@@ -378,6 +378,7 @@ function foeHurt(){var fo=$("foe"),fi=fo.firstChild;if(fo.dataset.v&&fi&&fi.tagN
  A($("foe"),[{transform:"none",filter:"none"},{transform:"translateX(10px)",filter:"brightness(2.5)",offset:.25},{transform:"translateX(-6px)",offset:.6},{transform:"none",filter:"none"}],300)}
 function impact(kind,col,par,dmg){
  var to=C($("foe"));foeHurt();
+ if(kind==="skb"||kind==="skv"){skHit(kind,to,col,+par);mk("dmg","-"+fmt(dmg),{x:to.x+Math.random()*40-20,y:to.y-40},null,800);return}
  if(kind==="lunge"||kind==="bash"||kind==="dash"||kind==="jump")mk("slash","",to,col,400);
  else mk("burst",kind==="punch"?"💥":par,to,col,500);
  mk("dmg","-"+fmt(dmg),{x:to.x+Math.random()*40-20,y:to.y-40},null,800);
@@ -576,22 +577,63 @@ function dust(el,n){var c=C(el),y=c.y+el.offsetHeight/2-3,sc=zf(el),i;
   A(d,[{transform:"translate(0,0) scale(.4)",opacity:.85},{transform:"translate("+dxx+"px,"+(-6-Math.random()*10)+"px) scale(1.5)",opacity:0}],420+Math.random()*220,{fill:"forwards",easing:"ease-out"});
   (function(d){ST(function(){d.remove()},700)})(d)}}
 /* Imagen fantasma tras un aliado que se mueve rápido (rastro del dash de Valerius) */
-function ghost(el){var ar=$("arena"),L=$("ghl"),im=[].slice.call(el.querySelectorAll("img.vp,img.vx")).filter(function(x){return getComputedStyle(x).visibility!=="hidden"}).pop();
+function ghost(el,col){var ar=$("arena"),L=$("ghl"),im=[].slice.call(el.querySelectorAll("img.vp,img.vx")).filter(function(x){return getComputedStyle(x).visibility!=="hidden"}).pop();
  if(!im)return;if(!L){L=document.createElement("div");L.id="ghl";L.style.cssText="position:absolute;inset:0;pointer-events:none";ar.insertBefore(L,ar.firstChild)}
  var a=L.getBoundingClientRect(),k=(a.width/L.offsetWidth)||1,r=im.getBoundingClientRect(),g=document.createElement("img");
  g.src=im.src;g.className="gh";g.style.cssText="left:"+(r.left-a.left)/k+"px;top:"+(r.top-a.top)/k+"px;width:"+r.width/k+"px;height:"+r.height/k+"px";
- L.appendChild(g);A(g,[{opacity:.5,transform:"none"},{opacity:0,transform:"translateX(-12px)"}],340,{fill:"forwards"});
+ if(col)g.style.filter="drop-shadow(0 0 7px "+col+") brightness(1.4) saturate(1.4)";L.appendChild(g);A(g,[{opacity:col?.65:.5,transform:"none"},{opacity:0,transform:"translateX(-12px)"}],340,{fill:"forwards"});
  ST(function(){g.remove()},380)}
-function trail(el,t0,t1){for(var t=t0;t<t1;t+=38)ST(function(){if(el.isConnected)ghost(el)},t)}
-function leonRun(el,vi,dx,hit1,hit2){
- var z=zf(el),im=document.createElement("img"),off=(LN.iax/100-.5)*LN.iw*z,idx=0,tm=0,a1,a2,T=[];
+function trail(el,t0,t1,col){for(var t=t0;t<t1;t+=38)ST(function(){if(el.isConnected)ghost(el,col)},t)}
+/* ---- Efectos de las habilidades del protagonista (sangrado = rojo, veneno = verde). Todo por código, sin imágenes. ---- */
+function skAura(x,y,w,h,col,ms,a){fxGo(fxEl("skg",x,y,"width:"+w+"px;height:"+h+"px;background:radial-gradient(ellipse at center,"+col+" 0,"+col+"00 68%)"),[{transform:"scale(.5)",opacity:0},{transform:"scale(1)",opacity:a||.8,offset:.45},{transform:"scale(1.25)",opacity:0}],ms)}
+function skRing(x,y,z,col,ms,inward){var e=fxEl("gring",x,y,"width:"+34*z+"px;height:"+12*z+"px;border-color:"+col+";box-shadow:0 0 10px "+col+",inset 0 0 8px "+col+"66");
+ fxGo(e,inward?[{transform:"scale(4.6)",opacity:0},{transform:"scale(.5)",opacity:1}]:[{transform:"scale(.4)",opacity:1},{transform:"scale(4.6)",opacity:0}],ms)}
+/* Gotas: "blood" salen despedidas y caen; "bub" burbujas huecas que suben; "ember" motas que suben */
+function skDrops(x,y,col,n,kind,z){z=z||1;for(var i=0;i<n;i++)(function(i){ST(function(){
+ var e=document.createElement("span"),sz=(kind==="bub"?7+Math.random()*7:3+Math.random()*4)*z,dx=(Math.random()-.5)*(kind==="ember"?40:110)*z;
+ e.className="skd"+(kind==="bub"?" bub":"");e.style.cssText="left:"+x+"px;top:"+y+"px;width:"+sz+"px;height:"+sz+"px;"+(kind==="bub"?"border-color:"+col+";box-shadow:0 0 6px "+col:"background:"+col+";box-shadow:0 0 6px "+col);$("fx").appendChild(e);
+ var k=kind==="blood"?[{transform:"translate(0,0)",opacity:1},{transform:"translate("+dx*.6+"px,"+-(14+Math.random()*28)*z+"px)",opacity:1,offset:.4},{transform:"translate("+dx+"px,"+(26+Math.random()*26)*z+"px)",opacity:0}]
+  :[{transform:"translate(0,0) scale(.6)",opacity:.9},{transform:"translate("+dx*.5+"px,"+-(34+Math.random()*50)*z+"px) scale(1.1)",opacity:0}];
+ A(e,k,kind==="blood"?520+Math.random()*240:700+Math.random()*400,{easing:"ease-out",fill:"forwards"});ST(function(){e.remove()},1300)},i*(kind==="blood"?8:35))})(i)}
+/* Tajo: barra fina con núcleo blanco que se estira de golpe */
+function skGash(x,y,ang,len,col,delay,th){ST(function(){var e=fxEl("skx",x,y,"width:"+len+"px;height:"+(th||5)+"px;background:linear-gradient(90deg,"+col+"00,"+col+" 25%,#fff 50%,"+col+" 75%,"+col+"00);box-shadow:0 0 10px "+col+";rotate:"+ang+"deg");
+ fxGo(e,[{transform:"scaleX(.1)",opacity:1},{transform:"scaleX(1)",opacity:1,offset:.3},{transform:"scaleX(1.05) scaleY(.5)",opacity:0}],420)},delay)}
+/* Carga antes del golpe: el aura crece, anillos de energía se cierran sobre los pies y suben motas */
+function skCharge(el,z,col,k,ms){
+ var c=C(el),fy=c.y+el.offsetHeight/2-3,bub=k==="venom";
+ mk("skill",bub?"Estocada venenosa":"Tajo sangrante",{x:Math.max(70,c.x),y:c.y-el.offsetHeight/2-14},col,Math.min(1500,ms+500));
+ skAura(c.x,c.y,120*z,170*z,col,ms+160,.75);
+ [0,.35].forEach(function(f){ST(function(){skRing(c.x,fy,z*1.2,col,ms*.7,true)},ms*f)});
+ skDrops(c.x,fy,col,Math.round(ms/60),bub?"bub":"ember",z);
+ ST(function(){skRing(c.x,fy,z*1.6,col,520,false);sparks(c.x,fy-20*z,10,col)},ms-20);
+}
+/* Impactos: n=1 primer golpe, n=2 golpe fuerte */
+function skHit(kind,to,col,n){
+ var z=1,bl=kind==="skb";
+ if(bl){
+  if(n===1){skGash(to.x,to.y,-38,120,col,0);skGash(to.x,to.y,38,120,col,70);skDrops(to.x,to.y,col,10,"blood");sparks(to.x,to.y,6,col);buzz(14)}
+  else{skGash(to.x,to.y,-8,170,col,0,7);skGash(to.x,to.y,60,110,col,60);skDrops(to.x,to.y,col,18,"blood");sparks(to.x,to.y,12,col);skAura(to.x,to.y,150,110,col,520,.55);skRing(to.x,to.y+34,1.5,col,520);foeKnock(18);buzz(28)}
+ }else{
+  if(n===1){skGash(to.x,to.y-8,-62,70,col,0,4);skGash(to.x+10,to.y-8,-62,70,col,40,4);skRing(to.x,to.y+30,1.1,col,480);skDrops(to.x,to.y+10,col,9,"bub");buzz(14)}
+  else{skAura(to.x,to.y,170,130,col,700,.6);skRing(to.x,to.y+34,1.7,col,600);skDrops(to.x,to.y+14,col,16,"bub",1.2);skDrops(to.x,to.y,col,6,"blood");sparks(to.x,to.y,8,col);foeKnock(14);buzz(28)}
+ }
+}
+function leonRun(el,vi,dx,hit1,hit2,o){
+ var z=zf(el),im=document.createElement("img"),im2=null,P=o?o.pre:0,off=(LN.iax/100-.5)*LN.iw*z,idx=0,tm=0,a1,a2,T=[];
  el._ln=true;im.className="vx";im.alt="";im.style.imageRendering="auto";im.style.left="calc(50% + "+off+"px)";im.style.bottom="0px";
- function at(t,f){T.push(ST(function(){if(el.isConnected)f()},t))}
+ function at(t,f){T.push(ST(function(){if(el.isConnected)f()},t+P))}
  function runF(flip){im.style.height=LN.rh*z+"px";im.style.bottom="0px";im.style.left="calc(50% + "+off+"px)";im.src=LN.run[idx%6];idx++;im.style.transform=flip?"translateX(-"+(100-LN.ax)+"%) scaleX(-1)":"translateX(-"+LN.ax+"%)"}
  function cyc(flip){clearInterval(tm);runF(flip);tm=setInterval(function(){if(!el.isConnected){clearInterval(tm);return}runF(flip)},62/SPD)}
- function atkF(i){var f=LN.atk[i];im.src=f.u;im.style.height=f.h*z+"px";im.style.bottom=(-f.bo*z)+"px";im.style.left="calc(50% + "+(off+LN.atx[i]*z)+"px)";im.style.transform="translateX(-"+f.ax+"%)"}
- el.appendChild(im);vi.style.visibility="hidden";cyc(false);dust(el,4);
- a1=el.animate([{transform:"none"},{transform:"translateX("+dx+"px)"}],{duration:360,easing:"cubic-bezier(.3,.05,.5,1)",fill:"forwards"});
+ /* En las habilidades, los fotogramas con el arco azul del tajo se superponen con una copia teñida (solo la zona del arco, para no teñir la cara). */
+ function atkF(i){var f=LN.atk[i];im.src=f.u;im.style.height=f.h*z+"px";im.style.bottom=(-f.bo*z)+"px";im.style.left="calc(50% + "+(off+LN.atx[i]*z)+"px)";im.style.transform="translateX(-"+f.ax+"%)";
+  if(im2){if(i===3||i===4){im2.style.cssText=im.style.cssText;im2.src=f.u;im2.style.filter=o.hue;im2.style.clipPath="inset(24% 0 0 60%)";im2.style.display=""}else im2.style.display="none"}}
+ function go(){cyc(false);dust(el,o?8:4);if(o){trail(el,0,360,o.col);buzz(12)}a1=el.animate([{transform:"none"},{transform:"translateX("+dx+"px)"}],{duration:o?300:360,easing:"cubic-bezier(.3,.05,.5,1)",fill:"forwards"})}
+ el.appendChild(im);vi.style.visibility="hidden";
+ if(o){im2=document.createElement("img");im2.className="vx";im2.alt="";im2.style.display="none";el.appendChild(im2)}
+ if(P){atkF(2);im.style.filter="drop-shadow(0 0 3px "+o.col+")";A(im,[{filter:"drop-shadow(0 0 2px "+o.col+")"},{filter:"drop-shadow(0 0 14px "+o.col+") brightness(1.35)"}],P,{fill:"forwards",easing:"ease-in"});
+  A(el,[{transform:"translate(0,0)"},{transform:"translate(-1.5px,1px)",offset:.2},{transform:"translate(1.5px,1px)",offset:.4},{transform:"translate(-2px,2px)",offset:.6},{transform:"translate(2px,2px)",offset:.8},{transform:"translate(0,2px)"}],P);
+  skCharge(el,z,o.col,o.k,P);ST(go,P)}
+ else go();
  at(370,function(){clearInterval(tm);atkF(0);dust(el,6)});
  at(440,function(){atkF(1)});
  at(510,function(){atkF(2)});
@@ -599,7 +641,7 @@ function leonRun(el,vi,dx,hit1,hit2){
  at(710,function(){atkF(4);hit2()});
  at(800,function(){atkF(5)});
  at(960,function(){dust(el,4);cyc(true);a1.cancel();a2=el.animate([{transform:"translateX("+dx+"px)"},{transform:"none"}],{duration:330,easing:"ease-in-out",fill:"forwards"})});
- ST(function(){T.forEach(clearTimeout);clearInterval(tm);im.remove();vi.style.visibility="";if(a2)a2.cancel();else a1.cancel();el._ln=false;dust(el,5)},1300);
+ ST(function(){T.forEach(clearTimeout);clearInterval(tm);im.remove();if(im2)im2.remove();vi.style.visibility="";if(a2)a2.cancel();else if(a1)a1.cancel();el._ln=false;dust(el,5)},1300+P);
 }
 function bm(id){return BF[id]>0?1.3:1}
 function bless(){team().forEach(function(i){if(alive(i))BF[i]=BUFT+(i===25?1:0)})}
@@ -733,13 +775,18 @@ function basicAttack(id,done,skk){
  if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else{dealFoe(base);if(skk)applyFoeSkill(skk.k,base)}done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦";if(skk){col=skk.col;par=skk.par}var from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2350);lyraHeal(el,vp,from,allyEls(),done);return}
- var pre=(id===24||id===26)&&critReady()?430:0;
+ var pre=(id===24||(id===26&&!skk))&&critReady()?430:0;
  if(id===26){
+  if(skk){
+   var P=620,sk2=skk.k==="bleed"?"skb":"skv",hue=skk.k==="bleed"?"hue-rotate(135deg) saturate(1.6)":"hue-rotate(-95deg) saturate(1.5)";
+   actFx(el,1300+P);el.classList.add("sk-"+skk.k);ST(function(){el.classList.remove("sk-"+skk.k)},1300+P);
+   leonRun(el,vp,dx,function(){hitFoe(base*.55,sk2,col,"1",true)},function(){hitFoe(base*.45,sk2,col,"2");ST(function(){applyFoeSkill(skk.k,base)},100)},{pre:P,col:col,hue:hue,k:skk.k});
+   ST(done,1330+P);return;
+  }
   if(pre&&!S.tutCrit&&(S.tutCritN||0)<3&&!tutSlow)tutCritStart(1330+pre);
   actFx(el,1300+pre);if(pre)critArm(pre+620);
-  if(skk){mk("skill",skk.n,{x:from.x,y:from.y-70},col,1200);A(el,[{filter:"none"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.3)"},{filter:"none"}],1300)}
   ST(function(){
-   leonRun(el,vp,dx,function(){hitFoe(base*.55,"lunge",col,par,true);mk("arc","",{x:to.x-30,y:to.y-5},col,500)},function(){hitFoe(base*.45,"dash",col,par);if(skk)ST(function(){applyFoeSkill(skk.k,base)},100)});
+   leonRun(el,vp,dx,function(){hitFoe(base*.55,"lunge",col,par,true);mk("arc","",{x:to.x-30,y:to.y-5},col,500)},function(){hitFoe(base*.45,"dash",col,par)});
   },pre);
   ST(done,1330+pre);return;
  }
@@ -1213,29 +1260,39 @@ function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBad
 var skSel=26,skKey="",skAsked=false;
 function skPending(){return !!S.own[26]&&(S.own[26].lv||1)>=5&&!skPick(26,5)}
 function skIds(){return Object.keys(S.own).map(Number).sort(function(a,b){return a===26?-1:b===26?1:a-b})}
-function skCard(k,state){var h=HSK[k];return '<div class="skc'+(state==="on"?" on":state==="off"?" off":"")+'"><div class="skt"><span class="ski" style="border-color:'+h.col+'">'+h.ic+'</span><b>'+h.n+'</b></div><div class="dim">'+h.d+'</div>'+(state==="pick"?'<button class="btn" data-a="pick" data-k="'+k+'">Elegir esta habilidad</button>':state==="on"?'<div class="sko">✔ Elegida</div>':'')+'</div>'}
+/* Árbol: nodos con posición (x en %, y en px) y líneas entre ellos. Estados: on = aprendida, avail = se puede elegir, lvl = falta nivel, off = rama no elegida, soon = aún sin diseñar (próximamente). */
+var SKE=[["r","a5"],["r","b5"],["a5","a10"],["b5","b10"],["a10","a20"],["b10","b20"],["a20","cap"],["b20","cap"]],skNode="r";
+function skNodes(id){
+ var hero=!!SKT[id],lv=S.own[id].lv||1,pk=hero?skPick(id,5):null,base=hero?null:SKL[id],N={};
+ N.r={x:50,y:46,ic:hero?"⚔️":"✦",lb:hero?"Ataque":(base?base.n:"Base"),st:"on",lv:1,t:hero?"Ataque básico":(base?base.n:"Habilidad base"),d:hero?"El ataque normal del protagonista. Al llegar al nivel 5 podrás elegir una de dos habilidades: cada una abre su propia rama del árbol.":(base?base.d:"")};
+ [["a5",25,0],["b5",75,1]].forEach(function(q){
+  if(hero){var k=SKT[id][0].opts[q[2]],h=HSK[k];N[q[0]]={x:q[1],y:170,ic:h.ic,lb:h.n,col:h.col,k:k,lv:5,t:h.n,d:h.d,st:pk?(pk===k?"on":"off"):lv>=5?"avail":"lvl"}}
+  else N[q[0]]={x:q[1],y:170,ic:"🔒",lb:"Nv 5 · Pronto",lv:5,t:"Habilidad por descubrir",d:"",st:"soon"}});
+ [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
+ return N;
+}
 function renderSk(){
  if($("p-sk").hidden)return;
- var ids=skIds();if(!ids.length)return;if(ids.indexOf(skSel)<0)skSel=ids[0];
- var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0];if(key===skKey)return;skKey=key;
+ var ids=skIds();if(!ids.length)return;if(ids.indexOf(skSel)<0){skSel=ids[0];skNode="r"}
+ var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode;if(key===skKey)return;skKey=key;
+ var N=skNodes(id),nd=N[skNode]||N.r,hero=!!SKT[id];
  var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+lv+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
- var tr=SKT[id];
- if(tr){tr.forEach(function(nd){
-  var pk=skPick(id,nd.lv);
-  h+='<h3 class="skl">Nivel '+nd.lv+(pk?"":lv>=nd.lv?" · ¡elige una!":" · 🔒 bloqueado")+'</h3>';
-  if(!pk&&lv<nd.lv)h+='<div class="dim">Se desbloquea al llegar al nivel '+nd.lv+' (ahora Nv '+lv+'). Podrás elegir una de estas dos:</div>';
-  nd.opts.forEach(function(k){h+=skCard(k,pk?(pk===k?"on":"off"):lv>=nd.lv?"pick":"lock")});
- })}
- else{var b=SKL[id];h+='<h3 class="skl">Habilidad base</h3><div class="skc on"><div class="skt"><b>✦ '+(b?b.n:"—")+'</b></div><div class="dim">'+(b?b.d:"")+'</div></div><div class="dim" style="margin-top:8px">Su árbol de habilidades llegará más adelante.</div>'}
+ h+='<div class="tree"><svg viewBox="0 0 100 580" preserveAspectRatio="none">'+SKE.map(function(e){var A1=N[e[0]],B1=N[e[1]],m=(A1.y+B1.y)/2,on=A1.st==="on"&&B1.st==="on",off=A1.st==="off"||B1.st==="off";
+  return '<path class="'+(on?"on":off?"off":"")+'" d="M'+A1.x+' '+A1.y+' C'+A1.x+' '+m+','+B1.x+' '+m+','+B1.x+' '+B1.y+'" vector-effect="non-scaling-stroke"/>'}).join("")+'</svg>';
+ Object.keys(N).forEach(function(k){var n=N[k];h+='<button class="tn '+n.st+(k===skNode?" sel":"")+'" style="left:'+n.x+'%;top:'+n.y+'px" data-n="'+k+'"><span class="sni"'+(n.col?' style="border-color:'+n.col+'"':"")+'>'+n.ic+'</span><span class="snl">'+n.lb+'</span></button>'});
+ h+='</div>';
+ var stt={on:"✔ Aprendida",avail:"¡Disponible! Elige una de las dos del nivel 5.",lvl:"Se desbloquea al llegar al nivel "+nd.lv+" (ahora Nv "+lv+").",off:"Rama no elegida. Restablece las habilidades para cambiar.",soon:"Próximamente: se desbloqueará en una actualización futura (nivel "+nd.lv+")."}[nd.st];
+ h+='<div class="skc'+(nd.st==="on"?" on":"")+'"><div class="skt"><span class="ski"'+(nd.col?' style="border-color:'+nd.col+'"':"")+'>'+nd.ic+'</span><b>'+nd.t+'</b></div>'+(nd.d?'<div class="dim">'+nd.d+'</div>':"")+'<div class="sko">'+(nd.st==="soon"&&nd.lv===1?"":stt)+'</div>'+(nd.st==="avail"?'<button class="btn" data-a="pick" data-k="'+nd.k+'">Elegir esta habilidad</button>':"")+'</div>';
  h+='<div class="sumrow" style="margin-top:12px"><button class="btn" data-a="reset"'+(S.sk[id]&&Object.keys(S.sk[id]).length?"":" disabled")+'>↺ Restablecer habilidades (gratis)</button></div>';
  $("skbody").innerHTML=h;
 }
 function skClick(e){
+ var nb=e.target.closest("button[data-n]");if(nb){skNode=nb.dataset.n;skKey="";render();return}
  var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var a=b.dataset.a,ids=skIds(),i=ids.indexOf(skSel);
- if(a==="prev")skSel=ids[(i+ids.length-1)%ids.length];
- else if(a==="next")skSel=ids[(i+1)%ids.length];
+ if(a==="prev"){skSel=ids[(i+ids.length-1)%ids.length];skNode="r"}
+ else if(a==="next"){skSel=ids[(i+1)%ids.length];skNode="r"}
  else if(a==="pick"&&HSK[b.dataset.k]){S.sk[skSel]=S.sk[skSel]||{};S.sk[skSel][5]=b.dataset.k;dirty=true;save();log(CH[skSel][0]+" aprende "+HSK[b.dataset.k].n+".")}
- else if(a==="reset"){delete S.sk[skSel];if(skSel===26&&CQ[26]&&CQ[26].t==="skill")delete CQ[26];dirty=true;save();log("Habilidades de "+CH[skSel][0]+" restablecidas.")}
+ else if(a==="reset"){delete S.sk[skSel];skNode="r";if(skSel===26&&CQ[26]&&CQ[26].t==="skill")delete CQ[26];dirty=true;save();log("Habilidades de "+CH[skSel][0]+" restablecidas.")}
  skKey="";render();
 }
 function skCheck(){

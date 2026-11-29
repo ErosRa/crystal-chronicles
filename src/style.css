@@ -275,3 +275,20 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .skc .btn{margin-top:8px;width:100%}.skt{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:20px}
 .ski{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid;border-radius:6px;background:#0a1630;font-size:20px}
 .sko{color:#ffd75a;margin-top:6px}
+/* Efectos de habilidades del protagonista */
+.fx span.skg{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen}
+.fx span.skx{position:absolute;translate:-50% -50%;border-radius:3px;pointer-events:none}
+.fx span.skd{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none}
+.fx span.skd.bub{background:#ffffff14;border:2px solid #7be08a}
+/* Árbol de habilidades */
+.tree{position:relative;height:580px;margin:10px 0 6px;background:radial-gradient(ellipse at 50% 0,#1a2a8a55,transparent 70%);border-radius:10px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tree path{fill:none;stroke:#34469e;stroke-width:4;stroke-linecap:round}.tree path.on{stroke:#ffd75a;filter:drop-shadow(0 0 4px #ffd75a)}.tree path.off{stroke:#1d2766;stroke-dasharray:3 7}
+.tn{position:absolute;transform:translate(-50%,-50%);width:104px;background:none;border:0;color:#dfe6ff;text-align:center;cursor:pointer;padding:0;font:inherit}
+.tn .sni{width:62px;height:62px;display:flex;align-items:center;justify-content:center;border:3px solid #3b4bb8;border-radius:14px;background:#0a1630;font-size:30px;margin:0 auto}
+.tn .snl{display:block;font-size:15px;line-height:1.05;margin-top:4px}
+.tn.on .sni{border-color:#ffd75a;box-shadow:0 0 14px #ffd75a99}.tn.avail .sni{animation:tglow2 1.1s ease-in-out infinite alternate}
+.tn.lvl,.tn.off,.tn.soon{opacity:.6}.tn.soon .sni,.tn.lvl .sni{filter:grayscale(.8)}.tn.sel .sni{outline:3px solid #fff;outline-offset:2px}
+@keyframes tglow2{from{box-shadow:0 0 4px #ffd75a}to{box-shadow:0 0 16px 3px #ffd75a}}
+.ally.act.sk-bleed::before{background:radial-gradient(ellipse at center,rgba(255,70,90,.95) 0,rgba(255,70,90,.45) 55%,rgba(255,70,90,0) 72%)}
+.ally.act.sk-venom::before{background:radial-gradient(ellipse at center,rgba(90,235,110,.95) 0,rgba(90,235,110,.45) 55%,rgba(90,235,110,0) 72%)}
