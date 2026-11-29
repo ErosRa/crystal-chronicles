@@ -1299,7 +1299,6 @@ function updParty(){
  else if(nw<CR.lock)cr.textContent="⚡ Crítico bloqueado un instante (tocaste fuera de tiempo)";
  else cr.textContent="⚡ Crítico listo: toca la arena justo cuando el golpe impacte";
  $("auto").textContent="Auto habilidades: "+(S.auto?"SÍ":"NO");
- $("itl").textContent="Objetos: "+Object.keys(ITEMS).map(function(k){return ITEMS[k].n+" ×"+(S.items[k]||0)}).join(" · ");
  var bl=team().filter(function(i){return BF[i]>0}).map(function(i){return CH[i][0]+" "+BF[i]}).join(", ");bl=bl?"Bendición celestial +30% ataque (turnos: "+bl+")":"";
  var ps=team().filter(function(i){return PSN[i]}).map(function(i){return CH[i][0]}).join(", ");
 updBadges();
