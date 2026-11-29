@@ -1021,10 +1021,10 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   pant_cuero:["Pantalones de cuero","piernas","👖",0,5],pant_hierro:["Grebas de hierro","piernas","🦿",1,10],
   botas_cuero:["Botas de cuero","botas","🥾",0,5],botas_hierro:["Botas de hierro","botas","👢",1,10],
   guantes_cuero:["Guantes de cuero","guantes","🧤",0,5],guantes_hierro:["Guantes de hierro","guantes","🥊",1,10],
-  anillo_cobre:["Anillo de cobre","anillo","💍",0,5],anillo_plata:["Anillo de plata","anillo","💍",2,15],
-  colgante_cristal:["Colgante de cristal","colgante","📿",3,25],pend_jade:["Pendientes de jade","pendientes","✨",2,15],
-  katana_ent:["Katana de entrenamiento","arma","🗡️",0,5],katana_hierro:["Katana de hierro","arma","🗡️",1,10],katana_colmillo:["Katana de colmillo","arma","🗡️",2,15],
-  katana_alfa:["Katana del alfa","arma","⚔️",3,25],filo_bestia:["Filo de la Bestia","arma","⚔️",4,35]},
+  anillo_cobre:["Anillo de cobre","anillo","💍",0,5],anillo_plata:["Anillo de plata","anillo","💍",2,32],
+  colgante_cristal:["Colgante de cristal","colgante","📿",3,36],pend_jade:["Pendientes de jade","pendientes","✨",2,32],
+  katana_ent:["Katana de entrenamiento","arma","🗡️",0,5],katana_hierro:["Katana de hierro","arma","🗡️",1,10],katana_colmillo:["Katana de colmillo","arma","🗡️",2,32],
+  katana_alfa:["Katana del alfa","arma","⚔️",3,36],filo_bestia:["Filo de la Bestia","arma","⚔️",4,40]},
  invSel=null,invKey="";
 /* ===== Materiales, drops y crafteo ===== */
 /* MAT[id] = [nombre, icono, precio de venta, rareza 0-4, descripción]. Madera y mineral vienen del farmeo (S.mats.wood/ore); el resto, de los enemigos. */
@@ -1035,26 +1035,29 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
  seda_arana:["Seda de araña","🕸️",8,1,"La sueltan las arañas."],garra_oso:["Garra de oso","🐻",10,1,"La sueltan los osos."],
  gel_limo:["Gel de limo","🟢",5,0,"Lo sueltan los limos."],polvora:["Pólvora","💣",8,1,"La sueltan las bombas."],ectoplasma:["Ectoplasma","👻",10,1,"Lo sueltan los fantasmas."],
  colmillo_alfa:["Colmillo del Lobo alfa","🌙",120,3,"Muy raro. Solo lo suelta el Lobo alfa."],nucleo_bestia:["Núcleo de la Bestia","💠",250,4,"Rarísimo. Solo lo suelta la Bestia invocada."],
- escama_dragon:["Escama de dragón","🐉",150,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",150,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",150,3,"Raro. Lo suelta el Kraken."]},
+ escama_dragon:["Escama de dragón","🐉",150,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",150,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",150,3,"Raro. Lo suelta el Kraken."],
+ acero_clan:["Acero del Clan","🔩",20,1,"Lo sueltan los enemigos del Clan Musaäshi (a partir de la etapa 31)."],sello_clan:["Sello del Clan","📜",200,3,"Raro. Lo sueltan los jefes del Clan Musaäshi."]},
  MATK=Object.keys(MAT),
  /* Drops por enemigo (clave = k de foeOf): [material, probabilidad por victoria]. n = normales, b = jefes. */
  MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
   b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]]}},
+ /* Drops extra SOLO en la zona 2 en adelante (enemigos de nivel > 30). Con ellos se fabrican las piezas azules, moradas y legendarias (nivel de armamento > 30). */
+ ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]},
  /* Recetas: [pieza, {material:cantidad}] agrupadas por tipo. Craftear es instantáneo. */
- RCP=[["katana_ent",{wood:8,ore:4}],["katana_hierro",{ore:14,wood:4,colmillo_lobo:4}],["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4}],["katana_alfa",{ore:30,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4}],["filo_bestia",{nucleo_bestia:2,colmillo_alfa:3,ore:50,garra_oso:6}],
+ RCP=[["katana_ent",{wood:8,ore:4}],["katana_hierro",{ore:14,wood:4,colmillo_lobo:4}],["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["katana_alfa",{ore:30,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["filo_bestia",{nucleo_bestia:2,colmillo_alfa:3,ore:50,garra_oso:6,acero_clan:40,sello_clan:3}],
   ["capucha",{piel_lobo:3,wood:2}],["casco_hierro",{ore:10,colmillo_jabali:3}],
   ["peto_cuero",{piel_lobo:5,wood:3}],["peto_hierro",{ore:18,cuero_jabali:5,colmillo_jabali:3}],
   ["pant_cuero",{piel_lobo:4,wood:2}],["pant_hierro",{ore:14,cuero_jabali:4}],
   ["botas_cuero",{piel_lobo:3}],["botas_hierro",{ore:10,cuero_jabali:3}],
   ["guantes_cuero",{piel_lobo:3,cuero_jabali:1}],["guantes_hierro",{ore:8,colmillo_jabali:3,cuero_jabali:2}],
-  ["anillo_cobre",{ore:6,escama_serpiente:2}],["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3}],
-  ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8}]];
+  ["anillo_cobre",{ore:6,escama_serpiente:2}],["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3,acero_clan:10}],
+  ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15,acero_clan:20,sello_clan:1}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8,acero_clan:10}]];
 /* Qué enemigo corresponde a cada mascota para mostrar su botín (solo se enseña cuando la mascota está desbloqueada). AL AÑADIR UNA MASCOTA NUEVA: añadir aquí su [tipo, k] (n = normal, b = jefe). */
 var PETDROP={lobo:["n",2],jabali:["n",6],alfa:["b",3]};
 function petStatTxt(k){var pd=PETDROP[k];if(!pd)return"";var b=pd[0]==="b",f={b:b,k:pd[1],v:false},c=b?FDEF_B[f.k]:FDEF_N[f.k],v=foeVelOf(f),lv=Math.max(1,lvOfStage(S.best||0)),lb=c>=1.2?"alta":c>=.6?"media":"baja";
  return '<div class="dim">Estadísticas del enemigo: 🛡️ defensa <b>'+lb+'</b> (a Nv '+lv+': '+fmt(foeDefAt(f,lv))+' puntos; sube con su nivel) · ⚡ velocidad <b>'+Math.round(v)+'</b> ('+(v>=104?"rápido":v<=96?"lento":"normal")+')</div>'}
 function petDropTxt(k){var pd=PETDROP[k],l=pd&&MD[pd[0]][pd[1]];if(!l||!l.length)return"";return '<div class="dim">Botín al derrotarlo: '+l.map(function(d){return MAT[d[0]][1]+' '+MAT[d[0]][0]+' <b>'+(Math.round(d[1]*1000)/10)+'%</b>'}).join(' · ')+'</div>'}
-function matDrops(f){return f.v?[]:((f.b?MD.b:MD.n)[f.k]||[])}
+function matDrops(f){if(f.v)return[];var l=(f.b?MD.b:MD.n)[f.k]||[];return zoneIx(S.stage)>=1?l.concat(f.b?ZD.b:ZD.n):l}
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random())}
 /* Drops de k victorias seguidas (para el AFK): binomial exacta si son pocas, aproximación normal si son muchas */
 function matBulk(k){var o={};matDrops(foeOf(S.stage)).forEach(function(d){var n=0,i;if(k<=60){for(i=0;i<k;i++)if(Math.random()<d[1])n++}else n=Math.max(0,Math.round(k*d[1]+Math.sqrt(k*d[1]*(1-d[1]))*gauss()));if(n>0){S.mats[d[0]]=(S.mats[d[0]]||0)+n;o[d[0]]=n}});return o}
