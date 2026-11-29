@@ -1264,9 +1264,10 @@ function skIds(){return Object.keys(S.own).map(Number).sort(function(a,b){return
 var SKE=[["r","a5"],["r","b5"],["a5","a10"],["b5","b10"],["a10","a20"],["b10","b20"],["a20","cap"],["b20","cap"]],skNode="r";
 function skNodes(id){
  var hero=!!SKT[id],lv=S.own[id].lv||1,pk=hero?skPick(id,5):null,base=hero?null:SKL[id],N={};
- N.r={x:50,y:46,ic:hero?"⚔️":"✦",lb:hero?"Ataque":(base?base.n:"Base"),st:"on",lv:1,t:hero?"Ataque básico":(base?base.n:"Habilidad base"),d:hero?"El ataque normal del protagonista. Al llegar al nivel 5 podrás elegir una de dos habilidades: cada una abre su propia rama del árbol.":(base?base.d:"")};
+ N.r={x:50,y:46,ic:"⚔️",lb:"Ataque",st:"on",lv:1,t:"Ataque básico",d:hero?"El ataque normal del protagonista. Al llegar al nivel 5 podrás elegir una de dos habilidades: cada una abre su propia rama del árbol.":id===25?"El ataque normal de "+CH[id][0]+": cura un poco a los aliados heridos.":"El ataque normal de "+CH[id][0]+"."};
  [["a5",25,0],["b5",75,1]].forEach(function(q){
   if(hero){var k=SKT[id][0].opts[q[2]],h=HSK[k];N[q[0]]={x:q[1],y:170,ic:h.ic,lb:h.n,col:h.col,k:k,lv:5,t:h.n,d:h.d,st:pk?(pk===k?"on":"off"):lv>=5?"avail":"lvl"}}
+  else if(q[2]===0&&base)N[q[0]]={x:q[1],y:170,ic:id===25?"✨":"🌙",lb:base.n,t:base.n,d:base.d,st:"on",lv:1};
   else N[q[0]]={x:q[1],y:170,ic:"🔒",lb:"Nv 5 · Pronto",lv:5,t:"Habilidad por descubrir",d:"",st:"soon"}});
  [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
  return N;
