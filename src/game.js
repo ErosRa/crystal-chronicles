@@ -1374,12 +1374,12 @@ function renderCmd(){
  var c=$("cmd"),want=cmdFor!==null;
  if(want!==slowOn){slowOn=want;slowFx(want)}
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
- c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra amarilla')+'</div>';
+ c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>';
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+" — "+sk.d:(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===1){
-  Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+ITEMS[k].n+' ×'+n+' — '+ITEMS[k].d+'</button>'});
-  h+='<button class="btn" data-a="back">« Volver</button>';
+  h+='<div class="cg">';Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+(ITEMS[k].i||"")+' '+ITEMS[k].n+' ×'+n+'<small>'+ITEMS[k].d+'</small></button>'});
+  h+='</div><button class="btn" data-a="back">« Volver</button>';
  }else{
   h+='<div class="dim">'+ITEMS[cmdIt].n+': elige objetivo</div>';
   team().forEach(function(t){var ok=cmdIt==="phoenix"?!alive(t):alive(t);h+='<button class="btn" data-a="tg" data-t="'+t+'"'+(ok?"":" disabled")+'>'+CH[t][0]+' · PV '+fmt(Math.max(0,AH[t]||0))+'/'+fmt(mhp(t))+(PSN[t]?" ☠":"")+'</button>'});
