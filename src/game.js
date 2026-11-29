@@ -136,8 +136,10 @@ function allyRed(id){return dred(st(id).def,foeOf(S.stage).lv)}
 function foeRed(id){return dred(foeDef(),S.own[id].lv||1)}
 /* Enemigos: coef. de defensa y de velocidad por tipo (k de foeOf; jefes aparte). Valores propios de cada bicho para darles personalidad. */
 var FDEF_N=[.4,.3,.5,.3,.6,.5,1.2,.6,.8,1.5],FDEF_B=[1.3,2,1,1,1.3],FVEL_N=[.9,1.15,1.12,.9,1.1,1.12,.88,1.05,1,.85],FVEL_B=[1,.85,1,1.15,1];
-function foeDef(){var f=foeOf(S.stage);return(f.v?1.2:f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+f.lv)}
-function foeVel(){var f=foeOf(S.stage),b=f.v?1.1:f.b?(FVEL_B[f.k]||1)*1.14:FVEL_N[f.k]||1;return Math.max(VMIN,Math.min(VMAX,94*b))}
+function foeDefAt(f,lv){return(f.v?1.2:f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+lv)}
+function foeVelOf(f){var b=f.v?1.1:f.b?(FVEL_B[f.k]||1)*1.14:FVEL_N[f.k]||1;return Math.max(VMIN,Math.min(VMAX,94*b))}
+function foeDef(){var f=foeOf(S.stage);return foeDefAt(f,f.lv)}
+function foeVel(){return foeVelOf(foeOf(S.stage))}
 function comps(){return S.team.filter(function(i){return i!==26&&CH[i]&&S.own[i]})}
 function fixTeam(){S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(comps().slice(0,2))}
 function addComp(id){var c=comps().filter(function(i){return i!==id});if(c.length>=2)c.length=1;c.push(id);S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(c)}
@@ -1043,6 +1045,8 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
   ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8}]];
 /* Qué enemigo corresponde a cada mascota para mostrar su botín (solo se enseña cuando la mascota está desbloqueada). AL AÑADIR UNA MASCOTA NUEVA: añadir aquí su [tipo, k] (n = normal, b = jefe). */
 var PETDROP={lobo:["n",2],jabali:["n",6],alfa:["b",3]};
+function petStatTxt(k){var pd=PETDROP[k];if(!pd)return"";var b=pd[0]==="b",f={b:b,k:pd[1],v:false},c=b?FDEF_B[f.k]:FDEF_N[f.k],v=foeVelOf(f),lv=Math.max(1,lvOfStage(S.best||0)),lb=c>=1.2?"alta":c>=.6?"media":"baja";
+ return '<div class="dim">Estadísticas del enemigo: 🛡️ defensa <b>'+lb+'</b> (a Nv '+lv+': '+fmt(foeDefAt(f,lv))+' puntos; sube con su nivel) · ⚡ velocidad <b>'+Math.round(v)+'</b> ('+(v>=104?"rápido":v<=96?"lento":"normal")+')</div>'}
 function petDropTxt(k){var pd=PETDROP[k],l=pd&&MD[pd[0]][pd[1]];if(!l||!l.length)return"";return '<div class="dim">Botín al derrotarlo: '+l.map(function(d){return MAT[d[0]][1]+' '+MAT[d[0]][0]+' <b>'+(Math.round(d[1]*1000)/10)+'%</b>'}).join(' · ')+'</div>'}
 function matDrops(f){return f.v?[]:((f.b?MD.b:MD.n)[f.k]||[])}
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random())}
@@ -1118,7 +1122,7 @@ function renderPets(){
   +(un?'<div class="dim">Nivel '+(o.lv||1)+(o.lv>=LVMAX?" (máx.)":" · exp "+Math.floor(o.xp||0)+"/"+xpNeed(o.lv||1))+'</div>':'<div class="dim">Sin descubrir</div>')
   +'<div class="dim">Victorias: '+fmt(o.n)+(nx?" / "+nx:" (máx.)")+'</div><div class="bar thin"><i style="width:'+pr+'%"></i></div>'
   +'<div class="pps">'+(un?'Pasiva (solo equipada): +'+petPct(s)+'% de '+P.d+' al equipo'+(nx?' <span class="dim">(★'+(s+1)+': +'+petPct(s+1)+'%)</span>':''):'Pasiva al conseguirla: +'+petPct(1)+'% de '+P.d+' al equipo')+'</div>'
-  +(un?petDropTxt(k):'')+(un?'<div class="dim">Subestadísticas (siempre activas): '+petSubTxt(k)+' · '+petN(o)+'/4'+(o.lv<30?' <span class="dim">(próxima: nivel '+(o.lv<10?10:o.lv<20?20:30)+')</span>':'')+'</div>':'<div class="dim">Al conseguirla: subestadística '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.u+" vida")+'</div>')
+  +(un?petStatTxt(k)+petDropTxt(k):'')+(un?'<div class="dim">Subestadísticas (siempre activas): '+petSubTxt(k)+' · '+petN(o)+'/4'+(o.lv<30?' <span class="dim">(próxima: nivel '+(o.lv<10?10:o.lv<20?20:30)+')</span>':'')+'</div>':'<div class="dim">Al conseguirla: subestadística '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.u+" vida")+'</div>')
   +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
 }
 function eqBonus(){var a=0,h=0,d=0,v=0,c=0;Object.keys(S.eq).forEach(function(k){var e=EQ[S.eq[k]];if(e){a+=e[4]/100;h+=e[5]/100;d+=e[6]||0;v+=e[7]||0;c+=e[8]||0}});return{a:a,h:h,d:d,v:v,c:c}}
@@ -1376,7 +1380,6 @@ function renderStats(){
  h+=stBlock("🛡️","Defensa",B.d,"","Quita un <b>"+Math.round(allyRed(id)*100)+" %</b> del daño de un enemigo de la etapa actual (Nv "+fl.lv+"). No frena sangrado ni veneno.");
  h+=stBlock("⚡","Velocidad",B.v,"","Su barra de turno tarda <b>"+(300/B.v.tot).toFixed(2)+" s</b> en llenarse (100 = 3 s; más es más rápido).");
  if(id===24||id===26)h+=stBlock("💥","Daño crítico",B.c,"%","Un crítico hace x<b>"+(1+B.c.tot/100).toFixed(2)+"</b> de daño.");
- h+='<div class="stx"><b>Enemigo actual: '+fl.name+'</b> <small>Nv '+fl.lv+'</small><div>🛡️ Defensa <b>'+fmt(foeDef())+'</b> · le quitas un '+Math.round(foeRed(id)*100)+' % al daño que haces</div><div>⚡ Velocidad <b>'+Math.round(foeVel())+'</b> · turno cada '+(300/foeVel()).toFixed(2)+' s</div></div>';
  if(BF[id]>0)h+='<div class="stx">✨ Bendición activa (+30 % ataque, '+BF[id]+' turnos): en combate el ataque es <b>'+fmt(B.a.tot*1.3)+'</b></div>';
  if(id===26){var eqs=Object.keys(S.eq).map(function(k){var e=EQ[S.eq[k]];return e?'<div>'+e[2]+' '+e[0]+' <b>'+eqStat(e)+'</b></div>':""}).join("");h+='<h3 class="skl">Equipo puesto</h3><div class="stx">'+(eqs||'<span class="dim">Sin equipo. Fabrica piezas en el Taller.</span>')+'</div>'}
  var pk=PKEYS.filter(function(k){return S.pets[k]&&petStars(k,S.pets[k].n)>0}),pe=petEqd();
