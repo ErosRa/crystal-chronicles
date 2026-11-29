@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutEq:0,t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutEq:0,tutCp:0,t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -861,7 +861,7 @@ function win(){if(vict)return;evt("win");fightClear();
  S.best=Math.max(S.best,S.stage);qCount(1);petKill(1);
  var dr=dropItems();dropFx();giveXp();
  var cpn=nw&&(S.stage===5||S.stage%10===0),dur=cpn?4200:1800;
- vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);if(sumPending())ST(sumCheck,dur+300);victT=ST(nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
+ vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);if(sumPending())ST(sumCheck,dur+300);victT=ST(cpn&&!S.tutCp?function(){S.tutCp=1;dirty=true;cpTut(nextStage)}:nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
 }
 function nextStage(){
  vict=0;if(!(S.loop&&canLoop()))S.stage++;
@@ -1730,6 +1730,13 @@ function sumCheck(){
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1")goPanel("sum")});
  document.body.appendChild(o);
 }
+/* TUTORIAL DEL PUNTO DE CONTROL: la primera vez que se supera uno, tras el cartel (que dura poco) sale una ventana explicada; el combate espera (vict) hasta cerrarla. */
+function cpTut(cb){
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win long"><h2>🚩 ¡Punto de control!</h2><p>Has llegado a tu primer <b>punto de control</b>. Hay uno en la etapa 5 y otro después de cada jefe (10, 20, 30…).</p><h3>¿Para qué sirve?</h3><ul><li>Si tu equipo cae, <b>no empiezas de cero</b>: vuelves a la etapa <b>'+(cp()+1)+'</b>.</li><li>Mientras avanzas por etapas nuevas no se puede volver atrás ni repetir etapa: solo avanzar. Si pulsas ◀ en ese tramo, el juego te avisa y te lleva al punto de control.</li></ul><h3>Ahora puedes farmear</h3><p>Todo lo que queda <b>detrás del punto de control</b> ya es libre:</p><ul><li>Con <b>◀ ▶</b> o tocando el mapa de arriba viajas a cualquier etapa anterior.</li><li>Con <b>«Repetir etapa»</b> peleas siempre contra los mismos enemigos: así ganas <b>gil, experiencia, materiales</b> y avanzas las misiones sin arriesgar nada.</li><li>Se desbloquea <b>Velocidad x2</b> para que vaya más rápido.</li><li>Si cierras el juego, el modo <b>AFK</b> sigue ganando victorias por ti en esas etapas.</li></ul><h3>Y además…</h3><ul><li><b>Fabricar → Farmeo</b>: el protagonista puede talar madera y picar mineral.</li><li><b>Fabricar → Taller</b>: con esos materiales fabricas equipo.</li></ul><p class="dim">Consejo: si un enemigo te cuesta mucho, vuelve a una etapa anterior, repítela hasta subir de nivel y regresa más fuerte.</p><p><button class="btn" data-y="1">¡Entendido!</button></p></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(cb)cb()});
+ document.body.appendChild(o);
+}
 /* TUTORIAL DE EQUIPAR: al recibir la primera pieza de Orin (S.tutEq=1) sale una ventana que lleva a la Mochila; la pestaña brilla hasta equipar algo (S.tutEq=2). */
 var eqAsked=false;
 function eqCheck(){
@@ -1972,6 +1979,7 @@ function init(){
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
  $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag.push(rollPiece(k))});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
  [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba).");render()}});
+ $("ttc").onclick=function(){cpTut(null)};
  $("tte").onclick=function(){S.tutEq=1;eqAsked=false;document.querySelectorAll(".ovl").forEach(function(x){x.remove()});eqCheck();render()};
  $("tm").onclick=function(){MATK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+(MAT[j][3]>=3?5:50)});log("+50 de cada material común y +5 de los raros (prueba).");invKey="";crKey="";render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
