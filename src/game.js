@@ -281,7 +281,21 @@ function updShop(){
   b.disabled=S.gil<c||(S.items[k]||0)+q>99;
  });
 }
-function render(){spdUpd();
+/* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
+var GROUPS=[["battle","⚔️","Batalla",["battle"]],["per","👥","Personajes",["sk","eq","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Inventario",["inv"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","test"]]],lastIn={};
+function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
+function goPanel(p){var t=tabEl(p);if(t)t.click()}
+function syncNav(){
+ var cs=document.querySelector('#tabs .tab[aria-selected="true"]'),cur=cs?cs.dataset.p:"battle",h="",sub="",cg=null;
+ GROUPS.forEach(function(g){var vis=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden});if(!vis.length)return;
+  var on=g[3].indexOf(cur)>-1,glow=vis.some(function(p){return tabEl(p).classList.contains("glow")});if(on){cg=g;lastIn[g[0]]=cur}
+  h+='<button class="tab'+(glow?" glow":"")+'" role="tab" aria-selected="'+on+'" data-g="'+g[0]+'" aria-label="'+g[2]+'"><span class="ti">'+g[1]+'</span><span class="tl">'+g[2]+'</span></button>'});
+ var gt=$("gtabs");if(gt.dataset.h!==h){gt.dataset.h=h;gt.innerHTML=h}
+ if(cg){var vs=cg[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden});
+  if(vs.length>1)sub=vs.map(function(p){var t=tabEl(p);return '<button class="crsub'+(p===cur?" on":"")+(t.classList.contains("glow")?" glow":"")+'" data-p="'+p+'">'+t.querySelector(".ti").textContent+' '+t.querySelector(".tl").textContent+'</button>'}).join("")}
+ var st=$("subtabs");if(st.dataset.h!==sub){st.dataset.h=sub;st.innerHTML=sub}st.hidden=!sub;
+}
+function render(){spdUpd();syncNav();
  fitArena();
  if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");npcNotice()}
  $("ttest").hidden=!S.dev;$("tnpc").hidden=!S.npc;$("tnpc").classList.toggle("glow",!!S.npc&&!S.npcSeen);$("tloop").textContent=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):"Repetir etapa 🔒";$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").textContent=canLoop()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):"Velocidad x2 🔒";
@@ -1400,8 +1414,19 @@ function renderCmd(){
  }
  c.innerHTML=h;updStrip();
 }
+function compPick(){
+ var ids=Object.keys(S.own).map(Number).filter(function(i){return i!==26&&S.team.indexOf(i)<0}),o=document.createElement("div");o.className="ovl";
+ var h='<div class="win"><h2>Elige un acompañante</h2>';
+ if(!ids.length)h+='<p class="dim">No tienes más acompañantes. Consigue nuevos en <b>Obtener → Invocar</b>.</p><p><button class="btn" data-g="1">Ir a Invocar</button> <button class="btn" data-x="1">Cerrar</button></p>';
+ else{ids.forEach(function(i){var s=st(i),fj=farmOf(i);h+='<button class="btn pkc" data-id="'+i+'"'+(fj?" disabled":"")+'><b>'+esc(CH[i][0])+'</b> · '+RN[CH[i][2]]+' · Nv '+(S.own[i].lv||1)+' · '+CH[i][3]+(S.own[i].rad?" · Radiante":"")+'<small>ATQ '+fmt(s.atk)+' · PV '+fmt(s.hp)+(fj?" · está farmeando":"")+'</small></button>'});h+='<p><button class="btn" data-x="1">Cancelar</button></p>'}
+ o.innerHTML=h+'</div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}
+  if(b.dataset.x)o.remove();else if(b.dataset.g){o.remove();goPanel("sum")}
+  else if(b.dataset.id&&comps().length<2){S.team.push(+b.dataset.id);o.remove();dirty=true;fitTeam();render()}});
+ document.body.appendChild(o);
+}
 function partyClick(e){
- if(Date.now()<dragEnd)return;var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
+ if(Date.now()<dragEnd)return;if(e.target.closest(".pc.empty")){compPick();return}var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
  if(CQ[id]){delete CQ[id];log("Acción de "+CH[id][0]+" cancelada.");render();return}
  if(!alive(id))return;
  if(c._pr)return;c._pr=1;pressFx(c);ST0(function(){c._pr=0;if(cmdFor===null&&alive(id)&&!CQ[id])openCmd(id);render()},120);
@@ -1545,10 +1570,11 @@ function init(){
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();fightRestore();
  afk(away);
+ $("gtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;var g=GROUPS.filter(function(x){return x[0]===b.dataset.g})[0],vs=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden}),p=lastIn[g[0]];if(vs.indexOf(p)<0)p=vs[0];if(p)goPanel(p)});$("subtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(b)goPanel(b.dataset.p)});
  $("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]");if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
-  document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+  document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
   document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});fitArena();render()});window.addEventListener("resize",fitArena);
 
  $("arena").addEventListener("pointerdown",critTap);
