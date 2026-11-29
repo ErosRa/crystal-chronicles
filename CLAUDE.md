@@ -25,6 +25,7 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
 - Ningún personaje se balancea arriba y abajo en reposo (parecen flotar). Animación de reposo con fotogramas sí, con los pies fijos.
 - Quitar lo viejo del todo (código e imágenes) cuando algo nuevo lo sustituye.
 - Simulador: si cambias una fórmula, un número de equilibrio o añades un sistema, cámbialo TAMBIÉN en `tools/equilibrio` en el mismo momento y vuelve a pasarlo (`node b2.js '{}' 40 50`, `node porjefe.js '{}' 30`). El ESTUDIO COMPLETO de equilibrio solo cuando el usuario lo pida. Cambios sin números (dibujos, textos, menús) no necesitan simulador. Ver `docs/equilibrio.md`.
+- NOTAS AL DÍA (orden del usuario, 2026-11-29): cada vez que cambies el código, corrige EN EL MISMO MOMENTO la nota de `docs/*.md` que lo describa para que coincida con el código. Si el cambio sustituye algo anterior, deja apuntado en la nota cómo estaba antes y por qué se cambió («antes: …; cambiado el AAAA-MM-DD porque …»). Si una nota y el código no coinciden, manda el código: corregir la nota.
 - Estado `S`: al añadir campos, darles valor por defecto en `fresh()` y fusionarlos en `load()` para no romper partidas viejas.
 - Código de combate/efectos: usar SIEMPRE `ST(...)` en vez de `setTimeout`, `A(...)` para animar y `GT()` en vez de `Date.now()` (velocidad x2; ver `docs/combate.md`).
 - NO poner `z-index`/`opacity`/`transform`/`filter` al contenedor `.fx` (rompe `mix-blend-mode` y salen cajas negras; ver `docs/combate.md`).
@@ -33,7 +34,7 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
 - Imágenes de IA: personajes sobre fondo BLANCO, efectos de luz sobre NEGRO; decir con sinceridad si una hoja sirve antes de implementarla (ver `docs/arte.md`).
 
 ## Estructura
-- `src/index.html` – HTML de la interfaz (pestañas: Batalla, Colección, Invocar, NPCs, Farmeo, Equipo, Inventario, Partida, Tutorial, Pruebas). El menú es una barra fija abajo en móvil y una columna a la izquierda en pantallas anchas (CSS al final de `style.css`).
+- `src/index.html` – HTML de la interfaz (menú agrupado: Batalla, Personajes (Estadísticas, Habilidades, Mascotas), Fabricar (Farmeo, Taller), Mochila, Obtener (Colección, Invocar), NPCs, Más (Partida, Tutoriales, Pruebas); ver `docs/interfaz.md`). El menú es una barra fija abajo en móvil y una columna a la izquierda en pantallas anchas (CSS al final de `style.css`).
 - `src/style.css` – estilos (estética JRPG azul con fuentes Cinzel/VT323).
 - `src/sprites.js` – tablas globales de imágenes: `VIMG` (Valerius), `VX` (golpes de Valerius), `LY` (Lyra), `LN` (Leon), `FW` (farmeo: `f` talar, `m` minar, `tree`). Solo rutas a `assets/img/`.
 - `src/game.js` – toda la lógica, dentro de un IIFE. El fondo de zona está en `ZBG`.
