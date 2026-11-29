@@ -1724,7 +1724,8 @@ function skClick(e){
 var sumAsked=false;
 function sumPending(){return !S.tutSum&&!S.pulls&&!comps().length&&S.cry>=3}
 function sumCheck(){
- if(!sumPending()){if(S.pulls)S.tutSum=1;return}if(sumAsked||S.best<1||document.querySelector(".ovl"))return;sumAsked=true;
+ if(!sumPending()){if(S.pulls)S.tutSum=1;return}if(sumAsked||S.best<1||document.querySelector(".ovl"))return;sumAsked=true;sumShow()}
+function sumShow(){
  var o=document.createElement("div");o.className="ovl";
  o.innerHTML='<div class="win"><h2>🔮 ¡Invoca a tu primer compañero!</h2><p>Tienes <b>'+S.cry+' cristales</b>: justo para una invocación.</p><p>Solo, '+CH[26][0]+' no podrá con los siguientes enemigos. Invoca a un acompañante para que luche a tu lado.</p><p class="dim">Ve a <b>Obtener → Invocar</b> y pulsa «Invocar».</p><p><button class="btn" data-y="1">Ir a Invocar</button> <button class="btn" data-y="0">Luego</button></p></div>';
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1")goPanel("sum")});
@@ -1979,6 +1980,7 @@ function init(){
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
  $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag.push(rollPiece(k))});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
  [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba).");render()}});
+ $("tts").onclick=function(){document.querySelectorAll(".ovl").forEach(function(x){x.remove()});sumShow()};
  $("ttc").onclick=function(){cpTut(null)};
  $("tte").onclick=function(){S.tutEq=1;eqAsked=false;document.querySelectorAll(".ovl").forEach(function(x){x.remove()});eqCheck();render()};
  $("tm").onclick=function(){MATK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+(MAT[j][3]>=3?5:50)});log("+50 de cada material común y +5 de los raros (prueba).");invKey="";crKey="";render()};
