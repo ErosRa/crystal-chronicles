@@ -1134,7 +1134,7 @@ function renderPets(){
 /* PIEZAS DE EQUIPO ÚNICAS (2026-11-29). EQ[id]=[nombre,tipo,icono,rareza,nivel de armamento] es solo la plantilla. Cada pieza real es {u:id único,t:plantilla,l:nivel de armamento,s:[[stat,valor],...]}.
    - STAT FIJA (SLF, sin azar): no se guarda, se calcula con fixedVal(p) = FLAT[stat][rareza] × 1,1^(nivel−30). FLAT son los valores a nivel 30; la misma curva ×1,1 por nivel que los personajes, así el set pesa lo mismo (8 %…55 % del personaje según rareza) a cualquier nivel.
    - STATS AL AZAR (p.s): salen de SLP (sin repetir) dentro del rango de la rareza; las planas también escalan con el nivel y valen RNDF (la mitad). Nº de stats por rareza: NST (común y poco común solo la fija).
-   Stats: a=ataque, h=vida, d=defensa (planos), pa=% ataque (solo arma), ph=% vida, c=% daño crítico, v=velocidad (solo botas). Al añadir stats nuevas: SN, SLP, rangos y eqBonus. El nivel de armamento sube con las mejoras del set (aún por hacer). */
+   Stats: a=ataque, h=vida, d=defensa (planos), pa=% ataque (solo arma), ph=% vida, c=% daño crítico, v=velocidad (solo botas). Al añadir stats nuevas: SN, SLP, rangos y eqBonus. El nivel de armamento es FIJO: cada pieza es de un nivel y se queda así (no sube con experiencia ni luchando). Más adelante habrá mejoras +1…+5 (con objetos, dinero o piedras de mejora que saldrán de destruir equipo sobrante). */
 var NST=[1,1,2,3,4],LREF=30,
  SLF={arma:"a",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
  SLP={arma:["pa","c","h","d"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","d","h","ph"],anillo:["c","h","d","ph"],colgante:["c","ph","d","a"],pendientes:["c","h","d","ph"]},
