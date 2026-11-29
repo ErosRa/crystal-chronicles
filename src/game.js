@@ -477,7 +477,7 @@ function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
  var cs=document.querySelector('#tabs .tab[aria-selected="true"]'),cur=cs?cs.dataset.p:"battle",h="",sub="",cg=null;
  GROUPS.forEach(function(g){var vis=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden});if(!vis.length)return;
-  var on=g[3].indexOf(cur)>-1,glow=vis.some(function(p){return tabEl(p).classList.contains("glow")}),lk=vis.every(function(p){return tabEl(p).classList.contains("lk")}),gc=gcur(),gdg=!!gc&&vis.indexOf(gc[0])>-1;if(on){cg=g;lastIn[g[0]]=cur}
+  var on=g[3].indexOf(cur)>-1,glow=vis.some(function(p){return tabEl(p).classList.contains("glow")}),lk=vis.every(function(p){return tabEl(p).classList.contains("lk")}),gc=gcur(),gdg=!!gc&&vis.indexOf(gc[0]==="map"?"battle":gc[0])>-1&&!(gc[0]==="map"&&!$("p-battle").hidden);if(on){cg=g;lastIn[g[0]]=cur}
   h+='<button class="tab'+(glow?" glow":"")+(lk?" lk":"")+(gdg?" gd":"")+'" role="tab" aria-selected="'+on+'" data-g="'+g[0]+'" aria-label="'+g[2]+'"><span class="ti">'+g[1]+'</span><span class="tl">'+g[2]+'</span></button>'});
  var gt=$("gtabs");if(gt.dataset.h!==h){gt.dataset.h=h;gt.innerHTML=h}
  if(cg){var vs=cg[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden});
@@ -900,7 +900,7 @@ function win(){if(vict)return;evt("win");fightClear();
  S.best=Math.max(S.best,S.stage);qCount(1);petKill(1);
  var dr=dropItems();dropFx();giveXp();
  var cpn=nw&&(S.stage===5||S.stage%10===0),dur=cpn?4200:1800;
- vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);if(sumPending())ST(sumCheck,dur+300);victT=ST(cpn&&!S.tutCp?function(){S.tutCp=1;S.unl.farm=1;dirty=true;cpTut(function(){guide("farm");nextStage()})}:nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
+ vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);if(sumPending())ST(sumCheck,dur+300);victT=ST(cpn&&!S.tutCp?function(){S.tutCp=1;S.unl.farm=1;dirty=true;cpTut(function(){guide("farm");guide("map");nextStage()})}:nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
 }
 function nextStage(){
  vict=0;if(!(S.loop&&canLoop()))S.stage++;
@@ -1813,12 +1813,17 @@ function popup(html,go){ /* ventana de aviso con botón «Entendido» y, si hay 
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1"&&go)goPanel(go)});document.body.appendChild(o)}
 /* ===== TUTORIALES GUIADOS (2026-11-29, idea del usuario) =====
  En vez de abrir la ventana del tutorial de golpe, se ILUMINA el menú donde se explica y sale «👆 Toca aquí»: el tutorial aparece al entrar. `guide(clave)` pone la guía en la cola `S.gq` (se guarda); la primera de la cola es la activa: `syncNav` marca con `gd` el botón del grupo (y de la subpestaña) que lleva a su pestaña y `tapHint` coloca el cartel flotante; al entrar en esa pestaña (`gdone`, en el clic de #tabs) se muestra el tutorial (GD[clave][1]) y la guía se retira. Para añadir una: entrada en GD + función `xShow` + llamar a `guide("x")` donde antes salía la ventana. */
-var GD={bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){skShow()}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}]};
+var GD={bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){skShow()}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
 function guide(k){if(!GD[k])return;if(!Array.isArray(S.gq))S.gq=[];if(S.gq.indexOf(k)<0){S.gq.push(k);dirty=true}}
 function gcur(){if(!Array.isArray(S.gq))return null;while(S.gq.length&&!GD[S.gq[0]])S.gq.shift();return S.gq.length?GD[S.gq[0]]:null}
 function gdone(p){var g=gcur();if(g&&g[0]===p){S.gq.shift();dirty=true;ST0(g[1],300)}}
 function tapHint(){
- var h=$("taphint"),b=document.querySelector("#subtabs .gd")||document.querySelector("#gtabs .gd");
+ var h=$("taphint"),gm=gcur(),mp=!!gm&&gm[0]==="map"&&!$("p-battle").hidden;$("map").classList.toggle("gdm",mp);
+ if(mp&&!document.querySelector(".ovl")){
+  if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
+  var rm=$("map").getBoundingClientRect();h.hidden=false;h.className="taphint wide";h.textContent="👆 ¡Esta barra se puede desplazar! Deslízala con el dedo (o arrastrando) y toca la etapa 1 para viajar a ella.";h.style.left=(rm.left+rm.width/2)+"px";h.style.top=(rm.bottom+6)+"px";return}
+ if(h)h.className="taphint";
+ var b=document.querySelector("#subtabs .gd")||document.querySelector("#gtabs .gd");
  if(!b||document.querySelector(".ovl")){if(h)h.hidden=true;return}
  if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";h.textContent="👆 Toca aquí";document.body.appendChild(h)}
  var r=b.getBoundingClientRect(),below=r.bottom+46<window.innerHeight; /* por debajo del botón con el dedo hacia arriba (👆); si abajo no cabe (barra del móvil), por encima con el dedo hacia abajo (👇) */
@@ -1935,7 +1940,7 @@ function buildMap(){
  mapCells.forEach(function(c){
   var n=+c.dataset.n,p=n<S.stage||(n===S.stage&&vict),u=n===S.stage;
   if(p!==c.classList.contains("past")){c.classList.toggle("past",p);var q=c.querySelector(".mnum");q.textContent=(p?"✔ ":"")+n}
-  c.classList.toggle("cur",u);if(u)cur=c;
+  c.classList.toggle("cur",u);if(u)cur=c;c.classList.toggle("gdc",n===1&&!!gcur()&&gcur()[0]==="map");
   c.classList.toggle("go",n<=cp()&&!u);
   if(c.classList.contains("cpt"))c.classList.toggle("cpg",n<=S.best);
  });
@@ -1952,7 +1957,7 @@ var mapCur=0;
  m.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-m._x)+Math.abs(e.clientY-m._y)>8)moved=1});
  m.addEventListener("click",function(e){if(moved)return;var el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest(".mn");if(!c)return;var n=+c.dataset.n;if(n===S.stage)return;
   if(n>cp()){log(n>S.best+1?"Esa etapa aún no la has alcanzado.":"Solo puedes viajar a etapas anteriores al último punto de control (etapa "+cp()+").");return}
-  travel(n)});
+  travel(n);gdone("map")});
  function up(){mapDrag=null;m.classList.remove("drag")}
  m.addEventListener("pointerup",up);m.addEventListener("pointercancel",up);
 })();

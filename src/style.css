@@ -388,3 +388,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 @keyframes gdp{from{box-shadow:0 0 4px #ffe14a;transform:translateY(0)}to{box-shadow:0 0 16px 4px #ffe14a;transform:translateY(-3px)}}
 .taphint{position:fixed;z-index:60;translate:-50% 0;background:#ffe14a;color:#1a1a3a;font-size:17px;padding:3px 10px;border-radius:10px;box-shadow:0 2px 8px #000a;pointer-events:none;white-space:nowrap}
 .taphint[hidden]{display:none}
+
+.map.gdm{outline:3px solid #ffe14a;outline-offset:2px;animation:gdp .8s ease-in-out infinite alternate}
+.mn.gdc{background:#ffe14a33;box-shadow:inset 0 0 0 2px #ffe14a}
+.taphint.wide{white-space:normal;width:250px;text-align:center;line-height:1.15}
