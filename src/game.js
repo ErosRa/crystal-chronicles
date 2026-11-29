@@ -230,7 +230,7 @@ function npcImg(){
 /* Orin: imágenes de Gemini (orin_asoma = medio cuerpo que asoma en combate; orin_busto = busto de frente para el diálogo y la ficha). */
 function wandImg(){return '<img class="orin" src="'+ORIN.w+'" alt="Orin">'}
 function orinBusto(){return '<img class="orin" src="'+ORIN.b+'" alt="Orin">'}
-[ORIN.w,ORIN.b].forEach(function(u){var i=new Image();i.src=u});
+[ORIN.w,ORIN.b,ORIN.m].forEach(function(u){var i=new Image();i.src=u});
 var wandT=0,wandR=0;
 function orinDone(){return qs(qById("err6")).st===3}
 function wandBiz(st){ /* ¿qué puede hacer Orin en la etapa st? d = misión que entregar, o = misión que dar, s = tienda especial */
@@ -249,16 +249,15 @@ function wandRoll(){ /* al empezar cada combate: ¿sale Orin? Sale casi al insta
  var p=!S.mt?(S.stage===5?1:0):(wandBiz(S.stage)?(APP[S.stage]||0):0);
  if(p&&Math.random()<p)wandR=setTimeout(function(){if(!hdn()&&!$("wand"))wandShow()},500+Math.random()*900)
 }
-/* Orin se esconde detrás del MURO DE RUINAS del fondo de la Selva (zone_selva.jpg, a la derecha). Truco: encima de él se pone una copia del propio fondo recortada con la silueta del muro (`WALLP`, en píxeles de la imagen original 1375×768); como es el mismo dibujo en la misma posición, no se nota, y Orin parece asomar desde detrás. La posición se calcula igual que el fondo de la arena (cover, centrado abajo). Si se cambia el fondo de la Selva, rehacer `WALLP`. */
-var WALLP=[[1062,236],[1375,236],[1375,530],[905,530],[915,480],[912,440],[918,405],[935,372],[950,340],[975,305],[1000,282],[1040,262]];
+/* Orin se esconde detrás del MURO DE RUINAS del fondo de la Selva (zone_selva.jpg, a la derecha). Truco: encima de él se pone `orin_muro.webp`, un trozo del PROPIO fondo (región x 840-1375, y 230-650 de la imagen de 1375×768) en el que solo se ven los píxeles de «primer plano» (muro, raíces, piedras, hierba, tronco; se distinguen del cielo y los árboles lejanos, que son más morados) y el resto es transparente. Como es el mismo dibujo en la misma posición, no se nota, y Orin se ve por los huecos del cielo y queda tapado por lo demás. La posición se calcula igual que el fondo de la arena (cover, centrado abajo). Si se cambia el fondo de la Selva, rehacer `orin_muro.webp` (script: umbral b−g ≥ 21 = cielo, quitar islas pequeñas) y la posición (`ex`,`fy`). */
+var MURO={x:840,y:230,w:535,h:420};
 function wandShow(){
  var a=$("arena");if(!a||zoneIx(S.stage)!==0||!a.style.backgroundImage)return;
  var W=a.offsetWidth,H=a.offsetHeight,sc=Math.max(W/1375,H/768),ox=(W-1375*sc)/2,oy=H-768*sc,
   X=function(x){return Math.round(x*sc+ox)},Y=function(y){return Math.round(y*sc+oy)},
   ww=Math.round(220*sc),wh=Math.round(ww*364/340),ex=X(930),fy=Y(385),wst=S.stage,
   wl=document.createElement("div"),w=document.createElement("div");
- wl.className="wwl";wl.id="wwl";wl.style.backgroundImage=a.style.backgroundImage;wl.style.backgroundSize=(1375*sc)+"px "+(768*sc)+"px";wl.style.backgroundPosition=ox+"px "+oy+"px";
- wl.style.clipPath="polygon("+WALLP.map(function(q){return X(q[0])+"px "+Y(q[1])+"px"}).join(",")+")";
+ wl.className="wwl";wl.id="wwl";wl.style.backgroundImage='url("'+ORIN.m+'")';wl.style.left=(ox+MURO.x*sc)+"px";wl.style.top=(oy+MURO.y*sc)+"px";wl.style.width=(MURO.w*sc)+"px";wl.style.height=(MURO.h*sc)+"px";
  w.className="wand";w.id="wand";w.style.width=ww+"px";w.style.left=(ex-8-Math.round(.4*ww))+"px";w.style.top=(fy-Math.round(.35*wh))+"px";
  w.innerHTML=wandImg().replace('class="orin"','class="orin wf"')+'<div class="wb">Tss…</div>';
  w.addEventListener("pointerdown",function(e){e.stopPropagation()});

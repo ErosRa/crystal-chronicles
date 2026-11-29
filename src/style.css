@@ -349,7 +349,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .wand::before{content:"";position:absolute;inset:-14px -4px -6px -22px}
 .wand .wf{display:block;width:100%;height:auto;transform:scaleX(-1);-webkit-mask-image:linear-gradient(#000 55%,transparent 97%);mask-image:linear-gradient(#000 55%,transparent 97%);filter:drop-shadow(0 0 5px #9a6bff);animation:wPeek .9s cubic-bezier(.2,.9,.3,1) forwards}
 .wand.out .wf{animation:wBack .45s ease-in forwards}
-.wwl{position:absolute;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat}
+.wwl{position:absolute;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%}
 .wb{position:absolute;left:-50px;top:-36px;padding:4px 10px;background:#f4eeff;color:#2a1450;border:2px solid #1a0f2e;border-radius:12px;font-size:21px;line-height:1.1;white-space:nowrap;animation:wPop 1.3s ease-in-out infinite 1s both;box-shadow:0 0 10px #b99aff}
 .wb::after{content:"";position:absolute;right:12px;bottom:-9px;border:6px solid transparent;border-top-color:#1a0f2e;border-bottom:0}
 @keyframes wPeek{from{transform:translateX(46%) scaleX(-1);opacity:.001}to{transform:translateX(0) scaleX(-1);opacity:1}}
