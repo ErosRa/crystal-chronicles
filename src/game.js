@@ -307,7 +307,7 @@ var TUTS=[
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren padre vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
 {ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas anteriores al último punto de control superado. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias y progreso de misiones. No suma objetos ni experiencia.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
-{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y Reflejos",h:"<p>Al <b>picar mineral</b> con el protagonista (Farmeo) a veces sale, aparte del mineral, una <b>esquirla arcana</b> 🔷. Al recoger el mineral, las esquirlas se suman; cuando llegas a 25, <b>se forman solas en una gema de magia</b> al azar.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> el siguiente ataque del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 15 segundos.</li></ul>"},
+{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y Reflejos",h:"<p>Al <b>picar mineral</b> con el protagonista (Farmeo) cada mineral tiene un 10 % de dar también una <b>esquirla arcana</b> 🔷. Las esquirlas van directas a tu <b>Inventario</b>; cuando tienes 25, tocas la esquirla y pulsas <b>«Fusionar»</b>: se convierten en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> el siguiente ataque del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 15 segundos.</li></ul>"},
 {ic:"🛡️",t:"Equipo e inventario",d:"Piezas, materiales y objetos",h:"<h3>Equipo</h3><p>Es el muñeco del protagonista con sus huecos: casco, peto, piernas, botas, guantes, anillos, colgante y pendientes. Toca una pieza guardada y pulsa «Equipar». Cada pieza da un porcentaje de ataque y de vida.</p><h3>Inventario</h3><p>Aquí están tus materiales (madera, mineral) y tus objetos de combate, como las pociones.</p>"}];
 function buildTut(open){
  var l=$("tutl"),v=$("tutv");
@@ -325,7 +325,7 @@ function npcNotice(){
 }
 var DLN=0;
 function darenLine(){
- var L=(S.gnu>0||(S.mats.esquirla||0)>0)?["¡Esas esquirlas! Cuando reúnes suficientes se funden en una gema de magia. Equípala en Habilidades y tendrás magia en combate.","Los viejos del clan decían que la magia pide paciencia… y mucho mineral."]:["Hmm… Dicen que del mineral nace una energía…","Quizás, si lo picas lo suficiente…","…","(Daren padre se queda pensando, mirando el mineral que llevas.)"];
+ var L=(S.gnu>0||(S.mats.esquirla||0)>0)?["¡Esas esquirlas! Cuando reúnas bastantes, fúndelas en el Inventario y saldrá una gema de magia. Equípala en Habilidades y tendrás magia en combate.","Los viejos del clan decían que la magia pide paciencia… y mucho mineral."]:["Hmm… Dicen que del mineral nace una energía…","Quizás, si lo picas lo suficiente…","…","(Daren padre se queda pensando, mirando el mineral que llevas.)"];
  return L[DLN++%L.length]}
 function say(t){clearInterval(sayT);var e=$("npcsay"),i=0;e.textContent="";sayT=setInterval(function(){i++;e.textContent=t.slice(0,i);if(i>=t.length)clearInterval(sayT)},25)}
 function npcQuestLine(q){var o=qs(q);if(q.kind==="craft")return o.st===0?"Tengo un encargo que te enseñará a forjar. ¿Te interesa?":o.st===1?"¿Ya has forjado la katana? Mira en el Taller lo que te falta.":o.st===2?"¡Mira qué buena pieza! Toma tu recompensa.":"Ya sabes forjar. Por ahora no tengo más encargos.";return o.st===0?"Tengo un encargo para ti. ¿Te interesa?":o.st===1?"¿Cómo va el encargo? Aún te faltan "+(q.goal-o.n)+".":o.st===2?"¡Lo lograste! Toma tu recompensa.":"Gracias por tu ayuda. Por ahora no tengo más encargos."}
@@ -1027,7 +1027,14 @@ function gemByU(u){return S.gems.filter(function(g){return g.u===u})[0]}
 function gemOwner(u){for(var k in S.gs){if((S.gs[k]||[]).indexOf(u)>-1)return+k}return null}
 function gemsOf(id){return((S.gs&&S.gs[id])||[]).map(gemByU).filter(Boolean)}
 function magics(id){var o={},l=[];gemsOf(id).forEach(function(g){if(!o[g.m]){o[g.m]=1;l.push(g.m)}});return l}
-function gemCheck(){var ks=Object.keys(MG),n=0;while((S.mats.esquirla||0)>=GEMN){S.mats.esquirla-=GEMN;var m=ks[Math.floor(Math.random()*ks.length)];S.gems.push({u:++S.gnu,m:m});n++;log("💠 ¡Las esquirlas se funden en una gema de magia: "+MG[m].n+"! Equípala en Habilidades.")}if(n){dirty=true;skKey="";invKey=""}}
+function gemFuse(){ /* FUSIÓN MANUAL (Inventario): GEMN esquirlas → una gema de magia al azar */
+ if((S.mats.esquirla||0)<GEMN)return;S.mats.esquirla-=GEMN;
+ var ks=Object.keys(MG),m=ks[Math.floor(Math.random()*ks.length)];S.gems.push({u:++S.gnu,m:m});dirty=true;skKey="";invKey="";save();
+ log("💠 Fusionas "+GEMN+" esquirlas y obtienes la gema de "+MG[m].n+".");gemWin(m);render()}
+function gemWin(m){
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win" style="text-align:center"><h2>💠 ¡Has obtenido '+MG[m].n+'!</h2><div style="font-size:64px;margin:6px 0">'+MG[m].ic+'</div><p><b style="color:var(--gold)">Gema de '+MG[m].n+'</b></p><p class="dim">'+MG[m].d+'</p><p class="dim">Equípala en <b>Personajes → Habilidades</b>.</p><div class="sumrow" style="justify-content:center"><button class="btn">¡Genial!</button></div></div>';
+ o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});document.body.appendChild(o)}
 function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.length<2)a.push(0);if(gemOwner(u)!==null)return;var i=a.indexOf(0);if(i<0){log("No quedan huecos libres: quita una gema primero.");return}a[i]=u;S.gs[id]=a;dirty=true;skKey="";save();render()}
 function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";save();render()}
 function castMagic(id,m,done){
@@ -1203,7 +1210,7 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
  ala_murcielago:["Ala de murciélago","🦇",6,0,"La sueltan los murciélagos."],escama_serpiente:["Escama de serpiente","🐍",8,1,"La sueltan las serpientes."],
  seda_arana:["Seda de araña","🕸️",8,1,"La sueltan las arañas."],garra_oso:["Garra de oso","🐻",10,1,"La sueltan los osos."],
  gel_limo:["Gel de limo","🟢",5,0,"Lo sueltan los limos."],polvora:["Pólvora","💣",8,1,"La sueltan las bombas."],ectoplasma:["Ectoplasma","👻",10,1,"Lo sueltan los fantasmas."],
- esquirla:["Esquirla arcana","🔷",15,2,"Fragmento de energía cristalizada que a veces sale al picar mineral. Al reunir 25 se forma sola una gema de magia."],
+ esquirla:["Esquirla arcana","🔷",0,2,"Fragmento de energía cristalizada que a veces sale al picar mineral (un 10 % por cada mineral)."],
  colmillo_alfa:["Colmillo del Lobo alfa","🌙",120,3,"Muy raro. Solo lo suelta el Lobo alfa."],nucleo_bestia:["Núcleo de la Bestia","💠",250,4,"Rarísimo. Solo lo suelta la Bestia invocada."],
  escama_dragon:["Escama de dragón","🐉",150,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",150,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",150,3,"Raro. Lo suelta el Kraken."],
  acero_clan:["Acero del Clan","🔩",20,1,"Lo sueltan los enemigos del Clan Musaäshi (a partir de la etapa 31)."],sello_clan:["Sello del Clan","📜",200,3,"Raro. Lo sueltan los jefes del Clan Musaäshi."]},
@@ -1373,7 +1380,7 @@ function eqTake(s){var p=S.eq[s];if(!p)return;delete S.eq[s];S.bag.push(p);invSe
 function invCell(ic,n,sub,sel,att,rar){return '<button class="cell'+(sel?" on":"")+'"'+(rar!==undefined?' style="--c:var(--r'+rar+')"':"")+' '+att+'><span class="ci">'+ic+'</span><span class="cn">'+n+'</span>'+(sub?'<span class="cs">'+sub+'</span>':"")+'</button>'}
 function renderInv(){
  var pe=$("p-eq"),pi=$("p-inv");if(!S.own[26]||(pe.hidden&&pi.hidden))return;
- var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,invSel,CH[26][0],pe.hidden,pi.hidden]);if(key===invKey)return;invKey=key;
+ var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,S.gems,S.gs,invSel,CH[26][0],pe.hidden,pi.hidden]);if(key===invKey)return;invKey=key;
  var h,d;
  if(!pe.hidden){
   var b=eqBonus();h='';
@@ -1392,11 +1399,14 @@ function renderInv(){
  if(!pi.hidden){
   var np=S.bag.length;
   $("invn").textContent="Piezas de equipo guardadas: "+np+" (se equipan en la pestaña Equipo).";
-  h='';MATK.forEach(function(m){if(m==="wood"||m==="ore"||S.mats[m])h+=invCell(MAT[m][1],MAT[m][0],"×"+(S.mats[m]||0),invSel&&invSel.k==="mat"&&invSel.id===m,'data-m="'+m+'"',MAT[m][3])});
+  h='';MATK.forEach(function(m){if(m==="wood"||m==="ore"||m==="esquirla"||S.mats[m])h+=invCell(MAT[m][1],MAT[m][0],"×"+(S.mats[m]||0),invSel&&invSel.k==="mat"&&invSel.id===m,'data-m="'+m+'"',MAT[m][3])});
   Object.keys(ITEMS).forEach(function(k){if(S.items[k])h+=invCell(ITEMS[k].i||"🧪",ITEMS[k].n,"×"+S.items[k],invSel&&invSel.k==="it"&&invSel.id===k,'data-i="'+k+'"')});
+  S.gems.forEach(function(g){var ow=gemOwner(g.u);h+=invCell(MG[g.m].ic,"Gema de "+MG[g.m].n,ow!==null?"en "+CH[ow][0].split(" ")[0]:"libre",invSel&&invSel.k==="gem"&&invSel.id===g.u,'data-gm="'+g.u+'"',3)});
   $("bagm").innerHTML=h;
   d='<span class="dim">Toca un objeto para ver sus datos.</span>';
-  if(invSel&&invSel.k==="mat"&&MAT[invSel.id]){var mm=MAT[invSel.id],mn=S.mats[invSel.id]||0;d='<b style="color:var(--r'+mm[3]+')">'+mm[1]+' '+mm[0]+'</b><div class="dim">'+mm[4]+' Sirve para fabricar equipo en el Taller. Precio de venta: '+mm[2]+' gil.</div>'+(mn?'<button class="btn" data-a="sell" data-id="'+invSel.id+'">Vender 1</button> <button class="btn" data-a="sell" data-id="'+invSel.id+'" data-all="1">Vender todo (×'+mn+' = '+fmt(mn*mm[2])+' gil)</button>':'')}
+  if(invSel&&invSel.k==="mat"&&invSel.id==="esquirla"){var en=S.mats.esquirla||0;d='<b style="color:var(--r2)">🔷 Esquirla arcana</b><div class="dim">'+MAT.esquirla[4]+' Reúne '+GEMN+' y fúndelas para obtener una gema de magia al azar.</div><div class="bar"><i style="width:'+Math.min(100,en/GEMN*100)+'%;background:var(--hp)"></i></div><div class="dim">Tienes '+en+' / '+GEMN+'</div><button class="btn" data-a="fuse"'+(en>=GEMN?"":" disabled")+'>🔮 Fusionar '+GEMN+' esquirlas</button>'}
+  else if(invSel&&invSel.k==="gem"&&gemByU(invSel.id)){var gg=gemByU(invSel.id),go2=gemOwner(gg.u);d='<b style="color:var(--r3)">'+MG[gg.m].ic+' Gema de '+MG[gg.m].n+'</b><div class="dim">'+MG[gg.m].d+'</div><div class="dim">'+(go2!==null?"Equipada en "+esc(CH[go2][0])+".":"Sin equipar.")+' Se equipa en Personajes → Habilidades.</div>'}
+  else if(invSel&&invSel.k==="mat"&&MAT[invSel.id]){var mm=MAT[invSel.id],mn=S.mats[invSel.id]||0;d='<b style="color:var(--r'+mm[3]+')">'+mm[1]+' '+mm[0]+'</b><div class="dim">'+mm[4]+' Sirve para fabricar equipo en el Taller. Precio de venta: '+mm[2]+' gil.</div>'+(mn?'<button class="btn" data-a="sell" data-id="'+invSel.id+'">Vender 1</button> <button class="btn" data-a="sell" data-id="'+invSel.id+'" data-all="1">Vender todo (×'+mn+' = '+fmt(mn*mm[2])+' gil)</button>':'')}
   else if(invSel&&invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
   $("invd").innerHTML=d;
  }
@@ -1414,9 +1424,10 @@ function initInv(){setInterval(heroAnim,60);
  ["p-eq","p-inv"].forEach(function(pid){$(pid).addEventListener("click",function(e){
   var bt=e.target.closest("button");if(!bt)return;
   if(bt.dataset.a==="eq")return eqPut(+bt.dataset.id);
+  if(bt.dataset.a==="fuse")return gemFuse();
   if(bt.dataset.a==="un")return eqTake(bt.dataset.s);
   if(bt.dataset.a==="sell")return sellMat(bt.dataset.id,!!bt.dataset.all);
-  invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:+bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:null;
+  invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:+bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:bt.dataset.gm?{k:"gem",id:+bt.dataset.gm}:null;
   renderInv()})});
 }
 var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FA={wood:{k:"f",d:[260,280,120,160,160,300],hit:2},ore:{k:"m",d:[260,260,300,140,200,220],hit:3}},fbgc={};
@@ -1439,7 +1450,7 @@ function farmTick(){
   var dt=Math.max(0,(now-F.t)/1000);F.t=now;
   if(F.store>=FCAP){F.acc=0;return}
   F.acc+=dt*fRate(j);var n=Math.floor(F.acc);
-  if(n>0){n=Math.min(n,FCAP-F.store);F.acc-=Math.floor(F.acc);F.store+=n;if(j==="ore"){var fi;for(fi=0;fi<n;fi++)if(Math.random()<FRP)F.frag=(F.frag||0)+1}farmXp(F.id,j,n);fpop(j,n);dirty=true}
+  if(n>0){n=Math.min(n,FCAP-F.store);F.acc-=Math.floor(F.acc);F.store+=n;if(j==="ore"){var fi,fc=0;for(fi=0;fi<n;fi++)if(Math.random()<FRP)fc++;if(fc){S.mats.esquirla=(S.mats.esquirla||0)+fc;log("🔷 Entre el mineral encuentras "+fc+" esquirla"+(fc>1?"s":"")+" arcana"+(fc>1?"s":"")+" ("+S.mats.esquirla+"/"+GEMN+" para fusionar).");invKey="";skKey=""}}farmXp(F.id,j,n);fpop(j,n);dirty=true}
  });
 }
 function farmFree(id){if(id===26&&S.team.indexOf(id)<0&&S.own[id]){S.team.unshift(id);partyKey="";arenaKey="";initHP();log(CH[id][0]+" vuelve al equipo de combate.")}}
@@ -1455,7 +1466,7 @@ function farmAssign(j,id){
  save();render();
 }
 function farmUnassign(j){var F=S.farm[j];if(F.id===null)return;var id=F.id;F.id=null;log(CH[id][0]+" deja de "+JOBS[j].n.toLowerCase()+".");farmFree(id);dirty=true;save();render()}
-function farmCollect(j){var F=S.farm[j];if(!F.store)return;S.mats[j]=(S.mats[j]||0)+F.store;log("Recoges "+F.store+" de "+JOBS[j].mat+".");F.store=0;if(j==="ore"&&F.frag){S.mats.esquirla=(S.mats.esquirla||0)+F.frag;log("🔷 Entre el mineral hay "+F.frag+" esquirla"+(F.frag>1?"s":"")+" arcana"+(F.frag>1?"s":"")+" ("+S.mats.esquirla+" / "+GEMN+").");F.frag=0;gemCheck()}save();render()}
+function farmCollect(j){var F=S.farm[j];if(!F.store)return;S.mats[j]=(S.mats[j]||0)+F.store;log("Recoges "+F.store+" de "+JOBS[j].mat+".");F.store=0;if(j==="ore"&&F.frag){S.mats.esquirla=(S.mats.esquirla||0)+F.frag;log("🔷 Entre el mineral hay "+F.frag+" esquirla"+(F.frag>1?"s":"")+" arcana"+(F.frag>1?"s":"")+" ("+S.mats.esquirla+" / "+GEMN+").");F.frag=0}save();render()}
 function fbg(j){
  if(fbgc[j])return fbgc[j];
  var W=110,H=75,cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d"),r=rng(j==="wood"?5:9),x,y,i;
@@ -1642,13 +1653,13 @@ function skNodes(id){
  return N;
 }
 function gemBlock(id){
- var a=(S.gs[id]||[0,0]).slice(0,2),h='<h3 class="skl">💠 Gemas de magia</h3><div class="stx"><div class="dim">Cada gema da una magia que sale en el menú de combate (✨ Magia) de este personaje. Tiene 2 huecos. Las gemas se forman solas al reunir '+GEMN+' esquirlas arcanas, que a veces salen al picar mineral.</div><div class="gslots gblk">';
+ var a=(S.gs[id]||[0,0]).slice(0,2),h='<h3 class="skl">💠 Gemas de magia</h3><div class="stx"><div class="dim">Cada gema da una magia que sale en el menú de combate (✨ Magia) de este personaje. Tiene 2 huecos. Para conseguir gemas, funde '+GEMN+' esquirlas arcanas en el Inventario; las esquirlas salen a veces al picar mineral.</div><div class="gslots gblk">';
  [0,1].forEach(function(i){var g=gemByU(a[i]);h+='<button class="gslot'+(g?" on":"")+'" data-gs="'+i+'">'+(g?'<span class="gic">'+MG[g.m].ic+'</span><b>'+MG[g.m].n+'</b><small>Toca para quitar</small>':'<span class="gic">▫️</span><b>Hueco vacío</b>')+'</button>'});
  h+='</div><div class="gblk" style="margin-top:8px"><b>Gemas disponibles</b></div>';
  var free=S.gems.filter(function(g){return gemOwner(g.u)===null}),used=S.gems.filter(function(g){var o=gemOwner(g.u);return o!==null&&o!==id});
  h+=free.length?free.map(function(g){return '<div class="gem"><span>'+MG[g.m].ic+' <b>Gema de '+MG[g.m].n+'</b><small class="dim"> '+MG[g.m].d+'</small></span><button class="btn" data-ge="'+g.u+'">Equipar</button></div>'}).join(""):'<div class="dim">No tienes gemas libres.</div>';
  if(used.length)h+='<div class="dim" style="margin-top:4px">'+used.map(function(g){return MG[g.m].ic+' '+MG[g.m].n+' (en '+esc(CH[gemOwner(g.u)][0])+')'}).join(" · ")+'</div>';
- h+='<div class="dim gblk" style="margin-top:6px">🔷 Esquirlas arcanas: <b>'+(S.mats.esquirla||0)+' / '+GEMN+'</b></div></div>';
+ h+='<div class="dim gblk" style="margin-top:6px">🔷 Esquirlas arcanas: <b>'+(S.mats.esquirla||0)+' / '+GEMN+'</b> (se funden en el Inventario)</div></div>';
  return h}
 function renderSk(){
  if($("p-sk").hidden)return;
