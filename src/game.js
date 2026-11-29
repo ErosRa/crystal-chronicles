@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -217,8 +217,18 @@ function qOpen(q){return q.npc===0||(!!S.mt&&(!q.req||qs(qById(q.req)).st===3))}
 function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
 function qCount(k){QS.forEach(function(q){var o=qs(q);if(o.st===1&&q.goal&&zoneIx(S.stage)===q.zone){o.n+=k;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
 var QLVMAX=30; /* las misiones dan equipo de nivel de armamento 30 como máximo; a partir de ahí, solo crafteo (y más adelante mazmorras) */
+/* Reparto de las piezas de Orin: huecos DISTINTOS hasta cubrir los 10 (SLE; los anillos son 2); cuando ya hay uno de cada, las siguientes piezas mejoran los huecos de menor escalón. S.eqq = lista de {t:hueco,k:escalón} ya dados. */
+var SLE=["arma","casco","peto","piernas","botas","guantes","anillo","anillo","colgante","pendientes"];
+function qPick(tier,n){
+ var g=S.eqq=Array.isArray(S.eqq)?S.eqq:[],out=[],i;
+ for(i=0;i<n;i++){
+  var free=SLE.slice(),ty;g.forEach(function(h){var ix=free.indexOf(h.t);if(ix>-1)free.splice(ix,1)});
+  if(free.length)ty=free[Math.floor(Math.random()*free.length)];
+  else{var low=Math.min.apply(null,g.map(function(h){return h.k})),m=g.filter(function(h){return h.k===low}),pk=m[Math.floor(Math.random()*m.length)];ty=pk.t;g.splice(g.indexOf(pk),1)}
+  g.push({t:ty,k:tier});out.push(ty)}
+ return out}
 function qClaim(q){var o=qs(q);if(o.st!==2)return;o.st=3;S.gil+=q.gil;S.cry+=q.cry;invKey="";var got=[],i;
- if(q.tier!==undefined){for(i=0;i<(q.pcs||1);i++){var ty=QTY[Math.floor(Math.random()*QTY.length)][0],id="q"+q.tier+"_"+ty;S.bag.push(rollPiece(id));got.push(EQ[id][2]+" "+EQ[id][0]+" (Nv "+EQ[id][4]+")")}}
+ if(q.tier!==undefined){qPick(q.tier,q.pcs||1).forEach(function(ty){var id="q"+q.tier+"_"+ty;S.bag.push(rollPiece(id));got.push(EQ[id][2]+" "+EQ[id][0]+" (Nv "+EQ[id][4]+")")})}
  else if(q.rw){var id3=q.rw[Math.floor(Math.random()*q.rw.length)];S.bag.push(rollPiece(id3));got.push(EQ[id3][2]+" "+EQ[id3][0]+" (Nv "+EQ[id3][4]+")")}
  else{var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]}),id2=ids[Math.floor(Math.random()*ids.length)];S.bag.push(rollPiece(id2));got.push(EQ[id2][2]+" "+EQ[id2][0])}
  o.got=got.join(", ");log("Misión completada: +"+fmt(q.gil)+" gil"+(q.cry?", +"+q.cry+" cristales":"")+" y "+o.got+".")}
@@ -1156,6 +1166,9 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
   ["guantes_cuero",{piel_lobo:3,cuero_jabali:1}],["guantes_hierro",{ore:8,colmillo_jabali:3,cuero_jabali:2}],
   ["anillo_cobre",{ore:6,escama_serpiente:2}],["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3,acero_clan:10}],
   ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15,acero_clan:20,sello_clan:1}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8,acero_clan:10}]];
+/* Equipo de crafteo de NIVEL 30 (verde) con materiales de la Selva (todo antes del Clan): para completar un set de nivel 30 con lo que no te dio Orin. Las azules, moradas y legendarias (nivel > 30) piden materiales del Clan. */
+var F30=[["arma","Katana de la Selva","🗡️",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco","Casco de la Selva","🪖",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto","Peto de la Selva","🥋",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas","Grebas de la Selva","🦿",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas","Botas de la Selva","👢",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes","Guantes de la Selva","🧤",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo","Anillo de la Selva","💍",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante","Colgante de la Selva","📿",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes","Pendientes de la Selva","✨",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
+F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f[0],f[3]])});
 /* Qué enemigo corresponde a cada mascota para mostrar su botín (solo se enseña cuando la mascota está desbloqueada). AL AÑADIR UNA MASCOTA NUEVA: añadir aquí su [tipo, k] (n = normal, b = jefe). */
 var PETDROP={lobo:["n",2],jabali:["n",6],alfa:["b",3]};
 function petStatTxt(k){var pd=PETDROP[k];if(!pd)return"";var b=pd[0]==="b",f={b:b,k:pd[1],v:false},c=b?FDEF_B[f.k]:FDEF_N[f.k],v=foeVelOf(f),lv=Math.max(1,lvOfStage(S.best||0)),lb=c>=1.2?"alta":c>=.6?"media":"baja";
@@ -1181,7 +1194,7 @@ function renderCraft(){
  h+='<div class="crtabs">'+CRC.map(function(c){var ty=[];c[3].forEach(function(x){ty.push(x[0])});return '<button class="crtab'+(c[0]===cat[0]?" on":"")+'" data-ct="'+c[0]+'"><span class="ci">'+c[2]+'</span><span>'+c[1]+(crAny(ty)?' <b class="crd">●</b>':'')+'</span></button>'}).join("")+'</div>';
  if(cat[3].length>1)h+='<div class="crsubs">'+cat[3].map(function(x){return '<button class="crsub'+(x[0]===crSub?" on":"")+'" data-cs="'+x[0]+'">'+x[1]+(crAny([x[0]])?' <b class="crd">●</b>':'')+'</button>'}).join("")+'</div>';
  var n=0;
- RCP.forEach(function(rc){var id=rc[0],e=EQ[id],cost=rc[1];if(e[1]!==crSub)return;n++;var ok=canCraft(cost),have=S.bag.filter(function(p){return p.t===id}).length+Object.keys(S.eq).filter(function(k){return S.eq[k].t===id}).length;
+ RCP.slice().sort(function(a,b){return EQ[a[0]][4]-EQ[b[0]][4]||EQ[a[0]][3]-EQ[b[0]][3]}).forEach(function(rc){var id=rc[0],e=EQ[id],cost=rc[1];if(e[1]!==crSub)return;n++;var ok=canCraft(cost),have=S.bag.filter(function(p){return p.t===id}).length+Object.keys(S.eq).filter(function(k){return S.eq[k].t===id}).length;
   var op=crOpen===id,inf=crInfo===id;
   h+='<div class="crc'+(op?" open":"")+'" style="--c:var(--r'+e[3]+')"><div class="crt"><button class="crh" data-co="'+id+'"><span class="ci">'+e[2]+'</span><div class="crw"><b style="color:var(--r'+e[3]+')">'+e[0]+'</b> <span class="dim">'+RN[e[3]]+(have?' · tienes ×'+have:'')+'</span><div>'+tplTxt(id)+'</div></div>'+(ok?'<b class="crd">●</b>':'')+'<span class="crcv">'+(op?"▴":"▾")+'</span></button><button class="cri'+(inf?" on":"")+'" data-ci="'+id+'" title="Probabilidades de las stats al azar" aria-label="Probabilidades">ℹ️</button></div>'+
    (inf?'<div class="crp">'+probTxt(id)+'</div>':'')+
