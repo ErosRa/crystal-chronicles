@@ -1293,6 +1293,7 @@ function updParty(){
  });
  allyEls().forEach(function(x){x.classList.toggle("ko",!alive(+x.dataset.id))});
  if(cmdFor!==null&&(!alive(cmdFor)||CQ[cmdFor]))closeCmd();
+if(cmdFor!==null)updStrip();
  $("etg").style.width=Math.min(100,TGE*100)+"%";
  var nw=performance.now(),cr=$("crt");
  if(nw<CR.cd)cr.textContent="⚡ Crítico recargando… "+Math.ceil((CR.cd-nw)/1000)+" s";
@@ -1370,26 +1371,24 @@ function slowFx(on){
  });
 }
 var slowOn=false;
-/* Giro de carta: la carta tocada gira 90º y el menú «sale» por su cara de atrás; al cerrar, al revés. Mientras está abierto las cartas quedan ocultas (.tmw.cm) para que no se vean por debajo. Animación de interfaz (no depende de la velocidad del juego). */
-var cmdGen=0,PSP="perspective(900px) ";
-function flipCmd(open,id){
- var c=$("cmd"),tw=c.parentNode,g=++cmdGen;
- if(open){
-  var card=document.querySelector('#team .pc[data-id="'+id+'"]');
-  c.getAnimations().forEach(function(a){a.cancel()});c.style.visibility="hidden";
-  if(!tw.classList.contains("cm")&&card)card.animate([{transform:PSP+"rotateY(0)"},{transform:PSP+"rotateY(90deg)"}],{duration:130,easing:"ease-in",fill:"forwards"});
-  setTimeout(function(){if(g!==cmdGen)return;tw.classList.add("cm");c.style.visibility="";c.animate([{transform:PSP+"rotateY(-90deg)"},{transform:PSP+"rotateY(0)"}],{duration:170,easing:"ease-out"})},tw.classList.contains("cm")?0:130);
- }else if(tw.classList.contains("cm")){
-  c.animate([{transform:PSP+"rotateY(0)"},{transform:PSP+"rotateY(90deg)"}],{duration:110,easing:"ease-in",fill:"forwards"});
-  setTimeout(function(){if(g!==cmdGen)return;c.hidden=true;c.innerHTML="";c.getAnimations().forEach(function(a){a.cancel()});tw.classList.remove("cm");
-   [].forEach.call(document.querySelectorAll("#team .pc"),function(k){k.getAnimations().forEach(function(a){a.cancel()});k.animate([{transform:PSP+"rotateY(-90deg)"},{transform:PSP+"rotateY(0)"}],{duration:170,easing:"ease-out"})})},110);
- }else{c.style.visibility="";c.hidden=true;c.innerHTML=""}
+/* Franja con la vida y la barra amarilla de los aliados, arriba del menú (las cartas quedan ocultas debajo) */
+function cmdStrip(){return '<div class="cst">'+team().map(function(i){return '<div class="cs1" data-id="'+i+'"><b>'+esc(CH[i][0].split(" ")[0])+' <span class="cst2"></span></b><div class="chb"><i></i></div><span class="cpt"></span><div class="ycb"><i></i></div></div>'}).join("")+'</div>'}
+function updStrip(){
+ [].forEach.call(document.querySelectorAll("#cmd .cs1"),function(e){var id=+e.dataset.id,m=mhp(id),hp=Math.max(0,AH[id]||0);
+  e.classList.toggle("ko",hp<=0);e.classList.toggle("me",id===cmdFor);
+  e.querySelector(".chb i").style.width=(hp/m*100)+"%";e.querySelector(".ycb i").style.width=Math.min(100,(YB[id]||0)*100)+"%";
+  e.querySelector(".cpt").textContent=hp<=0?"Caído":fmt(hp)+" / "+fmt(m);e.querySelector(".cst2").textContent=PSN[id]?"☠":""})
 }
+/* Efecto de botón al pulsar una carta */
+function pressFx(c){A2(c,[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(.92)",filter:"brightness(.75)",offset:.45},{transform:"scale(1)",filter:"brightness(1)"}],150);buzz(8)}
+function ST0(f,ms){return setTimeout(f,ms)}
+function A2(el,k,ms){try{el.animate(k,{duration:ms,easing:"ease-out"})}catch(e){}}
 function renderCmd(){
  var c=$("cmd"),want=cmdFor!==null;
- if(want!==slowOn){slowOn=want;slowFx(want);flipCmd(want,cmdFor)}
- if(cmdFor===null){return}
- c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>';
+ if(want!==slowOn){slowOn=want;slowFx(want)}
+ c.parentNode.classList.toggle("cm",want);
+ if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
+ c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+cmdStrip();
  if(cmdStep===0){
   h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===1){
@@ -1400,13 +1399,13 @@ function renderCmd(){
   team().forEach(function(t){var ok=cmdIt==="phoenix"?!alive(t):alive(t);h+='<button class="btn" data-a="tg" data-t="'+t+'"'+(ok?"":" disabled")+'>'+CH[t][0]+' · PV '+fmt(Math.max(0,AH[t]||0))+'/'+fmt(mhp(t))+(PSN[t]?" ☠":"")+'</button>'});
   h+='<button class="btn" data-a="back">« Volver</button>';
  }
- c.innerHTML=h;
+ c.innerHTML=h;updStrip();
 }
 function partyClick(e){
  if(Date.now()<dragEnd)return;var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
  if(CQ[id]){delete CQ[id];log("Acción de "+CH[id][0]+" cancelada.");render();return}
  if(!alive(id))return;
- openCmd(id);
+ if(c._pr)return;c._pr=1;pressFx(c);ST0(function(){c._pr=0;if(cmdFor===null&&alive(id)&&!CQ[id])openCmd(id);render()},120);
 }
 function cmdClick(e){
  var b=e.target.closest("button");if(!b||b.disabled)return;var a=b.dataset.a;

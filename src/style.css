@@ -306,3 +306,11 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .crtab .ci{font-size:24px}.crtab.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:#1a2a9a}
 .crsubs{flex-wrap:wrap}.crsub{font:inherit;font-size:16px;color:var(--txt);background:#0b1470;border:2px solid #3b4bb8;border-radius:16px;padding:4px 12px;cursor:pointer}.crsub.on{border-color:var(--gold);color:var(--gold);background:#1a2a9a}
 .crd{color:#7be0a0;font-size:12px}
+
+/* Franja de vida de los aliados dentro del menú */
+.cst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.cs1{font-size:14px;line-height:1.1;padding:4px;border:2px solid #2c3a9a;border-radius:6px;background:#0b1470}.cs1.me{border-color:var(--gold)}.cs1.ko{opacity:.5}
+.cs1 b{display:block;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cst2{color:#c070ff}
+.chb,.ycb{height:8px;background:#06093a;border-radius:4px;overflow:hidden;margin:3px 0}.ycb{height:5px}
+.chb i{display:block;height:100%;background:#38d27a;transition:width .15s}.ycb i{display:block;height:100%;background:#ffd24a}
+.cpt{display:block;font-size:13px;color:#cfd8ff}
