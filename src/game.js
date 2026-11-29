@@ -248,7 +248,7 @@ function wandShow(){
  w.innerHTML=wandImg()+'<div class="wb">Tss…</div>';
  w.addEventListener("pointerdown",function(e){e.stopPropagation()});
  w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk()});
- a.appendChild(w);wandT=setTimeout(wandHide,9000);
+ a.appendChild(w);var g=gen;wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(g===gen&&!vict&&!hdn()&&!S.mt&&!$("wand"))wandShow()},5000+Math.random()*4000)},10000);
 }
 function wandTalk(){
  var first=!S.mt,o=document.createElement("div");o.className="ovl";
