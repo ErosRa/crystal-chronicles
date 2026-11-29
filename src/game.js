@@ -286,7 +286,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var GROUPS=[["battle","⚔️","Batalla",["battle"]],["per","👥","Personajes",["sk","eq","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Inventario",["inv"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","test"]]],lastIn={};
+var GROUPS=[["battle","⚔️","Batalla",["battle"]],["per","👥","Personajes",["stats","sk","eq","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Inventario",["inv"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -316,7 +316,7 @@ function render(){spdUpd();syncNav();
  setFoe();buildMap();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" gil";
- buildParty();arena();updParty();updShop();renderSk();renderCraft();$("tsk").classList.toggle("glow",skPending());
+ buildParty();arena();updParty();updShop();renderSk();renderCraft();renderStats();$("tsk").classList.toggle("glow",skPending());
  $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
@@ -1123,7 +1123,7 @@ function renderInv(){
  if(!pe.hidden){
   var b=eqBonus();h='';
   $("invt").textContent="Equipo de "+CH[26][0];
-  $("invb").textContent="Bonificación del equipo: +"+Math.round(b.a*100)+"% ATQ · +"+Math.round(b.h*100)+"% PV";
+  var sx=stBreak(26);$("invb").textContent="Bonificación del equipo: +"+Math.round(b.a*100)+"% ATQ · +"+Math.round(b.h*100)+"% PV  →  Ataque total "+fmt(sx.a.tot)+" · PV total "+fmt(sx.h.tot);
   SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id];
    h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
   $("eqg").innerHTML=h;
@@ -1332,6 +1332,36 @@ function putBadges(el,l){
  if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
 }
 function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[])});var f=$("foe");if(f)putBadges(f,vict?[]:foeSt())}
+/* ---- Pestaña Estadísticas: desglose de ataque y vida de cada personaje (misma fórmula que st()) ---- */
+var stSel=26,stKey="",ROLN={B:"Equilibrado",T:"Tanque",D:"Dañador",H:"Sanador"};
+function stBreak(id){
+ var o=S.own[id],c=CH[id],m=lvM(o.lv||1),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]],q=id===26?eqBonus():{a:0,h:0},pb=petBonus(),ps=petSub(),out={};
+ [["a",0],["h",1]].forEach(function(z){var k=z[0],base=b[z[1]]*f[z[1]],A1=base*m*r,pf=k==="a"?ps.a:ps.h,eq=A1*q[k],sub=A1+eq+pf;
+  out[k]={base:base,lv:base*(m-1),rad:base*m*(r-1),eq:eq,eqp:q[k],pet:pf,pas:sub*pb[k],pasp:pb[k],tot:sub*(1+pb[k])}});
+ return out;
+}
+function stBlock(ic,name,d,col){
+ var seg=[["Base","#6f7fd8",d.base],["Nivel","#4aa8ff",d.lv],["Radiante","#ffd24a",d.rad],["Equipo","#38d27a",d.eq],["Mascotas (subestadística)","#ff9a4a",d.pet],["Mascota equipada (pasiva)","#b070ff",d.pas]],
+  tot=d.tot||1,pc=function(x){return Math.round(x*1000)/10};
+ var h='<div class="stb"><div class="sth"><span>'+ic+' '+name+'</span><b>'+fmt(d.tot)+'</b></div><div class="stbar">'+seg.map(function(x){return x[2]>0?'<i style="width:'+(x[2]/tot*100)+'%;background:'+x[1]+'" title="'+x[0]+'"></i>':""}).join("")+'</div><div class="stl">';
+ seg.forEach(function(x,i){if(!(x[2]>0))return;var ex=i===3&&d.eqp?" <small>(+"+pc(d.eqp)+"%)</small>":i===5&&d.pasp?" <small>(+"+pc(d.pasp)+"%)</small>":"";
+  h+='<div><span class="dot" style="background:'+x[1]+'"></span>'+x[0]+ex+'<b>'+(i===0?"":"+")+fmt(x[2])+'</b></div>'});
+ return h+'</div></div>';
+}
+function renderStats(){
+ var pn=$("p-stats");if(pn.hidden)return;
+ var ids=skIds();if(!ids.length)return;if(ids.indexOf(stSel)<0)stSel=ids[0];
+ var id=stSel,o=S.own[id],key=JSON.stringify([id,o,S.eq,S.pets,S.petEq,CH[26][0],BF[id]||0,ids]);if(key===stKey)return;stKey=key;
+ var c=CH[id],B=stBreak(id),h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+esc(c[0])+'</div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
+ h+='<div class="stp" style="--c:var(--r'+c[2]+')"><div class="stf">'+art(id,"p")+'</div><div class="sti"><div class="stn">'+esc(c[0])+'</div><div>Nivel <b>'+(o.lv||1)+'</b>'+((o.lv||1)>=lvMax()?' <small>(tope)</small>':"")+'</div><div class="dim">'+RN[c[2]]+' · '+ROLN[c[3]]+(o.rad?' · <span style="color:#ffd24a">Radiante ×2</span>':"")+'</div><div class="dim">'+(id===26?"Protagonista":"Copias: "+(o.n||1))+'</div></div></div>';
+ h+=stBlock("⚔️","Ataque",B.a)+stBlock("❤️","Vida (PV)",B.h);
+ if(BF[id]>0)h+='<div class="stx">✨ Bendición activa (+30 % ataque, '+BF[id]+' turnos): en combate el ataque es <b>'+fmt(B.a.tot*1.3)+'</b></div>';
+ if(id===26){var eqs=Object.keys(S.eq).map(function(k){var e=EQ[S.eq[k]];return e?'<div>'+e[2]+' '+e[0]+' <b>'+eqStat(e)+'</b></div>':""}).join("");h+='<h3 class="skl">Equipo puesto</h3><div class="stx">'+(eqs||'<span class="dim">Sin equipo. Fabrica piezas en el Taller.</span>')+'</div>'}
+ var pk=PKEYS.filter(function(k){return S.pets[k]&&petStars(k,S.pets[k].n)>0}),pe=petEqd();
+ h+='<h3 class="skl">Mascotas</h3><div class="stx">'+(pk.length?pk.map(function(k){var ss=petSubTxt(k),eqd=k===pe;return '<div class="pr">🐾 '+PETS[k].n+' <small>Nv '+(S.pets[k].lv||1)+'</small>'+(eqd?' <small>(equipada)</small>':"")+'<b>'+(ss?ss:"")+(eqd?(ss?" · ":"")+"pasiva +"+petPct(petStars(k,S.pets[k].n))+"% "+PETS[k].d:"")+'</b></div>'}).join(""):'<span class="dim">Aún no tienes mascotas.</span>')+'</div>';
+ $("stbody").innerHTML=h;
+}
+function stClick(e){var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var ids=skIds(),i=ids.indexOf(stSel);stSel=ids[(i+(b.dataset.a==="prev"?ids.length-1:1))%ids.length];stKey="";render()}
 /* ---- Pestaña Habilidades ---- */
 var skSel=26,skKey="",skAsked=false;
 function skPending(){return !!S.own[26]&&(S.own[26].lv||1)>=5&&!skPick(26,5)}
@@ -1578,7 +1608,7 @@ function init(){
  initHP();spawn();fightRestore();
  afk(away);
  $("gtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;var g=GROUPS.filter(function(x){return x[0]===b.dataset.g})[0],vs=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden}),p=lastIn[g[0]];if(vs.indexOf(p)<0)p=vs[0];if(p)goPanel(p)});$("subtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(b)goPanel(b.dataset.p)});
- $("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]");if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
+ $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]");if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
   document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
