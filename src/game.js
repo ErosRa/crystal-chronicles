@@ -1970,6 +1970,7 @@ function init(){
  $("tpe").onclick=function(){PKEYS.forEach(function(k){var o=S.pets[k]||(S.pets[k]={n:0,lv:1,xp:0});if(o.n<PETS[k].s[0])o.n=PETS[k].s[0]});if(!petEqd())S.petEq=PKEYS[0];S.petNew=1;initHP();log("🐾 Todas las mascotas desbloqueadas (prueba).");render()};
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
  $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag.push(rollPiece(k))});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
+ [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba).");render()}});
  $("tte").onclick=function(){S.tutEq=1;eqAsked=false;document.querySelectorAll(".ovl").forEach(function(x){x.remove()});eqCheck();render()};
  $("tm").onclick=function(){MATK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+(MAT[j][3]>=3?5:50)});log("+50 de cada material común y +5 de los raros (prueba).");invKey="";crKey="";render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
