@@ -298,7 +298,7 @@ function wandView(o,first){
  o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+orinBusto()+'</div><div class="npcsay"><b>Orin · El Errante</b><div>'+t+'</div></div></div>'+b+'</div>';
 }
 var TUTS=[
-{ic:"🔨",t:"Taller y materiales",d:"Fabricar equipo",h:"<p>Al ganar combates los enemigos <b>sueltan materiales al azar</b>: colmillos, pieles, escamas... Los jefes sueltan los raros (los jefes especiales). También caen mientras estás ausente (AFK).</p><ul><li><b>Taller:</b> ahí fabricas armas y armaduras gastando materiales. Es instantáneo. La pieza va a la pestaña <b>Equipo</b>, donde la equipas.</li><li><b>Armas:</b> hay un hueco nuevo de arma. Dan mucho ataque; las mejores piden materiales de jefe.</li><li><b>Vender:</b> en el <b>Inventario</b>, toca un material y pulsa «Vender» si te sobra.</li><li>Cuanto más raro es el material, menos cae: repite la etapa del jefe (o déjala en AFK) hasta conseguirlo.</li></ul>"},
+{ic:"🔨",t:"Taller y materiales",d:"Fabricar equipo",h:"<p>Al ganar combates los enemigos <b>sueltan materiales al azar</b>: colmillos, pieles, escamas... Los jefes sueltan los raros (los jefes especiales). También caen mientras estás ausente (AFK).</p><ul><li><b>Taller:</b> ahí fabricas armas y armaduras gastando materiales. Es instantáneo. La pieza va a tu <b>Mochila</b>, donde la equipas.</li><li><b>Armas:</b> hay un hueco nuevo de arma. Dan mucho ataque; las mejores piden materiales de jefe.</li><li><b>Vender:</b> en la <b>Mochila</b>, toca un material y pulsa «Vender» si te sobra.</li><li>Cuanto más raro es el material, menos cae: repite la etapa del jefe (o déjala en AFK) hasta conseguirlo.</li></ul>"},
 {ic:"🌟",t:"Habilidades",d:"Árbol de habilidades de cada personaje",h:"<p>En la pestaña <b>Habilidades</b> están las mejoras de cada personaje. Usa ◀ ▶ para pasar de uno a otro.</p><ul><li><b>Protagonista, nivel 5:</b> eliges una habilidad entre dos. 🩸 <b>Tajo sangrante</b>: daño según tu ataque durante 3 turnos y se acumula. ☠ <b>Estocada venenosa</b>: 3% de la vida máxima del enemigo durante 5 turnos (mitad en jefes) y le baja el ataque un 10%.</li><li>Se usa como las demás habilidades: con la barra amarilla cargada (o preparada antes).</li><li><b>Restablecer habilidades</b> es gratis por ahora: pulsas, se borran y vuelves a elegir.</li></ul>"},
 {ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias (10 en el Lobo alfa) consigues la mascota (★1). Con más victorias sube a más estrellas. Sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Subestadísticas:</b> cada mascota desbloqueada da un bonus fijo a todos tus personajes (por ejemplo +3 de ataque o +10 de vida; las mascotas de jefe dan el doble). Al subir la mascota a nivel 10, 20 y 30 da una más (hasta 4). <b>Solo gana experiencia la mascota equipada</b>. El Lobo tiende al ataque y el Jabalí a la vida. Se SUMAN todas las de todas las mascotas.</li><li><b>Pasiva:</b> mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus. Solo funciona la de la mascota que tengas <b>equipada</b> (solo una); la ves en un recuadro arriba a la izquierda del combate.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. Los niveles 10, 20 y 30 desbloquean subestadísticas.</li></ul>"},
 {ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
@@ -307,8 +307,8 @@ var TUTS=[
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren padre vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
 {ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas anteriores al último punto de control superado. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias y progreso de misiones. No suma objetos ni experiencia.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
-{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y Reflejos",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Inventario</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> el siguiente ataque del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 15 segundos.</li></ul>"},
-{ic:"🛡️",t:"Equipo e inventario",d:"Piezas, materiales y objetos",h:"<h3>Equipo</h3><p>Es el muñeco del protagonista con sus huecos: casco, peto, piernas, botas, guantes, anillos, colgante y pendientes. Toca una pieza guardada y pulsa «Equipar». Cada pieza da un porcentaje de ataque y de vida.</p><h3>Inventario</h3><p>Aquí están tus materiales (madera, mineral) y tus objetos de combate, como las pociones.</p>"}];
+{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y Reflejos",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> el siguiente ataque del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 15 segundos.</li></ul>"},
+{ic:"🎒",t:"Mochila",d:"Equipo, materiales, objetos y gemas",h:"<p>La <b>Mochila</b> tiene arriba el muñeco del protagonista con sus huecos (casco, peto, piernas, botas, guantes, anillos, colgante, pendientes y arma) y abajo todo lo que llevas, en apartados:</p><ul><li><b>⚔️ Equipo:</b> las piezas que no llevas puestas. Toca una y pulsa «Equipar». Con los iconos puedes filtrar por hueco.</li><li><b>🧱 Materiales:</b> separados por tipo.</li><li><b>🧪 Objetos:</b> pociones y demás, que se usan en combate.</li><li><b>💠 Gemas:</b> tus gemas de magia.</li></ul>"}];
 function buildTut(open){
  var l=$("tutl"),v=$("tutv");
  if(open===undefined||open<0){l.hidden=false;v.hidden=true;$("tuth").textContent="Tutoriales";l.innerHTML=TUTS.map(function(t,i){return '<button class="btn" data-t="'+i+'"><span class="ti2">'+t.ic+'</span><span><b>'+t.t+'</b><small>'+t.d+'</small></span></button>'}).join("");return}
@@ -325,7 +325,7 @@ function npcNotice(){
 }
 var DLN=0;
 function darenLine(){
- var L=(S.gnu>0||(S.mats.esquirla||0)>0)?["¡Esas esquirlas! Cuando reúnas bastantes, fúndelas en el Inventario y saldrá una gema de magia. Equípala en Habilidades y tendrás magia en combate.","Los viejos del clan decían que la magia pide paciencia… y mucho mineral."]:["Hmm… Dicen que del mineral nace una energía…","Quizás, si lo picas lo suficiente…","…y con la suficiente maestría, claro…","(Daren padre se queda pensando, mirando el mineral que llevas.)"];
+ var L=(S.gnu>0||(S.mats.esquirla||0)>0)?["¡Esas esquirlas! Cuando reúnas bastantes, fúndelas en la Mochila y saldrá una gema de magia. Equípala en Habilidades y tendrás magia en combate.","Los viejos del clan decían que la magia pide paciencia… y mucho mineral."]:["Hmm… Dicen que del mineral nace una energía…","Quizás, si lo picas lo suficiente…","…y con la suficiente maestría, claro…","(Daren padre se queda pensando, mirando el mineral que llevas.)"];
  return L[DLN++%L.length]}
 function say(t){clearInterval(sayT);var e=$("npcsay"),i=0;e.textContent="";sayT=setInterval(function(){i++;e.textContent=t.slice(0,i);if(i>=t.length)clearInterval(sayT)},25)}
 function npcQuestLine(q){var o=qs(q);if(q.kind==="craft")return o.st===0?"Tengo un encargo que te enseñará a forjar. ¿Te interesa?":o.st===1?"¿Ya has forjado la katana? Mira en el Taller lo que te falta.":o.st===2?"¡Mira qué buena pieza! Toma tu recompensa.":"Ya sabes forjar. Por ahora no tengo más encargos.";return o.st===0?"Tengo un encargo para ti. ¿Te interesa?":o.st===1?"¿Cómo va el encargo? Aún te faltan "+(q.goal-o.n)+".":o.st===2?"¡Lo lograste! Toma tu recompensa.":"Gracias por tu ayuda. Por ahora no tengo más encargos."}
@@ -419,7 +419,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var GROUPS=[["battle","⚔️","Batalla",["battle"]],["per","👥","Personajes",["stats","sk","eq","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Inventario",["inv"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","test"]]],lastIn={};
+var GROUPS=[["battle","⚔️","Batalla",["battle"]],["per","👥","Personajes",["stats","sk","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -1027,7 +1027,7 @@ function gemByU(u){return S.gems.filter(function(g){return g.u===u})[0]}
 function gemOwner(u){for(var k in S.gs){if((S.gs[k]||[]).indexOf(u)>-1)return+k}return null}
 function gemsOf(id){return((S.gs&&S.gs[id])||[]).map(gemByU).filter(Boolean)}
 function magics(id){var o={},l=[];gemsOf(id).forEach(function(g){if(!o[g.m]){o[g.m]=1;l.push(g.m)}});return l}
-function gemFuse(){ /* FUSIÓN MANUAL (Inventario): GEMN esquirlas → una gema de magia al azar */
+function gemFuse(){ /* FUSIÓN MANUAL (Mochila): GEMN esquirlas → una gema de magia al azar */
  if((S.mats.esquirla||0)<GEMN)return;S.mats.esquirla-=GEMN;
  var ks=Object.keys(MG),m=ks[Math.floor(Math.random()*ks.length)];S.gems.push({u:++S.gnu,m:m});dirty=true;skKey="";invKey="";save();
  log("💠 Fusionas "+GEMN+" esquirlas y obtienes la gema de "+MG[m].n+".");gemWin(m);render()}
@@ -1244,7 +1244,7 @@ function matBulk(k){var o={};matDrops(foeOf(S.stage)).forEach(function(d){var n=
 function matTxt(o){return Object.keys(o).map(function(k){return MAT[k][1]+" "+MAT[k][0]+" ×"+o[k]}).join(", ")}
 function canCraft(c){return Object.keys(c).every(function(m){return (S.mats[m]||0)>=c[m]})}
 function craft(id){var rc=RCP.filter(function(x){return x[0]===id})[0];if(!rc||!canCraft(rc[1]))return;
- Object.keys(rc[1]).forEach(function(m){S.mats[m]-=rc[1][m]});var np=rollPiece(id);S.bag.push(np);dirty=true;save();log("Fabricas: "+EQ[id][0]+" ("+eqStat(np)+"). Guardada en Equipo.");QS.forEach(function(q){if(q.kind==="craft"&&q.item===id&&qs(q).st===1){qs(q).st=2;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}});crKey="";render()}
+ Object.keys(rc[1]).forEach(function(m){S.mats[m]-=rc[1][m]});var np=rollPiece(id);S.bag.push(np);dirty=true;save();log("Fabricas: "+EQ[id][0]+" ("+eqStat(np)+"). Guardada en la Mochila.");QS.forEach(function(q){if(q.kind==="craft"&&q.item===id&&qs(q).st===1){qs(q).st=2;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}});crKey="";render()}
 function sellMat(id,all){var n=S.mats[id]||0;if(n<1)return;var q=all?n:1,g=MAT[id][2]*q;S.mats[id]-=q;S.gil+=g;dirty=true;save();log("Vendes "+q+" × "+MAT[id][0]+" por "+fmt(g)+" gil.");invKey="";render()}
 var crKey="",crCat="arma",crSub="arma",crOpen="",crInfo="",
  CRC=[["arma","Armas","🗡️",[["arma","Arma principal"]]],["ropa","Ropa","🥋",[["casco","Casco"],["peto","Peto"],["piernas","Piernas"],["botas","Botas"],["guantes","Guantes"]]],["joy","Joyería","💍",[["anillo","Anillos"],["colgante","Colgantes"],["pendientes","Pendientes"]]]];
@@ -1253,7 +1253,7 @@ function renderCraft(){
  var pc=$("p-craft");if(pc.hidden)return;
  var key=JSON.stringify([S.mats,S.bag,S.eq,crCat,crSub,crOpen,crInfo]);if(key===crKey)return;crKey=key;
  var cat=CRC.filter(function(c){return c[0]===crCat})[0]||CRC[0];if(!cat[3].some(function(x){return x[0]===crSub}))crSub=cat[3][0][0];
- var h='<p class="dim">Fabrica equipo con los materiales que consigues. Los de enemigos caen al azar al ganar (también en AFK); los de jefes son raros. Lo que sobre se vende en el Inventario. Lo fabricado va a la pestaña Equipo. Un punto verde ● avisa de que puedes fabricar algo ahí.</p>';
+ var h='<p class="dim">Fabrica equipo con los materiales que consigues. Los de enemigos caen al azar al ganar (también en AFK); los de jefes son raros. Lo que sobre se vende en la Mochila. Lo fabricado va a la pestaña Mochila. Un punto verde ● avisa de que puedes fabricar algo ahí.</p>';
  h+='<div class="crtabs">'+CRC.map(function(c){var ty=[];c[3].forEach(function(x){ty.push(x[0])});return '<button class="crtab'+(c[0]===cat[0]?" on":"")+'" data-ct="'+c[0]+'"><span class="ci">'+c[2]+'</span><span>'+c[1]+(crAny(ty)?' <b class="crd">●</b>':'')+'</span></button>'}).join("")+'</div>';
  if(cat[3].length>1)h+='<div class="crsubs">'+cat[3].map(function(x){return '<button class="crsub'+(x[0]===crSub?" on":"")+'" data-cs="'+x[0]+'">'+x[1]+(crAny([x[0]])?' <b class="crd">●</b>':'')+'</button>'}).join("")+'</div>';
  var n=0;
@@ -1378,7 +1378,7 @@ function eqPut(u){var i=bagIx(u);if(i<0)return;var p=S.bag[i],e=EQ[p.t],s=eqSlot
 function eqTake(s){var p=S.eq[s];if(!p)return;delete S.eq[s];S.bag.push(p);invSel={k:"bag",id:p.u};
  dirty=true;initHP();save();log(CH[26][0]+" se quita: "+EQ[p.t][0]+".");renderInv()}
 function invCell(ic,n,sub,sel,att,rar){return '<button class="cell'+(sel?" on":"")+'"'+(rar!==undefined?' style="--c:var(--r'+rar+')"':"")+' '+att+'><span class="ci">'+ic+'</span><span class="cn">'+n+'</span>'+(sub?'<span class="cs">'+sub+'</span>':"")+'</button>'}
-/* INVENTARIO POR APARTADOS (2026-11-29): el mismo componente (`bagHtml`) se pinta en la pantalla Equipo (debajo del muñeco) y en la de Inventario, con apartados: ⚔️ Equipo (piezas SIN equipar, con filtro por hueco; se equipan desde aquí), 🧱 Materiales (por tipo), 🧪 Objetos y 💠 Gemas. `invCat` = apartado, `invTy` = filtro de equipo, `invSel` = selección. */
+/* MOCHILA = equipo + inventario (2026-11-29; la pantalla «Inventario» se eliminó: era lo mismo sin el muñeco): `bagHtml` se pinta debajo del muñeco, con apartados: ⚔️ Equipo (piezas SIN equipar, con filtro por hueco; se equipan desde aquí), 🧱 Materiales (por tipo), 🧪 Objetos y 💠 Gemas. `invCat` = apartado, `invTy` = filtro de equipo, `invSel` = selección. */
 var invCat="eq",invTy="",MGRP=[["Recolección",["wood","ore","esquirla"]],["De enemigos",null],["De jefes",["colmillo_alfa","nucleo_bestia","escama_dragon","nucleo_golem","tentaculo"]],["Del Clan",["acero_clan","sello_clan"]]];
 function matGroups(){ /* materiales por tipo; los de recolección siempre se ven, el resto solo si tienes */
  var used={};MGRP.forEach(function(g){if(g[1])g[1].forEach(function(m){used[m]=1})});
@@ -1412,21 +1412,17 @@ function invDetail(){
  else if(invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
  return d}
 function renderInv(){
- var pe=$("p-eq"),pi=$("p-inv");if(!S.own[26]||(pe.hidden&&pi.hidden))return;
- var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,S.gems,S.gs,invSel,invCat,invTy,CH[26][0],pe.hidden,pi.hidden]);if(key===invKey)return;invKey=key;
+ var pe=$("p-eq");if(!S.own[26]||pe.hidden)return;
+ var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,S.gems,S.gs,invSel,invCat,invTy,CH[26][0],pe.hidden]);if(key===invKey)return;invKey=key;
  var h;
  if(!pe.hidden){
   var b=eqBonus();h='';
-  $("invt").textContent="Equipo de "+CH[26][0];
+  $("invt").textContent="Mochila de "+CH[26][0];
   var sx=stBreak(26);$("invb").textContent="Bonificación del equipo: "+eqTxt(b)+"  →  Ataque total "+fmt(sx.a.tot)+" · PV total "+fmt(sx.h.tot);
   SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id.t];
    h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
   $("eqg").innerHTML=h;
   $("bgq").innerHTML=bagHtml();$("eqd").innerHTML=invDetail();
- }
- if(!pi.hidden){
-  $("invn").textContent="Aquí tienes todo lo que llevas encima. Las piezas de equipo sin equipar también se pueden poner desde aquí.";
-  $("bgm").innerHTML=bagHtml();$("invd").innerHTML=invDetail();
  }
 }
 var VIM=VIDLE.map(function(u){var i=new Image();i.src=u;return i});
@@ -1439,7 +1435,7 @@ function lyAnim(){
 function heroAnim(){syncAnim();valAnim();lyAnim();enAnim();var i=hcbIdx($("dfig")),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
  [].forEach.call(document.querySelectorAll(".hcb"),function(e){var i=hcbIdx(e);if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
 function initInv(){setInterval(heroAnim,60);
- ["p-eq","p-inv"].forEach(function(pid){$(pid).addEventListener("click",function(e){
+ ["p-eq"].forEach(function(pid){$(pid).addEventListener("click",function(e){
   var bt=e.target.closest("button");if(!bt)return;
   if(bt.dataset.a==="eq")return eqPut(+bt.dataset.id);
   if(bt.dataset.a==="fuse")return gemFuse();
@@ -1673,13 +1669,13 @@ function skNodes(id){
  return N;
 }
 function gemBlock(id){
- var a=(S.gs[id]||[0,0]).slice(0,2),h='<h3 class="skl">💠 Gemas de magia</h3><div class="stx"><div class="dim">Cada gema da una magia que sale en el menú de combate (✨ Magia) de este personaje. Tiene 2 huecos. Para conseguir gemas, funde '+GEMN+' esquirlas arcanas en el Inventario.</div><div class="gslots gblk">';
+ var a=(S.gs[id]||[0,0]).slice(0,2),h='<h3 class="skl">💠 Gemas de magia</h3><div class="stx"><div class="dim">Cada gema da una magia que sale en el menú de combate (✨ Magia) de este personaje. Tiene 2 huecos. Para conseguir gemas, funde '+GEMN+' esquirlas arcanas en la Mochila.</div><div class="gslots gblk">';
  [0,1].forEach(function(i){var g=gemByU(a[i]);h+='<button class="gslot'+(g?" on":"")+'" data-gs="'+i+'">'+(g?'<span class="gic">'+MG[g.m].ic+'</span><b>'+MG[g.m].n+'</b><small>Toca para quitar</small>':'<span class="gic">▫️</span><b>Hueco vacío</b>')+'</button>'});
  h+='</div><div class="gblk" style="margin-top:8px"><b>Gemas disponibles</b></div>';
  var free=S.gems.filter(function(g){return gemOwner(g.u)===null}),used=S.gems.filter(function(g){var o=gemOwner(g.u);return o!==null&&o!==id});
  h+=free.length?free.map(function(g){return '<div class="gem"><span>'+MG[g.m].ic+' <b>Gema de '+MG[g.m].n+'</b><small class="dim"> '+MG[g.m].d+'</small></span><button class="btn" data-ge="'+g.u+'">Equipar</button></div>'}).join(""):'<div class="dim">No tienes gemas libres.</div>';
  if(used.length)h+='<div class="dim" style="margin-top:4px">'+used.map(function(g){return MG[g.m].ic+' '+MG[g.m].n+' (en '+esc(CH[gemOwner(g.u)][0])+')'}).join(" · ")+'</div>';
- h+='<div class="dim gblk" style="margin-top:6px">🔷 Esquirlas arcanas: <b>'+(S.mats.esquirla||0)+' / '+GEMN+'</b> (se funden en el Inventario)</div></div>';
+ h+='<div class="dim gblk" style="margin-top:6px">🔷 Esquirlas arcanas: <b>'+(S.mats.esquirla||0)+' / '+GEMN+'</b> (se funden en la Mochila)</div></div>';
  return h}
 function renderSk(){
  if($("p-sk").hidden)return;

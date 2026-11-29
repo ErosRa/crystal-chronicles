@@ -208,7 +208,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 }
 
 /* Inventario */
-#p-inv h3,#p-eq h3{font-size:16px;color:var(--gold);margin:12px 0 6px}
+#p-eq h3{font-size:16px;color:var(--gold);margin:12px 0 6px}
 .doll{position:relative;width:min(100%,360px);height:420px;margin:10px auto;background:radial-gradient(ellipse at 50% 70%,#1a2a9a 0,#070d4a 75%);border:2px solid #5a6af0;border-radius:10px}
 .dfig{position:absolute;left:50%;bottom:6px;height:330px;width:auto;max-width:none;transform:translateX(-46%);pointer-events:none}
 .eqg{position:absolute;inset:0;pointer-events:none}
