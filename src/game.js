@@ -1378,10 +1378,43 @@ function eqPut(u){var i=bagIx(u);if(i<0)return;var p=S.bag[i],e=EQ[p.t],s=eqSlot
 function eqTake(s){var p=S.eq[s];if(!p)return;delete S.eq[s];S.bag.push(p);invSel={k:"bag",id:p.u};
  dirty=true;initHP();save();log(CH[26][0]+" se quita: "+EQ[p.t][0]+".");renderInv()}
 function invCell(ic,n,sub,sel,att,rar){return '<button class="cell'+(sel?" on":"")+'"'+(rar!==undefined?' style="--c:var(--r'+rar+')"':"")+' '+att+'><span class="ci">'+ic+'</span><span class="cn">'+n+'</span>'+(sub?'<span class="cs">'+sub+'</span>':"")+'</button>'}
+/* INVENTARIO POR APARTADOS (2026-11-29): el mismo componente (`bagHtml`) se pinta en la pantalla Equipo (debajo del muñeco) y en la de Inventario, con apartados: ⚔️ Equipo (piezas SIN equipar, con filtro por hueco; se equipan desde aquí), 🧱 Materiales (por tipo), 🧪 Objetos y 💠 Gemas. `invCat` = apartado, `invTy` = filtro de equipo, `invSel` = selección. */
+var invCat="eq",invTy="",MGRP=[["Recolección",["wood","ore","esquirla"]],["De enemigos",null],["De jefes",["colmillo_alfa","nucleo_bestia","escama_dragon","nucleo_golem","tentaculo"]],["Del Clan",["acero_clan","sello_clan"]]];
+function matGroups(){ /* materiales por tipo; los de recolección siempre se ven, el resto solo si tienes */
+ var used={};MGRP.forEach(function(g){if(g[1])g[1].forEach(function(m){used[m]=1})});
+ return MGRP.map(function(g){var l=(g[1]||MATK.filter(function(m){return !used[m]})).filter(function(m){return g[0]==="Recolección"||(S.mats[m]||0)>0});return[g[0],l]}).filter(function(g){return g[1].length})}
+function bagHtml(){
+ var nm=0,ni=0;MATK.forEach(function(m){if((S.mats[m]||0)>0)nm++});Object.keys(ITEMS).forEach(function(k){if(S.items[k])ni++});
+ var tabs=[["eq","⚔️","Equipo",S.bag.length],["mat","🧱","Materiales",nm],["it","🧪","Objetos",ni],["gem","💠","Gemas",S.gems.length]];
+ var h='<div class="bgtabs">'+tabs.map(function(t){return '<button class="bgt'+(t[0]===invCat?" on":"")+'" data-bc="'+t[0]+'"><span>'+t[1]+'</span> '+t[2]+' <b>'+t[3]+'</b></button>'}).join("")+'</div>',c="";
+ if(invCat==="eq"){
+  var ty=[["","Todo"]].concat(SLOTS.filter(function(x){return x[0]!=="anillo2"}).map(function(x){var k=x[0]==="anillo1"?"anillo":x[0];return[k,x[2]]}));
+  h+='<div class="bgchips">'+ty.map(function(t){return '<button class="bgc'+(t[0]===invTy?" on":"")+'" data-bt="'+t[0]+'" title="'+(t[0]?TN[t[0]]:"Todo")+'">'+t[1]+'</button>'}).join("")+'</div>';
+  S.bag.filter(function(p){return !invTy||EQ[p.t][1]===invTy}).sort(function(a,b){return EQ[b.t][3]-EQ[a.t][3]||(EQ[a.t][1]<EQ[b.t][1]?-1:EQ[a.t][1]>EQ[b.t][1]?1:0)||a.u-b.u}).forEach(function(p){var e=EQ[p.t];c+=invCell(e[2],e[0],TN[e[1]]+" Nv "+p.l+" · "+stLine(pstats(p)[0]),invSel&&invSel.k==="bag"&&invSel.id===p.u,'data-b="'+p.u+'"',e[3])});
+  return h+(c?'<div class="bag">'+c+'</div>':'<div class="dim" style="margin-top:6px">'+(S.bag.length?'No tienes piezas de ese tipo sin equipar.':'No tienes piezas de equipo sin equipar.')+'</div>')}
+ if(invCat==="mat"){
+  matGroups().forEach(function(g){h+='<div class="bgh">'+g[0]+'</div><div class="bag">'+g[1].map(function(m){return invCell(MAT[m][1],MAT[m][0],"×"+(S.mats[m]||0),invSel&&invSel.k==="mat"&&invSel.id===m,'data-m="'+m+'"',MAT[m][3])}).join("")+'</div>'});
+  return h}
+ if(invCat==="it"){
+  Object.keys(ITEMS).forEach(function(k){if(S.items[k])c+=invCell(ITEMS[k].i||"🧪",ITEMS[k].n,"×"+S.items[k],invSel&&invSel.k==="it"&&invSel.id===k,'data-i="'+k+'"')});
+  return h+(c?'<div class="bag">'+c+'</div>':'<div class="dim" style="margin-top:6px">No tienes objetos de uso. Se compran en la tienda de Daren padre.</div>')}
+ S.gems.forEach(function(g){var ow=gemOwner(g.u);c+=invCell(MG[g.m].ic,"Gema de "+MG[g.m].n,ow!==null?"en "+CH[ow][0].split(" ")[0]:"libre",invSel&&invSel.k==="gem"&&invSel.id===g.u,'data-gm="'+g.u+'"',3)});
+ return h+(c?'<div class="bag">'+c+'</div>':'<div class="dim" style="margin-top:6px">Aún no tienes gemas de magia.</div>')}
+function invDetail(){
+ var d='<span class="dim">Toca una pieza, un objeto o un hueco para ver sus datos.</span>';
+ if(!invSel)return d;
+ if(invSel.k==="bag"&&bagIx(invSel.id)>-1){var p1=S.bag[bagIx(invSel.id)],e1=EQ[p1.t],cur=S.eq[eqSlotFor(e1[1])];
+  d='<b style="color:var(--r'+e1[3]+')">'+e1[2]+' '+e1[0]+'</b><div class="dim">'+TN[e1[1]]+' · '+RN[e1[3]]+'</div>'+pcHtml(p1)+(cur?'<div class="dim" style="margin-top:4px">Ahora llevas: <b>'+EQ[cur.t][0]+'</b> (Nv '+cur.l+') · '+eqStat(cur)+'</div>':'<div class="dim" style="margin-top:4px">Ese hueco está vacío.</div>')+'<button class="btn" data-a="eq" data-id="'+p1.u+'">Equipar</button>'}
+ else if(invSel.k==="slot"){var p2=S.eq[invSel.s],e2=p2&&EQ[p2.t];d=e2?'<b style="color:var(--r'+e2[3]+')">'+e2[2]+' '+e2[0]+'</b><div class="dim">'+TN[e2[1]]+' · '+RN[e2[3]]+' · equipada</div>'+pcHtml(p2)+'<button class="btn" data-a="un" data-s="'+invSel.s+'">Quitar</button>':'<span class="dim">Hueco vacío: '+SLOTS.filter(function(x){return x[0]===invSel.s})[0][1]+'. Toca una pieza sin equipar para ponértela.</span>'}
+ else if(invSel.k==="mat"&&invSel.id==="esquirla"){var en=S.mats.esquirla||0;d='<b style="color:var(--r2)">🔷 Esquirla arcana</b><div class="dim">'+MAT.esquirla[4]+' Reúne '+GEMN+' y fúndelas para obtener una gema de magia al azar.</div><div class="bar"><i style="width:'+Math.min(100,en/GEMN*100)+'%;background:var(--hp)"></i></div><div class="dim">Tienes '+en+' / '+GEMN+'</div><button class="btn" data-a="fuse"'+(en>=GEMN?"":" disabled")+'>🔮 Fusionar '+GEMN+' esquirlas</button>'}
+ else if(invSel.k==="gem"&&gemByU(invSel.id)){var gg=gemByU(invSel.id),go2=gemOwner(gg.u);d='<b style="color:var(--r3)">'+MG[gg.m].ic+' Gema de '+MG[gg.m].n+'</b><div class="dim">'+MG[gg.m].d+'</div><div class="dim">'+(go2!==null?"Equipada en "+esc(CH[go2][0])+".":"Sin equipar.")+' Se equipa en Personajes → Habilidades.</div>'}
+ else if(invSel.k==="mat"&&MAT[invSel.id]){var mm=MAT[invSel.id],mn=S.mats[invSel.id]||0;d='<b style="color:var(--r'+mm[3]+')">'+mm[1]+' '+mm[0]+'</b><div class="dim">'+mm[4]+' Sirve para fabricar equipo en el Taller. Precio de venta: '+mm[2]+' gil.</div>'+(mn?'<button class="btn" data-a="sell" data-id="'+invSel.id+'">Vender 1</button> <button class="btn" data-a="sell" data-id="'+invSel.id+'" data-all="1">Vender todo (×'+mn+' = '+fmt(mn*mm[2])+' gil)</button>':'')}
+ else if(invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
+ return d}
 function renderInv(){
  var pe=$("p-eq"),pi=$("p-inv");if(!S.own[26]||(pe.hidden&&pi.hidden))return;
- var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,S.gems,S.gs,invSel,CH[26][0],pe.hidden,pi.hidden]);if(key===invKey)return;invKey=key;
- var h,d;
+ var key=JSON.stringify([S.eq,S.bag,S.mats,S.items,S.gems,S.gs,invSel,invCat,invTy,CH[26][0],pe.hidden,pi.hidden]);if(key===invKey)return;invKey=key;
+ var h;
  if(!pe.hidden){
   var b=eqBonus();h='';
   $("invt").textContent="Equipo de "+CH[26][0];
@@ -1389,26 +1422,11 @@ function renderInv(){
   SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id.t];
    h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
   $("eqg").innerHTML=h;
-  h='';S.bag.slice().sort(function(a,b){return EQ[b.t][3]-EQ[a.t][3]||(EQ[a.t][1]<EQ[b.t][1]?-1:EQ[a.t][1]>EQ[b.t][1]?1:0)||a.u-b.u}).forEach(function(p){var e=EQ[p.t];h+=invCell(e[2],e[0],TN[e[1]]+" Nv "+p.l+" · "+stLine(pstats(p)[0]),invSel&&invSel.k==="bag"&&invSel.id===p.u,'data-b="'+p.u+'"',e[3])});
-  $("bagq").innerHTML=h||'<span class="dim">Aún no tienes piezas de equipo.</span>';
-  d='<span class="dim">Toca un hueco o una pieza para ver sus datos.</span>';
-  if(invSel&&invSel.k==="bag"&&bagIx(invSel.id)>-1){var p1=S.bag[bagIx(invSel.id)],e1=EQ[p1.t];d='<b style="color:var(--r'+e1[3]+')">'+e1[2]+' '+e1[0]+'</b><div class="dim">'+TN[e1[1]]+' · '+RN[e1[3]]+'</div>'+pcHtml(p1)+'<button class="btn" data-a="eq" data-id="'+p1.u+'">Equipar</button>'}
-  else if(invSel&&invSel.k==="slot"){var p2=S.eq[invSel.s],e2=p2&&EQ[p2.t];d=e2?'<b style="color:var(--r'+e2[3]+')">'+e2[2]+' '+e2[0]+'</b><div class="dim">'+TN[e2[1]]+' · '+RN[e2[3]]+'</div>'+pcHtml(p2)+'<button class="btn" data-a="un" data-s="'+invSel.s+'">Quitar</button>':'<span class="dim">Hueco vacío: '+SLOTS.filter(function(x){return x[0]===invSel.s})[0][1]+'. Toca una pieza guardada para equiparla.</span>'}
-  $("eqd").innerHTML=d;
+  $("bgq").innerHTML=bagHtml();$("eqd").innerHTML=invDetail();
  }
  if(!pi.hidden){
-  var np=S.bag.length;
-  $("invn").textContent="Piezas de equipo guardadas: "+np+" (se equipan en la pestaña Equipo).";
-  h='';MATK.forEach(function(m){if(m==="wood"||m==="ore"||m==="esquirla"||S.mats[m])h+=invCell(MAT[m][1],MAT[m][0],"×"+(S.mats[m]||0),invSel&&invSel.k==="mat"&&invSel.id===m,'data-m="'+m+'"',MAT[m][3])});
-  Object.keys(ITEMS).forEach(function(k){if(S.items[k])h+=invCell(ITEMS[k].i||"🧪",ITEMS[k].n,"×"+S.items[k],invSel&&invSel.k==="it"&&invSel.id===k,'data-i="'+k+'"')});
-  S.gems.forEach(function(g){var ow=gemOwner(g.u);h+=invCell(MG[g.m].ic,"Gema de "+MG[g.m].n,ow!==null?"en "+CH[ow][0].split(" ")[0]:"libre",invSel&&invSel.k==="gem"&&invSel.id===g.u,'data-gm="'+g.u+'"',3)});
-  $("bagm").innerHTML=h;
-  d='<span class="dim">Toca un objeto para ver sus datos.</span>';
-  if(invSel&&invSel.k==="mat"&&invSel.id==="esquirla"){var en=S.mats.esquirla||0;d='<b style="color:var(--r2)">🔷 Esquirla arcana</b><div class="dim">'+MAT.esquirla[4]+' Reúne '+GEMN+' y fúndelas para obtener una gema de magia al azar.</div><div class="bar"><i style="width:'+Math.min(100,en/GEMN*100)+'%;background:var(--hp)"></i></div><div class="dim">Tienes '+en+' / '+GEMN+'</div><button class="btn" data-a="fuse"'+(en>=GEMN?"":" disabled")+'>🔮 Fusionar '+GEMN+' esquirlas</button>'}
-  else if(invSel&&invSel.k==="gem"&&gemByU(invSel.id)){var gg=gemByU(invSel.id),go2=gemOwner(gg.u);d='<b style="color:var(--r3)">'+MG[gg.m].ic+' Gema de '+MG[gg.m].n+'</b><div class="dim">'+MG[gg.m].d+'</div><div class="dim">'+(go2!==null?"Equipada en "+esc(CH[go2][0])+".":"Sin equipar.")+' Se equipa en Personajes → Habilidades.</div>'}
-  else if(invSel&&invSel.k==="mat"&&MAT[invSel.id]){var mm=MAT[invSel.id],mn=S.mats[invSel.id]||0;d='<b style="color:var(--r'+mm[3]+')">'+mm[1]+' '+mm[0]+'</b><div class="dim">'+mm[4]+' Sirve para fabricar equipo en el Taller. Precio de venta: '+mm[2]+' gil.</div>'+(mn?'<button class="btn" data-a="sell" data-id="'+invSel.id+'">Vender 1</button> <button class="btn" data-a="sell" data-id="'+invSel.id+'" data-all="1">Vender todo (×'+mn+' = '+fmt(mn*mm[2])+' gil)</button>':'')}
-  else if(invSel&&invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
-  $("invd").innerHTML=d;
+  $("invn").textContent="Aquí tienes todo lo que llevas encima. Las piezas de equipo sin equipar también se pueden poner desde aquí.";
+  $("bgm").innerHTML=bagHtml();$("invd").innerHTML=invDetail();
  }
 }
 var VIM=VIDLE.map(function(u){var i=new Image();i.src=u;return i});
@@ -1427,6 +1445,8 @@ function initInv(){setInterval(heroAnim,60);
   if(bt.dataset.a==="fuse")return gemFuse();
   if(bt.dataset.a==="un")return eqTake(bt.dataset.s);
   if(bt.dataset.a==="sell")return sellMat(bt.dataset.id,!!bt.dataset.all);
+  if(bt.dataset.bc){invCat=bt.dataset.bc;invSel=null;return renderInv()}
+  if(bt.dataset.bt!==undefined){invTy=bt.dataset.bt;invSel=null;return renderInv()}
   invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:+bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:bt.dataset.gm?{k:"gem",id:+bt.dataset.gm}:null;
   renderInv()})});
 }
