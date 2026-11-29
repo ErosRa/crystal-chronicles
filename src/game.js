@@ -1288,7 +1288,7 @@ function updFarm(){
 function buildParty(){
  var ids=team(),away=!!S.own[26]&&ids.indexOf(26)<0,key=ids.join(",")+"|"+(away?1:0);if(key===partyKey)return;partyKey=key;
  var h="",cs=ids.filter(function(i){return i!==26}),i;
- function pcard(id){return '<div class="pc'+(id===26?" hero":" comp")+'" data-id="'+id+'" style="--c:var(--r'+CH[id][2]+')">'+(id===26?'<div class="hbadge">★ Protagonista</div>':"")+'<div class="e">'+art(id)+'</div><div class="plv"></div><div class="pn">'+CH[id][0]+'</div><div class="pbar"><i class="php"></i></div><div class="pt"></div><div class="ybar"><i></i></div><div class="tbar"><i></i></div><div class="xbar"><i></i></div><div class="pst"></div></div>'}
+ function pcard(id){return '<div class="pc'+(id===26?" hero":" comp")+'" data-id="'+id+'" style="--c:var(--r'+CH[id][2]+')">'+(id===26?'<div class="hbadge">★ Protagonista</div>':'<button class="swp" data-sw="'+id+'" aria-label="Cambiar acompañante" title="Cambiar acompañante">🔄</button>')+'<div class="e">'+art(id)+'</div><div class="plv"></div><div class="pn">'+CH[id][0]+'</div><div class="pbar"><i class="php"></i></div><div class="pt"></div><div class="ybar"><i></i></div><div class="tbar"><i></i></div><div class="xbar"><i></i></div><div class="pst"></div></div>'}
  if(S.own[26])h+=away?'<div class="pc hero away dim"><div class="hbadge">★ Protagonista</div><div class="e">⛏️</div>'+CH[26][0]+'<br>Farmeando</div>':pcard(26);
  for(i=0;i<2;i++)h+=cs[i]!==undefined?pcard(cs[i]):'<div class="pc comp empty dim"><div class="e">➕</div>Acompañante</div>';
  $("team").innerHTML=h;
@@ -1414,19 +1414,20 @@ function renderCmd(){
  }
  c.innerHTML=h;updStrip();
 }
-function compPick(){
+function compPick(rep){
  var ids=Object.keys(S.own).map(Number).filter(function(i){return i!==26&&S.team.indexOf(i)<0}),o=document.createElement("div");o.className="ovl";
- var h='<div class="win"><h2>Elige un acompañante</h2>';
+ var h='<div class="win"><h2>'+(rep?'Cambiar a '+esc(CH[rep][0])+' por…':'Elige un acompañante')+'</h2>';
  if(!ids.length)h+='<p class="dim">No tienes más acompañantes. Consigue nuevos en <b>Obtener → Invocar</b>.</p><p><button class="btn" data-g="1">Ir a Invocar</button> <button class="btn" data-x="1">Cerrar</button></p>';
  else{ids.forEach(function(i){var s=st(i),fj=farmOf(i);h+='<button class="btn pkc" data-id="'+i+'"'+(fj?" disabled":"")+'><b>'+esc(CH[i][0])+'</b> · '+RN[CH[i][2]]+' · Nv '+(S.own[i].lv||1)+' · '+CH[i][3]+(S.own[i].rad?" · Radiante":"")+'<small>ATQ '+fmt(s.atk)+' · PV '+fmt(s.hp)+(fj?" · está farmeando":"")+'</small></button>'});h+='<p><button class="btn" data-x="1">Cancelar</button></p>'}
  o.innerHTML=h+'</div>';
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}
   if(b.dataset.x)o.remove();else if(b.dataset.g){o.remove();goPanel("sum")}
-  else if(b.dataset.id&&comps().length<2){S.team.push(+b.dataset.id);o.remove();dirty=true;fitTeam();render()}});
+  else if(b.dataset.id&&rep&&S.team.indexOf(rep)>-1){var k=S.team.indexOf(rep);delete CQ[rep];S.team[k]=+b.dataset.id;o.remove();dirty=true;partyKey="";arenaKey="";save();log(CH[rep][0]+" sale del equipo y entra "+CH[+b.dataset.id][0]+".");fitTeam();render()}
+  else if(b.dataset.id&&!rep&&comps().length<2){S.team.push(+b.dataset.id);o.remove();dirty=true;fitTeam();render()}});
  document.body.appendChild(o);
 }
 function partyClick(e){
- if(Date.now()<dragEnd)return;if(e.target.closest(".pc.empty")){compPick();return}var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
+ if(Date.now()<dragEnd)return;var sw=e.target.closest(".swp");if(sw){compPick(+sw.dataset.sw);return}if(e.target.closest(".pc.empty")){compPick();return}var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
  if(CQ[id]){delete CQ[id];log("Acción de "+CH[id][0]+" cancelada.");render();return}
  if(!alive(id))return;
  if(c._pr)return;c._pr=1;pressFx(c);ST0(function(){c._pr=0;if(cmdFor===null&&alive(id)&&!CQ[id])openCmd(id);render()},120);
