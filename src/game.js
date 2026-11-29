@@ -1339,11 +1339,11 @@ function renderCraft(){
    - Pasiva (% para todo el equipo, mejora con las estrellas): SOLO la de la mascota equipada (S.petEq). Una sola equipada.
    - Nivel 1-40 sube con el equipo; en los niveles 10, 20 y 30 da una subestadística más (PETS[k].g = orden fijo, sin azar). La mascota equipada sale en un recuadro arriba a la izquierda del combate (#petb).
    Para añadir una: entrada en PETS (clave = la de enKey/EN) y en PKEYS. */
-var PETS={lobo:{n:"Lobo",p:"a",d:"ataque",g:"aaha",u:3,uh:10,s:[30,400,800,1400,2200,3200]},jabali:{n:"Jabalí",p:"h",d:"vida (PV)",g:"hhah",u:3,uh:10,s:[30,400,800,1400,2200,3200]},alfa:{n:"Lobo alfa",p:"a",d:"ataque",g:"aaha",u:6,uh:20,s:[10,120,240,400,600,880]}},PKEYS=["lobo","jabali","alfa"],PBASE=10,PSTEP=2;
+var PETS={lobo:{n:"Lobo",p:"a",d:"ataque",g:"aaha",pb:6,u:3,uh:10,s:[30,400,800,1400,2200,3200]},jabali:{n:"Jabalí",p:"h",d:"vida (PV)",g:"hhah",pb:6,u:3,uh:10,s:[30,400,800,1400,2200,3200]},alfa:{n:"Lobo alfa",p:"a",d:"ataque",g:"aaha",pb:10,u:6,uh:20,s:[30,400,800,1400,2200,3200]}},PKEYS=["lobo","jabali","alfa"],PBASE=10,PSTEP=2;
 function petStars(k,n){var s=0;PETS[k].s.forEach(function(v){if(n>=v)s++});return s}
-function petPct(s){return s>0?PBASE+PSTEP*(s-1):0}
+function petPct(s,k){return s>0?(k&&PETS[k]?PETS[k].pb:PBASE)+PSTEP*(s-1):0}
 function petEqd(){var k=S.petEq,o=k&&S.pets[k];return o&&PETS[k]&&petStars(k,o.n)>0?k:""}
-function petBonus(){var k=petEqd(),a=0,h=0;if(k){var v=petPct(petStars(k,S.pets[k].n))/100;if(PETS[k].p==="a")a=v;else h=v}return{a:a,h:h}}
+function petBonus(){var k=petEqd(),a=0,h=0;if(k){var v=petPct(petStars(k,S.pets[k].n),k)/100;if(PETS[k].p==="a")a=v;else h=v}return{a:a,h:h}}
 function petN(o){var l=o.lv||1;return 1+(l>=10)+(l>=20)+(l>=30)}
 function petOne(k){var o=S.pets[k],a=0,h=0;if(o&&petStars(k,o.n)>0){var P=PETS[k],i,n=petN(o);for(i=0;i<n;i++){if(P.g[i]==="a")a+=P.u;else h+=P.uh}}return{a:a,h:h}}
 function petSub(){var a=0,h=0;PKEYS.forEach(function(k){var s=petOne(k);a+=s.a;h+=s.h});return{a:a,h:h}}
@@ -1352,8 +1352,8 @@ function petKill(n){
  var f=foeOf(S.stage);if(f.v)return;var key=enKey(f.k,f.b),P=key&&PETS[key];if(!P)return;
  var o=S.pets[key]||(S.pets[key]={n:0,lv:1,xp:0}),s0=petStars(key,o.n);o.n+=n;var s1=petStars(key,o.n);
  if(s1>s0){S.petNew=1;dirty=true;
-  if(!s0&&!petEqd()){S.petEq=key;log("🐾 ¡Nueva mascota: "+P.n+"! La equipo para que no estés sin ninguna. Subestadística: "+petSubTxt(key)+". Pasiva: +"+petPct(1)+"% de "+P.d+" al equipo.")}
-  else log(s0?"🐾 ¡"+P.n+" sube a "+s1+" ★! Su pasiva da ahora +"+petPct(s1)+"% de "+P.d+"."+(petEqd()===key?"":" (No está equipada.)"):"🐾 ¡Nueva mascota desbloqueada: "+P.n+"! Subestadística: "+petSubTxt(key)+". Equípala en Mascotas para usar su pasiva.");
+  if(!s0&&!petEqd()){S.petEq=key;log("🐾 ¡Nueva mascota: "+P.n+"! La equipo para que no estés sin ninguna. Subestadística: "+petSubTxt(key)+". Pasiva: +"+petPct(1,key)+"% de "+P.d+" al equipo.")}
+  else log(s0?"🐾 ¡"+P.n+" sube a "+s1+" ★! Su pasiva da ahora +"+petPct(s1,key)+"% de "+P.d+"."+(petEqd()===key?"":" (No está equipada.)"):"🐾 ¡Nueva mascota desbloqueada: "+P.n+"! Subestadística: "+petSubTxt(key)+". Equípala en Mascotas para usar su pasiva.");
   initHP()}
 }
 function petXp(f,m,k){
@@ -1369,7 +1369,7 @@ function petEquip(k){var o=S.pets[k];if(!o||!petStars(k,o.n))return;S.petEq=S.pe
 function renderPets(){
  var eq=petEqd(),pb=$("petb"),bk=eq+"|"+(eq?petStars(eq,S.pets[eq].n):0);
  if(pb&&bk!==petbR){petbR=bk;
-  if(!eq)pb.hidden=true;else{var P=PETS[eq],s=petStars(eq,S.pets[eq].n);pb.hidden=false;pb.innerHTML='<img src="'+EN[eq].i[0]+'" alt=""><span><b>'+P.n+' ★'+s+'</b><small>+'+petPct(s)+'% '+(P.p==="a"?"ATQ":"PV")+'</small></span>'}}
+  if(!eq)pb.hidden=true;else{var P=PETS[eq],s=petStars(eq,S.pets[eq].n);pb.hidden=false;pb.innerHTML='<img src="'+EN[eq].i[0]+'" alt=""><span><b>'+P.n+' ★'+s+'</b><small>+'+petPct(s,eq)+'% '+(P.p==="a"?"ATQ":"PV")+'</small></span>'}}
  var el=$("petl");if(!el||$("p-pet").hidden)return;
  var key=eq+"|"+PKEYS.map(function(k){var o=S.pets[k]||{};return(o.n||0)+"."+(o.lv||1)+"."+Math.floor((o.xp||0)/5)}).join("|");if(key===petKeyR)return;petKeyR=key;
  var sb=petSub();$("pets").innerHTML="Subestadísticas de todas tus mascotas: <b>+"+sb.a+" ataque</b> · <b>+"+sb.h+" vida</b> (a cada personaje)";
@@ -1380,7 +1380,7 @@ function renderPets(){
   return '<div class="pet'+(un?"":" lock")+(eq===k?" eqd":"")+'"><div class="pimg"><img src="'+sp.i[0]+'" alt=""'+(sp.m?' style="transform:scale('+sp.m+');transform-origin:50% 100%"':'')+'></div><div class="pinf"><b>'+(un?P.n:"???")+'</b> <span class="pst">'+st+'</span>'+(eq===k?' <span class="peq">EQUIPADA</span>':'')
   +(un?'<div class="dim">Nivel '+(o.lv||1)+(o.lv>=LVMAX?" (máx.)":" · exp "+Math.floor(o.xp||0)+"/"+xpNeed(o.lv||1))+'</div>':'<div class="dim">Sin descubrir</div>')
   +'<div class="dim">Victorias: '+fmt(o.n)+(nx?" / "+nx:" (máx.)")+'</div><div class="bar thin"><i style="width:'+pr+'%"></i></div>'
-  +'<div class="pps">'+(un?'Pasiva (solo equipada): +'+petPct(s)+'% de '+P.d+' al equipo'+(nx?' <span class="dim">(★'+(s+1)+': +'+petPct(s+1)+'%)</span>':''):'Pasiva al conseguirla: +'+petPct(1)+'% de '+P.d+' al equipo')+'</div>'
+  +'<div class="pps">'+(un?'Pasiva (solo equipada): +'+petPct(s,k)+'% de '+P.d+' al equipo'+(nx?' <span class="dim">(★'+(s+1)+': +'+petPct(s+1,k)+'%)</span>':''):'Pasiva al conseguirla: +'+petPct(1,k)+'% de '+P.d+' al equipo')+'</div>'
   +(un?petStatTxt(k)+petDropTxt(k):'')+(un?'<div class="dim">Subestadísticas (siempre activas): '+petSubTxt(k)+' · '+petN(o)+'/4'+(o.lv<30?' <span class="dim">(próxima: nivel '+(o.lv<10?10:o.lv<20?20:30)+')</span>':'')+'</div>':'<div class="dim">Al conseguirla: subestadística '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.uh+" vida")+'</div>')
   +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
 }
@@ -1718,7 +1718,7 @@ function renderStats(){
  if(BF[id]>0)h+='<div class="stx">✨ Bendición activa (+30 % ataque, '+BF[id]+' turnos): en combate el ataque es <b>'+fmt(B.a.tot*1.3)+'</b></div>';
  if(id===26){var eqs=Object.keys(S.eq).map(function(k){var p=S.eq[k],e=p&&EQ[p.t];return e?'<div>'+e[2]+' '+e[0]+' <b>'+eqStat(p)+'</b></div>':""}).join("");h+='<h3 class="skl">Equipo puesto</h3><div class="stx">'+(eqs||'<span class="dim">Sin equipo. Fabrica piezas en el Taller.</span>')+'</div>'}
  var pk=PKEYS.filter(function(k){return S.pets[k]&&petStars(k,S.pets[k].n)>0}),pe=petEqd();
- h+='<h3 class="skl">Mascotas</h3><div class="stx">'+(pk.length?pk.map(function(k){var ss=petSubTxt(k),eqd=k===pe;return '<div class="pr">🐾 '+PETS[k].n+' <small>Nv '+(S.pets[k].lv||1)+'</small>'+(eqd?' <small>(equipada)</small>':"")+'<b>'+(ss?ss:"")+(eqd?(ss?" · ":"")+"pasiva +"+petPct(petStars(k,S.pets[k].n))+"% "+PETS[k].d:"")+'</b></div>'}).join(""):'<span class="dim">Aún no tienes mascotas.</span>')+'</div>';
+ h+='<h3 class="skl">Mascotas</h3><div class="stx">'+(pk.length?pk.map(function(k){var ss=petSubTxt(k),eqd=k===pe;return '<div class="pr">🐾 '+PETS[k].n+' <small>Nv '+(S.pets[k].lv||1)+'</small>'+(eqd?' <small>(equipada)</small>':"")+'<b>'+(ss?ss:"")+(eqd?(ss?" · ":"")+"pasiva +"+petPct(petStars(k,S.pets[k].n),k)+"% "+PETS[k].d:"")+'</b></div>'}).join(""):'<span class="dim">Aún no tienes mascotas.</span>')+'</div>';
  $("stbody").innerHTML=h;
 }
 function stClick(e){var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var ids=skIds(),i=ids.indexOf(stSel);stSel=ids[(i+(b.dataset.a==="prev"?ids.length-1:1))%ids.length];stKey="";render()}

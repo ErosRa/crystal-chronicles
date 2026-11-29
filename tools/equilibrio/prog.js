@@ -37,7 +37,7 @@ function slotTy(s){return s.indexOf("anillo")===0?"anillo":s}
 var PETS={lobo:{p:"a",g:"aaha",b:0},jabali:{p:"h",g:"hhah",b:0},alfa:{p:"a",g:"aaha",b:1}};
 function enKey(f){return f.b?(f.k===3?"alfa":null):(f.k===5||f.k===2)?"lobo":f.k===6?"jabali":null}
 function petStars(k,n){var s=0;P.petS[k].forEach(function(v){if(n>=v)s++});return s}
-function petPct(s){return s>0?P.PBASE+P.PSTEP*(s-1):0}
+function petPct(s,k){return s>0?(k?P.PB[k]:P.PBASE)+P.PSTEP*(s-1):0}
 function petN(o){var l=o.lv;return 1+(l>=10)+(l>=20)+(l>=30)}
 
 function newGame(o){o=o||{};return{own:{26:{lv:1,xp:0,rad:false}},team:[26],eqb:C.eqZero(),petB:{a:0,h:0},petSub:{a:0,h:0},
@@ -54,10 +54,10 @@ function giveXp(G,f,k,tm){var m=f.b?3:1;(tm||fightTeam(G)).forEach(function(id){
 function petXp(G,f,m,k){var key=G.petEq,o=G.pets[key];if(!o||!petStars(key,o.n))return;if(o.lv>=P.LVMAX)return;
  var d=f.lv-o.lv,t=P.xpWin(f.lv)*m*k*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d));o.xp+=Math.round(t);while(o.lv<P.LVMAX&&o.xp>=xpNeed(o.lv)){o.xp-=xpNeed(o.lv);o.lv++}}
 function petKill(G,f,n,afk){var key=enKey(f);if(!key)return;if(afk)n=Math.floor(n*P.afkPet);var o=G.pets[key]||(G.pets[key]={n:0,lv:1,xp:0});o.n+=n;petRecalc(G)}
-function petRecalc(G){var best="",bv=-1;Object.keys(G.pets).forEach(function(k){var s=petStars(k,G.pets[k].n);if(!s)return;var v=petPct(s)+(PETS[k].p==="a"?.5:0);if(v>bv){bv=v;best=k}});
+function petRecalc(G){var best="",bv=-1;Object.keys(G.pets).forEach(function(k){var s=petStars(k,G.pets[k].n);if(!s)return;var v=petPct(s,k)+(PETS[k].p==="a"?.5:0);if(v>bv){bv=v;best=k}});
  if(best&&best!==G.petEq){G.petEq=best}
  var a=0,h=0;Object.keys(G.pets).forEach(function(k){var o=G.pets[k];if(!petStars(k,o.n))return;var u=PETS[k].b?P.petU.b:P.petU.n;for(var i=0;i<petN(o);i++){if(PETS[k].g[i]==="a")a+=u[0];else h+=u[1]}});
- G.petSub={a:a,h:h};var pb={a:0,h:0};if(G.petEq){var v=petPct(petStars(G.petEq,G.pets[G.petEq].n))/100;if(PETS[G.petEq].p==="a")pb.a=v;else pb.h=v}G.petB=pb}
+ G.petSub={a:a,h:h};var pb={a:0,h:0};if(G.petEq){var v=petPct(petStars(G.petEq,G.pets[G.petEq].n),G.petEq)/100;if(PETS[G.petEq].p==="a")pb.a=v;else pb.h=v}G.petB=pb}
 /* ---------- BOTÍN ---------- */
 function matDrops(f){var l=(f.b?MD.b:MD.n)[f.k]||[];return C.zoneIx(f.n)>=1?l.concat(f.b?ZD.b:ZD.n):l}
 function addMat(G,k,n){G.mats[k]=(G.mats[k]||0)+n}
