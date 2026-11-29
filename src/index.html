@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crystal Chronicles Idle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="style.css?v=78">
 </head>
 <body>
 <div class="wrap">
@@ -24,6 +24,7 @@
   <button class="tab" role="tab" data-p="farm" aria-selected="false" aria-label="Farmeo"><span class="ti">⛏️</span><span class="tl">Farmeo</span></button>
   <button class="tab" role="tab" data-p="eq" aria-selected="false" aria-label="Equipo"><span class="ti">🛡️</span><span class="tl">Equipo</span></button>
   <button class="tab" id="tsk" role="tab" data-p="sk" aria-selected="false" aria-label="Habilidades"><span class="ti">🌟</span><span class="tl">Habilidades</span></button>
+  <button class="tab" id="tcr" role="tab" data-p="craft" aria-selected="false" aria-label="Taller"><span class="ti">🔨</span><span class="tl">Taller</span></button>
   <button class="tab" role="tab" data-p="inv" aria-selected="false" aria-label="Inventario"><span class="ti">🎒</span><span class="tl">Inventario</span></button>
   <button class="tab" role="tab" data-p="save" aria-selected="false" aria-label="Partida"><span class="ti">💾</span><span class="tl">Partida</span></button>
   <button class="tab" role="tab" data-p="tut" aria-selected="false" aria-label="Tutoriales"><span class="ti">❓</span><span class="tl">Tutorial</span></button>
@@ -103,6 +104,11 @@
   <div id="skbody"></div>
  </div>
 
+ <div class="win panel" id="p-craft" hidden>
+  <h2>Taller</h2>
+  <div id="crb"></div>
+ </div>
+
  <div class="win panel" id="p-inv" hidden>
   <h2>Inventario</h2>
   <div class="dim" id="invn"></div>
@@ -144,7 +150,7 @@
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=77"></script>
-<script src="game.js?v=77"></script>
+<script src="sprites.js?v=78"></script>
+<script src="game.js?v=78"></script>
 </body>
 </html>

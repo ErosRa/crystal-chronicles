@@ -196,6 +196,7 @@ function npcImg(){
  return '<img src="'+EC.npc+'" alt="NPC">';
 }
 var TUTS=[
+{ic:"🔨",t:"Taller y materiales",d:"Fabricar equipo",h:"<p>Al ganar combates los enemigos <b>sueltan materiales al azar</b>: colmillos, pieles, escamas... Los jefes sueltan los raros (el Lobo alfa, la Bestia invocada...). También caen mientras estás ausente (AFK).</p><ul><li><b>Taller:</b> ahí fabricas armas y armaduras gastando materiales. Es instantáneo. La pieza va a la pestaña <b>Equipo</b>, donde la equipas.</li><li><b>Armas:</b> hay un hueco nuevo de arma. Dan mucho ataque; las mejores piden materiales de jefe.</li><li><b>Vender:</b> en el <b>Inventario</b>, toca un material y pulsa «Vender» si te sobra.</li><li>Cuanto más raro es el material, menos cae: repite la etapa del jefe (o déjala en AFK) hasta conseguirlo.</li></ul>"},
 {ic:"🌟",t:"Habilidades",d:"Árbol de habilidades de cada personaje",h:"<p>En la pestaña <b>Habilidades</b> están las mejoras de cada personaje. Usa ◀ ▶ para pasar de uno a otro.</p><ul><li><b>Protagonista, nivel 5:</b> eliges una habilidad entre dos. 🩸 <b>Tajo sangrante</b>: daño según tu ataque durante 3 turnos y se acumula. ☠ <b>Estocada venenosa</b>: 3% de la vida máxima del enemigo durante 5 turnos (mitad en jefes) y le baja el ataque un 10%.</li><li>Se usa como las demás habilidades: con la barra amarilla cargada (o preparada antes).</li><li><b>Restablecer habilidades</b> es gratis por ahora: pulsas, se borran y vuelves a elegir.</li></ul>"},
 {ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias (10 en el Lobo alfa) consigues la mascota (★1). Con más victorias sube a más estrellas. Sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Subestadísticas:</b> cada mascota desbloqueada da un pequeño bonus fijo a todos tus personajes (+1 ataque o +1 vida). Al subir la mascota a nivel 10, 20 y 30 da una más (hasta 4). <b>Solo gana experiencia la mascota equipada</b>. El Lobo tiende al ataque y el Jabalí a la vida. Se SUMAN todas las de todas las mascotas.</li><li><b>Pasiva:</b> mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus. Solo funciona la de la mascota que tengas <b>equipada</b> (solo una); la ves en un recuadro arriba a la izquierda del combate.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. Los niveles 10, 20 y 30 desbloquean subestadísticas.</li></ul>"},
 {ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
@@ -249,7 +250,7 @@ function afk(away){
  if(S.stage>cp()){log("Estabas en un tramo sin superar el punto de control: sin conexión solo se avanza repitiendo una etapa anterior al último punto de control (◀ y «Repetir etapa»).");return}
  var t=tstats(),k=Math.floor(away/(eMax()/(t.atk*3/2.6)+2.5)*AFK_SLOW);if(k<1)return;
  var g=k*rew();S.gil+=g;S.kills+=k;qCount(k);petKill(k);giveXp(k,true);
- log("Mientras no estabas: +"+fmt(g)+" gil y "+fmt(k)+" victorias.");
+ var mt=matBulk(k);log("Mientras no estabas: +"+fmt(g)+" gil y "+fmt(k)+" victorias."+(Object.keys(mt).length?" Materiales: "+matTxt(mt)+".":""));
 }
 function cp(){return S.best>=10?Math.floor(S.best/10)*10:S.best>=5?5:0}
 function nxc(){return S.best<5?5:(Math.floor(S.best/10)+1)*10}
@@ -297,7 +298,7 @@ function render(){spdUpd();
  setFoe();buildMap();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" gil";
- buildParty();arena();updParty();updShop();renderSk();$("tsk").classList.toggle("glow",skPending());
+ buildParty();arena();updParty();updShop();renderSk();renderCraft();$("tsk").classList.toggle("glow",skPending());
  $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
@@ -674,10 +675,12 @@ function hdn(){return $("p-battle").hidden}
 function initHP(){team().forEach(function(id){var m=mhp(id);if(AH[id]===undefined||AH[id]>m)AH[id]=m;if(YB[id]===undefined)YB[id]=.35;if(TGA[id]===undefined)TGA[id]=Math.random()*.35})}
 function fitTeam(){initHP()}
 function dropItems(){
- var r=[],b=boss();
+ var r=[],b=boss(),nm=[];
  DROPS.forEach(function(d){if(Math.random()<d[1]*(b?3:1)){S.items[d[0]]=(S.items[d[0]]||0)+1;r.push(d[0])}});
  if(b&&!r.length){S.items.ultra=(S.items.ultra||0)+1;r.push("ultra")}
- return r.map(function(k){return ITEMS[k].n}).join(", ");
+ r.forEach(function(k){nm.push(ITEMS[k].n)});
+ matDrops(foeOf(S.stage)).forEach(function(d){if(Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0])}});
+ return nm.join(", ");
 }
 function win(){if(vict)return;evt("win");fightClear();
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
@@ -970,8 +973,8 @@ function partyUp(e){
 /* ===== Inventario y equipo del protagonista ===== */
 var HEI=HE.idle.concat(HE.combat).map(function(u){var i=new Image();i.src=u;return i}),HSEQ=[0,1,2,3,2,1];
 function hcbIdx(e){return HSEQ[Math.floor(clk(e)/230)%HSEQ.length]}
-var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]],
- TN={casco:"Casco",peto:"Peto",piernas:"Piernas",botas:"Botas",guantes:"Guantes",anillo:"Anillo",colgante:"Colgante",pendientes:"Pendientes"},
+var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"],["arma","Arma","🗡️"]],
+ TN={arma:"Arma",casco:"Casco",peto:"Peto",piernas:"Piernas",botas:"Botas",guantes:"Guantes",anillo:"Anillo",colgante:"Colgante",pendientes:"Pendientes"},
  EQ={ /* id:[nombre,tipo,icono,rareza 0-4,%ATQ,%PV] */
   capucha:["Capucha de tela","casco","🪖",0,0,5],casco_hierro:["Casco de hierro","casco","⛑️",1,0,10],
   peto_cuero:["Peto de cuero","peto","🥋",0,0,8],peto_hierro:["Peto de hierro","peto","🛡️",1,0,16],
@@ -979,8 +982,53 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   botas_cuero:["Botas de cuero","botas","🥾",0,0,4],botas_hierro:["Botas de hierro","botas","👢",1,2,8],
   guantes_cuero:["Guantes de cuero","guantes","🧤",0,3,2],guantes_hierro:["Guantes de hierro","guantes","🥊",1,6,4],
   anillo_cobre:["Anillo de cobre","anillo","💍",0,3,0],anillo_plata:["Anillo de plata","anillo","💍",2,6,0],
-  colgante_cristal:["Colgante de cristal","colgante","📿",3,5,8],pend_jade:["Pendientes de jade","pendientes","✨",2,4,5]},
+  colgante_cristal:["Colgante de cristal","colgante","📿",3,5,8],pend_jade:["Pendientes de jade","pendientes","✨",2,4,5],
+  katana_ent:["Katana de entrenamiento","arma","🗡️",0,4,0],katana_hierro:["Katana de hierro","arma","🗡️",1,9,0],katana_colmillo:["Katana de colmillo","arma","🗡️",2,15,0],
+  katana_alfa:["Katana del alfa","arma","⚔️",3,22,0],filo_bestia:["Filo de la Bestia","arma","⚔️",4,30,5]},
  invSel=null,invKey="";
+/* ===== Materiales, drops y crafteo ===== */
+/* MAT[id] = [nombre, icono, precio de venta, rareza 0-4, descripción]. Madera y mineral vienen del farmeo (S.mats.wood/ore); el resto, de los enemigos. */
+var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Farmeo)."],ore:["Mineral","💎",3,0,"Se consigue minando con el protagonista (Farmeo)."],
+ colmillo_lobo:["Colmillo de lobo","🦷",6,0,"Lo sueltan los lobos."],piel_lobo:["Piel de lobo","🟫",5,0,"Lo sueltan los lobos."],
+ colmillo_jabali:["Colmillo de jabalí","🐗",7,0,"Lo sueltan los jabalíes."],cuero_jabali:["Cuero de jabalí","🟤",6,0,"Lo sueltan los jabalíes."],
+ ala_murcielago:["Ala de murciélago","🦇",6,0,"La sueltan los murciélagos."],escama_serpiente:["Escama de serpiente","🐍",8,1,"La sueltan las serpientes."],
+ seda_arana:["Seda de araña","🕸️",8,1,"La sueltan las arañas."],garra_oso:["Garra de oso","🐻",10,1,"La sueltan los osos."],
+ gel_limo:["Gel de limo","🟢",5,0,"Lo sueltan los limos."],polvora:["Pólvora","💣",8,1,"La sueltan las bombas."],ectoplasma:["Ectoplasma","👻",10,1,"Lo sueltan los fantasmas."],
+ colmillo_alfa:["Colmillo del Lobo alfa","🌙",120,3,"Muy raro. Solo lo suelta el Lobo alfa."],nucleo_bestia:["Núcleo de la Bestia","💠",250,4,"Rarísimo. Solo lo suelta la Bestia invocada."],
+ escama_dragon:["Escama de dragón","🐉",150,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",150,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",150,3,"Raro. Lo suelta el Kraken."]},
+ MATK=Object.keys(MAT),
+ /* Drops por enemigo (clave = k de foeOf): [material, probabilidad por victoria]. n = normales, b = jefes. */
+ MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
+  b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]]}},
+ /* Recetas: [pieza, {material:cantidad}] agrupadas por tipo. Craftear es instantáneo. */
+ RCP=[["katana_ent",{wood:8,ore:4}],["katana_hierro",{ore:14,wood:4,colmillo_lobo:4}],["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4}],["katana_alfa",{ore:30,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4}],["filo_bestia",{nucleo_bestia:2,colmillo_alfa:3,ore:50,garra_oso:6}],
+  ["capucha",{piel_lobo:3,wood:2}],["casco_hierro",{ore:10,colmillo_jabali:3}],
+  ["peto_cuero",{piel_lobo:5,wood:3}],["peto_hierro",{ore:18,cuero_jabali:5,colmillo_jabali:3}],
+  ["pant_cuero",{piel_lobo:4,wood:2}],["pant_hierro",{ore:14,cuero_jabali:4}],
+  ["botas_cuero",{piel_lobo:3}],["botas_hierro",{ore:10,cuero_jabali:3}],
+  ["guantes_cuero",{piel_lobo:3,cuero_jabali:1}],["guantes_hierro",{ore:8,colmillo_jabali:3,cuero_jabali:2}],
+  ["anillo_cobre",{ore:6,escama_serpiente:2}],["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3}],
+  ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8}]];
+function matDrops(f){return f.v?[]:((f.b?MD.b:MD.n)[f.k]||[])}
+function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random())}
+/* Drops de k victorias seguidas (para el AFK): binomial exacta si son pocas, aproximación normal si son muchas */
+function matBulk(k){var o={};matDrops(foeOf(S.stage)).forEach(function(d){var n=0,i;if(k<=60){for(i=0;i<k;i++)if(Math.random()<d[1])n++}else n=Math.max(0,Math.round(k*d[1]+Math.sqrt(k*d[1]*(1-d[1]))*gauss()));if(n>0){S.mats[d[0]]=(S.mats[d[0]]||0)+n;o[d[0]]=n}});return o}
+function matTxt(o){return Object.keys(o).map(function(k){return MAT[k][1]+" "+MAT[k][0]+" ×"+o[k]}).join(", ")}
+function canCraft(c){return Object.keys(c).every(function(m){return (S.mats[m]||0)>=c[m]})}
+function craft(id){var rc=RCP.filter(function(x){return x[0]===id})[0];if(!rc||!canCraft(rc[1]))return;
+ Object.keys(rc[1]).forEach(function(m){S.mats[m]-=rc[1][m]});S.bag[id]=(S.bag[id]||0)+1;dirty=true;save();log("Fabricas: "+EQ[id][0]+" (guardada en Equipo).");crKey="";render()}
+function sellMat(id,all){var n=S.mats[id]||0;if(n<1)return;var q=all?n:1,g=MAT[id][2]*q;S.mats[id]-=q;S.gil+=g;dirty=true;save();log("Vendes "+q+" × "+MAT[id][0]+" por "+fmt(g)+" gil.");invKey="";render()}
+var crKey="";
+function renderCraft(){
+ var pc=$("p-craft");if(pc.hidden)return;
+ var key=JSON.stringify([S.mats,S.bag,S.eq]);if(key===crKey)return;crKey=key;
+ var h='<p class="dim">Fabrica equipo con los materiales que consigues. Los materiales de enemigos caen al azar al ganar (también en AFK); los de jefes son raros. Lo que te sobre se vende en el Inventario. El equipo fabricado va a la pestaña Equipo.</p>',last="";
+ RCP.forEach(function(rc){var id=rc[0],e=EQ[id],cost=rc[1],ok=canCraft(cost),have=(S.bag[id]||0)+(Object.keys(S.eq).some(function(k){return S.eq[k]===id})?1:0);
+  if(e[1]!==last){last=e[1];h+='<h3 class="crh">'+TN[e[1]]+'</h3>'}
+  h+='<div class="crc" style="--c:var(--r'+e[3]+')"><div class="crt"><span class="ci">'+e[2]+'</span><div><b style="color:var(--r'+e[3]+')">'+e[0]+'</b> <span class="dim">'+RN[e[3]]+(have?' · tienes ×'+have:'')+'</span><div>'+eqStat(e)+'</div></div></div><div class="crm">'+
+   Object.keys(cost).map(function(m){var n=S.mats[m]||0;return '<span class="'+(n>=cost[m]?"ok":"no")+'">'+MAT[m][1]+' '+MAT[m][0]+' '+n+'/'+cost[m]+'</span>'}).join("")+'</div><button class="btn" data-c="'+id+'"'+(ok?"":" disabled")+'>Fabricar</button></div>'});
+ $("crb").innerHTML=h;
+}
 
 /* MASCOTAS: enemigos coleccionables. Matar N veces a un enemigo con dibujo propio lo desbloquea; más victorias dan estrellas.
    - Subestadística (sa/sh = ataque/vida PLANOS por personaje): se suma la de TODAS las mascotas desbloqueadas.
@@ -1062,11 +1110,11 @@ function renderInv(){
  if(!pi.hidden){
   var np=Object.keys(S.bag).reduce(function(a,k){return a+S.bag[k]},0);
   $("invn").textContent="Piezas de equipo guardadas: "+np+" (se equipan en la pestaña Equipo).";
-  h='';[["wood","🪵","Madera"],["ore","💎","Mineral"]].forEach(function(m){h+=invCell(m[1],m[2],"×"+(S.mats[m[0]]||0),invSel&&invSel.k==="mat"&&invSel.id===m[0],'data-m="'+m[0]+'"')});
+  h='';MATK.forEach(function(m){if(m==="wood"||m==="ore"||S.mats[m])h+=invCell(MAT[m][1],MAT[m][0],"×"+(S.mats[m]||0),invSel&&invSel.k==="mat"&&invSel.id===m,'data-m="'+m+'"',MAT[m][3])});
   Object.keys(ITEMS).forEach(function(k){if(S.items[k])h+=invCell(ITEMS[k].i||"🧪",ITEMS[k].n,"×"+S.items[k],invSel&&invSel.k==="it"&&invSel.id===k,'data-i="'+k+'"')});
   $("bagm").innerHTML=h;
   d='<span class="dim">Toca un objeto para ver sus datos.</span>';
-  if(invSel&&invSel.k==="mat")d='<b>'+JOBS[invSel.id].mat+'</b><div class="dim">Material que recoges farmeando. Servirá para fabricar equipo.</div>';
+  if(invSel&&invSel.k==="mat"&&MAT[invSel.id]){var mm=MAT[invSel.id],mn=S.mats[invSel.id]||0;d='<b style="color:var(--r'+mm[3]+')">'+mm[1]+' '+mm[0]+'</b><div class="dim">'+mm[4]+' Sirve para fabricar equipo en el Taller. Precio de venta: '+mm[2]+' gil.</div>'+(mn?'<button class="btn" data-a="sell" data-id="'+invSel.id+'">Vender 1</button> <button class="btn" data-a="sell" data-id="'+invSel.id+'" data-all="1">Vender todo (×'+mn+' = '+fmt(mn*mm[2])+' gil)</button>':'')}
   else if(invSel&&invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
   $("invd").innerHTML=d;
  }
@@ -1085,6 +1133,7 @@ function initInv(){setInterval(heroAnim,60);
   var bt=e.target.closest("button");if(!bt)return;
   if(bt.dataset.a==="eq")return eqPut(bt.dataset.id);
   if(bt.dataset.a==="un")return eqTake(bt.dataset.s);
+  if(bt.dataset.a==="sell")return sellMat(bt.dataset.id,!!bt.dataset.all);
   invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:null;
   renderInv()})});
 }
@@ -1475,7 +1524,7 @@ function init(){
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();fightRestore();
  afk(away);
- $("p-sk").addEventListener("click",skClick);ST(skCheck,900);
+ $("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
   document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
@@ -1496,7 +1545,7 @@ function init(){
  $("tpe").onclick=function(){PKEYS.forEach(function(k){var o=S.pets[k]||(S.pets[k]={n:0,lv:1,xp:0});if(o.n<PETS[k].s[0])o.n=PETS[k].s[0]});if(!petEqd())S.petEq=PKEYS[0];S.petNew=1;initHP();log("🐾 Todas las mascotas desbloqueadas (prueba).");render()};
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
  $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag[k]=(S.bag[k]||0)+1});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
- $("tm").onclick=function(){JOBK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+50});log("+50 de cada material (prueba).");render()};
+ $("tm").onclick=function(){MATK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+(MAT[j][3]>=3?5:50)});log("+50 de cada material común y +5 de los raros (prueba).");invKey="";crKey="";render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
  if(!VAL_ON)$("tv").hidden=true;
  $("tv").onclick=function(){S.stage+=((5-S.stage%15)+15)%15;spawn();tHP=tstats().hp;log("Te acercas a Valerius.");render()};$("lv").onclick=function(){

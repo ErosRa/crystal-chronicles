@@ -292,3 +292,10 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 @keyframes tglow2{from{box-shadow:0 0 4px #ffd75a}to{box-shadow:0 0 16px 3px #ffd75a}}
 .ally.act.sk-bleed::before{background:radial-gradient(ellipse at center,rgba(255,70,90,.95) 0,rgba(255,70,90,.45) 55%,rgba(255,70,90,0) 72%)}
 .ally.act.sk-venom::before{background:radial-gradient(ellipse at center,rgba(90,235,110,.95) 0,rgba(90,235,110,.45) 55%,rgba(90,235,110,0) 72%)}
+/* Taller */
+.sl-arma{left:calc(50% - 38px);bottom:6px}
+.crh{font-size:18px;color:var(--gold);margin:14px 0 6px}
+.crc{border:2px solid var(--c,#5a6af0);border-radius:8px;background:#0a1250aa;padding:8px;margin:6px 0}
+.crt{display:flex;gap:10px;align-items:center}.crt .ci{font-size:30px}
+.crm{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0;font-size:16px}.crm .ok{color:#7be0a0}.crm .no{color:#ff8f8f}
+.crc .btn{width:100%}
