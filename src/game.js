@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -150,7 +150,7 @@ function val(){return VAL_ON&&S.stage%15===5}function boss(){return S.stage%10==
 function eMax(){var f=foeOf(S.stage);return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?2.2:1)}
 function eAtk(){var f=foeOf(S.stage);return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*(FP>0?.9:1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor()}
+function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -307,6 +307,7 @@ var TUTS=[
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren padre vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
 {ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas anteriores al último punto de control superado. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias y progreso de misiones. No suma objetos ni experiencia.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
+{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y Reflejos",h:"<p>Al <b>picar mineral</b> con el protagonista (Farmeo) a veces sale, aparte del mineral, una <b>esquirla arcana</b> 🔷. Al recoger el mineral, las esquirlas se suman; cuando llegas a 25, <b>se forman solas en una gema de magia</b> al azar.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> el siguiente ataque del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li></ul>"},
 {ic:"🛡️",t:"Equipo e inventario",d:"Piezas, materiales y objetos",h:"<h3>Equipo</h3><p>Es el muñeco del protagonista con sus huecos: casco, peto, piernas, botas, guantes, anillos, colgante y pendientes. Toca una pieza guardada y pulsa «Equipar». Cada pieza da un porcentaje de ataque y de vida.</p><h3>Inventario</h3><p>Aquí están tus materiales (madera, mineral) y tus objetos de combate, como las pociones.</p>"}];
 function buildTut(open){
  var l=$("tutl"),v=$("tutv");
@@ -322,6 +323,10 @@ function npcNotice(){
  o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});
  document.body.appendChild(o);
 }
+var DLN=0;
+function darenLine(){
+ var L=(S.gnu>0||(S.mats.esquirla||0)>0)?["¡Esas esquirlas! Cuando reúnes suficientes se funden en una gema de magia. Equípala en Habilidades y tendrás magia en combate.","Los viejos del clan decían que la magia pide paciencia… y mucho mineral."]:["Hmm… Dicen que del mineral nace una energía…","Quizás, si lo picas lo suficiente…","…","(Daren padre se queda pensando, mirando el mineral que llevas.)"];
+ return L[DLN++%L.length]}
 function say(t){clearInterval(sayT);var e=$("npcsay"),i=0;e.textContent="";sayT=setInterval(function(){i++;e.textContent=t.slice(0,i);if(i>=t.length)clearInterval(sayT)},25)}
 function npcQuestLine(q){var o=qs(q);if(q.kind==="craft")return o.st===0?"Tengo un encargo que te enseñará a forjar. ¿Te interesa?":o.st===1?"¿Ya has forjado la katana? Mira en el Taller lo que te falta.":o.st===2?"¡Mira qué buena pieza! Toma tu recompensa.":"Ya sabes forjar. Por ahora no tengo más encargos.";return o.st===0?"Tengo un encargo para ti. ¿Te interesa?":o.st===1?"¿Cómo va el encargo? Aún te faltan "+(q.goal-o.n)+".":o.st===2?"¡Lo lograste! Toma tu recompensa.":"Gracias por tu ayuda. Por ahora no tengo más encargos."}
 function craftQBox(q,o){
@@ -363,6 +368,7 @@ function initNpc(){
  $("npcl").addEventListener("click",function(e){if(e.target.closest("button[data-orin]")){orinOpen=!orinOpen;npcKey="";render();return}var b=e.target.closest("button[data-hab]");if(!b)return;npcOpen=+b.dataset.hab;npcTab="";var n=NPCS[npcOpen];$("npcface").innerHTML=n.img();bob($("npcface").firstChild,1400);$("npcname").textContent=n.n+" · "+n.r;say(n.hi);npcKey="";render()});
  $("npcmenu").addEventListener("click",function(e){var b=e.target.closest("button[data-n]");if(!b)return;var d=b.dataset.n;
   if(d==="exit"){say("¡Hasta luego!");npcOpen=-1;npcTab=""}
+  else if(d==="talk"){npcTab="";say(darenLine())}
   else{npcTab=d;say(d==="shop"?"Mira lo que tengo. ¡Todo a buen precio!":npcQuestLine(QS.filter(function(q){return q.npc===npcOpen})[0]))}
   npcKey="";render()});
  $("npcquest").addEventListener("click",function(e){var b=e.target.closest("button[data-q]");if(!b)return;var q=qById(b.dataset.id)||QS[0],o=qs(q),d=b.dataset.q;
@@ -918,6 +924,8 @@ function allyTurn(id){
  if(q&&(YB[id]||0)>=1){delete CQ[id];act=q.t}
  else if(S.auto&&sk&&(YB[id]||0)>=1&&!(id===26&&sk.k==="venom"&&FP>1)&&!(id===25&&team().every(function(i){return !alive(i)||BF[i]>1})))act="skill";
  if(act==="item"){useItem(id,q,done);return}
+ if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
+ if(act==="magic"){YB[id]=0;castMagic(id,q.m,done);return}
  if(act==="skill"&&sk){YB[id]=0;useSkill(id,done);return}
  basicAttack(id,done);
 }
@@ -1011,6 +1019,41 @@ function useItem(id,q,done){
  },420);
  ST(done,1000);
 }
+/* ===== MAGIAS Y GEMAS (2026-11-29) =====
+ Al picar mineral hay una probabilidad (FRP) de sacar una «esquirla arcana»; con GEMN esquirlas se forma sola una GEMA DE MAGIA al azar (S.gems = [{u,m}], m = clave de MG). Cada personaje tiene 2 huecos de gema (S.gs[id] = [u,u]); se equipan en Habilidades. Las magias de las gemas equipadas salen en el menú de combate («✨ Magia») y se usan como una habilidad (cola CQ, gastan la barra amarilla).
+ REFLEJOS: los aliados vivos pueden hacer ESQUIVA PERFECTA en el siguiente ataque del enemigo: aro AZUL sobre el aliado atacado; si tocas la arena justo al impactar, no recibe daño. */
+var MG={reflejos:{n:"Reflejos",ic:"🔵",d:"Los aliados podrán esquivar por completo el siguiente ataque del enemigo: toca la arena justo cuando el aro azul se cierre."}},FRP=.1,GEMN=25,RFL={},DG={win:null,lock:0};
+function gemByU(u){return S.gems.filter(function(g){return g.u===u})[0]}
+function gemOwner(u){for(var k in S.gs){if((S.gs[k]||[]).indexOf(u)>-1)return+k}return null}
+function gemsOf(id){return((S.gs&&S.gs[id])||[]).map(gemByU).filter(Boolean)}
+function magics(id){var o={},l=[];gemsOf(id).forEach(function(g){if(!o[g.m]){o[g.m]=1;l.push(g.m)}});return l}
+function gemCheck(){var ks=Object.keys(MG),n=0;while((S.mats.esquirla||0)>=GEMN){S.mats.esquirla-=GEMN;var m=ks[Math.floor(Math.random()*ks.length)];S.gems.push({u:++S.gnu,m:m});n++;log("💠 ¡Las esquirlas se funden en una gema de magia: "+MG[m].n+"! Equípala en Habilidades.")}if(n){dirty=true;skKey="";invKey=""}}
+function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.length<2)a.push(0);if(gemOwner(u)!==null)return;var i=a.indexOf(0);if(i<0){log("No quedan huecos libres: quita una gema primero.");return}a[i]=u;S.gs[id]=a;dirty=true;skKey="";save();render()}
+function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";save();render()}
+function castMagic(id,m,done){
+ var el=elOf(id);
+ if(m==="reflejos"){
+  team().forEach(function(i){if(alive(i))RFL[i]=1});log(CH[id][0]+" lanza Reflejos: el siguiente ataque del enemigo se puede esquivar.");
+  if(hdn()||!el){done();return}
+  actFx(el,900);var c=C(el);mk("skill","🔵 Reflejos",{x:Math.max(70,c.x),y:c.y-85},"#5aa8ff",1400);
+  allyEls().forEach(function(x){var p=C(x);mk("ring","",{x:p.x,y:p.y+10},"#5aa8ff",600);A(x,[{filter:"none"},{filter:"drop-shadow(0 0 12px #5aa8ff) brightness(1.3)"},{filter:"none"}],800)});
+  render();ST(done,1000);return}
+ done()}
+/* Esquiva perfecta: aro azul sobre el aliado atacado, se cierra justo al impactar */
+function dodgeArm(el,delay){
+ var w={t:performance.now()+delay/SPD,used:false,ok:false};DG.win=w;
+ var p=C(el),r=document.createElement("div");r.className="crcue dgcue";r.style.left=p.x+"px";r.style.top=p.y+"px";r.style.animationDuration=delay+"ms";$("fx").appendChild(r);syncAnim();
+ ST(function(){r.remove()},delay+240);ST(function(){if(DG.win===w)DG.win=null},delay+700);
+}
+function dodgeFx(el){
+ var p=C(el);A(el,[{transform:"none"},{transform:"translateX(-36px) skewX(-8deg)",offset:.3},{transform:"translateX(-36px) skewX(-8deg)",offset:.6},{transform:"none"}],520);
+ mk("fxp","¡Esquiva perfecta!",{x:Math.min(Math.max(p.x,90),$("arena").clientWidth-90),y:p.y-70},"#5aa8ff",1200);mk("burst","✦",p,"#5aa8ff",600);mk("ring","",{x:p.x,y:p.y+10},"#5aa8ff",500);buzz([30,20,30]);
+}
+function dodgeTap(){
+ var n=performance.now(),w=DG.win;if(!w||w.used||n<DG.lock)return;
+ if(n>=w.t-260&&n<=w.t+170){w.ok=true;w.used=true;return}
+ DG.lock=n+1000;var f=C($("foe"));mk("fxp","Fallo",{x:f.x,y:f.y-30},"#9aa7ff",600);
+}
 function enemyTurn(){
  TGE=0;if(foeDots())return;
  var al=allyEls().filter(function(x){return alive(+x.dataset.id)});
@@ -1018,16 +1061,21 @@ function enemyTurn(){
  busy=true;var g=gen,foe=$("foe");
  function done(){if(g===gen)busy=false}
  var vic=al[Math.floor(Math.random()*al.length)],vid=+vic.dataset.id,d=eAtk()*3*(1-allyRed(vid));
- if(hdn()){dealAlly(vid,d,true);maybePoison(vid);done();return}
+ if(hdn()){dealAlly(vid,d,true);maybePoison(vid);RFL={};done();return}
  if(foe.dataset.v&&!eUlt&&eHP/eMax()<=.3){eUltGo(done);return}
  var isV=foe.dataset.v&&foe.firstChild&&foe.firstChild.tagName==="IMG";
+ var dg=!!RFL[vid]&&!hdn();
+ function go(){
+ if(g!==gen||vict)return;
  foe.classList.add("act");
  var wi=foe.firstChild;if(!isV&&wi&&wi.dataset&&wi.dataset.sp){var wa=EN[wi.dataset.sp].a;wi.dataset.atk=1;(EN[wi.dataset.sp].t||[0,90,220,360]).forEach(function(t,j){ST(function(){wi.src=wa[j]},t)});ST(function(){delete wi.dataset.atk},450)}
  if(isV)A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.27},{transform:"translateX(-110px) scale(1.1)",offset:.78},{transform:"none"}],720);
  else A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.4},{transform:"none"}],450);
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}
- ST(function(){dealAlly(vid,d);maybePoison(vid)},isV?330:250);
+ ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid)}RFL={}},isV?330:250);
  ST(function(){foe.classList.remove("act");done()},isV?780:560);
+ }
+ if(dg){var W=700;dodgeArm(vic,W+(isV?330:250));ST(go,W)}else go();
 }
 var CR={lock:0,win:null,last:null},curAtk=26,drag=null,dragEnd=0;
 function xpNeed(l){return Math.round(kLv(l)*xpWin(l))}
@@ -1078,6 +1126,7 @@ function critLate(w){
 }
 function critTap(){
  if(vict||hdn())return;
+ if(DG.win&&!DG.win.used){dodgeTap();return}
  var n=performance.now(),w=CR.win;
  if(!w||w.used||w.tapped||n<CR.lock)return;
  var kw=tutSlow?3:1;
@@ -1148,6 +1197,7 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
  ala_murcielago:["Ala de murciélago","🦇",6,0,"La sueltan los murciélagos."],escama_serpiente:["Escama de serpiente","🐍",8,1,"La sueltan las serpientes."],
  seda_arana:["Seda de araña","🕸️",8,1,"La sueltan las arañas."],garra_oso:["Garra de oso","🐻",10,1,"La sueltan los osos."],
  gel_limo:["Gel de limo","🟢",5,0,"Lo sueltan los limos."],polvora:["Pólvora","💣",8,1,"La sueltan las bombas."],ectoplasma:["Ectoplasma","👻",10,1,"Lo sueltan los fantasmas."],
+ esquirla:["Esquirla arcana","🔷",15,2,"Fragmento de energía cristalizada que a veces sale al picar mineral. Al reunir 25 se forma sola una gema de magia."],
  colmillo_alfa:["Colmillo del Lobo alfa","🌙",120,3,"Muy raro. Solo lo suelta el Lobo alfa."],nucleo_bestia:["Núcleo de la Bestia","💠",250,4,"Rarísimo. Solo lo suelta la Bestia invocada."],
  escama_dragon:["Escama de dragón","🐉",150,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",150,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",150,3,"Raro. Lo suelta el Kraken."],
  acero_clan:["Acero del Clan","🔩",20,1,"Lo sueltan los enemigos del Clan Musaäshi (a partir de la etapa 31)."],sello_clan:["Sello del Clan","📜",200,3,"Raro. Lo sueltan los jefes del Clan Musaäshi."]},
@@ -1383,7 +1433,7 @@ function farmTick(){
   var dt=Math.max(0,(now-F.t)/1000);F.t=now;
   if(F.store>=FCAP){F.acc=0;return}
   F.acc+=dt*fRate(j);var n=Math.floor(F.acc);
-  if(n>0){n=Math.min(n,FCAP-F.store);F.acc-=Math.floor(F.acc);F.store+=n;farmXp(F.id,j,n);fpop(j,n);dirty=true}
+  if(n>0){n=Math.min(n,FCAP-F.store);F.acc-=Math.floor(F.acc);F.store+=n;if(j==="ore"){var fi;for(fi=0;fi<n;fi++)if(Math.random()<FRP)F.frag=(F.frag||0)+1}farmXp(F.id,j,n);fpop(j,n);dirty=true}
  });
 }
 function farmFree(id){if(id===26&&S.team.indexOf(id)<0&&S.own[id]){S.team.unshift(id);partyKey="";arenaKey="";initHP();log(CH[id][0]+" vuelve al equipo de combate.")}}
@@ -1399,7 +1449,7 @@ function farmAssign(j,id){
  save();render();
 }
 function farmUnassign(j){var F=S.farm[j];if(F.id===null)return;var id=F.id;F.id=null;log(CH[id][0]+" deja de "+JOBS[j].n.toLowerCase()+".");farmFree(id);dirty=true;save();render()}
-function farmCollect(j){var F=S.farm[j];if(!F.store)return;S.mats[j]=(S.mats[j]||0)+F.store;log("Recoges "+F.store+" de "+JOBS[j].mat+".");F.store=0;save();render()}
+function farmCollect(j){var F=S.farm[j];if(!F.store)return;S.mats[j]=(S.mats[j]||0)+F.store;log("Recoges "+F.store+" de "+JOBS[j].mat+".");F.store=0;if(j==="ore"&&F.frag){S.mats.esquirla=(S.mats.esquirla||0)+F.frag;log("🔷 Entre el mineral hay "+F.frag+" esquirla"+(F.frag>1?"s":"")+" arcana"+(F.frag>1?"s":"")+" ("+S.mats.esquirla+" / "+GEMN+").");F.frag=0;gemCheck()}save();render()}
 function fbg(j){
  if(fbgc[j])return fbgc[j];
  var W=110,H=75,cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d"),r=rng(j==="wood"?5:9),x,y,i;
@@ -1506,7 +1556,7 @@ function updParty(){
   c.querySelector(".ybar i").style.width=(y*100)+"%";
   c.querySelector(".tbar i").style.width=Math.min(100,(TGA[id]||0)*100)+"%";
   var o=S.own[id],lv=o.lv||1,mx=lvMax(o);c.querySelector(".plv").textContent=lv>=mx?(mx>=LVMAX?"Nv MAX":"Nv "+lv+" (tope)"):"Nv "+lv;c.querySelector(".xbar i").style.width=(lv>=mx?100:Math.min(100,(o.xp||0)/xpNeed(lv)*100))+"%";
-  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?skl(id).n:ITEMS[q.i].n)+(y>=1?"":" (al cargar)")):(PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":"Toca para preparar"));
+  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?skl(id).n:q.t==="magic"?MG[q.m].n:ITEMS[q.i].n)+(y>=1?"":" (al cargar)")):(PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":"Toca para preparar"));
  });
  allyEls().forEach(function(x){x.classList.toggle("ko",!alive(+x.dataset.id))});
  if(cmdFor!==null&&(!alive(cmdFor)||CQ[cmdFor]))closeCmd();
@@ -1522,7 +1572,7 @@ updBadges();
  $("thpt").textContent=team().length?(bl+(bl&&ps?" · ":"")+(ps?"Envenenado: "+ps:"")):"Sin equipo: invoca personajes";
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
-function stOf(id){var l=[];if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
+function stOf(id){var l=[];if(RFL[id])l.push(["🔵","g",1,"Reflejos: puedes esquivar el próximo ataque"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
 function foeSt(){var l=FB.map(function(b){return ["🩸","d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push(["☠","d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
@@ -1585,10 +1635,19 @@ function skNodes(id){
  [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
  return N;
 }
+function gemBlock(id){
+ var a=(S.gs[id]||[0,0]).slice(0,2),h='<h3 class="skl">💠 Gemas de magia</h3><div class="stx"><div class="dim">Cada gema da una magia que sale en el menú de combate (✨ Magia) de este personaje. Tiene 2 huecos. Las gemas se forman solas al reunir '+GEMN+' esquirlas arcanas, que a veces salen al picar mineral.</div><div class="gslots gblk">';
+ [0,1].forEach(function(i){var g=gemByU(a[i]);h+='<button class="gslot'+(g?" on":"")+'" data-gs="'+i+'">'+(g?'<span class="gic">'+MG[g.m].ic+'</span><b>'+MG[g.m].n+'</b><small>Toca para quitar</small>':'<span class="gic">▫️</span><b>Hueco vacío</b>')+'</button>'});
+ h+='</div><div class="gblk" style="margin-top:8px"><b>Gemas disponibles</b></div>';
+ var free=S.gems.filter(function(g){return gemOwner(g.u)===null}),used=S.gems.filter(function(g){var o=gemOwner(g.u);return o!==null&&o!==id});
+ h+=free.length?free.map(function(g){return '<div class="gem"><span>'+MG[g.m].ic+' <b>Gema de '+MG[g.m].n+'</b><small class="dim"> '+MG[g.m].d+'</small></span><button class="btn" data-ge="'+g.u+'">Equipar</button></div>'}).join(""):'<div class="dim">No tienes gemas libres.</div>';
+ if(used.length)h+='<div class="dim" style="margin-top:4px">'+used.map(function(g){return MG[g.m].ic+' '+MG[g.m].n+' (en '+esc(CH[gemOwner(g.u)][0])+')'}).join(" · ")+'</div>';
+ h+='<div class="dim gblk" style="margin-top:6px">🔷 Esquirlas arcanas: <b>'+(S.mats.esquirla||0)+' / '+GEMN+'</b></div></div>';
+ return h}
 function renderSk(){
  if($("p-sk").hidden)return;
  var ids=skIds();if(!ids.length)return;if(ids.indexOf(skSel)<0){skSel=ids[0];skNode="r"}
- var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode;if(key===skKey)return;skKey=key;
+ var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.gems,S.gs,S.mats.esquirla||0]);if(key===skKey)return;skKey=key;
  var N=skNodes(id),nd=N[skNode]||N.r,hero=!!SKT[id];
  var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+lv+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
  h+='<div class="tree"><svg viewBox="0 0 100 580" preserveAspectRatio="none">'+SKE.map(function(e){var A1=N[e[0]],B1=N[e[1]],m=(A1.y+B1.y)/2,on=A1.st==="on"&&B1.st==="on",off=A1.st==="off"||B1.st==="off";
@@ -1598,9 +1657,11 @@ function renderSk(){
  var stt={on:"✔ Aprendida",avail:"¡Disponible! Elige una de las dos del nivel 5.",lvl:"Se desbloquea al llegar al nivel "+nd.lv+" (ahora Nv "+lv+").",off:"Rama no elegida. Restablece las habilidades para cambiar.",soon:"Próximamente: se desbloqueará en una actualización futura (nivel "+nd.lv+")."}[nd.st];
  h+='<div class="skc'+(nd.st==="on"?" on":"")+'"><div class="skt"><span class="ski"'+(nd.col?' style="border-color:'+nd.col+'"':"")+'>'+nd.ic+'</span><b>'+nd.t+'</b></div>'+(nd.d?'<div class="dim">'+nd.d+'</div>':"")+'<div class="sko">'+(nd.st==="soon"&&nd.lv===1?"":stt)+'</div>'+(nd.st==="avail"?'<button class="btn" data-a="pick" data-k="'+nd.k+'">Elegir esta habilidad</button>':"")+'</div>';
  h+='<div class="sumrow" style="margin-top:12px"><button class="btn" data-a="reset"'+(S.sk[id]&&Object.keys(S.sk[id]).length?"":" disabled")+'>↺ Restablecer habilidades (gratis)</button></div>';
+ h+=gemBlock(id);
  $("skbody").innerHTML=h;
 }
 function skClick(e){
+ var gb=e.target.closest("button[data-gs]"),ge=e.target.closest("button[data-ge]");if(gb){gemUnequip(skSel,+gb.dataset.gs);return}if(ge){gemEquip(skSel,+ge.dataset.ge);return}
  var nb=e.target.closest("button[data-n]");if(nb){skNode=nb.dataset.n;skKey="";render();return}
  var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var a=b.dataset.a,ids=skIds(),i=ids.indexOf(skSel);
  if(a==="prev"){skSel=ids[(i+ids.length-1)%ids.length];skNode="r"}
@@ -1645,7 +1706,9 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
+ }else if(cmdStep===3){
+  h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+MG[m].ic+' '+MG[m].n+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===1){
   h+='<div class="cg">';Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+(ITEMS[k].i||"")+' '+ITEMS[k].n+' ×'+n+'<small>'+ITEMS[k].d+'</small></button>'});
   h+='</div><button class="btn" data-a="back">« Volver</button>';
@@ -1678,6 +1741,8 @@ function cmdClick(e){
  if(a==="x")closeCmd();
  else if(a==="skill"){CQ[cmdFor]={t:"skill"};log(CH[cmdFor][0]+" usará "+skl(cmdFor).n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
+ else if(a==="magic"){cmdStep=3;renderCmd()}
+ else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="it"){cmdIt=b.dataset.k;cmdStep=2;renderCmd()}
  else if(a==="back"){cmdStep=cmdStep===2?1:0;renderCmd()}
  else if(a==="tg"){CQ[cmdFor]={t:"item",i:cmdIt,tg:+b.dataset.t};log(CH[cmdFor][0]+" usará "+ITEMS[cmdIt].n+" en "+CH[+b.dataset.t][0]+" en su turno.");closeCmd()}
