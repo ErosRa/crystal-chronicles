@@ -256,7 +256,11 @@ function cp(){return S.best>=10?Math.floor(S.best/10)*10:S.best>=5?5:0}
 function nxc(){return S.best<5?5:(Math.floor(S.best/10)+1)*10}
 function canGo(n){return n>=1&&n<=S.best+1&&(n<=cp()||n===S.best+1||(n===cp()+1&&S.stage<=cp()))}
 function canLoop(){return S.stage<=cp()}
-function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el punto de control de la etapa "+nxc()+".");render();return}S.stage=n;spawn();log("Viajas a la etapa "+n+".")}render()}
+function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el punto de control de la etapa "+nxc()+".");render();return}var back=n<S.stage;S.stage=n;
+  /* Hacia atrás: combate nuevo con todos vivos y a tope. Hacia delante: se mantiene la vida y los caídos reviven con el 30 %. */
+  team().forEach(function(id){var m=mhp(id);if(back){AH[id]=m;delete PSN[id]}else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3)});
+  if(back){BF={};team().forEach(function(id){delete CQ[id]})}
+  spawn();log("Viajas a la etapa "+n+(back?": tu equipo se recupera por completo.":"."))}render()}
 var SHOPB={potion:50,antidote:40,panacea:90,ultra:180,phoenix:300,elixir:400},SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
 function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,S.stage-1))}
 function buildShop(){
