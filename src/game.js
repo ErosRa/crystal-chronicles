@@ -251,7 +251,7 @@ function wandRoll(){ /* al empezar cada combate: ¿sale Orin? Sale casi al insta
 }
 function wandShow(){
  var a=$("arena");if(!a)return;var wst=S.stage,w=document.createElement("div");w.className="wand";w.id="wand";
- w.innerHTML=wandImg()+'<div class="wb">Tss…</div>';
+ w.innerHTML=wandImg().replace('class="orin"','class="orin wf"')+'<div class="wtr"></div><div class="wb">Tss…</div>';
  w.addEventListener("pointerdown",function(e){e.stopPropagation()});
  w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk(wst)});
  a.appendChild(w);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
