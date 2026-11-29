@@ -382,3 +382,9 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .crsub.lk::after,.bgt.lk::after{content:" 🔒"}
 #p-eq.lkeq .doll{filter:grayscale(1);opacity:.4}
 #p-eq.lkeq .doll .slot{pointer-events:none}
+
+/* tutoriales guiados: botón del menú que parpadea + cartel «Toca aquí» flotante */
+.tab.gd,.crsub.gd{border-color:#ffe14a!important;animation:gdp .8s ease-in-out infinite alternate;position:relative;z-index:2}
+@keyframes gdp{from{box-shadow:0 0 4px #ffe14a;transform:translateY(0)}to{box-shadow:0 0 16px 4px #ffe14a;transform:translateY(-3px)}}
+.taphint{position:fixed;z-index:60;translate:-50% 0;background:#ffe14a;color:#1a1a3a;font-size:17px;padding:3px 10px;border-radius:10px;box-shadow:0 2px 8px #000a;pointer-events:none;white-space:nowrap}
+.taphint[hidden]{display:none}
