@@ -13,10 +13,10 @@ var EQ={capucha:["casco",0,5],casco_hierro:["casco",1,10],peto_cuero:["peto",0,5
  colgante_cristal:["colgante",3,36],pend_jade:["pendientes",2,32],katana_ent:["arma",0,5],katana_hierro:["arma",1,10],katana_colmillo:["arma",2,32],katana_alfa:["arma",3,36],filo_bestia:["arma",4,40]};
 var QT=[[5,0],[10,0],[15,1],[20,1],[25,1],[30,1]],QTY=["arma","casco","peto","piernas","botas","guantes","anillo","colgante","pendientes"];
 QT.forEach(function(t,i){QTY.forEach(function(y){EQ["q"+i+"_"+y]=[y,t[1],t[0],1]})});
-var RCP=[["katana_ent",{wood:8,ore:4}],["katana_hierro",{ore:14,wood:4,colmillo_lobo:4}],["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["katana_alfa",{ore:30,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["filo_bestia",{nucleo_bestia:2,colmillo_alfa:3,ore:50,garra_oso:6,acero_clan:40,sello_clan:3}],
- ["capucha",{piel_lobo:3,wood:2}],["casco_hierro",{ore:10,colmillo_jabali:3}],["peto_cuero",{piel_lobo:5,wood:3}],["peto_hierro",{ore:18,cuero_jabali:5,colmillo_jabali:3}],
- ["pant_cuero",{piel_lobo:4,wood:2}],["pant_hierro",{ore:14,cuero_jabali:4}],["botas_cuero",{piel_lobo:3}],["botas_hierro",{ore:10,cuero_jabali:3}],
- ["guantes_cuero",{piel_lobo:3,cuero_jabali:1}],["guantes_hierro",{ore:8,colmillo_jabali:3,cuero_jabali:2}],["anillo_cobre",{ore:6,escama_serpiente:2}],["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3,acero_clan:10}],
+var RCP=[["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["katana_alfa",{ore:30,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["filo_bestia",{nucleo_bestia:2,colmillo_alfa:3,ore:50,garra_oso:6,acero_clan:40,sello_clan:3}],
+ 
+ 
+ ["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3,acero_clan:10}],
  ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15,acero_clan:20,sello_clan:1}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8,acero_clan:10}]];
 var F30=[["arma",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[0],1,30];RCP.push(["f30_"+f[0],f[1]])});
