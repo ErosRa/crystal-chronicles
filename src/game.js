@@ -132,7 +132,7 @@ function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.a
 var VAL_ON=false; /* Valerius como enemigo/rival: desactivado (se reactivará más adelante como jefe final) */
 function val(){return VAL_ON&&S.stage%15===5}function boss(){return S.stage%10===0||val()}
 function eMax(){var f=foeOf(S.stage);return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?2.2:1)}
-function eAtk(){var f=foeOf(S.stage);return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:1)/3*(FP>0?.9:1)}
+function eAtk(){var f=foeOf(S.stage);return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*(FP>0?.9:1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
 function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility=""}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
@@ -159,7 +159,7 @@ function banner(id){
  d.querySelector("button").onclick=function(){d.remove()};document.body.appendChild(d);
  A(d.firstChild,[{transform:"scale(.7)",opacity:0},{transform:"scale(1)",opacity:1}],350);
 }
-var LVMAX=40,HIT_REF=142,EHIT=40,LYH=.07;
+var LVMAX=40,HIT_REF=142,EHIT=40,LYH=.06,ULTM=22;
 function ehpHits(L){return 5+Math.min(L,30)/4}
 function lvM(L){return Math.pow(1.1,L-1)}
 function lvMax(){return Math.max(1,Math.min(LVMAX,lvOfStage(S.best||0)))}
@@ -197,7 +197,7 @@ function npcImg(){
 }
 var TUTS=[
 {ic:"🌟",t:"Habilidades",d:"Árbol de habilidades de cada personaje",h:"<p>En la pestaña <b>Habilidades</b> están las mejoras de cada personaje. Usa ◀ ▶ para pasar de uno a otro.</p><ul><li><b>Protagonista, nivel 5:</b> eliges una habilidad entre dos. 🩸 <b>Tajo sangrante</b>: daño según tu ataque durante 3 turnos y se acumula. ☠ <b>Estocada venenosa</b>: 3% de la vida máxima del enemigo durante 5 turnos (mitad en jefes) y le baja el ataque un 10%.</li><li>Se usa como las demás habilidades: con la barra amarilla cargada (o preparada antes).</li><li><b>Restablecer habilidades</b> es gratis por ahora: pulsas, se borran y vuelves a elegir.</li></ul>"},
-{ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias (10 en el Lobo alfa) consigues la mascota (★1). Con más victorias sube a más estrellas. Sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Subestadísticas:</b> cada mascota desbloqueada da un pequeño bonus fijo a todos tus personajes (+1 ataque o +1 vida). Al subir la mascota a nivel 10, 20 y 30 da una más (hasta 4). El Lobo tiende al ataque y el Jabalí a la vida. Se SUMAN todas las de todas las mascotas.</li><li><b>Pasiva:</b> mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus. Solo funciona la de la mascota que tengas <b>equipada</b> (solo una); la ves en un recuadro arriba a la izquierda del combate.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. Los niveles 10, 20 y 30 desbloquean subestadísticas.</li></ul>"},
+{ic:"🐾",t:"Mascotas",d:"Enemigos coleccionables",h:"<p>Los enemigos con dibujo propio se pueden coleccionar como <b>mascotas</b>. Derrota a un enemigo muchas veces y lo desbloquearás.</p><ul><li><b>Desbloqueo y estrellas:</b> al llegar a 30 victorias (10 en el Lobo alfa) consigues la mascota (★1). Con más victorias sube a más estrellas. Sigue peleando contra ese enemigo (también vale repetir etapas anteriores).</li><li><b>Subestadísticas:</b> cada mascota desbloqueada da un pequeño bonus fijo a todos tus personajes (+1 ataque o +1 vida). Al subir la mascota a nivel 10, 20 y 30 da una más (hasta 4). <b>Solo gana experiencia la mascota equipada</b>. El Lobo tiende al ataque y el Jabalí a la vida. Se SUMAN todas las de todas las mascotas.</li><li><b>Pasiva:</b> mejora a TODO el equipo (el Lobo da ataque, el Jabalí da vida). Más estrellas, más bonus. Solo funciona la de la mascota que tengas <b>equipada</b> (solo una); la ves en un recuadro arriba a la izquierda del combate.</li><li><b>Nivel:</b> sube de 1 a 40 solo por jugar con el equipo. Los niveles 10, 20 y 30 desbloquean subestadísticas.</li></ul>"},
 {ic:"⚔️",t:"Combate",d:"Cómo se pelea",h:"<h3>Turnos</h3><p>Cada personaje y el enemigo actúan cuando se llena su barra de turno. No tienes que hacer nada: el combate avanza solo.</p><h3>Habilidades y objetos</h3><p>Cuando la barra amarilla de un personaje está llena, toca su carta para elegir una habilidad o un objeto para su próximo turno. Mientras eliges, el combate se ralentiza mucho para que te dé tiempo.</p><h3>Críticos</h3><p>Cuando aparece el aro dorado sobre el enemigo, toca la arena justo en el momento del impacto para hacer un golpe crítico.</p><h3>Tu equipo</h3><ul><li>El protagonista siempre está en el primer hueco y no se puede quitar.</li><li>Los otros dos huecos son acompañantes. Mantén pulsada una carta y arrástrala para cambiar el orden de los acompañantes.</li><li>Quien gana experiencia al superar etapas es el equipo que está luchando.</li></ul><h3>Niveles</h3><p>Cada enemigo tiene un nivel («Nv») que sube con la etapa. Para vencerlo con comodidad necesitas un nivel parecido al suyo: si vas muy por debajo, te costará mucho. El nivel máximo de tus personajes es 40. Ganan experiencia al vencer enemigos, y más cuanto más fuertes sean respecto a ti.</p><p>Los combates duran un buen rato a propósito: así te da tiempo a usar una poción o a decidir si te conviene retroceder y entrenar. Cada 10 etapas aparece un Guardián con premio de cristales.</p>"},
 {ic:"🗺️",t:"Etapas y zonas",d:"Avanzar, repetir y volver atrás",h:"<p>Cada victoria te lleva a la etapa siguiente. El mapa de arriba muestra los enemigos que vienen.</p><h3>Zonas</h3><ul><li><b>Selva de los Antiguos:</b> etapas 1 a 30. Acaba con la Bestia invocada.</li><li><b>Clan Musaäshi:</b> desde la etapa 31.</li></ul><h3>Volver atrás</h3><p>Con los botones ◀ ▶ de la pestaña Batalla viajas a etapas que ya has superado. Si estás en un tramo sin superar, ◀ te lleva directamente al último punto de control. Con «Repetir etapa» te quedas peleando en la misma sin avanzar: sirve para conseguir gil y para las misiones.</p><h3>Puntos de control</h3><p>La etapa 5 (el último lobo) y cada Guardián (etapas 10, 20, 30…) son puntos de control. Mientras no superes el punto de control del tramo en el que estás no puedes volver atrás ni repetir etapas de ese tramo (el botón de repetir muestra un candado 🔒). Una vez superado, todas las etapas anteriores quedan libres para viajar a ellas y repetirlas: sirve para conseguir gil, nivel y experiencia.</p><h3>Velocidad x2</h3><p>En las etapas libres puedes activar «Velocidad x2»: el combate y todas las animaciones van el doble de rápido. Se apaga sola si entras en un tramo sin superar. No cambia el modo AFK ni el farmeo de materiales.</p><h3>Si tu equipo cae</h3><p>Vuelves a la primera etapa del tramo, justo después del último punto de control que superaste. Si estabas repitiendo una etapa libre, solo retrocedes una.</p><p class=\"dim\">Los cristales de los Guardianes solo se dan la primera vez que los vences.</p>"},
 {ic:"🔮",t:"Invocación y colección",d:"Conseguir acompañantes",h:"<p>Las invocaciones se pagan solo con <b>cristales</b>. Los cristales los sueltan los Guardianes y los dan las misiones.</p><ul><li>Cada invocación te da uno de los personajes disponibles.</li><li>Si te toca uno repetido, sube una estrella (de momento solo se cuenta; más adelante dará habilidades pasivas).</li><li>Los personajes nuevos llegan con un nivel parecido al de tu protagonista.</li><li>1 de cada 16 sale <b>Radiante</b>, con el doble de poder.</li></ul><h3>Colección</h3><p>Ahí ves a tus personajes. Tócalos para ponerlos o quitarlos como acompañantes (máximo 2). Suben de nivel venciendo enemigos, hasta el nivel 40.</p>"},
@@ -418,7 +418,7 @@ function ult(done){
  dim.style.cssText="position:absolute;inset:0;background:rgba(10,0,30,.65)";fx.appendChild(dim);A(dim,[{opacity:0},{opacity:1}],400,{fill:"forwards"});
  sp.className="us";fx.appendChild(sp);
  function pose(k,x,y){sp.src=VIMG[k];sp.style.height=(UH[k]*1.15*uz)+"px";sp.style.left=x+"px";sp.style.top=y+"px"}
- var hx=to.x-85-reach(),lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*30*bm(24),d1=dmg*.3,d2=dmg*.7;
+ var hx=to.x-85-reach(),lift=34*uz,feetY=from.y+el.offsetHeight/2-3,gl=null,dmg=st(24).atk*ULTM*bm(24),d1=dmg*.3,d2=dmg*.7;
  pose("u1",from.x,from.y);
  mk("skill","Ataque final: Filo del Olvido",{x:Math.max(110,from.x+60),y:30},"#9a8aff",2600);
  var T=[
@@ -811,7 +811,7 @@ function basicAttack(id,done,skk){
 }
 function useSkill(id,done){
  if(id===26){var hk=skl(26);if(hk)basicAttack(26,done,hk);else done();return}
- if(hdn()){if(id===24)dealFoe(st(24).atk*30*bm(24));if(id===25)bless();done();return}
+ if(hdn()){if(id===24)dealFoe(st(24).atk*ULTM*bm(24));if(id===25)bless();done();return}
  var el=elOf(id);
  if(id===24){ult(done);return}
  if(id===25&&el){lyraBuff(el,el.querySelector(".vp"),C(el),allyEls(),done);return}
@@ -1005,7 +1005,7 @@ function petKill(n){
   initHP()}
 }
 function petXp(f,m,k){
- PKEYS.forEach(function(key){var o=S.pets[key];if(!o||!petStars(key,o.n))return;
+ PKEYS.forEach(function(key){var o=S.pets[key];if(!o||!petStars(key,o.n)||key!==petEqd())return; /* solo la mascota equipada gana experiencia */
   var lv=o.lv||1;if(lv>=LVMAX){o.xp=0;return}
   var d=f.lv-lv,t=xpWin(f.lv)*m*k*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d));
   o.xp=(o.xp||0)+Math.round(t);
