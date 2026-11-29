@@ -285,7 +285,7 @@ function render(){spdUpd();
  if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");npcNotice()}
  $("ttest").hidden=!S.dev;$("tnpc").hidden=!S.npc;$("tnpc").classList.toggle("glow",!!S.npc&&!S.npcSeen);$("tloop").textContent=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):"Repetir etapa 🔒";$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").textContent=canLoop()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):"Velocidad x2 🔒";
  if(!$("p-npc").hidden)updNpc();
- $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
+ $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";[["rdl",25,"Lyra"],["rdv",24,"Valerius"]].forEach(function(q){var o=S.own[q[1]];$(q[0]).textContent=q[2]+": "+(o?(o.rad?"RADIANTE (pulsa para quitar)":"normal (pulsa para poner Radiante)"):"no desbloqueada")});$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).filter(function(k){return +k!==26}).length,rad=Object.keys(S.own).filter(function(k){return +k!==26&&S.own[k].rad}).length;
  $("cc").textContent=tot+"/"+(CH.filter(Boolean).length-1)+(rad?" ("+rad+"★)":"");
  var t=tstats(),z=ZN[zoneIx(S.stage)].n;
@@ -1507,6 +1507,7 @@ $("ln").onclick=function(){
   if(S.own[26]){delete S.own[26];S.team=S.team.filter(function(i){return i!==26});log(CH[26][0]+" bloqueado (prueba).")}
   else{S.own[26]={n:1,rad:false};fixTeam();banner(26)}
   dirty=true;arenaKey="";fitTeam();render()};
+  [["rdl",25,"Lyra"],["rdv",24,"Valerius"]].forEach(function(q){$(q[0]).onclick=function(){var o=S.own[q[1]];if(!o){log(q[2]+" no está desbloqueada.");return}o.rad=!o.rad;dirty=true;initHP();log(q[2]+" ahora es "+(o.rad?"RADIANTE":"normal")+" (prueba).");buildGrid();render()}});
   $("ly").onclick=function(){
   if(S.own[25]){delete S.own[25];S.team=S.team.filter(function(i){return i!==25});buffUntil=0;log("Lyra bloqueada (prueba).")}
   else{S.own[25]={n:1,rad:false};addComp(25);banner(25)}
