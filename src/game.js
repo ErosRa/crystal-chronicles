@@ -1370,10 +1370,25 @@ function slowFx(on){
  });
 }
 var slowOn=false;
+/* Giro de carta: la carta tocada gira 90º y el menú «sale» por su cara de atrás; al cerrar, al revés. Mientras está abierto las cartas quedan ocultas (.tmw.cm) para que no se vean por debajo. Animación de interfaz (no depende de la velocidad del juego). */
+var cmdGen=0,PSP="perspective(900px) ";
+function flipCmd(open,id){
+ var c=$("cmd"),tw=c.parentNode,g=++cmdGen;
+ if(open){
+  var card=document.querySelector('#team .pc[data-id="'+id+'"]');
+  c.getAnimations().forEach(function(a){a.cancel()});c.style.visibility="hidden";
+  if(!tw.classList.contains("cm")&&card)card.animate([{transform:PSP+"rotateY(0)"},{transform:PSP+"rotateY(90deg)"}],{duration:130,easing:"ease-in",fill:"forwards"});
+  setTimeout(function(){if(g!==cmdGen)return;tw.classList.add("cm");c.style.visibility="";c.animate([{transform:PSP+"rotateY(-90deg)"},{transform:PSP+"rotateY(0)"}],{duration:170,easing:"ease-out"})},tw.classList.contains("cm")?0:130);
+ }else if(tw.classList.contains("cm")){
+  c.animate([{transform:PSP+"rotateY(0)"},{transform:PSP+"rotateY(90deg)"}],{duration:110,easing:"ease-in",fill:"forwards"});
+  setTimeout(function(){if(g!==cmdGen)return;c.hidden=true;c.innerHTML="";c.getAnimations().forEach(function(a){a.cancel()});tw.classList.remove("cm");
+   [].forEach.call(document.querySelectorAll("#team .pc"),function(k){k.getAnimations().forEach(function(a){a.cancel()});k.animate([{transform:PSP+"rotateY(-90deg)"},{transform:PSP+"rotateY(0)"}],{duration:170,easing:"ease-out"})})},110);
+ }else{c.style.visibility="";c.hidden=true;c.innerHTML=""}
+}
 function renderCmd(){
  var c=$("cmd"),want=cmdFor!==null;
- if(want!==slowOn){slowOn=want;slowFx(want)}
- if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
+ if(want!==slowOn){slowOn=want;slowFx(want);flipCmd(want,cmdFor)}
+ if(cmdFor===null){return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>';
  if(cmdStep===0){
   h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">🎒 Objeto</button><button class="btn" data-a="x">Cancelar</button>';
