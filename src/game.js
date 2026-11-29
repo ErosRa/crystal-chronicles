@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutEq:0,tutCp:0,sumNew:0,t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutEq:0,tutCp:0,tutPsn:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -919,7 +919,7 @@ function fightRestore(){
 }
 function wipe(){evt("wipe");if(sumPending()){sumAsked=false;ST(sumCheck,900)}fightClear();var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
 var SLOW=.08;
-function tick(dt){if(vict)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
+function tick(dt){if(vict||tutPause)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
 function step(dt){
  var ids=team();if(!ids.length)return;
  initHP();
@@ -963,7 +963,14 @@ function dealAlly(id,d,hid){
 function healNow(id,h){var b=AH[id]||0;AH[id]=Math.min(mhp(id),b+h);return AH[id]-b}
 function anyHurt(){return team().some(function(i){return alive(i)&&AH[i]<mhp(i)*.97})}
 function poisoners(){var f=foeOf(S.stage);return !f.v&&((!f.b&&(f.k===1||f.k===4||f.k===7||f.k===8))||(f.b&&(f.k===2||f.k===4)))}
-function maybePoison(id){if(alive(id)&&!PSN[id]&&poisoners()&&Math.random()<.4){PSN[id]=true;var el=elOf(id);if(el&&!hdn()){var p=C(el);mk("fxp","☠ Veneno",{x:p.x,y:p.y-60},"#c070ff",1000)}log(CH[id][0]+" ha sido envenenado.")}}
+/* TUTORIAL DE ESTADOS NEGATIVOS: la primera vez que envenenan a alguien el combate se pausa (tutPause) hasta cerrar la ventana. */
+var tutPause=false;
+function psnTut(){
+ if(document.querySelector(".ovl")){ST(psnTut,1500);return}
+ tutPause=true;var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win long"><h2>☠ ¡Te han envenenado!</h2><p>El veneno es un <b>estado negativo</b>: un efecto malo que los enemigos te ponen y que se queda en el personaje.</p><h3>Qué hace el veneno</h3><ul><li>El personaje envenenado pierde un poco de vida <b>en cada turno</b> (se ve el símbolo ☠ sobre su cabeza).</li><li>El veneno <b>no lo mata</b>: lo deja en 1 de vida como mucho. Pero lo debilita mucho para el siguiente golpe.</li><li>Se quita solo al pasar a la siguiente etapa.</li></ul><h3>Cómo quitarlo</h3><ul><li>Usa un <b>🌿 Antídoto</b>: cura el veneno.</li><li>La <b>Panacea</b> cura todos los estados negativos a la vez.</li></ul><p class="dim">Toca la carta del personaje envenenado → <b>Objeto</b> → elige el Antídoto y a quién se lo das. Los antídotos se encuentran de vez en cuando como botín y se compran más adelante.</p><p><button class="btn">¡Entendido!</button></p></div>';
+ o.addEventListener("click",function(e){if(e.target.closest("button")){o.remove();tutPause=false}});document.body.appendChild(o)}
+function maybePoison(id){if(alive(id)&&!PSN[id]&&poisoners()&&Math.random()<.4){PSN[id]=true;if(!S.tutPsn){S.tutPsn=1;dirty=true;ST(psnTut,1100)}var el=elOf(id);if(el&&!hdn()){var p=C(el);mk("fxp","☠ Veneno",{x:p.x,y:p.y-60},"#c070ff",1000)}log(CH[id][0]+" ha sido envenenado.")}}
 function allyTurn(id){
  TGA[id]=0;busy=true;var g=gen,sk=skl(id);
  function done(){if(g===gen){busy=false;if(BF[id]>0)BF[id]--}}
@@ -2012,6 +2019,7 @@ function init(){
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
  $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag.push(rollPiece(k))});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
  [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba).");render()}});
+ $("ttp").onclick=function(){document.querySelectorAll(".ovl").forEach(function(x){x.remove()});psnTut()};
  $("tts").onclick=function(){document.querySelectorAll(".ovl").forEach(function(x){x.remove()});sumShow()};
  $("ttc").onclick=function(){cpTut(null)};
  $("tte").onclick=function(){S.tutEq=1;eqAsked=false;document.querySelectorAll(".ovl").forEach(function(x){x.remove()});eqCheck();render()};
