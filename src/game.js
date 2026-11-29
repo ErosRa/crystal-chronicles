@@ -1571,7 +1571,9 @@ function svImport(){
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
 function init(){
- load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;if(S.stage>cp()&&cp()>=1){n=cp();log("Vuelves al punto de control: etapa "+n+".")}travel(n)};$("tnext").onclick=function(){travel(S.stage+1)};$("tspd").onclick=function(){if(!canLoop()){log("La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}S.loop=!S.loop;render()};
+ load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;
+  if(S.stage>cp()&&cp()>=1){n=cp();askConfirm("¿Volver al punto de control?","¡Cuidado! Volverás a la etapa "+n+" (el último punto de control) y perderás el avance de este tramo. ¿Seguro?","Sí, volver",function(){log("Vuelves al punto de control: etapa "+n+".");travel(n)});return}
+  travel(n)};$("tnext").onclick=function(){travel(S.stage+1)};$("tspd").onclick=function(){if(!canLoop()){log("La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();fightRestore();
  afk(away);
