@@ -24,7 +24,7 @@ function offline(G,away){
  G.clock+=away}
 function sessionStart(G){R.collect(G);G.farm.job=null;if(!G.inStretch)G.hp=null;R.petRecalc(G);R.summon(G);R.equipBest(G);R.crafting(G);
  if(G.best>=30&&!G.npc){G.npc=true;G.q.tut1={st:1}}
- if(G.npc){var pr=function(k,b){return Math.ceil(b*Math.pow(1.09,G.stage-1))};while(G.items.potion<5&&G.gil>=pr('potion',50)){G.gil-=pr('potion',50);G.items.potion++}if(G.items.phoenix<1&&G.gil>=pr('ph',300)){G.gil-=pr('ph',300);G.items.phoenix++}}
+ if(G.npc){var pr=function(k,b){return Math.ceil(b*Math.pow(1.09,G.stage-1))};while(G.items.potion<5&&G.gil>=pr('potion',50)){G.gil-=pr('potion',50);G.items.potion++}if(G.items.phoenix<1&&G.gil>=pr('ph',1500)){G.gil-=pr('ph',1500);G.items.phoenix++}}
  G.sw=0;G.grind=false}
 function sessionEnd(G,night){
  G.inStretch=false;if(R.cp(G)>=1){if(G.stage-R.cp(G)>=5&&G.stage<=G.best+1&&!PL.skipStretch)G.inStretch=true;else G.stage=R.cp(G)}

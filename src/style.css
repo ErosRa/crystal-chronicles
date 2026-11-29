@@ -373,3 +373,4 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .ybar,.ycb{position:relative}.ybar::after,.ycb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000c;pointer-events:none}
 .seg{float:right;display:inline-flex;gap:2px;margin:3px 0 0 6px}.seg i{display:block;width:12px;height:7px;border:1px solid #7a6410;background:#2a2200}.seg i.on{background:#ffd24a;border-color:#ffe98a}
 .ovl .win.long{text-align:left;max-height:88vh;overflow-y:auto}.ovl .win.long h3{font-size:16px;margin:10px 0 4px;color:var(--gold,#ffd86b)}.ovl .win.long ul{margin:4px 0;padding-left:20px}.ovl .win.long li{margin:3px 0}.ovl .win.long h2,.ovl .win.long p:last-child{text-align:center}
+.ovl .win.long .up{display:flex;justify-content:space-between;align-items:center;gap:6px}.ovl .win.long .up .sumrow{flex-wrap:nowrap;flex:none;margin:0}

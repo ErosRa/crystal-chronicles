@@ -277,14 +277,20 @@ function wandShow(){
  w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk(wst)});
  a.appendChild(w);a.appendChild(wl);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
 }
+/* TIENDA DE ORIN (2026-11-29): vende materiales de la Selva. Precio = valor de venta × multiplicador por rareza × 1,12^(etapa más lejana−1), parecido a lo que ganarías farmeándolo (los raros, muy caros). No vende materiales del Clan, esquirlas ni objetos. */
+var ORIN_SHOP=["wood","ore","gel_limo","colmillo_lobo","piel_lobo","colmillo_jabali","cuero_jabali","ala_murcielago","escama_serpiente","seda_arana","garra_oso","polvora","ectoplasma","colmillo_alfa","nucleo_bestia"],ORIN_MULT={0:10,1:12,3:28,4:20},ORLN=0;
+function orinPrice(m){return Math.ceil(MAT[m][2]*ORIN_MULT[MAT[m][3]]*Math.pow(1.12,Math.max(0,S.best-1)))}
+function orinTalkLine(){var L=[S.npc?"¿Objetos como pociones? Ya diste con Daren, ¿no? Buen tipo, aunque cobra caro por las plumas de fénix.":"¿Buscas objetos, como pociones y esas cosas? Yo no vendo de eso. Pero sé de un comerciante que los vende más adelante… Si no recuerdo mal, se llama Daren o algo así. Lo encontrarás cuando llegues más lejos.","Yo solo vendo materiales de la selva. Los comunes son baratos; los raros, como el colmillo del lobo alfa, cuestan una fortuna. Cuesta mucho conseguirlos, ¿sabes?","Si prefieres farmearlos tú mismo, repite etapas ya superadas. Cada enemigo suelta lo suyo.","Los árboles hablan, viajero. Dicen que vas por buen camino."];return L[ORLN++%L.length]}
 function wandTalk(st){
  var first=!S.mt,o=document.createElement("div");o.className="ovl";o.dataset.st=st;
  if(first){S.mt=1;S.npcSeen=0;dirty=true;log("Has conocido a Orin, el Errante. Búscalo en la pestaña NPCs: allí verás en qué etapas puede aparecer.")}
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.w;
   if(a==="x"){o.remove();render();return}
   var z=wandBiz(st);
-  if(a==="shop"){o.dataset.mode="shop"}
-  else if(a==="back"){o.dataset.mode=""}
+  if(a==="shop"){o.dataset.mode="shop";o.dataset.msg=""}
+  else if(a==="talk"){o.dataset.mode="talk";o.dataset.line=orinTalkLine()}
+  else if(a==="buy"){var m=b.dataset.m,q=+b.dataset.q,c=orinPrice(m)*q;if(S.gil>=c){S.gil-=c;S.mats[m]=(S.mats[m]||0)+q;dirty=true;invKey="";crKey="";save();o.dataset.msg="Compras "+q+" × "+MAT[m][0]+" por "+fmt(c)+" gil."}else o.dataset.msg="No tienes gil suficiente."}
+  else if(a==="back"){o.dataset.mode="";o.dataset.msg=""}
   else if(z&&z.o&&a==="acc"){var r=qs(z.o);r.st=1;r.n=0;log("Misión aceptada: "+z.o.n+".");o.dataset.msg="Hecho. Nos veremos más adelante, en otra etapa: entonces me cuentas cómo te ha ido."}
   else if(z&&z.d&&a==="claim"){qClaim(z.d);o.dataset.msg="Recibes: "+qs(z.d).got+"."}
   wandView(o)});
@@ -293,13 +299,18 @@ function wandTalk(st){
 function wandView(o,first){
  var st=+o.dataset.st,z=wandBiz(st),t,b="",msg=o.dataset.msg||"";
  if(o.dataset.mode==="shop"){
-  o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+orinBusto()+'</div><div class="npcsay"><b>Orin · Tienda especial</b><div>Mi tienda está vacía por ahora, viajero. Cuando reúna algo digno de ti, lo verás aquí.</div></div></div><div class="qbox"><b style="color:var(--gold)">🛍️ Tienda especial</b><div class="dim">Pronto.</div></div><div class="sumrow"><button class="btn" data-w="back">◀ Volver</button><button class="btn" data-w="x">Hasta luego</button></div></div>';return}
+  var old=o.querySelector(".win"),sc=old?old.scrollTop:0;
+  o.innerHTML='<div class="win long"><div class="npcbox"><div class="npcface">'+orinBusto()+'</div><div class="npcsay"><b>Orin · Tienda</b><div>'+(msg||"Materiales de la selva, al precio que se merecen. Los raros… son raros.")+'</div></div></div><div class="dim" style="text-align:center">💰 Tienes <b>'+fmt(S.gil)+'</b> gil</div><div class="sumrow"><button class="btn" data-w="back">◀ Volver</button><button class="btn" data-w="x">Hasta luego</button></div>'+ORIN_SHOP.map(function(m){var pr=orinPrice(m),M=MAT[m];return '<div class="up"><div><div style="color:var(--gold)">'+M[1]+' '+M[0]+' <span class="dim">(tienes '+(S.mats[m]||0)+')</span></div><div class="dim">'+fmt(pr)+' gil</div></div><div class="sumrow"><button class="btn" data-w="buy" data-m="'+m+'" data-q="1"'+(S.gil>=pr?"":" disabled")+'>×1</button><button class="btn" data-w="buy" data-m="'+m+'" data-q="5"'+(S.gil>=pr*5?"":" disabled")+'>×5</button></div></div>'}).join("")+'</div>';
+  var nw=o.querySelector(".win");if(nw)nw.scrollTop=sc;return}
+ if(o.dataset.mode==="talk"){
+  o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+orinBusto()+'</div><div class="npcsay"><b>Orin · El Errante</b><div>'+o.dataset.line+'</div></div></div><div class="sumrow"><button class="btn" data-w="talk">💬 Otra cosa</button><button class="btn" data-w="back">◀ Volver</button><button class="btn" data-w="x">Hasta luego</button></div></div>';return}
  if(first)t="Tss… Qué ojo tienes, viajero: pocos me ven entre los árboles. Me llaman Orin, el Errante. Tengo equipo de sobra para quien me haga algún favor. Si quieres encontrarme, estaré más adelante: aparezco en ciertas etapas, y no siempre. En la pestaña NPCs verás dónde.";
- else t=(msg?msg+" ":"")+(z?(z.d?"Lo lograste. Toma lo prometido.":z.o?"Tengo un encargo para ti.":"Has demostrado de sobra lo que vales. Desde ahora me quedo aquí, en esta etapa. Ven cuando quieras: tengo una tienda especial para ti."):(msg?"":"Por ahora no tengo nada más para ti."));
+ else t=(msg?msg+" ":"")+(z?(z.d?"Lo lograste. Toma lo prometido.":z.o?"Tengo un encargo para ti.":"Has demostrado de sobra lo que vales. Desde ahora me quedo aquí, en esta etapa. Ven cuando quieras."):(msg?"":"Por ahora no tengo nada más para ti."));
  if(z&&z.d)b='<div class="qbox"><b style="color:var(--gold)">📜 '+z.d.n+'</b><div class="dim">¡Completada!</div></div><div class="sumrow"><button class="btn" data-w="claim">Recoger recompensa</button><button class="btn" data-w="x">Luego</button></div>';
  else if(z&&z.o)b='<div class="qbox"><b style="color:var(--gold)">📜 '+z.o.n+'</b><div class="dim">'+z.o.d+'</div><div class="dim">Recompensa: '+fmt(z.o.gil)+' gil'+(z.o.cry?' · '+z.o.cry+' cristales':'')+' · '+z.o.pcs+' piezas de equipo (nivel '+QT[z.o.tier][0]+')</div></div><div class="sumrow"><button class="btn" data-w="acc">Aceptar encargo</button><button class="btn" data-w="x">Luego</button></div>';
- else if(z&&z.s)b='<div class="sumrow"><button class="btn" data-w="shop">🛍️ Tienda especial</button><button class="btn" data-w="x">Hasta luego</button></div>';
  else b='<div class="sumrow"><button class="btn" data-w="x">Hasta luego</button></div>';
+ if(!(z&&(z.d||z.o)))b='<div class="sumrow"><button class="btn" data-w="shop">🛍️ Tienda</button><button class="btn" data-w="talk">💬 Hablar</button><button class="btn" data-w="x">Hasta luego</button></div>';
+ else b+='<div class="sumrow"><button class="btn" data-w="shop">🛍️ Tienda</button><button class="btn" data-w="talk">💬 Hablar</button></div>';
  o.innerHTML='<div class="win"><div class="npcbox"><div class="npcface">'+orinBusto()+'</div><div class="npcsay"><b>Orin · El Errante</b><div>'+t+'</div></div></div>'+b+'</div>';
 }
 var TUTS=[
@@ -360,13 +371,13 @@ function orinCard(){
   var qa=QS.filter(function(q){return q.npc===1&&q.at===e})[0],used=e===ORIN_END?done:(qa&&qs(qa).st>=1);
   if(!used&&nxt<0)nxt=e;
   var pc=Math.round(APP[e]*100)+' %';
-  return e===ORIN_END?'<div>'+(done?'⭐':'🔒')+' Etapa '+e+' · '+pc+' <span class="dim">· su sitio definitivo: tienda especial</span></div>':used?'<div style="color:#7be07b">✔ Etapa '+e+' <span class="dim">· ya la visitaste</span></div>':'<div>'+(e===nxt?'👉':'🔒')+' Etapa '+e+' · '+pc+'</div>'}).join("");
+  return e===ORIN_END?'<div>'+(done?'⭐':'🔒')+' Etapa '+e+' · '+pc+' <span class="dim">· su sitio definitivo</span></div>':used?'<div style="color:#7be07b">✔ Etapa '+e+' <span class="dim">· ya la visitaste</span></div>':'<div>'+(e===nxt?'👉':'🔒')+' Etapa '+e+' · '+pc+'</div>'}).join("");
  var act=QS.filter(function(q){return q.npc===1&&qs(q).st===1})[0],hint=act?'<div class="dim" style="margin-top:6px">Cuando termines «'+act.n+'» ('+qs(act).n+' / '+act.goal+'), búscalo en la etapa '+act.dv+' para entregarla.</div>':'';
  var ql=QS.filter(function(q){return q.npc===1}).map(function(q){var o=qs(q);
   return !qOpen(q)?'<div class="dim">🔒 ???</div>':o.st===3?'<div style="color:#7be07b">✔ '+q.n+' <span class="dim">· '+(o.got||"")+'</span></div>':o.st===2?'<div><b style="color:#ff8">❗ '+q.n+'</b> · ¡completada! Entrégasela a Orin en la etapa '+q.dv+'.</div>':o.st===1?'<div>📜 '+q.n+' <span class="dim">· '+o.n+' / '+q.goal+'</span></div>':'<div><b style="color:#ff8">❗ '+q.n+'</b> <span class="dim">· sin aceptar</span></div>'}).join("");
  var pend=QS.some(function(q){return q.npc===1&&qs(q).st===2});
  return '<div class="up"><div><span class="npcmini">'+n.img()+'</span><b style="color:var(--gold)">'+n.n+'</b> <span class="dim">'+n.r+'</span>'+(pend?' <b style="color:#ff8">❗</b>':'')+'</div><button class="btn" data-orin="1">'+(orinOpen?'▴ Ocultar':'▾ Ver info')+'</button></div>'+
-  (orinOpen?'<div class="qbox" style="margin:0 0 8px"><div class="dim">Solo da misiones y reparte equipo hasta nivel 30. No se le habla desde aquí: búscalo <b>en combate</b>, asoma por un lateral («Tss…»; tócalo). Cada etapa de su recorrido sirve una vez y solo sale si tiene algo que darte o recoger.</div>'+
+  (orinOpen?'<div class="qbox" style="margin:0 0 8px"><div class="dim">Da misiones, reparte equipo hasta nivel 30 y <b>vende materiales de la Selva</b> (los raros, muy caros) cada vez que lo encuentres. No se le habla desde aquí: búscalo <b>en combate</b>, asoma por un lateral («Tss…»; tócalo). Cada etapa de su recorrido sirve una vez y solo sale si tiene algo que darte o recoger.</div>'+
   '<div style="margin-top:6px"><b>Dónde encontrarlo</b> <span class="dim">(probabilidad al empezar cada combate)</span></div><div style="margin-top:4px">'+rows+'</div>'+hint+'<div style="margin-top:8px"><b>Misiones</b></div>'+ql+'</div>':'');
 }
 function initNpc(){
@@ -429,7 +440,7 @@ function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(
   team().forEach(function(id){var m=mhp(id);if(back){AH[id]=m;delete PSN[id]}else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3)});
   if(back){BF={};HT={};team().forEach(function(id){delete CQ[id]})}
   spawn();log("Viajas a la etapa "+n+(back?": tu equipo se recupera por completo.":"."))}render()}
-var SHOPB={potion:50,antidote:40,panacea:90,ultra:180,phoenix:300,elixir:400},SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
+var SHOPB={potion:50,antidote:80,panacea:160,ultra:220,phoenix:1500,elixir:600} /* 2026-11-29: precio según lo raro que es el botín (pluma 1 % → 1500, antes 300) */,SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
 function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,Math.max(S.stage,S.best)-1))} /* por la etapa más lejana: viajar a la etapa 1 ya no abarata */
 function buildShop(){
  var u=$("shopl");u.innerHTML="";
