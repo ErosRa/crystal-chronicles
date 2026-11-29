@@ -71,7 +71,8 @@ function qPick(G,tier,n){var g=G.eqq,out=[];for(var i=0;i<n;i++){var free=SLE.sl
  if(free.length)ty=free[Math.floor(Math.random()*free.length)];else{var low=Math.min.apply(null,g.map(function(h){return h.k})),m=g.filter(function(h){return h.k===low}),pk=m[Math.floor(Math.random()*m.length)];ty=pk.t;g.splice(g.indexOf(pk),1)}
  g.push({t:ty,k:tier});out.push(ty)}return out}
 function qCur(G){for(var i=0;i<QS.length;i++){var o=G.q[QS[i].id];if(!o||o.st<3)return{q:QS[i],o:o,i:i}}return null}
-function qCount(G,n,k){var c=qCur(G);if(c&&c.o&&c.o.st===1&&C.zoneIx(n)===0){c.o.n+=k;if(c.o.n>=c.q.goal)c.o.st=2}}
+var QMS={err1:5,err2:8,err3:12,err4:16,err5:20,err6:25};
+function qCount(G,n,k){var c=qCur(G);if(c&&c.o&&c.o.st===1&&C.zoneIx(n)===0&&n>=(QMS[c.q.id]||0)){c.o.n+=k;if(c.o.n>=c.q.goal)c.o.st=2}}
 function orinMeet(G,n){ // en una pelea en la etapa n: ¿Orin aparece y hace algo?
  if(!G.met){if(n===5){G.met=true;G.q.err1={st:1,n:0};note(G,"conoce a Orin");return true}return false}
  var c=qCur(G);if(!c)return false;
