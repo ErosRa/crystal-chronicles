@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,t:Date.now()}}
+function fresh(){return{gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutEq:0,t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){S=Object.assign(fresh(),JSON.parse(r));delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -232,7 +232,7 @@ function qPick(tier,n){
   else{var low=Math.min.apply(null,g.map(function(h){return h.k})),m=g.filter(function(h){return h.k===low}),pk=m[Math.floor(Math.random()*m.length)];ty=pk.t;g.splice(g.indexOf(pk),1)}
   g.push({t:ty,k:tier});out.push(ty)}
  return out}
-function qClaim(q){var o=qs(q);if(o.st!==2)return;o.st=3;S.gil+=q.gil;S.cry+=q.cry;invKey="";var got=[],i;
+function qClaim(q){var o=qs(q);if(o.st!==2)return;o.st=3;S.gil+=q.gil;S.cry+=q.cry;invKey="";var got=[],i;if(q.tier!==undefined&&!S.tutEq)S.tutEq=1;
  if(q.tier!==undefined){qPick(q.tier,q.pcs||1).forEach(function(ty){var id="q"+q.tier+"_"+ty;S.bag.push(rollPiece(id));got.push(EQ[id][2]+" "+EQ[id][0]+" (Nv "+EQ[id][4]+")")})}
  else if(q.rw){var id3=q.rw[Math.floor(Math.random()*q.rw.length)];S.bag.push(rollPiece(id3));got.push(EQ[id3][2]+" "+EQ[id3][0]+" (Nv "+EQ[id3][4]+")")}
  else{var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]}),id2=ids[Math.floor(Math.random()*ids.length)];S.bag.push(rollPiece(id2));got.push(EQ[id2][2]+" "+EQ[id2][0])}
@@ -465,7 +465,7 @@ function render(){spdUpd();syncNav();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" gil";
  buildParty();arena();updParty();updShop();renderSk();renderCraft();renderStats();$("tsk").classList.toggle("glow",skPending());
- $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;var sp=sumPending();tabEl("sum").classList.toggle("glow",sp);$("sc").classList.toggle("glow",sp);
+ $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;var sp=sumPending();tabEl("sum").classList.toggle("glow",sp);$("sc").classList.toggle("glow",sp);tabEl("eq").classList.toggle("glow",S.tutEq===1);eqCheck();
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
  if(dirty){buildGrid();dirty=false}
@@ -1390,7 +1390,7 @@ function eqBonus(){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0};Object.keys(S.eq).
 function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% daño crít.":"",b.pc?"+"+b.pc+"% prob. crít.":""].filter(Boolean).join(" · ")||"ninguna"}
 function eqSlotFor(ty){if(ty!=="anillo")return ty;return!S.eq.anillo1?"anillo1":!S.eq.anillo2?"anillo2":"anillo1"}
 function eqPut(u){var i=bagIx(u);if(i<0)return;var p=S.bag[i],e=EQ[p.t],s=eqSlotFor(e[1]),old=S.eq[s];
- S.bag.splice(i,1);if(old)S.bag.push(old);S.eq[s]=p;invSel={k:"slot",s:s};
+ S.bag.splice(i,1);if(old)S.bag.push(old);S.eq[s]=p;if(S.tutEq===1)S.tutEq=2;invSel={k:"slot",s:s};
  dirty=true;initHP();save();log(CH[26][0]+" se equipa: "+e[0]+".");renderInv()}
 function eqTake(s){var p=S.eq[s];if(!p)return;delete S.eq[s];S.bag.push(p);invSel={k:"bag",id:p.u};
  dirty=true;initHP();save();log(CH[26][0]+" se quita: "+EQ[p.t][0]+".");renderInv()}
@@ -1728,6 +1728,15 @@ function sumCheck(){
  var o=document.createElement("div");o.className="ovl";
  o.innerHTML='<div class="win"><h2>🔮 ¡Invoca a tu primer compañero!</h2><p>Tienes <b>'+S.cry+' cristales</b>: justo para una invocación.</p><p>Solo, '+CH[26][0]+' no podrá con los siguientes enemigos. Invoca a un acompañante para que luche a tu lado.</p><p class="dim">Ve a <b>Obtener → Invocar</b> y pulsa «Invocar».</p><p><button class="btn" data-y="1">Ir a Invocar</button> <button class="btn" data-y="0">Luego</button></p></div>';
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1")goPanel("sum")});
+ document.body.appendChild(o);
+}
+/* TUTORIAL DE EQUIPAR: al recibir la primera pieza de Orin (S.tutEq=1) sale una ventana que lleva a la Mochila; la pestaña brilla hasta equipar algo (S.tutEq=2). */
+var eqAsked=false;
+function eqCheck(){
+ if(S.tutEq!==1||eqAsked||document.querySelector(".ovl"))return;eqAsked=true;
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>🛡️ ¡Tu primera pieza de equipo!</h2><p>Orin te ha dado una pieza. Para que '+CH[26][0]+' la use hay que <b>equiparla</b>:</p><p>1. Abre la <b>Mochila</b> (🎒).<br>2. Toca la pieza en «Equipo».<br>3. Pulsa <b>«Equipar»</b>.</p><p class="dim">Verás que sube su ataque o su vida. Si te cambias de idea, tócala en el muñeco y pulsa «Quitar».</p><p><button class="btn" data-y="1">Ir a la Mochila</button> <button class="btn" data-y="0">Luego</button></p></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1")goPanel("eq")});
  document.body.appendChild(o);
 }
 function skCheck(){
