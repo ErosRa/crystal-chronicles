@@ -75,7 +75,7 @@ function qCount(G,n,k){var c=qCur(G);if(c&&c.o&&c.o.st===1&&C.zoneIx(n)===0){c.o
 function orinMeet(G,n){ // en una pelea en la etapa n: ¿Orin aparece y hace algo?
  if(!G.met){if(n===5){G.met=true;G.q.err1={st:1,n:0};note(G,"conoce a Orin");return true}return false}
  var c=qCur(G);if(!c)return false;
- if(c.o&&c.o.st===2&&n===c.q.dv&&Math.random()<.5){c.o.st=3;G.gil+=0;G.cry+=c.q.cry;qPick(G,c.q.tier,c.q.pcs).forEach(function(ty){G.bag.push(rollPiece("q"+c.q.tier+"_"+ty))});
+ if(c.o&&c.o.st===2&&n===c.q.dv){c.o.st=3;G.gil+=0;G.cry+=c.q.cry;qPick(G,c.q.tier,c.q.pcs).forEach(function(ty){G.bag.push(rollPiece("q"+c.q.tier+"_"+ty))});
   var nx=QS[c.i+1];if(nx)G.q[nx.id]={st:1,n:0};note(G,"entrega "+c.q.id);equipBest(G);return true}
  return false}
 /* ---------- PUNTUACIÓN Y EQUIPAR ---------- */
