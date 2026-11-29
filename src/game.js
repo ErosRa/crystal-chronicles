@@ -123,12 +123,12 @@ function save(){try{S.t=Date.now();localStorage.setItem("crystal-chronicles",JSO
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
 function st(id){var o=S.own[id],c=CH[id],m=lvM(o.lv||1),r=o.rad?2:1,f=RF[c[3]],b=RB[c[2]];
  var q=id===26?eqBonus():EQ0,pb=petBonus(),ps=petSub();
- return{atk:(b[0]*f[0]*m*r*(1+q.a)+ps.a+q.fa)*(1+pb.a),hp:(b[1]*f[1]*m*r*(1+q.h)+ps.h+q.fh)*(1+pb.h),heal:c[3]==="H",def:dBase(id)+q.d,vel:Math.max(VMIN,Math.min(VMAX,vBase(id)+q.v)),cd:CD0+q.c}}
+ return{atk:(b[0]*f[0]*m*r*(1+q.a)+ps.a+q.fa)*(1+pb.a),hp:(b[1]*f[1]*m*r*(1+q.h)+ps.h+q.fh)*(1+pb.h),heal:c[3]==="H",def:dBase(id)+q.d,vel:Math.max(VMIN,Math.min(VMAX,vBase(id)+q.v)),cd:CD0+q.c,cr:Math.min(100,PC0+q.pc)}}
 /* Estadísticas nuevas (2026-11-29). Casi no suben con el nivel: dependen del equipo.
  DEFENSA (puntos): reduce el daño directo. Reducción = def/(def+100+8*nivel del atacante), tope 75 %. No afecta a sangrado, veneno ni ataques de % de vida.
  VELOCIDAD (puntos): la barra azul tarda 300/vel segundos (100 = 3 s). Tope VMIN..VMAX.
- DAÑO CRÍTICO (%): bonus del crítico (150 % = x2,5 como antes). Solo aliados. */
-var EQ0={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0},CD0=150,VMIN=40,VMAX=200,RDEF={B:6,T:10,D:3,H:4},RVEL={B:100,T:83,D:115,H:94};
+ DAÑO CRÍTICO (%): bonus del crítico (150 % = x2,5 como antes). PROB. DE CRÍTICO (`cr`, %, base 20): probabilidad de que aparezca el aro del crítico en cada ataque (ver critRoll). Solo aliados. */
+var EQ0={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0},CD0=150,PC0=20,VMIN=40,VMAX=200,RDEF={B:6,T:10,D:3,H:4},RVEL={B:100,T:83,D:115,H:94};
 function dBase(id){var o=S.own[id],c=CH[id];return RDEF[c[3]]+c[2]*1.5+((o.lv||1)-1)*.1}
 function vBase(id){return RVEL[CH[id][3]]}
 function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*L))}
@@ -785,7 +785,7 @@ function foeDots(){
 function dealFoe(d){eHP-=d;if(eHP<=0&&!vict)win()}
 function hitFoe(d,kind,col,par,main){
  var w=CR.win,crit=false;
- if(main&&w&&!w.used){if(w.tapped){crit=true;w.used=true;CR.cd=performance.now()+CRIT_CD/SPD;d*=w.m}else CR.last={w:w,d:d}}
+ if(main&&w&&!w.used){if(w.tapped){crit=true;w.used=true;d*=w.m}else CR.last={w:w,d:d}}
  eHP-=d;impact(kind,col,par,d);if(crit)showCrit(d);
  if(eHP<=0&&!vict)win();render();
 }
@@ -818,7 +818,7 @@ function basicAttack(id,done,skk){
  if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else{dealFoe(base);if(skk)applyFoeSkill(skk.k,raw)}done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦";if(skk){col=skk.col;par=skk.par}var from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2350);lyraHeal(el,vp,from,allyEls(),done);return}
- var pre=(id===24||(id===26&&!skk))&&critReady()?430:0;
+ var pre=(id===24||(id===26&&!skk))&&critRoll(id)?430:0;
  if(id===26){
   if(skk){
    var P=620,sk2=skk.k==="bleed"?"skb":"skv",hue=skk.k==="bleed"?"hue-rotate(135deg) saturate(1.6)":"hue-rotate(-95deg) saturate(1.5)";
@@ -919,7 +919,7 @@ function enemyTurn(){
  ST(function(){dealAlly(vid,d);maybePoison(vid)},isV?330:250);
  ST(function(){foe.classList.remove("act");done()},isV?780:560);
 }
-var CR={cd:0,lock:0,win:null,last:null},CRIT_CD=9000,curAtk=26,drag=null,dragEnd=0;
+var CR={lock:0,win:null,last:null},curAtk=26,drag=null,dragEnd=0;
 function xpNeed(l){return Math.round(kLv(l)*xpWin(l))}
 function addXp(id,x,quiet){
  var o=S.own[id];if(!o)return;var lv=o.lv||1,mx=lvMax(o);
@@ -941,9 +941,10 @@ function tutCritStart(ms){
 }
 function tutCritEnd(){
  if(!tutSlow)return;tutSlow=false;spdUpd();syncAnim();$("aw").classList.toggle("slowmo",cmdFor!==null);$("tutc").hidden=true;
- CR.cd=Math.min(CR.cd,performance.now()+CRIT_CD);
 }
-function critReady(){var n=performance.now();return n>=CR.cd&&n>=CR.lock}
+function critReady(){return performance.now()>=CR.lock}
+/* PROBABILIDAD DE CRÍTICO: cada ataque normal de un personaje con crítico (protagonista y Valerius) tiene st(id).cr % de que aparezca el aro del crítico (quick time event). Mientras no se aprenda el tutorial, el del protagonista sale siempre. */
+function critRoll(id){return critReady()&&((id===26&&!S.tutCrit&&(S.tutCritN||0)<3)||Math.random()*100<st(id).cr)}
 function critArm(delay){
  if(!critReady()||hdn())return false;
  var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false,m:1+st(curAtk).cd/100};CR.win=w;
@@ -963,12 +964,12 @@ function showCrit(d){
 function critLate(w){
  w.used=true;var extra=CR.last.d*(CR.last.w.m-1);eHP-=extra;
  impact("lunge","#ffd870","✦",extra);showCrit(extra);
- CR.cd=performance.now()+CRIT_CD/SPD;if(eHP<=0&&!vict)win();render();
+ if(eHP<=0&&!vict)win();render();
 }
 function critTap(){
  if(vict||hdn())return;
  var n=performance.now(),w=CR.win;
- if(!w||w.used||w.tapped||n<CR.cd||n<CR.lock)return;
+ if(!w||w.used||w.tapped||n<CR.lock)return;
  var kw=tutSlow?3:1;
  if(n>=w.t-230*kw&&n<=w.t+140*kw){
   if(n<=w.t)w.tapped=true;else if(CR.last&&CR.last.w===w)critLate(w);
@@ -1140,10 +1141,10 @@ function renderPets(){
    Stats: a=ataque, h=vida, d=defensa (planos), pa=% ataque (solo arma), ph=% vida, c=% daño crítico, v=velocidad (solo botas). Al añadir stats nuevas: SN, SLP, rangos y eqBonus. El nivel de armamento es FIJO: cada pieza es de un nivel y se queda así (no sube con experiencia ni luchando). Más adelante habrá mejoras +1…+5 (con objetos, dinero o piedras de mejora que saldrán de destruir equipo sobrante). */
 var NST=[1,1,2,3,4],LREF=30,
  SLF={arma:"a",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
- SLP={arma:["pa","c","h","d"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","d","h","ph"],anillo:["c","h","d","ph"],colgante:["c","ph","d","a"],pendientes:["c","h","d","ph"]},
- SN={a:"Ataque",h:"Vida",d:"Defensa",pa:"% Ataque",ph:"% Vida",c:"Daño crítico",v:"Velocidad"},
+ SLP={arma:["pa","c","pc","v","h","d"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","pc","d","h","ph"],anillo:["c","pc","h","d","ph"],colgante:["c","pc","ph","d","a"],pendientes:["c","pc","h","d","ph"]},
+ SN={a:"Ataque",h:"Vida",d:"Defensa",pa:"% Ataque",ph:"% Vida",c:"Daño crítico",pc:"Prob. crítico",v:"Velocidad"},
  FLAT={a:[12,18,30,52,82],h:[70,105,176,308,484],d:[9,13,23,43,73]},
- PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5;
+ PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5;
 function lvF(l){return Math.pow(1.1,l-LREF)}
 function fixedVal(p){var e=EQ[p.t];return Math.max(1,Math.round(FLAT[SLF[e[1]]][e[3]]*lvF(p.l)))}
 function pstats(p){return[[SLF[EQ[p.t][1]],fixedVal(p)]].concat(p.s)}
@@ -1160,14 +1161,14 @@ function eqMigrate(){
  else if(old&&typeof old==="object")Object.keys(old).forEach(function(id){var n=+old[id]||0,i;if(EQ[id])for(i=0;i<n;i++)nb.push(rollPiece(id))});
  S.bag=nb;
  Object.keys(S.eq).forEach(function(k){var p=S.eq[k];if(typeof p==="string"&&EQ[p])p=rollPiece(p);p=fix(p);if(p)S.eq[k]=p;else delete S.eq[k]})}
-function stLine(x){var k=x[0],v=x[1];return(k==="pa"||k==="ph"||k==="c"?"+"+v+"% ":"+"+v+" ")+(k==="pa"?"Ataque":k==="ph"?"Vida":SN[k])}
+function stLine(x){var k=x[0],v=x[1];return(k==="pa"||k==="ph"||k==="c"||k==="pc"?"+"+v+"% ":"+"+v+" ")+(k==="pa"?"Ataque":k==="ph"?"Vida":SN[k])}
 function eqStat(p){return pstats(p).map(stLine).join(" · ")}
 function pcHtml(p){return'<div class="dim">Nivel de armamento <b>'+p.l+'</b></div>'+pstats(p).map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
 function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" · Fija: "+stLine([SLF[e[1]],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
 function bagIx(u){for(var i=0;i<S.bag.length;i++)if(S.bag[i].u===u)return i;return-1}
-function eqBonus(){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0};Object.keys(S.eq).forEach(function(k){pstats(S.eq[k]).forEach(function(x){var q=x[0],v=x[1];
- if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v})});return o}
-function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% crít.":""].filter(Boolean).join(" · ")||"ninguna"}
+function eqBonus(){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0};Object.keys(S.eq).forEach(function(k){pstats(S.eq[k]).forEach(function(x){var q=x[0],v=x[1];
+ if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v;else if(q==="pc")o.pc+=v})});return o}
+function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% daño crít.":"",b.pc?"+"+b.pc+"% prob. crít.":""].filter(Boolean).join(" · ")||"ninguna"}
 function eqSlotFor(ty){if(ty!=="anillo")return ty;return!S.eq.anillo1?"anillo1":!S.eq.anillo2?"anillo2":"anillo1"}
 function eqPut(u){var i=bagIx(u);if(i<0)return;var p=S.bag[i],e=EQ[p.t],s=eqSlotFor(e[1]),old=S.eq[s];
  S.bag.splice(i,1);if(old)S.bag.push(old);S.eq[s]=p;invSel={k:"slot",s:s};
@@ -1373,9 +1374,8 @@ function updParty(){
 if(cmdFor!==null)updStrip();
  $("etg").style.width=Math.min(100,TGE*100)+"%";
  var nw=performance.now(),cr=$("crt");
- if(nw<CR.cd)cr.textContent="⚡ Crítico recargando… "+Math.ceil((CR.cd-nw)/1000)+" s";
- else if(nw<CR.lock)cr.textContent="⚡ Crítico bloqueado un instante (tocaste fuera de tiempo)";
- else cr.textContent="⚡ Crítico listo: toca la arena justo cuando el golpe impacte";
+ if(nw<CR.lock)cr.textContent="⚡ Crítico bloqueado un instante (tocaste fuera de tiempo)";
+ else cr.textContent="⚡ Prob. de crítico: "+(team().filter(function(i){return i===24||i===26}).map(function(i){return CH[i][0]+" "+Math.round(st(i).cr)+"%"}).join(" · ")||"—")+" · si sale el aro, toca justo al impactar";
  $("auto").textContent="Auto habilidades: "+(S.auto?"SÍ":"NO");
  var bl=team().filter(function(i){return BF[i]>0}).map(function(i){return CH[i][0]+" "+BF[i]}).join(", ");bl=bl?"Bendición celestial +30% ataque (turnos: "+bl+")":"";
  var ps=team().filter(function(i){return PSN[i]}).map(function(i){return CH[i][0]}).join(", ");
@@ -1401,6 +1401,7 @@ function stBreak(id){
  out.d={base:d0,lv:dBase(id)-d0,eq:qq.d,tot:s.def};
  out.v={base:vBase(id),lv:0,eq:s.vel-vBase(id),tot:s.vel};
  out.c={base:CD0,lv:0,eq:qq.c,tot:s.cd};
+ out.p={base:PC0,lv:0,eq:qq.pc,tot:s.cr};
  return out;
 }
 function stBlock(ic,name,d,suf,txt){suf=suf||"";
@@ -1420,6 +1421,7 @@ function renderStats(){
  h+=stBlock("⚔️","Ataque",B.a)+stBlock("❤️","Vida (PV)",B.h);
  h+=stBlock("🛡️","Defensa",B.d,"","Quita un <b>"+Math.round(allyRed(id)*100)+" %</b> del daño de un enemigo de la etapa actual (Nv "+fl.lv+"). No frena sangrado ni veneno.");
  h+=stBlock("⚡","Velocidad",B.v,"","Su barra de turno tarda <b>"+(300/B.v.tot).toFixed(2)+" s</b> en llenarse (100 = 3 s; más es más rápido).");
+ if(id===24||id===26)h+=stBlock("🎯","Prob. de crítico",B.p,"%","Cada ataque normal tiene un <b>"+Math.round(B.p.tot)+" %</b> de que aparezca el aro del crítico. Si lo aciertas, el golpe hace más daño; si lo fallas, nada.");
  if(id===24||id===26)h+=stBlock("💥","Daño crítico",B.c,"%","Un crítico hace x<b>"+(1+B.c.tot/100).toFixed(2)+"</b> de daño.");
  if(BF[id]>0)h+='<div class="stx">✨ Bendición activa (+30 % ataque, '+BF[id]+' turnos): en combate el ataque es <b>'+fmt(B.a.tot*1.3)+'</b></div>';
  if(id===26){var eqs=Object.keys(S.eq).map(function(k){var p=S.eq[k],e=p&&EQ[p.t];return e?'<div>'+e[2]+' '+e[0]+' <b>'+eqStat(p)+'</b></div>':""}).join("");h+='<h3 class="skl">Equipo puesto</h3><div class="stx">'+(eqs||'<span class="dim">Sin equipo. Fabrica piezas en el Taller.</span>')+'</div>'}
