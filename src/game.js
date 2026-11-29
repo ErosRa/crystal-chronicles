@@ -1067,20 +1067,22 @@ function canCraft(c){return Object.keys(c).every(function(m){return (S.mats[m]||
 function craft(id){var rc=RCP.filter(function(x){return x[0]===id})[0];if(!rc||!canCraft(rc[1]))return;
  Object.keys(rc[1]).forEach(function(m){S.mats[m]-=rc[1][m]});var np=rollPiece(id);S.bag.push(np);dirty=true;save();log("Fabricas: "+EQ[id][0]+" ("+eqStat(np)+"). Guardada en Equipo.");crKey="";render()}
 function sellMat(id,all){var n=S.mats[id]||0;if(n<1)return;var q=all?n:1,g=MAT[id][2]*q;S.mats[id]-=q;S.gil+=g;dirty=true;save();log("Vendes "+q+" × "+MAT[id][0]+" por "+fmt(g)+" gil.");invKey="";render()}
-var crKey="",crCat="arma",crSub="arma",
+var crKey="",crCat="arma",crSub="arma",crOpen="",crInfo="",
  CRC=[["arma","Armas","🗡️",[["arma","Arma principal"]]],["ropa","Ropa","🥋",[["casco","Casco"],["peto","Peto"],["piernas","Piernas"],["botas","Botas"],["guantes","Guantes"]]],["joy","Joyería","💍",[["anillo","Anillos"],["colgante","Colgantes"],["pendientes","Pendientes"]]]];
 function crAny(types){return RCP.some(function(rc){return types.indexOf(EQ[rc[0]][1])>-1&&canCraft(rc[1])})}
 function renderCraft(){
  var pc=$("p-craft");if(pc.hidden)return;
- var key=JSON.stringify([S.mats,S.bag,S.eq,crCat,crSub]);if(key===crKey)return;crKey=key;
+ var key=JSON.stringify([S.mats,S.bag,S.eq,crCat,crSub,crOpen,crInfo]);if(key===crKey)return;crKey=key;
  var cat=CRC.filter(function(c){return c[0]===crCat})[0]||CRC[0];if(!cat[3].some(function(x){return x[0]===crSub}))crSub=cat[3][0][0];
  var h='<p class="dim">Fabrica equipo con los materiales que consigues. Los de enemigos caen al azar al ganar (también en AFK); los de jefes son raros. Lo que sobre se vende en el Inventario. Lo fabricado va a la pestaña Equipo. Un punto verde ● avisa de que puedes fabricar algo ahí.</p>';
  h+='<div class="crtabs">'+CRC.map(function(c){var ty=[];c[3].forEach(function(x){ty.push(x[0])});return '<button class="crtab'+(c[0]===cat[0]?" on":"")+'" data-ct="'+c[0]+'"><span class="ci">'+c[2]+'</span><span>'+c[1]+(crAny(ty)?' <b class="crd">●</b>':'')+'</span></button>'}).join("")+'</div>';
  if(cat[3].length>1)h+='<div class="crsubs">'+cat[3].map(function(x){return '<button class="crsub'+(x[0]===crSub?" on":"")+'" data-cs="'+x[0]+'">'+x[1]+(crAny([x[0]])?' <b class="crd">●</b>':'')+'</button>'}).join("")+'</div>';
  var n=0;
  RCP.forEach(function(rc){var id=rc[0],e=EQ[id],cost=rc[1];if(e[1]!==crSub)return;n++;var ok=canCraft(cost),have=S.bag.filter(function(p){return p.t===id}).length+Object.keys(S.eq).filter(function(k){return S.eq[k].t===id}).length;
-  h+='<div class="crc" style="--c:var(--r'+e[3]+')"><div class="crt"><span class="ci">'+e[2]+'</span><div><b style="color:var(--r'+e[3]+')">'+e[0]+'</b> <span class="dim">'+RN[e[3]]+(have?' · tienes ×'+have:'')+'</span><div>'+tplTxt(id)+'</div></div></div><div class="crm">'+
-   Object.keys(cost).map(function(m){var q=S.mats[m]||0;return '<span class="'+(q>=cost[m]?"ok":"no")+'">'+MAT[m][1]+' '+MAT[m][0]+' '+q+'/'+cost[m]+'</span>'}).join("")+'</div><button class="btn" data-c="'+id+'"'+(ok?"":" disabled")+'>Fabricar</button></div>'});
+  var op=crOpen===id,inf=crInfo===id;
+  h+='<div class="crc'+(op?" open":"")+'" style="--c:var(--r'+e[3]+')"><div class="crt"><button class="crh" data-co="'+id+'"><span class="ci">'+e[2]+'</span><div class="crw"><b style="color:var(--r'+e[3]+')">'+e[0]+'</b> <span class="dim">'+RN[e[3]]+(have?' · tienes ×'+have:'')+'</span><div>'+tplTxt(id)+'</div></div>'+(ok?'<b class="crd">●</b>':'')+'<span class="crcv">'+(op?"▴":"▾")+'</span></button><button class="cri'+(inf?" on":"")+'" data-ci="'+id+'" title="Probabilidades de las stats al azar" aria-label="Probabilidades">ℹ️</button></div>'+
+   (inf?'<div class="crp">'+probTxt(id)+'</div>':'')+
+   (op?'<div class="crm">'+Object.keys(cost).map(function(m){var q=S.mats[m]||0;return '<span class="'+(q>=cost[m]?"ok":"no")+'">'+MAT[m][1]+' '+MAT[m][0]+' '+q+'/'+cost[m]+'</span>'}).join("")+'</div><button class="btn" data-c="'+id+'"'+(ok?"":" disabled")+'>Fabricar</button>':'')+'</div>'});
  if(!n)h+='<p class="dim">Aún no hay recetas aquí.</p>';
  $("crb").innerHTML=h;
 }
@@ -1165,6 +1167,13 @@ function stLine(x){var k=x[0],v=x[1];return(k==="pa"||k==="ph"||k==="c"||k==="pc
 function eqStat(p){return pstats(p).map(stLine).join(" · ")}
 function pcHtml(p){return'<div class="dim">Nivel de armamento <b>'+p.l+'</b></div>'+pstats(p).map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
 function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" · Fija: "+stLine([SLF[e[1]],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
+function rngTxt(k,r,l){var g=statRange(k,r,l);return"+"+(g[0]===g[1]?g[0]:g[0]+"-"+g[1])+(k==="pa"||k==="ph"||k==="c"||k==="pc"?" %":"")}
+function probTxt(t){var e=EQ[t],r=e[3],ty=e[1],fx=SLF[ty],n=NST[r]-1,pool=SLP[ty].filter(function(x){return x!==fx});
+ var h='<div><b>Stat fija:</b> '+stLine([fx,fixedVal({t:t,l:e[4]})])+' (siempre igual)</div>';
+ if(n<1)return h+'<div class="dim">Esta pieza solo lleva su stat fija: no tiene stats al azar.</div>';
+ h+='<div class="dim">Lleva '+n+' stat'+(n>1?'s':'')+' al azar, distintas entre sí (nunca se repiten). Probabilidad de que salga cada una:</div>';
+ pool.forEach(function(k){h+='<div class="crpr"><span>'+(k==="pa"?"% Ataque":k==="ph"?"% Vida":SN[k])+'</span><b>'+Math.round(n/pool.length*100)+' %</b><span class="dim">'+rngTxt(k,r,e[4])+'</span></div>'});
+ return h}
 function bagIx(u){for(var i=0;i<S.bag.length;i++)if(S.bag[i].u===u)return i;return-1}
 function eqBonus(){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0};Object.keys(S.eq).forEach(function(k){pstats(S.eq[k]).forEach(function(x){var q=x[0],v=x[1];
  if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v;else if(q==="pc")o.pc+=v})});return o}
@@ -1676,7 +1685,7 @@ function init(){
  initHP();spawn();fightRestore();
  afk(away);
  $("gtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;var g=GROUPS.filter(function(x){return x[0]===b.dataset.g})[0],vs=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden}),p=lastIn[g[0]];if(vs.indexOf(p)<0)p=vs[0];if(p)goPanel(p)});$("subtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(b)goPanel(b.dataset.p)});
- $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]");if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
+ $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]");if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
   document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
