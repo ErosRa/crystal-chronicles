@@ -29,6 +29,7 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
 - Código de combate/efectos: usar SIEMPRE `ST(...)` en vez de `setTimeout`, `A(...)` para animar y `GT()` en vez de `Date.now()` (velocidad x2; ver `docs/combate.md`).
 - NO poner `z-index`/`opacity`/`transform`/`filter` al contenedor `.fx` (rompe `mix-blend-mode` y salen cajas negras; ver `docs/combate.md`).
 - `stBreak` repite la fórmula de `st()`: si cambias una, cambia la otra.
+- Recortar imágenes de IA (fondo blanco): usar SIEMPRE el método probado de `tools/recortar.py` (personajes) o `tools/hoja_enemigo.py` (enemigos), y LEER ANTES `docs/arte.md` (pasos, revisión sobre fondo azul y oscuro, nombre nuevo).
 - Imágenes de IA: personajes sobre fondo BLANCO, efectos de luz sobre NEGRO; decir con sinceridad si una hoja sirve antes de implementarla (ver `docs/arte.md`).
 
 ## Estructura
