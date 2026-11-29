@@ -361,7 +361,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .crcue.dgcue{border-color:#5aa8ff;box-shadow:0 0 14px #5aa8ff,inset 0 0 12px #5aa8ff;width:110px;height:110px}.crcue.dgcue::after{background:#d8ecff}
 .gslots{display:flex;gap:8px;margin-top:8px}.gslot{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:2px dashed #5a6af0;border-radius:8px;background:#0a1250aa;color:inherit;font:inherit;cursor:pointer}.gslot.on{border-style:solid;border-color:#5aa8ff;background:#10307aaa}.gslot .gic{font-size:26px}.gslot small{color:#9aa7ff;font-size:14px}
 .gem{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;padding:6px 8px;border:1px solid #5a6af0;border-radius:8px}.gem small{display:block}.gem .btn{flex:none}
-.stx .gblk{display:block}.stx .gblk b{margin-left:0;text-align:left}.gslot b{margin-left:0!important;text-align:center!important}
+.stx .gblk{display:block}.stx .gslots{display:flex}.stx .gblk b{margin-left:0;text-align:left}.gslot b{margin-left:0!important;text-align:center!important}
 .bgtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}.bgt{flex:1 1 auto;padding:6px 8px;border:2px solid #5a6af0;border-radius:8px;background:#0a1250;color:#cfd6ff;font:inherit;font-size:17px;cursor:pointer;white-space:nowrap}.bgt b{color:#ffd870;margin-left:2px}.bgt.on{background:#2a3aa8;border-color:#ffd870;color:#fff}
 .bgchips{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 8px}.bgc{padding:3px 8px;border:1px solid #5a6af0;border-radius:14px;background:#0a1250;color:#cfd6ff;font:inherit;font-size:16px;cursor:pointer}.bgc.on{background:#2a3aa8;border-color:#ffd870;color:#fff}
 .bgh{margin:10px 0 4px;color:var(--gold);font-size:17px}
@@ -384,7 +384,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 #p-eq.lkeq .doll .slot{pointer-events:none}
 
 /* tutoriales guiados: botón del menú que parpadea + cartel «Toca aquí» flotante */
-.tab.gd,.crsub.gd{border-color:#ffe14a!important;animation:gdp .8s ease-in-out infinite alternate;position:relative;z-index:2}
+.tab.gd,.crsub.gd,.gem .btn.gd{border-color:#ffe14a!important;animation:gdp .8s ease-in-out infinite alternate;position:relative;z-index:2}
 @keyframes gdp{from{box-shadow:0 0 4px #ffe14a;transform:translateY(0)}to{box-shadow:0 0 16px 4px #ffe14a;transform:translateY(-3px)}}
 .taphint{position:fixed;z-index:60;translate:-50% 0;background:#ffe14a;color:#1a1a3a;font-size:17px;padding:3px 10px;border-radius:10px;box-shadow:0 2px 8px #000a;pointer-events:none;white-space:nowrap}
 .taphint[hidden]{display:none}
