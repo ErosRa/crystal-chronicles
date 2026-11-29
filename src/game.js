@@ -2073,7 +2073,15 @@ function init(){
  [].forEach.call(document.querySelectorAll(".gk"),function(b){b.onclick=function(){S.gq=[b.dataset.gk];dirty=true;render()}});
  $("tua").onclick=function(){Object.keys(LKT).forEach(function(p){S.unl[LKT[p][0]]=1});S.tutBag=2;dirty=true;invKey="";log("Todos los menús desbloqueados (prueba).");render()};
  $("tul").onclick=function(){goPanel("battle");S.unl={};S.tutBag=0;bagAsked=false;dirty=true;invKey="";log("Menús bloqueados (prueba).");render()};
- $("tm").onclick=function(){MATK.forEach(function(j){S.mats[j]=(S.mats[j]||0)+(MAT[j][3]>=3?5:50)});log("+50 de cada material común y +5 de los raros (prueba).");invKey="";crKey="";render()};
+ /* Pruebas: materiales por grupos (MAT[k][3] = rareza), esquirlas y gemas. «Dame de todo» (tall) los junta con objetos, gil y cristales. */
+ function tGive(f,n){MATK.forEach(function(k){if(f(k))S.mats[k]=(S.mats[k]||0)+n});dirty=true;invKey="";crKey="";skKey=""}
+ var TG={tmf:["+50 de madera y mineral",function(){tGive(function(k){return k==="wood"||k==="ore"},50)}],
+  tm:["+50 de cada material de enemigos",function(){tGive(function(k){return k!=="wood"&&k!=="ore"&&k!=="esquirla"&&MAT[k][3]<3},50)}],
+  tmr:["+5 de cada material raro",function(){tGive(function(k){return MAT[k][3]>=3},5)}],
+  tsh:["+50 esquirlas arcanas",function(){tGive(function(k){return k==="esquirla"},50)}],
+  tge:["+1 gema de cada magia",function(){Object.keys(MG).forEach(function(m){S.gems.push({u:++S.gnu,m:m})});dirty=true;invKey="";skKey=""}]};
+ Object.keys(TG).forEach(function(b){$(b).onclick=function(){TG[b][1]();save();log(TG[b][0]+" (prueba).");render()}});
+ $("tall").onclick=function(){Object.keys(TG).forEach(function(b){TG[b][1]()});Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});S.gil+=10000;S.cry+=10;save();log("🎁 Materiales, esquirlas, gemas, objetos, gil y cristales (prueba).");render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
  if(!VAL_ON)$("tv").hidden=true;
  $("tv").onclick=function(){S.stage+=((5-S.stage%15)+15)%15;spawn();tHP=tstats().hp;log("Te acercas a Valerius.");render()};$("lv").onclick=function(){
