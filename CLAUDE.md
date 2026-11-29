@@ -8,6 +8,9 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 - Si hay que usar un término técnico (PR, rama, commit, fusionar, caché, push...), explicarlo en una frase con una comparación cotidiana la primera vez, y ayudarle a ir aprendiendo poco a poco.
 - Explicar qué se ha hecho y por qué, y qué tiene que hacer él (si algo), paso a paso. Ante varias opciones, decir cuál recomiendas y qué significa cada una.
 
+## Menú de pestañas (orden lógico, 2026-11-29)
+Batalla · Colección · Habilidades · Mascotas · Farmeo · Inventario · Taller · Equipo · Invocar · NPCs · Partida · Tutorial (· Pruebas oculta). Personajes juntos; el camino materiales → fabricar → equipar (Farmeo → Inventario → Taller → Equipo) seguido; luego conseguir cosas; el sistema al final. Propuesta pendiente de agrupar en 5 botones (Batalla, Personajes, Fabricar, Obtener, Más) con subpestañas arriba, a decidir con el usuario.
+
 ## Estructura
 - `src/index.html` – HTML de la interfaz (pestañas: Batalla, Colección, Invocar, NPCs, Farmeo, Equipo, Inventario, Partida, Tutorial, Pruebas). El menú es una barra fija abajo en móvil y una columna a la izquierda en pantallas anchas (CSS al final de `style.css`).
 - `src/style.css` – estilos (estética JRPG azul con fuentes Cinzel/VT323).
