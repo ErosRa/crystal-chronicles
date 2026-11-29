@@ -262,3 +262,8 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .tutc{position:absolute;left:50%;top:40px;translate:-50% 0;width:min(86%,430px);z-index:13;padding:8px 12px;border-radius:12px;background:rgba(10,15,70,.92);border:3px solid #ffe14a;color:#fff6c8;font-size:19px;line-height:1.15;text-align:center;pointer-events:none;box-shadow:0 0 16px #ffe14a99;animation:tutp .8s ease-in-out infinite alternate}
 .tutc[hidden]{display:none}
 @keyframes tutp{from{box-shadow:0 0 6px #ffe14a55}to{box-shadow:0 0 20px #ffe14acc}}
+/* Iconos de estado sobre la cabeza (buffs/debuffs) */
+.sbs{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);display:flex;gap:3px;margin-bottom:2px;pointer-events:none;z-index:30;filter:none}
+.sb{position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;font-family:system-ui,sans-serif;background:#0a1630e6;border:2px solid #7be0a0;border-radius:5px;box-shadow:0 1px 0 #000a}
+.sb.g{border-color:#ffd75a}.sb.d{border-color:#b070ff}
+.sb i{position:absolute;right:-5px;top:-9px;font:700 12px/1 'VT323',monospace;font-style:normal;color:#fff;background:#000c;border-radius:4px;padding:1px 3px;min-width:8px;text-align:center}

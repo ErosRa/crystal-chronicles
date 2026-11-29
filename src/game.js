@@ -628,7 +628,7 @@ function dropItems(){
  if(b&&!r.length){S.items.ultra=(S.items.ultra||0)+1;r.push("ultra")}
  return r.map(function(k){return ITEMS[k].n}).join(", ");
 }
-function win(){if(vict)return;evt("win");
+function win(){if(vict)return;evt("win");fightClear();
  var rg=rew(),rc=0;S.gil+=rg;S.kills++;
  var nw=S.stage>S.best;
  if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
@@ -643,7 +643,23 @@ function nextStage(){
  spawn();render();
  var f=$("foe");if(f&&!$("p-battle").hidden)A(f,[{opacity:0,transform:"translateX(40px) scale(.9)"},{opacity:1,transform:"none"}],450);
 }
-function wipe(){evt("wipe");var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
+/* Combate en curso guardado aparte (cada ~0,4 s y al cerrar): si recargas la página en un tramo sin superar, se recupera la vida de aliados y enemigo en vez de empezar de cero (antes era una forma de saltarse el punto de control). */
+var FK="crystal-chronicles-fight",fsT=0;
+function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
+function fightSave(force){
+ var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
+ try{if(vict||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
+  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,eh:eHP,bt:buffTurns}))}catch(e){}
+}
+function fightRestore(){
+ try{var r=localStorage.getItem(FK);if(!r)return;var d=JSON.parse(r);
+  if(!d||d.st!==S.stage||S.stage<=cp()||d.tm!==team().join(","))return;
+  var ids=team();if(!ids.some(function(i){return (d.ah[i]||0)>0}))return;
+  ids.forEach(function(i){AH[i]=Math.max(0,Math.min(mhp(i),+d.ah[i]||0));if(d.yb&&d.yb[i]!==undefined)YB[i]=Math.min(1,+d.yb[i]||0);if(d.ps&&d.ps[i])PSN[i]=true});
+  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));buffTurns=Math.max(0,Math.min(7,+d.bt||0));
+ }catch(e){}
+}
+function wipe(){evt("wipe");fightClear();var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
 var SLOW=.08;
 function tick(dt){if(vict)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
 function step(dt){
@@ -1155,8 +1171,18 @@ function updParty(){
  $("itl").textContent="Objetos: "+Object.keys(ITEMS).map(function(k){return ITEMS[k].n+" ×"+(S.items[k]||0)}).join(" · ");
  var bl=buffTurns>0?"Bendición celestial: +30% de ataque ("+buffTurns+" turnos)":"";
  var ps=team().filter(function(i){return PSN[i]}).map(function(i){return CH[i][0]}).join(", ");
+updBadges();
  $("thpt").textContent=team().length?(bl+(bl&&ps?" · ":"")+(ps?"Envenenado: "+ps:"")):"Sin equipo: invoca personajes";
 }
+/* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
+function stOf(id){var l=[];if(buffTurns>0)l.push(["✨","g",buffTurns,"Bendición celestial: +30% de ataque"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
+function foeSt(){return []}
+function putBadges(el,l){
+ var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
+ if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
+ if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
+}
+function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[])});var f=$("foe");if(f)putBadges(f,vict?[]:foeSt())}
 function openCmd(id){cmdFor=id;cmdStep=0;cmdIt=null;renderCmd()}
 function closeCmd(){cmdFor=null;renderCmd()}
 function slowFx(on){
@@ -1327,7 +1353,7 @@ function svImport(){
 function init(){
  load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;if(S.stage>cp()&&cp()>=1){n=cp();log("Vuelves al punto de control: etapa "+n+".")}travel(n)};$("tnext").onclick=function(){travel(S.stage+1)};$("tspd").onclick=function(){if(!canLoop()){log("La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
- initHP();spawn();
+ initHP();spawn();fightRestore();
  afk(away);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
@@ -1371,7 +1397,7 @@ $("ln").onclick=function(){
  if($("hren"))$("hren").onclick=function(){askName(false)};
  render();if(!S.hero)askName(true);
  var last=Date.now();
- setInterval(function(){var n=Date.now(),gap=(n-last)/1000,dt=Math.min(gap,5);last=n;try{if(gap>30)afk(gap-5);tick(dt);farmTick()}catch(e){console.error(e)}render()},100);setInterval(function(){try{farmAnim()}catch(e){console.error(e)}},40);setInterval(save,15000);window.addEventListener("beforeunload",save);
+ setInterval(function(){var n=Date.now(),gap=(n-last)/1000,dt=Math.min(gap,5);last=n;try{if(gap>30)afk(gap-5);tick(dt);farmTick();fightSave()}catch(e){console.error(e)}render()},100);setInterval(function(){try{farmAnim()}catch(e){console.error(e)}},40);setInterval(save,15000);window.addEventListener("beforeunload",function(){save();fightSave(1)});window.addEventListener("pagehide",function(){save();fightSave(1)});
 }
 init();
 })();
