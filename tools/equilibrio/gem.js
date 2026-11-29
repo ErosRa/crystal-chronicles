@@ -1,0 +1,4 @@
+var C=require('./core.js');
+function G(lv,team){var own={};team.forEach(function(i){own[i]={lv:lv,rad:false}});return{own:own,team:team,eqb:C.eqZero(),petB:{a:.16,h:0},petSub:{a:20,h:40}}}
+function wr(n,L,o,N){N=N||3000;var g=G(L,[26,24,25]),w=0;for(var i=0;i<N;i++){var oo=Object.assign({skill:'bleed',pc:.6,pd:.6,items:{}},o);if(C.fight(g,n,oo).win)w++}return (w/N*100).toFixed(0)+'%'}
+[[20,19],[30,29]].forEach(function(x){console.log('jefe',x[0],'equipo Nv',x[1],'| sin gema',wr(x[0],x[1],{}),'| Prisa 15s',wr(x[0],x[1],{magic:{26:['prisa']}}),'| Prisa 30s',(C.setP({prisaT:30}),wr(x[0],x[1],{magic:{26:['prisa']}})),(C.setP({prisaT:15}),''),'| Reflejos 1 golpe',wr(x[0],x[1],{magic:{26:['reflejos']}}),'| Reflejos 3 golpes',(C.setP({reflN:3}),wr(x[0],x[1],{magic:{26:['reflejos']}})),(C.setP({reflN:1}),''))});

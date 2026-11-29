@@ -1,0 +1,124 @@
+// Copia fiel de las fórmulas de src/game.js (2026-11-29) para simular sin navegador.
+'use strict';
+var P = {}; // parámetros modificables (para probar propuestas)
+function defaults(){return {
+ LVMAX:40,HIT_REF:142,EHIT:40,LYH:.06,ULTM:22,FLVMAX:50,AFK_SLOW:.5,
+ ehpHits:function(L){return 5+Math.min(L,30)/4},
+ eAtkF:function(lv,b){return P.EHIT*lvM(lv)*Math.min(1,(lv+4)/19)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
+ bossHp:2.2,bossLv:2,nHp:1,nAtk:1,itemBar:1,dropMul:1,afkReal:false,afkPet:1,pity:false,prisaT:15,reflN:1, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
+ kLv:function(l){return 4.8+.4*l}, xpWin:function(L){return 10*L},
+ petS:{lobo:[30,100,200,350,550,800],jabali:[30,100,200,350,550,800],alfa:[10,30,60,100,150,220]},
+ petU:{n:[3,10],b:[6,20]}, PBASE:10,PSTEP:2,
+ FRP:.1,FRLV:8,GEMN:25,FCAP:100,
+ DROPS:[["potion",.28],["antidote",.14],["panacea",.07],["ultra",.07],["elixir",.04],["phoenix",.03]],
+ rew:function(n,b){return Math.ceil(8*Math.pow(1.15,n-1)*(b?8:1))},
+ bossCry:function(n){return 2+Math.floor(n/10)},
+}}
+P=defaults();
+var RB=[[4,30],[7,50],[12,80],[20,130],[35,220]],RF={B:[1,1],T:[.7,1.5],D:[1.35,.75],H:[.6,1.1]};
+var CH={24:["Valerius",4,"D"],25:["Lyra",4,"H"],26:["Héroe",4,"D"]};
+var CD0=150,PC0=20,VMIN=40,VMAX=200,RDEF={B:6,T:10,D:3,H:4},RVEL={B:100,T:83,D:115,H:94};
+var FDEF_N=[.4,.3,.5,.3,.6,.5,1.2,.6,.8,1.5],FDEF_B=[1.3,2,1,1,1.3],FVEL_N=[.9,1.15,1.12,.9,1.1,1.12,.88,1.05,1,.85],FVEL_B=[1,.85,1,1.15,1];
+var SELVA=[5,6,1,7,8,9],FN_N=["Limo","Murciélago","Lobo","Bomba","Fantasma","Lobo","Jabalí","Serpiente","Araña","Oso"],FN_B=["Dragón","Gólem","Kraken","Lobo alfa","Bestia invocada"];
+function lvM(L){return Math.pow(1.1,L-1)}
+function lvOfStage(n){return Math.min(P.FLVMAX,n<=30?n:n<=50?30+Math.ceil((n-30)/2):40+(n-50))}
+function zoneIx(n){return n<=30?0:1}
+function foeOf(n){var b=n%10===0,z=zoneIx(n),k;
+ if(z===0)k=b?(n>=30?4:3):SELVA[Math.floor((n-1)/5)%SELVA.length];
+ else{var m=n-31;k=b?(n/10-1)%3:Math.floor(m/5)%5}
+ var lv=Math.min(P.FLVMAX,lvOfStage(n)+(b?P.bossLv:0));
+ return{b:b,k:k,lv:lv,n:n,name:b?FN_B[k]:FN_N[k]}}
+function foeStats(n){var f=foeOf(n);
+ f.max=P.HIT_REF*P.ehpHits(f.lv)*lvM(f.lv)*(f.b?P.bossHp:P.nHp);
+ f.hit=P.eAtkF(f.lv,f.b)*3*(f.b?1:P.nAtk);
+ f.def=(f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+f.lv);
+ f.vel=Math.max(VMIN,Math.min(VMAX,94*(f.b?(FVEL_B[f.k]||1)*1.14:FVEL_N[f.k]||1)));
+ f.poison=(!f.b&&(f.k===1||f.k===4||f.k===7||f.k===8))||(f.b&&(f.k===2||f.k===4));
+ return f}
+function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*L))}
+// G = estado de progreso: own{id:{lv,rad}}, eq bonus, pets
+function eqZero(){return{a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0}}
+function st(G,id){var o=G.own[id],c=CH[id],m=lvM(o.lv),r=o.rad?2:1,f=RF[c[2]],b=RB[c[1]];
+ var q=id===26?G.eqb:eqZero(),pb=G.petB||{a:0,h:0},ps=G.petSub||{a:0,h:0};
+ return{atk:(b[0]*f[0]*m*r*(1+q.a)+ps.a+q.fa)*(1+pb.a),hp:(b[1]*f[1]*m*r*(1+q.h)+ps.h+q.fh)*(1+pb.h),
+  def:RDEF[c[2]]+c[1]*1.5+(o.lv-1)*.1+q.d,vel:Math.max(VMIN,Math.min(VMAX,RVEL[c[2]]+q.v)),cd:CD0+q.c,cr:Math.min(100,PC0+q.pc)}}
+
+/* ---------- COMBATE ----------
+ opt: {skill:'bleed'|'venom'|null, pc: acierto de críticos (0-1), pd: acierto de esquivas, items:{...} (se gastan), magic:{id:[...]},
+  hp:{id:fracción inicial}, yb:{id}, spd:1|2, potAt: umbral para usar poción}
+ Devuelve {win, t (s reales), hp:{id:frac}, yb, used:{}} */
+function fight(G,n,opt){
+ var f=foeStats(n),team=G.team.slice(),A={},t=0,TGE=0,FB=[],FP=0,eHP=f.max,used={},busy=0,spd=opt.spd||1,ev=0,limit=900;
+ team.forEach(function(id){var s=st(G,id);A[id]={id:id,s:s,hp:s.hp*((opt.hp&&opt.hp[id]!==undefined)?opt.hp[id]:1),TGA:Math.random()*.35,YB:(opt.yb&&opt.yb[id]!==undefined)?opt.yb[id]:.35,BF:0,HT:0,PSN:false,RFL:0,red:dred(s.def,f.lv),fred:dred(f.def,G.own[id].lv)}});
+ var items=opt.items||{};
+ function alive(a){return a.hp>0}
+ function al(){return team.map(function(i){return A[i]}).filter(alive)}
+ function bm(a){return a.BF>0?1.3:1}
+ function hurtFrac(){var m=1,w=null;al().forEach(function(a){var r=a.hp/a.s.hp;if(r<m){m=r;w=a}});return{m:m,w:w}}
+ function done(){return eHP<=0||!al().length}
+ var dt=.1;
+ while(!done()&&t<limit){
+  // carga barra amarilla siempre (también durante animaciones)
+  al().forEach(function(a){a.YB=Math.min(1,a.YB+dt/(P.CMDT[a.id]||24)*(a.HT>0?P.HASTE:1));if(a.HT>0)a.HT=Math.max(0,a.HT-dt)});
+  t+=dt/spd;
+  if(busy>0){busy-=dt;continue}
+  var bi=null,bv=.9999;
+  al().forEach(function(a){a.TGA+=dt/(300/a.s.vel);if(a.TGA>bv){bv=a.TGA;bi=a}});
+  TGE+=dt/(300/f.vel);
+  if(TGE>bv){ // turno enemigo
+   TGE=0;
+   var tot=0;FB.forEach(function(b){tot+=b.d;b.t--});FB=FB.filter(function(b){return b.t>0});
+   if(FP>0){tot+=f.max*.03*(f.b?.5:1);FP--}
+   eHP-=tot;if(eHP<=0)break;
+   var L=al();var v=L[Math.floor(Math.random()*L.length)];
+   var d=f.hit*(FP>0?.9:1)*(1-v.red),dg=v.RFL>0;
+   if(dg&&Math.random()<(opt.pd||0)){}else{v.hp=Math.max(0,v.hp-d);if(v.hp>0&&f.poison&&!v.PSN&&Math.random()<.4)v.PSN=true;if(v.hp<=0)v.PSN=false}
+   team.forEach(function(i){if(A[i].RFL>0)A[i].RFL--});
+   busy=.56+(dg?.7:0);continue}
+  if(!bi)continue;
+  var a=bi;a.TGA=0;
+  if(a.PSN){a.hp=Math.max(1,a.hp-Math.floor(a.s.hp*.07))}
+  var act='atk',full=a.YB>=1,ib=a.YB>=P.itemBar,h=hurtFrac(),dead=team.map(function(i){return A[i]}).filter(function(x){return x.hp<=0});
+  // decisión del jugador
+  if(ib&&dead.length&&items.phoenix>0)act='phoenix';
+  else if(ib&&h.m<(opt.potAt||.3)&&(items.ultra>0||items.potion>0||items.elixir>0))act='heal';
+  else if(ib&&a.PSN&&a.hp/a.s.hp<.6&&(items.antidote>0||items.panacea>0))act='cure';
+  else if(full){
+   if(opt.magic&&opt.magic[a.id]&&opt.magic[a.id].length&&!opt._mused){act='magic'}
+   else{
+    if(a.id===26){if(opt.skill&&!(opt.skill==='venom'&&FP>1))act='skill'}
+    else if(a.id===24)act='skill';
+    else if(a.id===25){if(!al().every(function(x){return x.BF>1}))act='skill'}
+   }
+  }
+  var dur=0;
+  if(act==='phoenix'){items.phoenix--;used.phoenix=(used.phoenix||0)+1;a.YB=Math.max(0,a.YB-P.itemBar);var dd=dead[0];dd.hp=Math.ceil(dd.s.hp*.3);dd.TGA=0;dur=1}
+  else if(act==='heal'){var k=h.m<.15&&items.ultra>0?'ultra':items.potion>0?'potion':items.ultra>0?'ultra':'elixir';items[k]--;used[k]=(used[k]||0)+1;a.YB=Math.max(0,a.YB-P.itemBar);var w=h.w;
+   if(k==='potion')w.hp=Math.min(w.s.hp,w.hp+w.s.hp*.35);else if(k==='ultra')w.hp=Math.min(w.s.hp,w.hp+w.s.hp*.8);else{w.hp=w.s.hp;w.YB=1}dur=1}
+  else if(act==='cure'){var k2=items.antidote>0?'antidote':'panacea';items[k2]--;used[k2]=(used[k2]||0)+1;a.YB=Math.max(0,a.YB-P.itemBar);a.PSN=false;dur=1}
+  else if(act==='magic'){a.YB=0;var m=opt.magic[a.id][0];
+   if(m==='prisa')al().forEach(function(x){x.HT=P.prisaT});
+   if(m==='reflejos')al().forEach(function(x){x.RFL=P.reflN});
+   if(m==='prisa')opt._mused=1; // Prisa: una vez por combate (luego las barras van a habilidades)
+   dur=1}
+  else if(act==='skill'){a.YB=0;
+   if(a.id===26){var raw=a.s.atk*3*bm(a),base=raw*(1-a.fred);eHP-=base;
+    if(opt.skill==='bleed'){if(FB.length>=4)FB.shift();FB.push({t:3,d:raw*.5})}else FP=5;dur=1.95}
+   else if(a.id===24){eHP-=a.s.atk*P.ULTM*bm(a)*(1-a.fred);dur=4.45}
+   else if(a.id===25){al().forEach(function(x){x.BF=3+(x.id===25?1:0)});dur=2.25}}
+  else { // ataque normal
+   if(a.id===25){if(h.m<.97){al().forEach(function(x){x.hp=Math.min(x.s.hp,x.hp+x.s.hp*P.LYH)});dur=2.35}else{a.TGA=.55;dur=0}}
+   else{var raw2=a.s.atk*3*bm(a),b2=raw2*(1-a.fred),pre=0;
+    if(Math.random()*100<a.s.cr){pre=.43;if(Math.random()<(opt.pc||0))b2+=b2*.55*(a.s.cd/100)}
+    eHP-=b2;dur=(a.id===26?1.33:.76)+pre}
+  }
+  if(a.BF>0)a.BF--;
+  busy=dur;
+ }
+ var win=eHP<=0,hp={},yb={};
+ team.forEach(function(i){hp[i]=A[i].hp/A[i].s.hp;yb[i]=A[i].YB});
+ if(win)t+=(f.b&&opt.newcp?4.2:1.8)/spd + (team.indexOf(24)>-1?0:0);
+ return{win:win,t:t,hp:hp,yb:yb,used:used,poisoned:team.filter(function(i){return A[i].PSN})}
+}
+module.exports={P:P,defaults:defaults,setP:function(o){Object.assign(P,o)},resetP:function(){var d=defaults();Object.keys(P).forEach(function(k){delete P[k]});Object.assign(P,d)},
+ lvM:lvM,lvOfStage:lvOfStage,foeOf:foeOf,foeStats:foeStats,st:st,fight:fight,dred:dred,eqZero:eqZero,zoneIx:zoneIx,CH:CH};
