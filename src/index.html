@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=230">
+<link rel="stylesheet" href="style.css?v=232">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
@@ -53,7 +53,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
 <div class="wrap">
  <div class="win top">
   <h1 id="ttl">Sombra de Ángel: Réquiem</h1>
-  <span><span class="dim">Gil</span> <b id="gil"></b></span>
+  <span><span class="dim">Oro</span> <b id="gil"></b></span>
   <span><span class="dim">Cristales</span> <b id="cry"></b></span>
   <span><span class="dim">Colección</span> <b id="cc"></b></span>
  </div>
@@ -115,8 +115,8 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
    <div class="npcbox"><div class="npcface" id="npcface"></div><div class="npcsay"><b id="npcname"></b><div id="npcsay"></div></div></div>
    <div class="sumrow" id="npcmenu"><button class="btn" data-n="shop">🛒 Tienda</button><button class="btn" data-n="quest">📜 Misión</button><button class="btn" data-n="talk">💬 Charlar</button><button class="btn" data-n="exit">Despedirse</button></div>
    <div id="npcshop" hidden>
-    <p class="dim">Compra objetos con el gil que sueltan los enemigos. Después úsalos en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto. Los precios suben a medida que avanzas de etapa.</p>
-    <div class="dim">Gil disponible: <b id="shopgil" style="color:var(--gold)"></b></div>
+    <p class="dim">Compra objetos con el oro que sueltan los enemigos. Después úsalos en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto. Los precios suben a medida que avanzas de etapa.</p>
+    <div class="dim">Oro disponible: <b id="shopgil" style="color:var(--gold)"></b></div>
     <div id="shopl"></div>
    </div>
    <div id="npcquest" hidden></div>
@@ -196,7 +196,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <h2 style="font-size:16px;margin-top:8px">Etapas</h2>
   <div class="sumrow"><button class="btn" id="sm">Etapa −1 (prueba)</button><button class="btn" id="sp">Etapa +1 (prueba)</button><button class="btn" id="s1st">Ir a la etapa 1 (prueba)</button><button class="btn" id="s31">Ir a la etapa 31 (prueba)</button></div>
   <h2 style="font-size:16px;margin-top:8px">Recursos</h2>
-  <div class="sumrow"><button class="btn" id="tg">+10.000 gil</button><button class="btn" id="tc">+10 cristales</button></div>
+  <div class="sumrow"><button class="btn" id="tg">+10.000 oro</button><button class="btn" id="tc">+10 cristales</button><button class="btn" id="tp">+10 piedras de mejora</button></div>
   <h2 style="font-size:16px;margin-top:8px">Materiales, gemas y objetos</h2>
   <div class="sumrow"><button class="btn" id="tmf">🌳 +50 madera y mineral</button><button class="btn" id="tm">🦷 +50 materiales de enemigos</button><button class="btn" id="tmr">🌙 +5 materiales raros</button></div>
   <div class="sumrow"><button class="btn" id="tsh">🔷 +50 esquirlas arcanas</button><button class="btn" id="tge">💠 +1 gema de cada magia</button></div>
@@ -207,7 +207,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=230"></script>
-<script src="game.js?v=230"></script>
+<script src="sprites.js?v=232"></script>
+<script src="game.js?v=232"></script>
 </body>
 </html>
