@@ -62,7 +62,7 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
   - Probar con `python3 -m http.server 8080 -d src`.
   - Al terminar un cambio, llevarlo a `main` SIEMPRE y directamente, sin preguntar antes (orden explícita del usuario, repetida el 2026-11-28): fusionar la rama de trabajo en `main` y subirla. Después INFORMAR siempre de si el cambio ya está en `main` o no (dicho claro y al principio de la respuesta; no preguntar, solo informar).
   - LISTA DE PENDIENTES (actualizada el 2026-11-30 con las notas del usuario; solo lo que FALTA):
-    1. Más imágenes animadas de monstruos (hechos: lobo, jabalí, lobo alfa, murciélago, serpiente y Bestia invocada; falta Oso (la Araña está en curso); ver `docs/arte.md`).
+    1. Más imágenes animadas de monstruos (hechos: lobo, jabalí, lobo alfa, murciélago, serpiente, araña y Bestia invocada; falta el Oso; ver `docs/arte.md`).
     2. Banda sonora (OST) distinta por lugar.
     3. Más magias (hechas: comunes Escudo de luz, Relámpago, Hielo y Foco; raras Prisa y Reflejos; ver `docs/equipo.md`). Se pueden añadir más cuando el usuario quiera. Las RECETAS de gema están APARCADAS a propósito (decisión del usuario, 2026-11-30): se harán más adelante, probablemente como recompensa de mazmorras; diseño ya acordado en `docs/equipo.md`.
     4. Eventos al viajar: en viajes largos (de una ciudad a otra, varias etapas) hay una pequeña probabilidad de evento, con recompensa. Ejemplos del usuario: te sale un monstruo y te ataca; aparece algo, lo persigues y lo atrapas. Los eventos se irán inventando.

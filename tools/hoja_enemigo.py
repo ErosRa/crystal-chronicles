@@ -1,12 +1,12 @@
 """Hojas de animacion de ENEMIGOS (pixel art de IA sobre fondo blanco, 4 dibujos en fila cada hoja).
 Uso (desde la raiz; python3 + Pillow + numpy):
-  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1] [--atk-de-reposo K=J] [--unir 1] [--huecos 1] [--cuerpo-reposo 1]
+  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1] [--atk-de-reposo K=J] [--unir 1] [--huecos 1] [--cuerpo-reposo 1|2]
 Genera src/assets/img/<nombre>_i0..3.png (reposo) y <nombre>_a0..3.png (ataque), todos en un lienzo igual con los pies
 abajo (para que no salten) y paleta comun (no parpadean los colores). --alto = alto en pixeles de dibujo del reposo
 (cuanto menor, mas gordos se ven los pixeles). Escribe en la salida el ancho/alto del lienzo para sprites.js.
 --ancla ojo = para voladores (alinea por el ojo rojo, no por los pies); --ojos 1 = repinta los ojos rojos tras reducir (se apagan); --atk-de-reposo K=J = sustituye el dibujo K del ataque por el J del reposo.
 --unir 1 = pega los trozos pequenos (lineas de velocidad) al dibujo mas cercano; --huecos 1 = borra el blanco encerrado (hueco entre ala y cola).
---cuerpo-reposo 1 = alinea el reposo por el centro del cuerpo y no por los pies (si el cuerpo se balancea de lado a lado entre dibujos).
+--cuerpo-reposo 1 = alinea el reposo por el centro del cuerpo y no por los pies (si el cuerpo se balancea de lado a lado entre dibujos); 2 = también los de ataque.
 Revisar SIEMPRE el resultado sobre fondo azul y oscuro. Imagen cambiada = nombre nuevo (cache de moviles)."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -97,11 +97,12 @@ def main():
         E=[ojo(m) for m in M];B=[e[0] for e in E];F=[e[1] for e in E];print('ojos',E)
     else:
         B=[bx(r) for r in R];F=[fy(r) for r in R]
-    if opt.get('--cuerpo-reposo','0')=='1':   # el reposo se alinea por el CENTRO DEL CUERPO (no por los pies): si la IA dibujo el cuerpo desplazado de un dibujo a otro, el bicho se balanceaba de lado a lado
+    if opt.get('--cuerpo-reposo','0') in('1','2'):   # el reposo se alinea por el CENTRO DEL CUERPO (no por los pies): si la IA dibujo el cuerpo desplazado de un dibujo a otro, el bicho se balanceaba de lado a lado
         def cuerpo(r):
             yy,xx=np.where(r[:,:,3]>0);y0,y1=yy.min(),yy.max();bnd=(yy>y0+(y1-y0)*.45)&(yy<y0+(y1-y0)*.8);return xx[bnd].mean()
-        cb=[cuerpo(R[k]) for k in range(len(I))];print('centro del cuerpo (reposo)',[round(c,1) for c in cb])
-        for k in range(1,len(I)):B[k]=int(round(B[0]+cb[k]-cb[0]))   # el cuerpo de cada dibujo cae en el mismo sitio que el del primero
+        nk=len(R) if opt['--cuerpo-reposo']=='2' else len(I)   # '2' = TAMBIEN los dibujos de ataque (si no, al volver al reposo el cuerpo da un salto)
+        cb=[cuerpo(R[k]) for k in range(nk)];print('centro del cuerpo',[round(c,1) for c in cb])
+        for k in range(1,nk):B[k]=int(round(B[0]+cb[k]-cb[0]))   # el cuerpo de cada dibujo cae en el mismo sitio que el del primero
     L=int(max(b for b in B))+1;Rr=int(max(r.shape[1]-b for r,b in zip(R,B)))+1
     Up=max(F)+1;Dn=max(r.shape[0]-f-1 for r,f in zip(R,F))
     LW=L+Rr;LH=Up+Dn
