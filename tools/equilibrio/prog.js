@@ -11,7 +11,7 @@ var NST=[1,1,2,3,4],LREF=30,
 var EQ={capucha:["casco",0,5],casco_hierro:["casco",1,10],peto_cuero:["peto",0,5],peto_hierro:["peto",1,10],pant_cuero:["piernas",0,5],pant_hierro:["piernas",1,10],
  botas_cuero:["botas",0,5],botas_hierro:["botas",1,10],guantes_cuero:["guantes",0,5],guantes_hierro:["guantes",1,10],anillo_cobre:["anillo",0,5],anillo_plata:["anillo",2,32],
  colgante_cristal:["colgante",3,36],pend_jade:["pendientes",2,32],katana_ent:["arma",0,5],katana_hierro:["arma",1,10],katana_colmillo:["arma",2,32],katana_alfa:["arma",3,36],filo_bestia:["arma",4,40]};
-var QT=[[5,0],[10,0],[15,1],[20,1],[25,1],[30,1]],QTY=["arma","casco","peto","piernas","botas","guantes","anillo","colgante","pendientes"];
+var QT=[[5,0],[10,0],[15,1],[20,1],[25,2],[30,2]],QTY=["arma","casco","peto","piernas","botas","guantes","anillo","colgante","pendientes"];
 QT.forEach(function(t,i){QTY.forEach(function(y){EQ["q"+i+"_"+y]=[y,t[1],t[0],1]})});
 var RCP=[["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["katana_alfa",{ore:30,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["filo_bestia",{nucleo_bestia:2,colmillo_alfa:3,ore:50,garra_oso:6,acero_clan:40,sello_clan:3}],
  

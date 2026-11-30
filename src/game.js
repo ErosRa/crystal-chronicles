@@ -1462,8 +1462,8 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   peto_jabali_alfa:["Peto del Jabalí alfa","peto","🥋",3,36],yelmo_jabali_alfa:["Yelmo del Jabalí alfa","casco","🪖",3,36],
   grebas_clan:["Grebas del Clan","piernas","🦿",2,32],botas_clan:["Botas del Clan","botas","👢",2,32],guantes_clan:["Guantes del Clan","guantes","🧤",2,32]},
  invSel=null,invKey="";
-/* Equipo de las misiones de Orin: 6 escalones (nivel de armamento, rareza) × 9 huecos, generado aquí. EQ[id][5]=1 lo marca como pieza de misión (no se fabrica). Hasta nivel 30: lo más alto, verde; las azules, moradas y legendarias son de crafteo y de más de nivel 30. */
-var QT=[[5,0],[10,0],[15,1],[20,1],[25,1],[30,1]],QTY=[["arma","Katana","🗡️"],["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Pantalones","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]];
+/* Equipo de las misiones de Orin: 6 escalones (nivel de armamento, rareza) × 9 huecos, generado aquí. EQ[id][5]=1 lo marca como pieza de misión (no se fabrica). Los dos últimos escalones (Nv 25 y 30) son AZULES: Orin acaba dando lo más cercano al nivel 30, que es el máximo de las azules (no se pueden subir más). Moradas y legendarias (nivel 31+) solo se fabrican. (Antes: 25 y 30 eran verdes; cambiado el 2026-11-30 porque el máximo verde es 20.) */
+var QT=[[5,0],[10,0],[15,1],[20,1],[25,2],[30,2]],QTY=[["arma","Katana","🗡️"],["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Pantalones","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]];
 QT.forEach(function(t,i){QTY.forEach(function(y){EQ["q"+i+"_"+y[0]]=[y[1]+" del Errante",y[0],y[2],t[1],t[0],1]})});
 /* ===== Materiales, drops y crafteo ===== */
 /* MAT[id] = [nombre, icono, precio de venta, rareza 0-4, descripción]. Madera y mineral vienen del farmeo (S.mats.wood/ore); el resto, de los enemigos. */
