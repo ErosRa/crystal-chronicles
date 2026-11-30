@@ -153,7 +153,7 @@ function eMaxOf(f){return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?BHP*(BHPN[f
 function eAtk(){return eAtkOf(foeOf(S.stage))*(FP>0?.9:1)}
 function eAtkOf(f){return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
+function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -622,7 +622,7 @@ function impact(kind,col,par,dmg){
  else mk("burst",kind==="punch"?"💥":par,to,col,500);
  mk("dmg","-"+fmt(dmg),{x:to.x+Math.random()*40-20,y:to.y-40},null,800);
 }
-var vict=0,victT=0,buffUntil=0,eUlt=false,eUltBusy=false,ultBusy=false,CD=30,UH={u1:125.7,u1b:125.7,u2:125.7,u3:125.7,u4:125.7,u5:125.7,u6:125.7,ua:125.7,uf:125.7};
+var vict=0,victT=0,buffUntil=0,eUlt=false,eSlam=0,eUltBusy=false,ultBusy=false,CD=30,UH={u1:125.7,u1b:125.7,u2:125.7,u3:125.7,u4:125.7,u5:125.7,u6:125.7,ua:125.7,uf:125.7};
 /* Efecto del golpe final: tres tamaños de media luna con estrella, en fondo negro mezclado con 'screen' (el negro no se ve) */
 /* Chispas que salen disparadas de un punto de impacto */
 function sparks(x,y,n,col){for(var i=0;i<n;i++)(function(){var e=document.createElement("span"),an=Math.random()*6.283,d=34+Math.random()*70;e.className="spk";e.style.cssText="left:"+x+"px;top:"+y+"px;"+(col?"box-shadow:0 0 8px "+col:"");$("fx").appendChild(e);
@@ -1240,6 +1240,33 @@ function dodgeTap(){
  DG.lock=n+1000;var f=C($("foe"));mk("fxp","Fallo",{x:f.x,y:f.y-30},"#9aa7ff",600);
 }
 function rflDown(){Object.keys(RFL).forEach(function(k){if(--RFL[k]<=0)delete RFL[k]})} /* Reflejos dura los RFLN siguientes ataques del enemigo */
+/* SEGUNDO ATAQUE DE LA BESTIA «Caída del cielo» (2026-11-30): en ÁREA (todo el equipo). La primera vez al bajar al 50 % de vida y otra al 25 % (`eSlam` = 0/1/2, se reinicia en spawn). Se agacha, abre las alas, SALE volando de la arena; una sombra crece sobre el equipo con marcas rojas de aviso; cae con onda de choque, golpea a todos (60 % del golpe normal, SLAMK) y aturde a uno al azar (su barra de turno retrocede). Reutiliza los dibujos bestia2_a0..a5. */
+var SLAMK=.6;
+function slamGo(cb){
+ var g=gen,foe=$("foe"),wi=foe.firstChild,wa=EN.bestia.a,T=3000,al=allyEls().filter(function(x){return alive(+x.dataset.id)}),i,n=al.length,mx=0,my=0;
+ function ok(){return g===gen&&!vict&&!lose}
+ function pose(j,t){ST(function(){if(g===gen&&wi)wi.src=wa[j]},t)}
+ for(i=0;i<n;i++){var c=C(al[i]);mx+=c.x;my+=c.y}mx/=n;my/=n;var gy=my+34;
+ foe.classList.add("act");wi.dataset.atk=1;wi.src=wa[0];
+ var jt=[],jn=14,ji;for(ji=0;ji<=jn;ji++){var ja=ji%jn===0&&ji?0:1+3*ji/jn;jt.push({transform:"translate("+((ji%2?-1:1)*ja).toFixed(1)+"px,"+((ji%3-1)*ja*.5).toFixed(1)+"px)"})}
+ A(wi,jt,640,{easing:"linear"}); /* carga: agachado temblando */
+ pose(1,640);pose(3,1000);pose(3,1900);pose(4,2090);pose(5,2420);
+ A(foe,[{transform:"none",offset:0},{transform:"none",offset:.2,easing:"ease-in"},{transform:"translate(-30px,-720px) scale(1.1)",offset:.38},{transform:"translate(-30px,-720px) scale(1.1)",offset:.66,easing:"ease-in"},{transform:"translate(-60px,0) scale(1.1)",offset:.72},{transform:"translate(-60px,0) scale(1.1)",offset:.8,easing:"ease-out"},{transform:"none",offset:1}],T,{easing:"linear"}); /* sube (sale de la arena), espera y cae */
+ ST(function(){if(!ok())return;
+  mk("fxp","⚠ ¡Cuidado!",{x:mx,y:gy-110},"#ff6a5a",1100);buzz([40,40,40]);
+  var sh=fxEl("slsh",mx,gy,"width:"+(Math.max(160,n*95)+120)+"px;height:70px");
+  fxGo(sh,[{transform:"scale(.15)",opacity:.1},{transform:"scale(1)",opacity:.8,offset:.85},{transform:"scale(1.05)",opacity:.9}],1060);
+  al.forEach(function(el){var p=C(el),mk2=fxEl("slmk",p.x,p.y+34,"width:90px;height:34px");fxGo(mk2,[{transform:"scale(1.4)",opacity:0},{transform:"scale(.9)",opacity:1,offset:.35},{transform:"scale(1.15)",opacity:.6,offset:.65},{transform:"scale(.9)",opacity:1}],1060)})},1000);
+ ST(function(){if(!ok())return;
+  var fx0=C(foe).x,i2,q;
+  al.forEach(function(el){var id=+el.dataset.id;if(!alive(id))return;var p=C(el);dealAlly(id,eAtk()*3*(1-allyRed(id))*SLAMK);mk("ring","",{x:p.x,y:p.y+10},"#ff5a5a",560);mk("burst","✦",p,"#ff7a5a",620)});
+  A($("arena"),[{translate:"0 0"},{translate:"-14px 8px"},{translate:"14px -8px"},{translate:"-11px 5px"},{translate:"8px -3px"},{translate:"-3px 1px"},{translate:"0 0"}],480);buzz([90,40,140]);
+  mk("ring","",{x:fx0,y:gy},"#ffb070",700);
+  for(q=0;q<=9;q++)(function(q){ST(function(){[-1,1].forEach(function(d){var xx=fx0+d*q*55;if(xx>0&&xx<560){dustAt(xx,gy,3,1.4);if(q%2===0)skDrops(xx,gy,"#7a5532",5,"blood")}})},q*45)})(q);
+  if(g===gen&&team().some(alive)){var vv=al.filter(function(el){return alive(+el.dataset.id)});if(vv.length){var sv=vv[Math.floor(Math.random()*vv.length)],sid=+sv.dataset.id,sp=C(sv);TGA[sid]=-.6;mk("fxp","💫 Aturdido",{x:sp.x,y:sp.y-70},"#ffe27a",1200)}}
+ },2160);
+ ST(function(){if(g===gen){delete wi.dataset.atk;foe.classList.remove("act")}cb()},T);
+}
 function enemyTurn(){
  TGE=0;if(foeDots())return;
  var al=allyEls().filter(function(x){return alive(+x.dataset.id)});
@@ -1249,6 +1276,8 @@ function enemyTurn(){
  var vic=al[Math.floor(Math.random()*al.length)],vid=+vic.dataset.id,d=eAtk()*3*(1-allyRed(vid));
  if(hdn()){dealAlly(vid,d,true);maybePoison(vid);rflDown();done();return}
  if(foe.dataset.v&&!eUlt&&eHP/eMax()<=.3){eUltGo(done);return}
+ var bw=foe.firstChild&&foe.firstChild.dataset&&foe.firstChild.dataset.sp==="bestia"&&!foe.dataset.v;
+ if(bw){var rr=eHP/eMax(),nd=eSlam<1&&rr<=.5?1:eSlam<2&&rr<=.25?(eSlam?2:1):0;if(nd){eSlam=nd;slamGo(done);return}} /* Caída del cielo: 1.ª vez al 50 % de vida y 2.ª al 25 % */
  var isV=foe.dataset.v&&foe.firstChild&&foe.firstChild.tagName==="IMG";
  var dg=!!RFL[vid]&&!hdn();
  function go(){
