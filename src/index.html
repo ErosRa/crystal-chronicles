@@ -10,15 +10,44 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=223">
+<link rel="stylesheet" href="style.css?v=224">
 </head>
 <body>
-<div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><button class="btn" id="splb" hidden>Comenzar</button></div>
-<script>(function(){var e=document.getElementById("splash"),t=document.getElementById("splt"),b=document.getElementById("splb"),m=null,st=0;
+<div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div></div>
+<script>(function(){var e=document.getElementById("splash"),T=document.getElementById("splt"),M=document.getElementById("splm"),m=null,st=0,pend="",KO="cc-opts",O={vol:80,mute:0};
+try{if(sessionStorage.getItem("ccSkip")){sessionStorage.removeItem("ccSkip");e.remove();return}}catch(x){}
+try{var o=JSON.parse(localStorage.getItem(KO)||"{}");if(typeof o.vol==="number")O.vol=Math.max(0,Math.min(100,o.vol));O.mute=o.mute?1:0}catch(x){}
+function sv(){try{localStorage.setItem(KO,JSON.stringify(O))}catch(x){}}
+function vl(){return O.mute?0:O.vol/100}
+function esc(q){return String(q).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function saved(){try{var q=JSON.parse(localStorage.getItem("crystal-chronicles")||"null");return q&&q.hero?q:null}catch(x){return null}}
+function msg(q){var d=document.getElementById("spmsg");if(d)d.textContent=q}
 function fade(){var v=m?m.volume:0,iv=setInterval(function(){v-=.05;if(m&&v>0)m.volume=v;else{clearInterval(iv);if(m){m.pause();m=null}}},100)}
-function start(){if(st)return;st=1;t.hidden=true;b.hidden=false;try{m=new Audio("assets/audio/titulo_requiem.mp3");m.loop=true;m.volume=.8;var p=m.play();if(p&&p.catch)p.catch(function(){m=null})}catch(x){m=null}}
-function go(){if(st!==1)return;st=2;e.classList.add("out");fade();setTimeout(function(){e.remove()},700)}
-e.addEventListener("click",function(ev){if(ev.target===b)return;start()});b.addEventListener("click",go)})()</script>
+function enter(){if(st===2)return;st=2;e.classList.add("out");fade();setTimeout(function(){e.remove()},700)}
+function btn(a,l,c){return'<button class="btn'+(c?" "+c:"")+'" data-a="'+a+'">'+l+'</button>'}
+function view(n){var s=saved(),h="";
+ if(n==="main")h=btn("go",s?"Continuar":"Comenzar")+(s?'<div class="dim spi">'+esc(s.hero)+" · etapa "+(s.stage|0)+"</div>"+btn("new","Nueva partida"):"")+btn("load","Cargar partida")+btn("opt","Opciones");
+ else if(n==="new")h='<p class="spw">⚠ Esto va a sobrescribir los datos de tu partida anterior: se borrará la partida anterior y no se puede deshacer. ¿Estás seguro? Te recomiendo copiar antes el código de tu partida.</p>'+btn("copy","Copiar mi partida")+btn("newyes","Sí, empezar de nuevo","red")+btn("back","Cancelar")+'<div class="dim spm" id="spmsg"></div>';
+ else if(n==="load")h='<p class="spw">Pega aquí el código de tu partida (se copia en Más → Partida → Copiar partida).</p><textarea id="spt" class="spt" rows="4" spellcheck="false" autocomplete="off"></textarea>'+btn("loadyes","Cargar")+btn("back","Volver")+'<div class="dim spm" id="spmsg"></div>';
+ else if(n==="loadc")h='<p class="spw">⚠ Esta partida sustituirá la que hay en este dispositivo (etapa '+((saved()||{}).stage|0)+" por la etapa "+pend.stage+'). No se puede deshacer. Te recomiendo copiar antes el código de la actual.</p>'+btn("copy","Copiar la actual")+btn("loadgo","Sí, cargar","red")+btn("back","Cancelar")+'<div class="dim spm" id="spmsg"></div>';
+ else if(n==="opt")h='<label class="spo">Música <input type="range" id="spv" min="0" max="100" value="'+O.vol+'"></label><label class="spo"><input type="checkbox" id="spq"'+(O.mute?" checked":"")+'> Silenciar la música</label>'+btn("back","Volver");
+ M.innerHTML=h;M.hidden=false}
+function copyCode(){var G=window.CCtitulo;if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}var c=G.codigo();
+ function man(){var x=document.createElement("textarea");x.value=c;x.rows=3;x.readOnly=true;x.className="spt";M.appendChild(x);x.focus();x.select();msg("Selecciona el código entero y cópialo a mano.")}
+ try{navigator.clipboard.writeText(c).then(function(){msg("✓ Código copiado. Pégalo en una nota para guardarlo.")},man)}catch(x){man()}}
+function act(a){var G=window.CCtitulo;
+ if(a==="go")enter();
+ else if(a==="back")view("main");
+ else if(a==="new"||a==="load"||a==="opt")view(a);
+ else if(a==="copy")copyCode();
+ else if(a==="newyes"){if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}G.nueva();enter()}
+ else if(a==="loadyes"){if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}var c=document.getElementById("spt").value,r=G.leer(c);if(!r){msg("Ese código no es válido. Cópialo entero desde Más → Partida → Copiar partida.");return}if(saved()){pend={c:c,stage:r.stage};view("loadc")}else G.cargar(c)}
+ else if(a==="loadgo"){if(G)G.cargar(pend.c)}}
+function start(){if(st)return;st=1;T.hidden=true;view("main");try{m=new Audio("assets/audio/titulo_requiem.mp3");m.loop=true;m.volume=vl();m.muted=!!O.mute;var p=m.play();if(p&&p.catch)p.catch(function(){m=null})}catch(x){m=null}}
+M.addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)act(b.dataset.a)});
+M.addEventListener("input",function(ev){if(ev.target.id==="spv"){O.vol=+ev.target.value;sv();if(m)m.volume=vl()}});
+M.addEventListener("change",function(ev){if(ev.target.id==="spq"){O.mute=ev.target.checked?1:0;sv();if(m){m.muted=!!O.mute;m.volume=vl()}}});
+e.addEventListener("click",function(ev){if(!ev.target.closest("#splm"))start()})})()</script>
 <div class="wrap">
  <div class="win top">
   <h1 id="ttl">Sombra de Ángel: Réquiem</h1>
@@ -170,7 +199,7 @@ e.addEventListener("click",function(ev){if(ev.target===b)return;start()});b.addE
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=223"></script>
-<script src="game.js?v=223"></script>
+<script src="sprites.js?v=224"></script>
+<script src="game.js?v=224"></script>
 </body>
 </html>

@@ -2241,8 +2241,9 @@ function resetAll(){
  save();render();log("Partida borrada. ¡Empiezas de cero!");askName(true);
 }
 var SVP="CCI1:";
+function svCode(){save();return SVP+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function svExport(){
- save();var t=$("svt"),c=SVP+btoa(unescape(encodeURIComponent(JSON.stringify(S))));t.value=c;
+ var t=$("svt"),c=svCode();t.value=c;
  var ok=function(){$("svm").textContent="Código copiado. Pégalo en el otro dispositivo, en la pestaña Partida, y pulsa «Cargar partida»."},
   man=function(){t.focus();t.select();$("svm").textContent="Código listo. Selecciónalo entero y cópialo a mano."};
  try{navigator.clipboard.writeText(c).then(ok,man)}catch(e){man()}
@@ -2256,6 +2257,8 @@ function svImport(){
  if(!o){$("svm").textContent="Ese código no es válido. Copia el código completo desde la pestaña Partida del otro dispositivo.";return}
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
+/* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
+window.CCtitulo={codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
  load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;
   if(S.stage>cp()&&cp()>=1){n=S.stage>cp()+1?cp()+1:cp();var pc=n===cp();askConfirm(pc?"¿Volver al punto de control?":"¿Volver al inicio del tramo?","¡Cuidado! Volverás a la etapa "+n+(pc?" (el último punto de control)":" (la primera después del punto de control, así no tienes que avanzar)")+" y perderás el avance de este tramo. ¿Seguro?","Sí, volver",function(){log(pc?"Vuelves al punto de control: etapa "+n+".":"Vuelves al inicio del tramo: etapa "+n+".");travel(n)});return}
