@@ -5,4 +5,4 @@
 - Honor: el cuerno roto es símbolo (saludo tras la muerte de Drackan).
 - Bebida: **berbere**, «la mejor de todos los reinos, solo se fabrica aquí».
 - Reyes: se llaman todos «Demon»; el hijo mayor también; constituciones: una mujer no puede reinar.
-- Lore para el juego: Orin el Errante es un DEMONIO expulsado del clan Demon con los cuernos cortados (ver `../notas_juego.md`).
+- **Cortar los cuernos** a un demonio es una deshonra grave (castigo, destierro…). Orin el Errante (juego) es un demonio al que se los cortaron; no tiene por qué ser Demon (ver `../notas_juego.md`).
