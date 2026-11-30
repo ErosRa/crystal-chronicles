@@ -160,7 +160,7 @@ function eAtk(){return eAtkOf(curFoe())*(FP>0?.9:1)}
 var EARLY={2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1};
 function eAtkOf(f){return EHIT*lvM(f.lv)*(f.xa?1:EARLY[f.lv]||1)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*lateK(f,MIDA,LATEA)*(f.xa||1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
+function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -560,14 +560,18 @@ var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
 var arenaKey="",AT=[],eNext=0;
 var K={drp:[{transform:"translateY(14px) scale(.3)",opacity:0},{transform:"translateY(-14px) scale(1.3)",opacity:1,offset:.2},{transform:"translateY(-30px) scale(1)",opacity:1,offset:.7},{transform:"translateY(-64px) scale(1)",opacity:0}],slash:[{transform:"rotate(-70deg) scale(.4)",opacity:1},{transform:"rotate(40deg) scale(1.2)",opacity:0}],burst:[{transform:"scale(.3)",opacity:1},{transform:"scale(1.6)",opacity:0}],dmg:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-40px)",opacity:0}],ghost:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-50px) rotate(30deg) scale(.5)",opacity:0}]};K.fxp=K.dmg;K.ring=[{transform:"scale(.3)",opacity:.9},{transform:"scale(2.2)",opacity:0}];K.arc=[{transform:"rotate(-35deg) scaleX(.2)",opacity:1},{transform:"rotate(15deg) scaleX(1)",opacity:1,offset:.5},{transform:"rotate(30deg) scaleX(1.1)",opacity:0}];K.skill=[{transform:"translateY(0)",opacity:1},{transform:"translateY(-24px)",opacity:0}];
-var TCW=null,SPD=1,spdOn=false,GTv=0,GTl=Date.now();
+var TCW=null,BSPD=1,VSLOW=.35,TM={},TMN=0,SPD=1,spdOn=false,GTv=0,GTl=Date.now();
 function GT(){var n=Date.now();GTv+=(n-GTl)*SPD;GTl=n;return GTv}
-function ST(f,ms){return setTimeout(f,(ms||0)/SPD)}
+/* RELOJ DEL COMBATE: ST guarda cada temporizador (TM) con el tiempo de juego que le queda para poder frenarlo o acelerarlo A MITAD (setSpd). Cancelar con STC(id), nunca con clearTimeout. SPD = ritmo visual (BSPD x1/x2, y x VSLOW con el menú de órdenes abierto); BSPD = ritmo de las barras (ver tick). */
+function ST(f,ms){var id=++TMN;TM[id]={f:f,rem:ms||0};tmArm(id);return id}
+function tmArm(id){var o=TM[id];o.at=Date.now();o.h=setTimeout(function(){delete TM[id];o.f()},o.rem/SPD)}
+function STC(id){var o=TM[id];if(o){clearTimeout(o.h);delete TM[id]}}
+function setSpd(v){if(v===SPD)return;GT();var old=SPD,n=Date.now(),p=performance.now(),ks=Object.keys(TM);ks.forEach(function(id){var o=TM[id];clearTimeout(o.h);o.rem=Math.max(0,o.rem-(n-o.at)*old)});SPD=v;ks.forEach(tmArm);[CR.win,DG.win,TCW].forEach(function(w){if(w&&w.t>p)w.t=p+(w.t-p)*old/v});syncAnim()} /* las ventanas de crítico, esquiva y tutorial se mueven con el golpe */
 function inArena(e){return !!(e&&e.closest&&(e.closest('#aw')||!e.closest('.panel')))}
 function clk(e){return inArena(e)?GT():Date.now()}
 function syncAnim(){if(SPD===1&&!spdOn)return;document.getAnimations().forEach(function(a){var t=a.effect&&a.effect.target,v=!t||inArena(t)?SPD:1;if(a.playbackRate!==v)a.playbackRate=v});spdOn=SPD!==1}
 function fastOk(){return INC?!!((S.inc.done&&S.inc.done[INC.id])||(S.inc.u[INC.id]||0)>0):canLoop()} /* velocidad x2: en etapas libres; en una incursión, solo cuando ya la has superado una vez entera (2026-11-30) */
-function spdUpd(){if(S.fast&&!INC&&!canLoop()){S.fast=false;log("Velocidad x2 desactivada: este tramo aún no está superado.")}SPD=(S.fast&&fastOk())?2:1}
+function spdUpd(){if(S.fast&&!INC&&!canLoop()){S.fast=false;log("Velocidad x2 desactivada: este tramo aún no está superado.")}BSPD=(S.fast&&fastOk())?2:1;setSpd(BSPD*(cmdFor!==null&&!hdn()?VSLOW:1))}
 function A(el,kf,ms,o){try{var a=el.animate(kf,Object.assign({duration:ms,easing:"ease-out"},o||{}));if(SPD!==1)a.playbackRate=SPD;return a}catch(e){}}
 function bob(el,ms){A(el,[{transform:"translateY(0)"},{transform:"translateY(-5px)"}],ms,{iterations:Infinity,direction:"alternate",easing:"ease-in-out"})}
 function KF(k,d){
@@ -587,7 +591,7 @@ function KF(k,d){
 }
 /* Caída: el dibujo de pie se cambia por el agachado (`KOI`, `.kox`), que baja con un pequeño golpe contra el suelo. Solo si ya estaba en pie (no al volver a pintar la arena). */
 function koFall(x){var i=x.querySelector(".kox");if(i)A(i,[{translate:"-50% -30px",transform:"scale(1.03,1.14)",opacity:0},{translate:"-50% 0",transform:"scale(1.07,.9)",opacity:1,offset:.5},{translate:"-50% 0",transform:"none",opacity:1}],520)}
-function hurtAlly(x){if(x.dataset.id==="24"){var gi=x.querySelector(".vp");if(gi){gi.src=VIMG.guard;clearTimeout(x._g);x._g=ST(function(){gi.src=VIMG.idle},600)}}
+function hurtAlly(x){if(x.dataset.id==="24"){var gi=x.querySelector(".vp");if(gi){gi.src=VIMG.guard;STC(x._g);x._g=ST(function(){gi.src=VIMG.idle},600)}}
  A(x,[{transform:"none",filter:"none"},{transform:"translateX(-8px)",filter:"brightness(2.2) sepia(1) hue-rotate(-40deg)",offset:.2},{transform:"translateX(5px)",offset:.6},{transform:"none",filter:"none"}],400)}
 function wingImg(){
  var cv=document.createElement("canvas");cv.width=32;cv.height=20;var x=cv.getContext("2d");
@@ -632,7 +636,7 @@ function mk(cls,txt,pos,col,dur){
  var k=K[cls.split(" ")[0]];if(k)A(s,k,dur||700,{fill:"forwards"});
  ST(function(){s.remove()},dur||700);return s;
 }
-function foeHurt(){var fo=$("foe"),fi=fo.firstChild;if(fo.dataset.v&&fi&&fi.tagName==="IMG"){fi.src=VIMG.guard;clearTimeout(foeHurt.t);foeHurt.t=ST(function(){fi.src=VIMG.idle},450)}
+function foeHurt(){var fo=$("foe"),fi=fo.firstChild;if(fo.dataset.v&&fi&&fi.tagName==="IMG"){fi.src=VIMG.guard;STC(foeHurt.t);foeHurt.t=ST(function(){fi.src=VIMG.idle},450)}
  A($("foe"),[{transform:"none",filter:"none"},{transform:"translateX(10px)",filter:"brightness(2.5)",offset:.25},{transform:"translateX(-6px)",offset:.6},{transform:"none",filter:"none"}],300)}
 function impact(kind,col,par,dmg){
  var to=C($("foe"));foeHurt();
@@ -883,7 +887,7 @@ function leonRun(el,vi,dx,hit1,hit2,o){
  el._ln=true;im.className="vx";im.alt="";im.style.imageRendering="auto";im.style.left="calc(50% + "+off+"px)";im.style.bottom="0px";
  function at(t,f){T.push(ST(function(){if(el.isConnected)f()},t+P))}
  function runF(flip){im.style.height=LN.rh*zs+"px";im.style.bottom="0px";im.style.left="calc(50% + "+off+"px)";im.src=LN.run[idx%6];idx++;im.style.transform=flip?"translateX(-"+(100-LN.ax)+"%) scaleX(-1)":"translateX(-"+LN.ax+"%)"}
- function cyc(flip){clearInterval(tm);runF(flip);tm=setInterval(function(){if(!el.isConnected){clearInterval(tm);return}runF(flip)},62/SPD)}
+ function cyc(flip){clearInterval(tm);runF(flip);var lt=GT();tm=setInterval(function(){if(!el.isConnected){clearInterval(tm);return}if(GT()-lt>=62){lt=GT();runF(flip)}},20)}
  /* En las habilidades, los fotogramas con el arco azul del tajo se superponen con una copia teñida (solo la zona del arco, para no teñir la cara). */
  function atkF(i){var f=LN.atk[i];im.src=f.u;im.style.height=f.h*zs+"px";im.style.bottom=(-f.bo*zs)+"px";im.style.left="calc(50% + "+(off+LN.atx[i]*zs)+"px)";im.style.transform="translateX(-"+f.ax+"%)";
   if(im2){if(i===3||i===4){im2.style.cssText=im.style.cssText;im2.src=f.u;im2.style.filter=o.hue;im2.style.clipPath="inset(24% 0 0 60%)";im2.style.display=""}else im2.style.display="none"}}
@@ -901,7 +905,7 @@ function leonRun(el,vi,dx,hit1,hit2,o){
  at(710,function(){atkF(4);hit2()});
  at(800,function(){atkF(5)});
  at(960,function(){dust(el,4);cyc(true);a1.cancel();a2=el.animate([{transform:"translateX("+dx+"px)"},{transform:"none"}],{duration:330,easing:"ease-in-out",fill:"forwards"})});
- ST(function(){T.forEach(clearTimeout);clearInterval(tm);im.remove();if(im2)im2.remove();vi.style.visibility="";if(a2)a2.cancel();else if(a1)a1.cancel();el._ln=false;dust(el,5)},1300+P);
+ ST(function(){T.forEach(STC);clearInterval(tm);im.remove();if(im2)im2.remove();vi.style.visibility="";if(a2)a2.cancel();else if(a1)a1.cancel();el._ln=false;dust(el,5)},1300+P);
 }
 function bm(id){return BF[id]>0?1.3:1}
 function bless(){team().forEach(function(i){if(alive(i))BF[i]=BUFT+(i===25?1:0)})}
@@ -1058,7 +1062,7 @@ function wipe(){if(lose)return;if(INC)return incWipe();evt("wipe");if(sumPending
  lose=1;log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.");defShow(bk,S.stage,LOSE_MS);var fo=$("foe");if(fo)fo.style.visibility="hidden"; /* sin enemigo mientras sale el cartel: su nombre ya sería el de la etapa nueva; spawn() lo vuelve a mostrar */
  loseT=ST(function(){lose=0;vHide();team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete STN[id];delete CQ[id]});spawn();render()},LOSE_MS)}
 var SLOW=.08;
-function tick(dt){if(vict||lose||tutPause||TCW)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
+function tick(dt){if(vict||lose||tutPause||TCW)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*BSPD)}
 function step(dt){
  var ids=team();if(!ids.length)return;
  initHP();
@@ -2193,8 +2197,8 @@ function eqShow(){popup('<h2>🛡️ ¡Tu primera pieza de equipo!</h2><p>Orin t
 function skCheck(){
  if(skAsked||!skPending())return;skAsked=true;guide("sk")
 }
-function openCmd(id){cmdFor=id;cmdStep=0;cmdIt=null;renderCmd()}
-function closeCmd(){cmdFor=null;renderCmd()}
+function openCmd(id){cmdFor=id;cmdStep=0;cmdIt=null;renderCmd();spdUpd()}
+function closeCmd(){cmdFor=null;renderCmd();spdUpd()}
 function slowFx(on){
  var aw=$("aw"),ar=$("arena");aw.classList.toggle("slowmo",on);
  document.getAnimations().forEach(function(a){
@@ -2333,9 +2337,9 @@ function dissolveFoe(foe){
  for(y=0;y<h;y+=st)for(x=0;x<w;x+=st){i=(y*w+x)*4;if(d[i+3]>60)P.push({x:x,y:y,c:[d[i],d[i+1],d[i+2]],dx:(Math.random()-.25)*46,dy:-(26+Math.random()*100),dl:60+Math.random()*320+(x/w)*260,l:650+Math.random()*650,s:st-1+(Math.random()<.25?1:0)})}
  foe.style.visibility="hidden";
  var pc=document.createElement("canvas");pc.width=ar.clientWidth;pc.height=ar.clientHeight;pc.style.cssText="position:absolute;left:0;top:0;pointer-events:none;z-index:4";
- ar.appendChild(pc);var g=pc.getContext("2d"),t0=performance.now();
+ ar.appendChild(pc);var g=pc.getContext("2d"),t0=GT();
  (function fr(now){
-  var t=(now-t0)*SPD,alive=0,k,p,u,al,flash;g.clearRect(0,0,pc.width,pc.height);
+  var t=GT()-t0,alive=0,k,p,u,al,flash;g.clearRect(0,0,pc.width,pc.height);
   flash=t<140?(1-t/140):0;
   for(k=0;k<P.length;k++){
    p=P[k];u=(t-p.dl)/p.l;if(u>=1)continue;alive++;
@@ -2366,7 +2370,7 @@ function askConfirm(title,msg,yes,cb){
  document.body.appendChild(o);
 }
 function resetAll(){
- clearTimeout(victT);vHide();vict=0;
+ STC(victT);vHide();vict=0;
  S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};STN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
