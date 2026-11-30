@@ -817,13 +817,14 @@ function dustAt(x,y,n,sc){var i; /* nube de polvo en un punto (la usa también e
   A(d,[{transform:"translate(0,0) scale(.4)",opacity:.85},{transform:"translate("+dxx+"px,"+(-6-Math.random()*10)+"px) scale(1.5)",opacity:0}],420+Math.random()*220,{fill:"forwards",easing:"ease-out"});
   (function(d){ST(function(){d.remove()},700)})(d)}}
 /* Imagen fantasma tras un aliado que se mueve rápido (rastro del dash de Valerius) */
-function ghost(el,col){var ar=$("arena"),L=$("ghl"),im=[].slice.call(el.querySelectorAll("img.vp,img.vx")).filter(function(x){return getComputedStyle(x).visibility!=="hidden"}).pop();
+function ghost(el,col,dr){var ar=$("arena"),L=$("ghl"),im=[].slice.call(el.querySelectorAll("img.vp,img.vx,img[data-sp]")).filter(function(x){return getComputedStyle(x).visibility!=="hidden"}).pop();
  if(!im)return;if(!L){L=document.createElement("div");L.id="ghl";L.style.cssText="position:absolute;inset:0;pointer-events:none";ar.insertBefore(L,ar.firstChild)}
  var a=L.getBoundingClientRect(),k=(a.width/L.offsetWidth)||1,r=im.getBoundingClientRect(),g=document.createElement("img");
  g.src=im.src;g.className="gh";g.style.cssText="left:"+(r.left-a.left)/k+"px;top:"+(r.top-a.top)/k+"px;width:"+r.width/k+"px;height:"+r.height/k+"px";
- if(col)g.style.filter="drop-shadow(0 0 7px "+col+") brightness(1.4) saturate(1.4)";L.appendChild(g);A(g,[{opacity:col?.65:.5,transform:"none"},{opacity:0,transform:"translateX(-12px)"}],340,{fill:"forwards"});
+ if(col)g.style.filter="drop-shadow(0 0 7px "+col+") brightness(1.4) saturate(1.4)";L.appendChild(g);A(g,[{opacity:col?.65:.5,transform:"none"},{opacity:0,transform:"translateX("+(dr||-12)+"px)"}],340,{fill:"forwards"});
  ST(function(){g.remove()},380)}
-function trail(el,t0,t1,col){for(var t=t0;t<t1;t+=38)ST(function(){if(el.isConnected)ghost(el,col)},t)}
+function trail(el,t0,t1,col,dr){for(var t=t0;t<t1;t+=38)ST(function(){if(el.isConnected)ghost(el,col,dr)},t)} /* dr = hacia dónde se desliza la copia (px); los ENEMIGOS la usan con EN[x].trl (copias teñidas que se quedan atrás al saltar) */
+function clawFx(x,y,col){[-16,0,16].forEach(function(o,i){ST(function(){var e=fxEl("claw",x+o,y+i*3-4,"--c:"+col);fxGo(e,[{transform:"rotate(-28deg) scaleY(0)",opacity:1},{transform:"rotate(-28deg) scaleY(1)",opacity:1,offset:.3},{transform:"rotate(-28deg) scaleY(1)",opacity:.85,offset:.6},{transform:"rotate(-28deg) scaleY(1)",opacity:0}],420)},i*55)})} /* EN[x].claw: tres zarpazos paralelos sobre el aliado (lobo) */
 /* ---- Efectos de las habilidades del protagonista (sangrado = rojo, veneno = verde). Todo por código, sin imágenes. ---- */
 function skAura(x,y,w,h,col,ms,a){fxGo(fxEl("skg",x,y,"width:"+w+"px;height:"+h+"px;background:radial-gradient(ellipse at center,"+col+" 0,"+col+"00 68%)"),[{transform:"scale(.5)",opacity:0},{transform:"scale(1)",opacity:a||.8,offset:.45},{transform:"scale(1.25)",opacity:0}],ms)}
 function skRing(x,y,z,col,ms,inward){var e=fxEl("gring",x,y,"width:"+34*z+"px;height:"+12*z+"px;border-color:"+col+";box-shadow:0 0 10px "+col+",inset 0 0 8px "+col+"66");
@@ -1302,13 +1303,16 @@ function enemyTurn(){
    A(foe,[{transform:"none"},{transform:crq,offset:H*.32},{transform:crq,offset:H*.5},{transform:"translate(-"+dxn*.5+"px,-"+esp.hop+"px) scale(1.04)",offset:H*.78},{transform:lnd,offset:H},{transform:lnd,offset:Math.min(.95,H+.12)},{transform:"none"}],dur);
    ST(function(){var p0=C(foe),p1=C(vic),ddx=p1.x-p0.x,ddy=p1.y-p0.y,dist=Math.hypot(ddx,ddy),rt="rotate("+Math.atan2(ddy,ddx)*180/Math.PI+"deg)";
     if(esp.silk){var sk=fxEl("silk",p0.x,p0.y,"width:"+dist+"px");fxGo(sk,[{transform:rt+" scaleX(0)",opacity:.9},{transform:rt+" scaleX(1)",opacity:.9,offset:.4},{transform:rt+" scaleX(1)",opacity:.6,offset:.7},{transform:rt+" scaleX(1)",opacity:0}],esp.hit*.5+520)}},esp.hit*.5);
-   ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x,(fr.bottom-ar.top)/kk-14,8,1.3)},esp.hit)}
+   ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x,(fr.bottom-ar.top)/kk-14,8,1.3)},esp.hit);
+   if(esp.dust0)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x+10,(fr.bottom-ar.top)/kk-14,6,1.1)},esp.hit*.5); /* EN[x].dust0: polvo también al ARRANCAR el salto */
+   if(esp.trl)ST(function(){trail(foe,0,esp.hit*.5,esp.trl,12)},esp.hit*.5)}
   else A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:H},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur)}
  else A(foe,[{transform:"none"},{transform:"translateX(-"+(esp&&esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)",offset:.4},{transform:"none"}],dur);
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}
  ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid);if(esp&&esp.pow){var pw=C(vic),pk=esp.pow,pc=esp.powc||"#ff5a5a",ps=function(a,b){return(a*pk).toFixed(1)+"px "+(b*pk).toFixed(1)+"px"};
    A($("arena"),[{translate:"0 0"},{translate:ps(-9,5)},{translate:ps(9,-5)},{translate:ps(-7,3)},{translate:ps(5,-2)},{translate:ps(-2,1)},{translate:"0 0"}],380);mk("ring","",{x:pw.x,y:pw.y+10},pc,520);mk("burst","✦",pw,esp.powc||"#ff7a5a",620);buzz(pk>=1?[70,30,100]:[30,20,40]);
    if(esp.drops)skDrops(pw.x,pw.y,esp.drops,11,"bub");
+   if(esp.claw)clawFx(pw.x,pw.y,esp.claw);
    if(esp.wave){var fr2=foe.getBoundingClientRect(),ar2=$("arena").getBoundingClientRect(),k2=(ar2.width/$("arena").offsetWidth)||1,gy=(fr2.bottom-ar2.top)/k2-14,fx0=C(foe).x,nw=7; /* EN[x].wave: ONDA DE POLVO Y TIERRA por el suelo desde el enemigo hasta el aliado, con trocitos de tierra que saltan */
     for(var wi2=0;wi2<=nw;wi2++)(function(q){ST(function(){var xx=fx0+(pw.x-fx0)*q/nw;dustAt(xx,gy,3,1.25);if(q%2===0)skDrops(xx,gy,"#7a5532",5,"blood")},q*55)})(wi2)}}}rflDown()},isV?330:(esp&&esp.hit||250)); /* EN[x].pow: el golpe es más potente (sacudida fuerte de la arena, anillo y destello rojos, vibración); no cambia el daño */
  ST(function(){foe.classList.remove("act");done()},isV?780:dur+110);
