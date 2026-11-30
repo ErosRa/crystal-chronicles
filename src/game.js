@@ -1746,7 +1746,7 @@ function eqPut(u){var i=bagIx(u);if(i<0)return;var p=S.bag[i],e=EQ[p.t],s=eqSlot
  S.bag.splice(i,1);if(old)S.bag.push(old);delete p.n;S.eq[s]=p;if(S.tutEq===1){S.tutEq=2;S.tutUp=1;ST0(upShow,400)}invSel={k:"slot",s:s};
  dirty=true;initHP();save();log(CH[26][0]+" se equipa: "+e[0]+".");renderInv()}
 /* SUBIR DE NIVEL LAS PIEZAS (2026-11-30): solo las EQUIPADAS (toca la pieza en el muñeco → «Subir de nivel»). Sube 1 nivel hasta el máximo de su rareza (`RLV`). Cuesta `upCost`: piedras de mejora + oro. Las stats planas al azar (a/h/d) se reescalan con `lvF`, la fija sale sola de `fixedVal`. */
-function upCost(p){return{s:1+Math.floor(p.l/10),g:Math.round(20*p.l*Math.pow(1.12,p.l))}}
+function upCost(p){return{s:3*(1+Math.floor(p.l/10)), /* x3 el 2026-11-30: sobraban piedras farmeando */g:Math.round(20*p.l*Math.pow(1.12,p.l))}}
 function upPiece(p,nl){var kf=lvF(nl)/lvF(p.l);return{u:p.u,t:p.t,l:nl,s:p.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})}}
 function upBlock(p,sl){var e=EQ[p.t],mx=RLV[e[3]][1],h='<div class="upb">';
  if(p.l>=mx)return h+'<div class="dim">Nivel máximo de su rareza (Nv '+mx+').</div></div>';
