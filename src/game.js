@@ -826,13 +826,13 @@ function skHit(kind,to,col,n){
  }
 }
 function leonRun(el,vi,dx,hit1,hit2,o){
- var z=zf(el),im=document.createElement("img"),im2=null,P=o?o.pre:0,off=(LN.iax/100-.5)*LN.iw*z,idx=0,tm=0,a1,a2,T=[];
+ var z=zf(el),zs=z*140/118.3, /* zs: tamaño de los dibujos de carrera/ataque (`LN`, medidos para 118,3 de alto): igualado al del protagonista parado (126 px); antes usaban `z` y se veía ~16 % más pequeño al correr y atacar (arreglado el 2026-11-30) */ im=document.createElement("img"),im2=null,P=o?o.pre:0,off=(LN.iax/100-.5)*LN.iw*zs,idx=0,tm=0,a1,a2,T=[];
  el._ln=true;im.className="vx";im.alt="";im.style.imageRendering="auto";im.style.left="calc(50% + "+off+"px)";im.style.bottom="0px";
  function at(t,f){T.push(ST(function(){if(el.isConnected)f()},t+P))}
- function runF(flip){im.style.height=LN.rh*z+"px";im.style.bottom="0px";im.style.left="calc(50% + "+off+"px)";im.src=LN.run[idx%6];idx++;im.style.transform=flip?"translateX(-"+(100-LN.ax)+"%) scaleX(-1)":"translateX(-"+LN.ax+"%)"}
+ function runF(flip){im.style.height=LN.rh*zs+"px";im.style.bottom="0px";im.style.left="calc(50% + "+off+"px)";im.src=LN.run[idx%6];idx++;im.style.transform=flip?"translateX(-"+(100-LN.ax)+"%) scaleX(-1)":"translateX(-"+LN.ax+"%)"}
  function cyc(flip){clearInterval(tm);runF(flip);tm=setInterval(function(){if(!el.isConnected){clearInterval(tm);return}runF(flip)},62/SPD)}
  /* En las habilidades, los fotogramas con el arco azul del tajo se superponen con una copia teñida (solo la zona del arco, para no teñir la cara). */
- function atkF(i){var f=LN.atk[i];im.src=f.u;im.style.height=f.h*z+"px";im.style.bottom=(-f.bo*z)+"px";im.style.left="calc(50% + "+(off+LN.atx[i]*z)+"px)";im.style.transform="translateX(-"+f.ax+"%)";
+ function atkF(i){var f=LN.atk[i];im.src=f.u;im.style.height=f.h*zs+"px";im.style.bottom=(-f.bo*zs)+"px";im.style.left="calc(50% + "+(off+LN.atx[i]*zs)+"px)";im.style.transform="translateX(-"+f.ax+"%)";
   if(im2){if(i===3||i===4){im2.style.cssText=im.style.cssText;im2.src=f.u;im2.style.filter=o.hue;im2.style.clipPath="inset(24% 0 0 60%)";im2.style.display=""}else im2.style.display="none"}}
  function go(){cyc(false);dust(el,o?8:4);if(o){trail(el,0,360,o.col);buzz(12)}a1=el.animate([{transform:"none"},{transform:"translateX("+dx+"px)"}],{duration:o?300:360,easing:"cubic-bezier(.3,.05,.5,1)",fill:"forwards"})}
  el.appendChild(im);vi.style.visibility="hidden";
