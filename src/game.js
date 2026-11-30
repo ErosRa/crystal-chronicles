@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -155,7 +155,7 @@ function eMaxOf(f){return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?BHP*(BHPN[f
 function eAtk(){return eAtkOf(curFoe())*(FP>0?.9:1)}
 function eAtkOf(f){return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*(f.xa||1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
+function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;gen++;busy=false;TGE=0;LYS=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -551,14 +551,14 @@ var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
 var arenaKey="",AT=[],eNext=0;
 var K={drp:[{transform:"translateY(14px) scale(.3)",opacity:0},{transform:"translateY(-14px) scale(1.3)",opacity:1,offset:.2},{transform:"translateY(-30px) scale(1)",opacity:1,offset:.7},{transform:"translateY(-64px) scale(1)",opacity:0}],slash:[{transform:"rotate(-70deg) scale(.4)",opacity:1},{transform:"rotate(40deg) scale(1.2)",opacity:0}],burst:[{transform:"scale(.3)",opacity:1},{transform:"scale(1.6)",opacity:0}],dmg:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-40px)",opacity:0}],ghost:[{transform:"translateY(0)",opacity:1},{transform:"translateY(-50px) rotate(30deg) scale(.5)",opacity:0}]};K.fxp=K.dmg;K.ring=[{transform:"scale(.3)",opacity:.9},{transform:"scale(2.2)",opacity:0}];K.arc=[{transform:"rotate(-35deg) scaleX(.2)",opacity:1},{transform:"rotate(15deg) scaleX(1)",opacity:1,offset:.5},{transform:"rotate(30deg) scaleX(1.1)",opacity:0}];K.skill=[{transform:"translateY(0)",opacity:1},{transform:"translateY(-24px)",opacity:0}];
-var tutSlow=false,SPD=1,spdOn=false,GTv=0,GTl=Date.now();
+var TCW=null,LYS=0,SPD=1,spdOn=false,GTv=0,GTl=Date.now();
 function GT(){var n=Date.now();GTv+=(n-GTl)*SPD;GTl=n;return GTv}
 function ST(f,ms){return setTimeout(f,(ms||0)/SPD)}
 function inArena(e){return !!(e&&e.closest&&(e.closest('#aw')||!e.closest('.panel')))}
 function clk(e){return inArena(e)?GT():Date.now()}
 function syncAnim(){if(SPD===1&&!spdOn)return;document.getAnimations().forEach(function(a){var t=a.effect&&a.effect.target,v=!t||inArena(t)?SPD:1;if(a.playbackRate!==v)a.playbackRate=v});spdOn=SPD!==1}
 function fastOk(){return INC?!!((S.inc.done&&S.inc.done[INC.id])||(S.inc.u[INC.id]||0)>0):canLoop()} /* velocidad x2: en etapas libres; en una incursión, solo cuando ya la has superado una vez entera (2026-11-30) */
-function spdUpd(){if(S.fast&&!INC&&!canLoop()){S.fast=false;log("Velocidad x2 desactivada: este tramo aún no está superado.")}SPD=tutSlow?.2:(S.fast&&fastOk())?2:1}
+function spdUpd(){if(S.fast&&!INC&&!canLoop()){S.fast=false;log("Velocidad x2 desactivada: este tramo aún no está superado.")}SPD=(S.fast&&fastOk())?2:1}
 function A(el,kf,ms,o){try{var a=el.animate(kf,Object.assign({duration:ms,easing:"ease-out"},o||{}));if(SPD!==1)a.playbackRate=SPD;return a}catch(e){}}
 function bob(el,ms){A(el,[{transform:"translateY(0)"},{transform:"translateY(-5px)"}],ms,{iterations:Infinity,direction:"alternate",easing:"ease-in-out"})}
 function KF(k,d){
@@ -1048,7 +1048,7 @@ function wipe(){if(lose)return;if(INC)return incWipe();evt("wipe");if(sumPending
  lose=1;log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.");defShow(bk,S.stage,LOSE_MS);var fo=$("foe");if(fo)fo.style.visibility="hidden"; /* sin enemigo mientras sale el cartel: su nombre ya sería el de la etapa nueva; spawn() lo vuelve a mostrar */
  loseT=ST(function(){lose=0;vHide();team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete STN[id];delete CQ[id]});spawn();render()},LOSE_MS)}
 var SLOW=.08;
-function tick(dt){if(vict||lose||tutPause)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
+function tick(dt){if(vict||lose||tutPause||TCW)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
 function step(dt){
  var ids=team();if(!ids.length)return;
  initHP();
@@ -1141,7 +1141,12 @@ function allyTurn(id){
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
 function basicAttack(id,done,skk){
  var el=elOf(id),foe=$("foe"),s=st(id),raw=s.atk*3*bm(id),base=raw*(1-foeRed(id));curAtk=id;
+ /* LYRA SOLA (2026-11-30): si es la única viva del equipo solo cura una vez más (LYS) y luego se queda sin fuerzas, para que el combate no se quede atascado (ella no hace daño) */
+ var solo=id===25&&!team().some(function(i){return i!==25&&alive(i)});
+ if(id===25&&!solo)LYS=0;
+ if(solo&&LYS){if(el&&!hdn()){var sf=C(el);mk("skill","Sin fuerzas",{x:Math.max(70,sf.x),y:sf.y-85},"#9aa7ff",1400)}done();return}
  if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
+ if(solo)LYS=1;
  if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else{dealFoe(base);if(skk)applyFoeSkill(skk.k,raw)}done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦";if(skk){col=skk.col;par=skk.par}var from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2350);lyraHeal(el,vp,from,allyEls(),done);return}
@@ -1153,12 +1158,14 @@ function basicAttack(id,done,skk){
    leonRun(el,vp,dx,function(){hitFoe(base*.55,sk2,col,"1",true)},function(){hitFoe(base*.45,sk2,col,"2");ST(function(){applyFoeSkill(skk.k,raw)},100)},{pre:P,col:col,hue:hue,k:skk.k});
    ST(done,1330+P);return;
   }
-  if(pre&&!S.tutCrit&&(S.tutCritN||0)<3&&!tutSlow)tutCritStart(1330+pre);
-  actFx(el,1300+pre);if(pre)critArm(pre+620);
-  ST(function(){
-   leonRun(el,vp,dx,function(){hitFoe(base*.55,"lunge",col,par,true);mk("arc","",{x:to.x-30,y:to.y-5},col,500)},function(){hitFoe(base*.45,"dash",col,par)});
-  },pre);
-  ST(done,1330+pre);return;
+  var run=function(pre){
+   actFx(el,1300+pre);if(pre)critArm(pre+620);
+   ST(function(){
+    leonRun(el,vp,dx,function(){hitFoe(base*.55,"lunge",col,par,true);mk("arc","",{x:to.x-30,y:to.y-5},col,500)},function(){hitFoe(base*.45,"dash",col,par)});
+   },pre);
+   ST(done,1330+pre)};
+  if(pre&&!S.tutCrit){tutCritStart(function(){CR.win={t:0,tapped:true,used:false,m:critMult()};run(0)});return} /* tutorial: el ataque espera al toque y es crítico seguro */
+  run(pre);return;
  }
  if(id===24){
   actFx(el,760+pre);if(pre)critArm(pre+330);
@@ -1435,27 +1442,33 @@ function addXp(id,x,quiet){
 }
 function xpFor(id,Le,mult){var d=Le-(S.own[id].lv||1);return xpWin(Le)*mult*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d))}
 function giveXp(k,quiet){var f=foeOf(S.stage),m=(f.b||f.v)?3:1;team().forEach(function(id){var t=0,i;for(i=0;i<(k||1);i++)t+=xpFor(id,f.lv,m);addXp(id,Math.round(t),quiet)});petXp(f,m,k||1)}
-/* Mini tutorial del crítico: la primera vez que el protagonista ataca con el aro disponible, el tiempo se ralentiza (SPD=.2, todo lo del combate usa SPD) y sale un cartel. Se da por aprendido (S.tutCrit) al hacer un crítico; si falla se repite hasta 3 veces. */
-function tutCritStart(ms){
- tutSlow=true;S.tutCritN=(S.tutCritN||0)+1;SPD=.2;syncAnim();$("aw").classList.add("slowmo");$("tutc").hidden=false;
- ST(tutCritEnd,ms+80);
+/* Mini tutorial del crítico (2026-11-30): mientras no se aprenda (S.tutCrit), el ataque del protagonista PARA el combate (TCW, ver tick): el aro se cierra despacio, se queda quieto y espera el toque; entonces ataca con crítico seguro. Un toque antes de cerrarse no penaliza. (Antes: cámara lenta, máximo 3 intentos y luego no salía más.) */
+function tutCritStart(go){
+ var f=C($("foe")),r=document.createElement("div"),ms=1400;r.className="crcue";r.style.left=f.x+"px";r.style.top=f.y+"px";r.style.animationDuration=ms+"ms";$("fx").appendChild(r);syncAnim();
+ TCW={r:r,t:performance.now()+ms/SPD-250,go:go};
+ $("aw").classList.add("slowmo");$("tutc").innerHTML="👆 ¡Espera a que el aro dorado se cierre sobre el enemigo y toca la arena para hacer un golpe crítico!";$("tutc").hidden=false;
 }
 function tutCritEnd(){
- if(!tutSlow)return;tutSlow=false;spdUpd();syncAnim();$("aw").classList.toggle("slowmo",cmdFor!==null);$("tutc").hidden=true;
+ if(!TCW)return;TCW.r.remove();TCW=null;$("aw").classList.toggle("slowmo",cmdFor!==null);$("tutc").hidden=true;
 }
+function tutCritTap(){
+ var w=TCW;if(performance.now()<w.t){var f=C($("foe"));mk("fxp","¡Espera!",{x:f.x,y:f.y-30},"#9aa7ff",600);return}
+ tutCritEnd();w.go();
+}
+function critMult(){return 1+(st(curAtk).cd+(FOT[curAtk]>0?FOC_CD:0))/100}
 function critReady(){return performance.now()>=CR.lock}
 /* PROBABILIDAD DE CRÍTICO: cada ataque normal de un personaje con crítico (protagonista y Valerius) tiene st(id).cr % de que aparezca el aro del crítico (quick time event). Mientras no se aprenda el tutorial, el del protagonista sale siempre. */
-function critRoll(id){return critReady()&&((id===26&&!S.tutCrit&&(S.tutCritN||0)<3)||Math.random()*100<(FOT[id]>0?Math.max(FOC_P,st(id).cr):st(id).cr))}
+function critRoll(id){return critReady()&&((id===26&&!S.tutCrit)||Math.random()*100<(FOT[id]>0?Math.max(FOC_P,st(id).cr):st(id).cr))}
 function critArm(delay){
  if(!critReady()||hdn())return false;
- var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false,m:1+(st(curAtk).cd+(FOT[curAtk]>0?FOC_CD:0))/100};CR.win=w;
+ var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false,m:critMult()};CR.win=w;
  var f=C($("foe")),r=document.createElement("div");r.className="crcue";r.style.left=f.x+"px";r.style.top=f.y+"px";r.style.animationDuration=delay+"ms";$("fx").appendChild(r);syncAnim();
  ST(function(){r.remove()},delay+240);
  ST(function(){if(CR.win===w)CR.win=null},delay+500);
  return true;
 }
 function showCrit(d){
- if(!S.tutCrit){S.tutCrit=1;dirty=true;if(tutSlow)$("tutc").innerHTML="¡Genial! Eso es un golpe crítico: hace mucho más daño."}
+ if(!S.tutCrit){S.tutCrit=1;dirty=true;$("tutc").innerHTML="¡Genial! Eso es un golpe crítico: hace mucho más daño.";$("tutc").hidden=false;ST(function(){$("tutc").hidden=true},2200)}
  var f=C($("foe"));
  mk("dmg big","¡CRÍTICO!",{x:Math.min(Math.max(f.x,130),$("arena").clientWidth-130),y:Math.max(60,f.y-70)},null,1100);
  mk("burst","✦",f,"#ffd870",700);
@@ -1469,11 +1482,11 @@ function critLate(w){
 }
 function critTap(){
  if(vict||lose||hdn())return;
+ if(TCW){tutCritTap();return}
  if(DG.win&&!DG.win.used){dodgeTap();return}
  var n=performance.now(),w=CR.win;
  if(!w||w.used||w.tapped||n<CR.lock)return;
- var kw=tutSlow?3:1;
- if(n>=w.t-230*kw&&n<=w.t+140*kw){
+ if(n>=w.t-230&&n<=w.t+140){
   if(n<=w.t)w.tapped=true;else if(CR.last&&CR.last.w===w)critLate(w);
   return;
  }
