@@ -409,9 +409,9 @@ function afkRate(){var f=foeOf(S.stage),tm=team(),dps=0,hp=0,heal=0,red=0,fd=foe
  var T=eMaxOf(f)/Math.max(1e-9,dps)+4,ed=eAtkOf(f)*3*(1-red)/(300/foeVelOf(f)+.56),sv=ed<=heal?99:hp/((ed-heal)*(T-4));
  return{t:(T*1.35+3)/AFK_SLOW,w:Math.max(0,Math.min(1,(sv-.6)/.6))}}
 /* Resumen al volver del AFK: foto del estado antes y después; si cambió algo sale una ventana con gil, victorias, experiencia, materiales, misiones… */
-function afkSnap(){var o={gil:S.gil,kills:S.kills,cry:S.cry,mats:JSON.parse(JSON.stringify(S.mats)),lv:{},xp:{},fm:{},q:{},items:JSON.parse(JSON.stringify(S.items))};
+function afkSnap(){var o={gil:S.gil,kills:S.kills,cry:S.cry,mats:JSON.parse(JSON.stringify(S.mats)),lv:{},xp:{},fm:{},q:{},qn:{},items:JSON.parse(JSON.stringify(S.items))};
  Object.keys(S.own).forEach(function(id){o.lv[id]=S.own[id].lv||1;o.xp[id]=S.own[id].xp||0});
- JOBK.forEach(function(j){o.fm[j]=S.farm[j].store});QS.forEach(function(q){o.q[q.id]=qs(q).st});return o}
+ JOBK.forEach(function(j){o.fm[j]=S.farm[j].store});QS.forEach(function(q){o.q[q.id]=qs(q).st;o.qn[q.id]=qs(q).n||0});return o}
 function afkHours(t){t=Math.round(t/60);var h=Math.floor(t/60),m=t%60;return(h?h+" h":"")+(h&&m?" ":"")+(m||!h?m+" min":"")}
 function afk(away){
  var full=Math.min(away,8*3600);if(full<=30)return;
@@ -423,10 +423,12 @@ function afk(away){
  Object.keys(S.own).forEach(function(id){var l0=b.lv[id],l1=a.lv[id];if(l0===undefined)return;var t=a.xp[id]-b.xp[id],l;for(l=l0;l<l1;l++)t+=xpNeed(l);if(t>0||l1>l0)xl.push("<li>"+esc(CH[id][0])+": <b>+"+fmt(Math.round(t))+"</b> exp"+(l1>l0?" · ¡sube de nivel "+l0+" → <b>"+l1+"</b>!":"")+"</li>")});
  Object.keys(a.mats).forEach(function(m){var d=(a.mats[m]||0)-(b.mats[m]||0);if(d>0&&MAT[m])mt.push(MAT[m][1]+" "+MAT[m][0]+" ×"+d)});
  JOBK.forEach(function(j){var d=a.fm[j]-b.fm[j];if(d>0)mt.push((j==="wood"?"🪵 Madera":"⛏️ Mineral")+" ×"+d+" <span class='dim'>(en el almacén de Farmeo)</span>")});
- var qd=QS.filter(function(q){return b.q[q.id]!==undefined&&b.q[q.id]<2&&a.q[q.id]>=2}).map(function(q){return "<li>📜 Misión lista: <b>"+esc(q.n)+"</b></li>"});
+ var qd=QS.filter(function(q){return b.q[q.id]!==undefined&&b.q[q.id]<2&&a.q[q.id]>=2}).map(function(q){return "<li>✅ Misión completada: <b>"+esc(q.n)+"</b></li>"});
+ /* Misiones de derrotar enemigos que siguen en marcha: cuánto se ha avanzado mientras estabas fuera (2026-11-30) */
+ QS.forEach(function(q){if(q.goal&&a.q[q.id]===1&&b.q[q.id]===1&&(a.qn[q.id]-b.qn[q.id])>0)qd.push("<li>📜 Misión en marcha: <b>"+esc(q.n)+"</b> · <b>"+a.qn[q.id]+" / "+q.goal+"</b> <span class='dim'>(+"+(a.qn[q.id]-b.qn[q.id])+" mientras estabas fuera)</span></li>")});
  if(!ln.length&&!xl.length&&!mt.length&&!qd.length&&!msg)return;
  ST0(function(){var o=document.createElement("div");o.className="ovl";
-  o.innerHTML='<div class="win long"><h2>💤 Mientras estabas fuera</h2><p class="dim" style="text-align:center">Has estado fuera <b>'+afkHours(away)+'</b>'+(away>8*3600?" (se cuentan 8 h como máximo)":"")+'.</p>'+(msg?'<p>'+msg+'</p>':"")+(ln.length?'<ul>'+ln.join("")+'</ul>':"")+(xl.length?'<h3>Experiencia</h3><ul>'+xl.join("")+'</ul>':"")+(mt.length?'<h3>Materiales</h3><ul><li>'+mt.join("</li><li>")+'</li></ul>':"")+(qd.length?'<ul>'+qd.join("")+'</ul>':"")+'<p><button class="btn">¡Genial!</button></p></div>';
+  o.innerHTML='<div class="win long"><h2>💤 Mientras estabas fuera</h2><p class="dim" style="text-align:center">Has estado fuera <b>'+afkHours(away)+'</b>'+(away>8*3600?" (se cuentan 8 h como máximo)":"")+'.</p>'+(msg?'<p>'+msg+'</p>':"")+(ln.length?'<ul>'+ln.join("")+'</ul>':"")+(xl.length?'<h3>Experiencia</h3><ul>'+xl.join("")+'</ul>':"")+(mt.length?'<h3>Materiales</h3><ul><li>'+mt.join("</li><li>")+'</li></ul>':"")+(qd.length?'<h3>Misiones</h3><ul>'+qd.join("")+'</ul>':"")+'<p><button class="btn">¡Genial!</button></p></div>';
   o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});document.body.appendChild(o)},1200)}
 function afkCore(away){
  away=Math.min(away,8*3600);if(away<=30||!team().length)return "";
