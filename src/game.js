@@ -922,6 +922,7 @@ var ITEMS={
 };
 (function(){var ic={potion:"🧪",ultra:"⚗️",panacea:"🌿",elixir:"🍷",antidote:"💧",phoenix:"🪶"};Object.keys(ic).forEach(function(k){ITEMS[k].i=ic[k]})})();
 var DROPS=[["potion",.1],["antidote",.05],["panacea",.025],["ultra",.025],["elixir",.014],["phoenix",.01]]; /* 2026-11-29: un 65 % menos (antes se acumulaban 200-350 pociones) */
+function itemDropTxt(k){var d=DROPS.filter(function(x){return x[0]===k})[0];if(!d)return"";function p(v){return String(Math.round(v*1000)/10).replace(".",",")+" %"}return '<div class="dim">🎲 Botín al ganar un combate: <b>'+p(d[1])+'</b> en enemigos normales y <b>'+p(d[1]*3)+'</b> en jefes.'+(k==="ultra"?" Si un jefe no suelta ningún objeto, te da una segura.":"")+' No cae en el AFK ni en las incursiones.</div>'}
 function mhp(id){return st(id).hp}
 function alive(id){return (AH[id]||0)>0}
 function allyEls(){return [].slice.call($("allies").children)}
@@ -1792,7 +1793,7 @@ function invDetail(){
  else if(invSel.k==="mat"&&invSel.id==="esquirla"){var en=S.mats.esquirla||0;d='<b style="color:var(--r2)">🔷 Esquirla arcana</b><div class="dim">'+MAT.esquirla[4]+' Reúne '+GEMN+' y fúndelas para obtener una gema de magia al azar.</div><div class="bar"><i style="width:'+Math.min(100,en/GEMN*100)+'%;background:var(--hp)"></i></div><div class="dim">Tienes '+en+' / '+GEMN+'</div><button class="btn" data-a="fuse"'+(en>=GEMN?"":" disabled")+'>🔮 Fusionar '+GEMN+' esquirlas</button>'}
  else if(invSel.k==="gem"&&gemByU(invSel.id)){var gg=gemByU(invSel.id),go2=gemOwner(gg.u);d='<b style="color:var(--r3)">'+MG[gg.m].ic+' Gema de '+MG[gg.m].n+'</b><div class="dim">'+MG[gg.m].d+'</div><div class="dim">'+(go2!==null?"Equipada en "+esc(CH[go2][0])+".":"Sin equipar.")+' Se equipa en Personajes → Habilidades.</div>'}
  else if(invSel.k==="mat"&&MAT[invSel.id]){var mm=MAT[invSel.id],mn=S.mats[invSel.id]||0;d='<b style="color:var(--r'+mm[3]+')">'+mm[1]+' '+mm[0]+'</b><div class="dim">'+mm[4]+(invSel.id==='piedra_mejora'?'':' Sirve para fabricar equipo en el Taller. Precio de venta: '+mm[2]+' oro.')+'</div>'+(mn&&mm[2]?'<button class="btn" data-a="sell" data-id="'+invSel.id+'">Vender 1</button> <button class="btn" data-a="sell" data-id="'+invSel.id+'" data-all="1">Vender todo (×'+mn+' = '+fmt(mn*mm[2])+' oro)</button>':'')}
- else if(invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>';
+ else if(invSel.k==="it"&&ITEMS[invSel.id])d='<b>'+ITEMS[invSel.id].n+'</b><div class="dim">'+ITEMS[invSel.id].d+'. Se usa en combate.</div>'+itemDropTxt(invSel.id);
  return d}
 function renderInv(){
  var pe=$("p-eq");if(!S.own[26]||pe.hidden)return;
