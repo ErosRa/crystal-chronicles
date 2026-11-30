@@ -31,6 +31,7 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
 - NO poner `z-index`/`opacity`/`transform`/`filter` al contenedor `.fx` (rompe `mix-blend-mode` y salen cajas negras; ver `docs/combate.md`).
 - `stBreak` repite la fórmula de `st()`: si cambias una, cambia la otra.
 - Recortar imágenes de IA (fondo blanco): usar SIEMPRE el método probado de `tools/recortar.py` (personajes) o `tools/hoja_enemigo.py` (enemigos), y LEER ANTES `docs/arte.md` (pasos, revisión sobre fondo azul y oscuro, nombre nuevo).
+- MASCOTAS (decisión del usuario, 2026-11-30): cada enemigo nuevo con imágenes buenas se mete TAMBIÉN como mascota, en su posición (por orden de etapas, en `PKEYS`). Si es más de ATAQUE (como el lobo): pasiva de ataque (`p:"a"`, `g:"aaha"`); si es más DEFENSIVO (como el jabalí): pasiva de vida (`p:"h"`, `g:"hhah"`). Pasiva `pb` 6 % los normales, 10 % los jefes (+2 por ★). De momento NO se toca el simulador por las mascotas nuevas (orden del usuario: se reajustarán más adelante). Ver `docs/progresion.md`.
 - Imágenes de IA: personajes sobre fondo BLANCO, efectos de luz sobre NEGRO; decir con sinceridad si una hoja sirve antes de implementarla (ver `docs/arte.md`).
 
 ## Estructura
