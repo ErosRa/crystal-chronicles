@@ -40,3 +40,8 @@ Resultado probado y aprobado en móvil: el ataque final de Valerius (`ult()`). T
 - **Colores coherentes.** Los efectos de Valerius son violeta y blanco (algo de dorado en los arcos).
 - **Imágenes de IA (Gemini).** Personajes sobre fondo BLANCO liso, separados entre sí, sin efectos de luz; efectos de luz sobre fondo NEGRO (se mezclan con `mix-blend-mode:screen`). Dar prompts cortos y copiables; pedir siempre mirar a la derecha y mismo tamaño/pies a la misma altura. Antes de implementar una hoja nueva, decirle con sinceridad si sirve y qué falla (dibujos repetidos, fondo, etc.).
 - **Sus decisiones ya tomadas:** quitar lo viejo del todo cuando algo nuevo lo sustituye (código e imágenes); los enemigos pueden seguir balanceándose; ideas pendientes: tinte de color del suelo en los pies, que Lyra respire suave.
+
+## Enemigo «Llamarada» (antes «Bomba»)
+- 2026-11-30, decisión del usuario: la Bomba (una bomba con mecha) se elimina y su sitio (enemigo normal k=3, zona del Clan) pasa a ser la LLAMARADA: monstruo volador de fuego que explota, al estilo del clásico «bomb» de Final Fantasy (bola de fuego flotante con cara). Cambiado: nombre en `FN_N`, emoji de `FOES`, dibujo provisional de `NORMALS[3]` (bola naranja con llama arriba) y el material que suelta: antes «Pólvora 💣 (la sueltan las bombas)», ahora «Ceniza ardiente 🔥» (se mantiene el id interno `polvora` para no romper partidas guardadas ni la tienda de Orin).
+- PENDIENTE: dibujo bueno de la Llamarada con Gemini (reposo: flota y ondula las llamas, sin tocar el suelo salvo la sombra; ataque: se hincha, se pone al rojo vivo y explota/embiste). Pedirlo en fondo blanco, mirando a la izquierda, 2 hojas de 4 dibujos.
+

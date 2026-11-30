@@ -57,7 +57,7 @@ var NORMALS=[
 {p:["......","......","..cccc",".caaaa","caaaaa","aaaeaa","aaapaa","aaaaaa","aaaamm","abbbbb",".bbbbb","......"],c:["#4ec06a","#27803f","#a8f0b8","#2a5a35"]},
 {p:["......","bb....","bbb..b","bbbbbb","bbbbba","bbbaea",".bbapa","..b.am","....aa","......","......","......"],c:["#8a6fd0","#4a3a80","#bba8ff","#ff5a5a"]},
 {p:["......",".bb...",".bab..",".baaaa","..aaaa","..aeaa","..apaa","..aacc","..accp","..aamm","...aaa","......"],c:["#9096b0","#4a4f68","#d0d4e8","#fff"]},
-{p:["....mm",".....m","..aaaa",".aaaaa",".caaaa",".aaeaa",".aapaa",".aaaaa",".aaamm","..aaaa","...bbb","......"],c:["#3a3a4e","#1e1e2c","#9a9ab4","#ff9a2a"]},
+{p:["....mm","...mmm","..baaa",".baaaa",".baaaa","baaeaa","baapaa","baaaaa",".baacc","..baac","...bbb","......"],c:["#ff6a1a","#8a1a0a","#ffd24a","#ffe680"]},
 {p:["......","..cccc",".caaaa","caaaaa","aaaaaa","aappaa","aappaa","aaaaaa","aaaapp","aaaaaa","a.aa.a","......"],c:["#e8f0ff","#9ab0e0","#ffffff","#111"]},
 {p:["bb....","bab...","baaaaa","baaaaa","aaeaaa","aapaaa","aaaccc","aacccc","aaccpp","baacmm","bbaaaa",".bbbbb"],c:["#8a93a3","#444b5a","#d6dbe6","#e0525a"]},
 {p:["......","bbbbbb","baaaaa","aaaaaa","aaeaaa","aapaaa","aaaccc","aaccpc","ammccc","baaccc","bbaaaa",".bbbbb"],c:["#8a5a3a","#4a2c1a","#e8d8a8","#f4ecd0"]},
@@ -98,7 +98,7 @@ function setFoe(){
  var im;f.dataset.v=v?"1":"";if(v){f.innerHTML='<img src="'+VIMG.idle+'" alt="Valerius">';im=f.firstChild;im.style.scale="-1 1"}else{var sp=enSp(k,b);f.innerHTML=sp?'<img src="'+sp.i[0]+'" alt="'+F.name+'" data-sp="'+enKey(k,b)+'">':enemyImg(k,b);im=f.firstChild}
  if(v){im.style.width="auto";im.style.height=(sc>=10?210:150)+"px"}else{var sp2=enSp(k,b);im.style.width=(sp2?sp2.w*.135*sc*(sp2.m||1):(b?18:14)*sc)+"px";im.style.height="auto"}im.style.filter="hue-rotate("+cyc*55+"deg) "+(im.dataset.sp==="alfa"?"drop-shadow(0 0 9px rgba(150,70,255,.95)) drop-shadow(0 0 3px rgba(255,60,60,.7))":"drop-shadow(0 0 5px rgba(255,255,255,.6))")+" drop-shadow(0 6px 0 #0006)";if(!im.dataset.sp)bob(im,1300);f.insertAdjacentHTML("beforeend",'<span class="ename">'+lbl+'</span>');
 }
-var FOES=["👺","🦇","🐺","💣","🐍","🦂","👻","🦏"],BOSS=["🐉","🦑","🗿","👹"];
+var FOES=["👺","🦇","🐺","🔥","🐍","🦂","👻","🦏"],BOSS=["🐉","🦑","🗿","👹"];
 var ZN=[{n:"Selva de los Antiguos",len:30,bg:"assets/img/zone_selva.jpg",gnd:46,c:"#2f9e5a"},{n:"Clan Musaäshi",len:0,bg:"assets/img/zone_clan.jpg",gnd:56,c:"#c0453a"}];
 function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+=ZN[z].len;z++}return z}
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
@@ -1352,7 +1352,7 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
  colmillo_jabali:["Colmillo de jabalí","🐗",7,0,"Lo sueltan los jabalíes."],cuero_jabali:["Cuero de jabalí","🟤",6,0,"Lo sueltan los jabalíes."],
  ala_murcielago:["Ala de murciélago","🦇",6,0,"La sueltan los murciélagos."],escama_serpiente:["Escama de serpiente","🐍",8,1,"La sueltan las serpientes."],
  seda_arana:["Seda de araña","🕸️",8,1,"La sueltan las arañas."],garra_oso:["Garra de oso","🐻",10,1,"La sueltan los osos."],
- gel_limo:["Gel de limo","🟢",5,0,"Lo sueltan los limos."],polvora:["Pólvora","💣",8,1,"La sueltan las bombas."],ectoplasma:["Ectoplasma","👻",10,1,"Lo sueltan los fantasmas."],
+ gel_limo:["Gel de limo","🟢",5,0,"Lo sueltan los limos."],polvora:["Ceniza ardiente","🔥",8,1,"La sueltan las llamaradas."],ectoplasma:["Ectoplasma","👻",10,1,"Lo sueltan los fantasmas."],
  esquirla:["Esquirla arcana","🔷",0,2,"Fragmento de energía cristalizada."],
  colmillo_alfa:["Colmillo del Lobo alfa","🌙",120,3,"Muy raro. Solo lo suelta el Lobo alfa."],nucleo_bestia:["Núcleo de la Bestia","💠",250,4,"Rarísimo. Solo lo suelta la Bestia invocada."],
  escama_dragon:["Escama de dragón","🐉",150,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",150,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",150,3,"Raro. Lo suelta el Kraken."],
@@ -2019,7 +2019,7 @@ function cmdClick(e){
  render();
 }
 
-var FN_N=["Limo","Murciélago","Lobo","Bomba","Fantasma","Lobo","Jabalí","Serpiente","Araña","Oso"],FN_B=["Dragón","Gólem","Kraken","Lobo alfa","Bestia invocada"];
+var FN_N=["Limo","Murciélago","Lobo","Llamarada","Fantasma","Lobo","Jabalí","Serpiente","Araña","Oso"],FN_B=["Dragón","Gólem","Kraken","Lobo alfa","Bestia invocada"];
 var SELVA=[5,6,1,7,8,9];
 function foeOf(n){var v=VAL_ON&&n%15===5,b=(n%10===0)&&!v,z=zoneIx(n),k,cyc=0;
  if(z===0)k=b?(n>=30?4:3):SELVA[Math.floor((n-1)/5)%SELVA.length];
