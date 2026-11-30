@@ -11,7 +11,7 @@
 4. **Van** se corrompe con la oscuridad (poseído por la loba **Cinfa/Nika**, una niña Habenqui de hace millones de años), mata a Demon y a León; Kai mata a Van con la espada dorada.
 5. Kai acaba gobernando los tres clanes; el libro es lo que él le cuenta a su hijo **Drackan**.
 6. La oscuridad = poder angelical; los demonios nacieron de un experimento de los Habenqui (arcángeles desterrados).
-7. En el JUEGO: protagonista = Kaikías; Lyra, Valerius, Leon, Daren, Orin, la Bestia invocada… (ver `notas_juego.md` para qué coincide con el libro y qué NO).
+7. En el JUEGO: protagonista = «Kuro» por defecto (Kaikías será un jugable aparte); Lyra, Valerius, Leon, Daren, Orin, la Bestia invocada… (ver `notas_juego.md` para qué coincide con el libro y qué NO).
 
 ## Archivos (abrir solo el que toque)
 - `resumen_general.md` – premisa, tono, la historia entera en una página.
