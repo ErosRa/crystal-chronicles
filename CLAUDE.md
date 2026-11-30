@@ -16,6 +16,7 @@ Este archivo se lee en cada mensaje: mantenerlo CORTO. El detalle técnico vive 
 - `docs/equipo.md` – estadísticas y piezas únicas, materiales, drops y Taller, inventario por apartados, magias y gemas.
 - `docs/orin.md` – Orin el Errante: apariciones, misiones, tienda, secreto.
 - `docs/equilibrio.md` – simulador (`tools/equilibrio`), objetivos y cambios de equilibrio, pendientes.
+- `docs/lore.md` – el LORE del juego (texto del libro del usuario: Selva de los Antiguos, Dega y los deganos, la Bestia…). Leerlo al escribir diálogos, nombres o historias.
 - `docs/arte.md` – enemigos animados, recortar personajes, colocación y tamaño en la arena, Lyra/Valerius, y cómo le gustan las animaciones al usuario.
 REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que toque (o crear uno nuevo y listarlo aquí), NO en este archivo. Aquí solo van reglas generales y decisiones del usuario que afecten a todo.
 
