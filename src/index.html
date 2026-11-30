@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=232">
+<link rel="stylesheet" href="style.css?v=234">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
@@ -59,6 +59,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  </div>
  <div class="tabs" role="tablist" id="tabs">
   <button class="tab" role="tab" data-p="battle" aria-selected="true" aria-label="Batalla"><span class="ti">⚔️</span><span class="tl">Batalla</span></button>
+  <button class="tab" id="tinc" role="tab" data-p="inc" aria-selected="false" aria-label="Incursiones" hidden><span class="ti">🏰</span><span class="tl">Incursiones</span></button>
   <button class="tab" role="tab" data-p="col" aria-selected="false" aria-label="Colección"><span class="ti">📖</span><span class="tl">Colección</span></button>
   <button class="tab" role="tab" data-p="stats" aria-selected="false" aria-label="Estadísticas"><span class="ti">📊</span><span class="tl">Estadísticas</span></button>
   <button class="tab" id="tsk" role="tab" data-p="sk" aria-selected="false" aria-label="Habilidades"><span class="ti">🌟</span><span class="tl">Habilidades</span></button>
@@ -88,10 +89,11 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <div class="tmw"><div class="team" id="team"></div>
   <div class="cmd" id="cmd" hidden></div></div>
   <div class="sumrow" style="justify-content:center"><button class="btn" id="auto">Auto habilidades: NO</button></div>
-  <div class="sumrow" style="justify-content:center"><button class="btn" id="tprev" aria-label="Etapa anterior">◀</button><button class="btn" id="tloop">Repetir etapa: NO</button><button class="btn" id="tnext" aria-label="Etapa siguiente">▶</button><button class="btn" id="tspd">Velocidad x2: NO</button></div>
+  <div class="sumrow" style="justify-content:center"><button class="btn" id="tprev" aria-label="Etapa anterior">◀</button><button class="btn" id="tloop">Repetir etapa: NO</button><button class="btn" id="tnext" aria-label="Etapa siguiente">▶</button><button class="btn" id="tinca" hidden>🚪 Abandonar incursión</button><button class="btn" id="tspd">Velocidad x2: NO</button></div>
   <div class="dim" id="thpt"></div>
  </div>
 
+ <div class="win panel" id="p-inc" hidden></div>
  <div class="win panel" id="p-col" hidden>
   <h2>Colección</h2>
   <p class="dim">Toca un personaje para ponerlo o quitarlo como acompañante (máx. 2; el protagonista siempre lucha contigo). Suben de nivel venciendo enemigos, hasta el nivel 40. Las estrellas de los repetidos de momento solo se cuentan.</p>
@@ -196,7 +198,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <h2 style="font-size:16px;margin-top:8px">Etapas</h2>
   <div class="sumrow"><button class="btn" id="sm">Etapa −1 (prueba)</button><button class="btn" id="sp">Etapa +1 (prueba)</button><button class="btn" id="s1st">Ir a la etapa 1 (prueba)</button><button class="btn" id="s31">Ir a la etapa 31 (prueba)</button></div>
   <h2 style="font-size:16px;margin-top:8px">Recursos</h2>
-  <div class="sumrow"><button class="btn" id="tg">+10.000 oro</button><button class="btn" id="tc">+10 cristales</button><button class="btn" id="tp">+10 piedras de mejora</button></div>
+  <div class="sumrow"><button class="btn" id="tg">+10.000 oro</button><button class="btn" id="tc">+10 cristales</button><button class="btn" id="tp">+10 piedras de mejora</button><button class="btn" id="ti">Renovar entradas de incursión</button></div>
   <h2 style="font-size:16px;margin-top:8px">Materiales, gemas y objetos</h2>
   <div class="sumrow"><button class="btn" id="tmf">🌳 +50 madera y mineral</button><button class="btn" id="tm">🦷 +50 materiales de enemigos</button><button class="btn" id="tmr">🌙 +5 materiales raros</button></div>
   <div class="sumrow"><button class="btn" id="tsh">🔷 +50 esquirlas arcanas</button><button class="btn" id="tge">💠 +1 gema de cada magia</button></div>
@@ -207,7 +209,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=232"></script>
-<script src="game.js?v=232"></script>
+<script src="sprites.js?v=234"></script>
+<script src="game.js?v=234"></script>
 </body>
 </html>
