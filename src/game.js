@@ -1753,7 +1753,8 @@ function eqUp(sl){var p=S.eq[sl];if(!p)return;var e=EQ[p.t],c=upCost(p);if(p.l>=
 function upShow(){popup('<h2>⬆️ ¡Sube de nivel tu equipo!</h2><p>Las piezas se pueden <b>mejorar</b>. Cada rareza tiene un nivel máximo: blanca 10, verde 20, azul 30, morada 40 y legendaria 50.</p><p>1. Toca la pieza que llevas puesta (en el muñeco).<br>2. Pulsa <b>«Subir de nivel»</b>.</p><ul><li>Cada subida cuesta <b>🌠 piedras de mejora</b> y <b>oro</b>.</li><li>Las piedras las sueltan <b>todos los monstruos</b>, pero pocas: úsalas con cabeza.</li></ul><p class="dim">Te regalamos unas cuantas piedras para empezar.</p>')}
 function eqTake(s){var p=S.eq[s];if(!p)return;delete S.eq[s];S.bag.push(p);invSel={k:"bag",id:p.u};
  dirty=true;initHP();save();log(CH[26][0]+" se quita: "+EQ[p.t][0]+".");renderInv()}
-function invCell(ic,n,sub,sel,att,rar){return '<button class="cell'+(sel?" on":"")+'"'+(rar!==undefined?' style="--c:var(--r'+rar+')"':"")+' '+att+'><span class="ci">'+ic+'</span><span class="cn">'+n+'</span>'+(sub?'<span class="cs">'+sub+'</span>':"")+'</button>'}
+function lvTag(l){return '<b class="clv" title="Nivel '+l+'">'+l+'</b>'} /* nivel de armamento en la esquina de la pieza (equipada o guardada) */
+function invCell(ic,n,sub,sel,att,rar,lv){return '<button class="cell'+(sel?" on":"")+'"'+(rar!==undefined?' style="--c:var(--r'+rar+')"':"")+' '+att+'>'+(lv?lvTag(lv):"")+'<span class="ci">'+ic+'</span><span class="cn">'+n+'</span>'+(sub?'<span class="cs">'+sub+'</span>':"")+'</button>'}
 /* MOCHILA = equipo + inventario (2026-11-29; la pantalla «Inventario» se eliminó: era lo mismo sin el muñeco): `bagHtml` se pinta debajo del muñeco, con apartados: ⚔️ Equipo (piezas SIN equipar, con filtro por hueco; se equipan desde aquí), 🧱 Materiales (por tipo), 🧪 Objetos y 💠 Gemas. `invCat` = apartado, `invTy` = filtro de equipo, `invSel` = selección. */
 var invCat="eq",invTy="",MGRP=[["Recolección",["wood","ore","esquirla"]],["Mejora",["piedra_mejora"]],["De enemigos",null],["De jefes",["colmillo_alfa","colmillo_jabali_alfa","nucleo_bestia","escama_dragon","nucleo_golem","tentaculo"]],["Del Clan",["acero_clan","sello_clan"]]];
 function matGroups(){ /* materiales por tipo; los de recolección siempre se ven, el resto solo si tienes */
@@ -1768,7 +1769,7 @@ function bagHtml(){
   var ty=[["","Todo"]].concat(SLOTS.filter(function(x){return x[0]!=="anillo2"}).map(function(x){var k=x[0]==="anillo1"?"anillo":x[0];return[k,x[2]]}));
   h+='<div class="bgchips">'+ty.map(function(t){return '<button class="bgc'+(t[0]===invTy?" on":"")+'" data-bt="'+t[0]+'" title="'+(t[0]?TN[t[0]]:"Todo")+'">'+t[1]+'</button>'}).join("")+'</div>';
   var nw={};S.bag.forEach(function(p){if(p.n&&eqBetter(p))nw[p.u]=1});
-  S.bag.filter(function(p){return !invTy||EQ[p.t][1]===invTy}).sort(function(a,b){return(nw[b.u]||0)-(nw[a.u]||0)||EQ[b.t][3]-EQ[a.t][3]||(EQ[a.t][1]<EQ[b.t][1]?-1:EQ[a.t][1]>EQ[b.t][1]?1:0)||a.u-b.u}).forEach(function(p){var e=EQ[p.t];c+=invCell(e[2],e[0],TN[e[1]]+" Nv "+p.l+" · "+stLine(pstats(p)[0]),invSel&&invSel.k==="bag"&&invSel.id===p.u,'data-b="'+p.u+'"'+(nw[p.u]?' data-nw="1"':""),e[3])});
+  S.bag.filter(function(p){return !invTy||EQ[p.t][1]===invTy}).sort(function(a,b){return(nw[b.u]||0)-(nw[a.u]||0)||EQ[b.t][3]-EQ[a.t][3]||(EQ[a.t][1]<EQ[b.t][1]?-1:EQ[a.t][1]>EQ[b.t][1]?1:0)||a.u-b.u}).forEach(function(p){var e=EQ[p.t];c+=invCell(e[2],e[0],TN[e[1]]+" Nv "+p.l+" · "+stLine(pstats(p)[0]),invSel&&invSel.k==="bag"&&invSel.id===p.u,'data-b="'+p.u+'"'+(nw[p.u]?' data-nw="1"':""),e[3],p.l)});
   return h+(c?'<div class="bag">'+c+'</div>':'<div class="dim" style="margin-top:6px">'+(S.bag.length?'No tienes piezas de ese tipo sin equipar.':'No tienes piezas de equipo sin equipar.')+'</div>')}
  if(invCat==="mat"){
   matGroups().forEach(function(g){h+='<div class="bgh">'+g[0]+'</div><div class="bag">'+g[1].map(function(m){return invCell(MAT[m][1],MAT[m][0],"×"+(S.mats[m]||0),invSel&&invSel.k==="mat"&&invSel.id===m,'data-m="'+m+'"',MAT[m][3])}).join("")+'</div>'});
@@ -1799,7 +1800,7 @@ function renderInv(){
   $("invt").textContent="Mochila de "+CH[26][0];
   var sx=stBreak(26);$("invb").textContent=lkE?"🔒 El muñeco y el equipo se abren cuando consigas tu primera pieza de equipo.":"Bonificación del equipo: "+eqTxt(b)+"  →  Ataque total "+fmt(sx.a.tot)+" · PV total "+fmt(sx.h.tot);
   SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=S.eq[s],e=id&&EQ[id.t];
-   h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'><span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
+   h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'>'+(e?lvTag(id.l):"")+'<span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
   $("eqg").innerHTML=h;
   $("bgq").innerHTML=bagHtml();$("eqd").innerHTML=invDetail();
  }
