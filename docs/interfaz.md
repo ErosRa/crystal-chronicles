@@ -18,3 +18,9 @@ Los tutoriales ligados a un menú NO abren la ventana de golpe: se ILUMINA el bo
 - Tutoriales: pestaña `p-tut` (❓), lista `TUTS` en game.js (icono, título, descripción corta, HTML). Para añadir uno, basta con una entrada nueva en `TUTS`. Ya no hay texto de ayuda largo bajo el combate.
 - Pestaña Partida: exportar/importar la partida como código de texto `CCI1:` + base64 del JSON de `S` (`svExport`, `svImport`). Al importar se sustituye `S`, se guarda y se recarga la página para que `load()` migre los campos.
 - El menú Pruebas tiene atajos de depuración; no forma parte de la progresión.
+
+## Experiencia visible y tutorial de la carta (2026-11-30, idea del usuario)
+- CARTA DEL PERSONAJE (`pcardH(id)`, antes `pcard` dentro de `buildParty`; la usa también el tutorial): la barra morada de experiencia (`.xbar`) pasó de 3 a 5 px y debajo lleva el número `.pxt`: «EXP 340 / 1.2K» (`updParty`); en el tope de nivel de la etapa pone «EXP en el tope» y en el nivel máximo «EXP al máximo».
+- PESTAÑA ESTADÍSTICAS: bloque «⭐ Experiencia» (`renderStats`) con barra grande `.xbar.xlg`, «X / Y (Z %) · te faltan N para el nivel M».
+- TUTORIAL DE LA CARTA (`cardTut(force)`, pasos en `CARDT`): al empezar (tras poner el nombre, o al cargar una partida nueva con nombre y sin `S.tutCard`) sale una ventana con una CARTA GRANDE de ejemplo (`.tcw`, `zoom:1.7`, valores falsos: Nv 3, PV 368/470…) y 6 pasos: la carta, vida, turno (barra azul), barra amarilla (media barra = objeto, entera = habilidad; las magias no se mencionan porque se desbloquean después), experiencia y cómo dar órdenes. En cada paso se resalta la barra con `.tuth` (contorno dorado parpadeante). Pausa el combate (`tutPause`). `S.tutCard` (0/1): `load()` lo pone a 1 en partidas con progreso (kills, etapa >1 o nombre) para que los jugadores que ya estaban no lo vean. Se puede repetir desde Más → Tutoriales («🃏 La carta del personaje», `POPS`).
+

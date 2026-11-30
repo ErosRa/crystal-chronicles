@@ -73,7 +73,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .pc.drag{z-index:20;opacity:.9;box-shadow:0 8px 20px #000a;transition:none;cursor:grabbing}
 .pc.droptgt{outline:3px dashed #7be0a0}
 .plv{position:absolute;top:4px;right:6px;font-size:12px;color:#b49aff}
-.xbar{height:3px;background:#1a1040;margin-top:3px}.xbar i{display:block;height:100%;background:#b49aff}
+.xbar{height:5px;background:#1a1040;margin-top:3px}.xbar i{display:block;height:100%;background:#b49aff}.pxt{font-size:11px;line-height:1.15;color:#c9b8ff}.xbar.xlg{height:12px;border:1px solid #6a52c0;margin:6px 0}
 .crcue{position:absolute;width:150px;height:150px;border:4px solid #ffe14a;border-radius:50%;translate:-50% -50%;pointer-events:none;box-shadow:0 0 14px #ffe14a,inset 0 0 12px #ffe14a;animation:crcue linear forwards;z-index:7}
 .crcue::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff6c8}
 @keyframes crcue{from{transform:scale(1.7);opacity:.25}to{transform:scale(.42);opacity:1}}
@@ -407,3 +407,8 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .foe.iced::before{content:"";position:absolute;inset:-6px;background:linear-gradient(160deg,rgba(190,235,255,.5),rgba(110,180,255,.22) 60%,rgba(190,235,255,.4));clip-path:polygon(8% 100%,0 40%,14% 22%,26% 34%,38% 6%,52% 26%,66% 2%,80% 24%,92% 18%,100% 46%,94% 100%);pointer-events:none}
 .rar{color:#b48cff;font-size:.85em}
 .glk{filter:grayscale(1);opacity:.5;pointer-events:none}
+/* Tutorial de la carta (2026-11-30): carta grande de ejemplo y la barra explicada resaltada */
+.tcw{display:flex;justify-content:center;margin:10px 0 14px;zoom:1.7}
+.tcw .pc{width:140px;cursor:default;animation:none}
+.tuth{outline:2px solid #ffe14a;outline-offset:2px;position:relative;z-index:2;animation:tuthp .7s ease-in-out infinite alternate}
+@keyframes tuthp{from{outline-color:#ffe14a;box-shadow:0 0 2px #ffe14a}to{outline-color:#fff;box-shadow:0 0 10px #ffe14a}}
