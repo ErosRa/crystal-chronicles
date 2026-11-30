@@ -153,7 +153,7 @@ function eMaxOf(f){return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?BHP*(BHPN[f
 function eAtk(){return eAtkOf(foeOf(S.stage))*(FP>0?.9:1)}
 function eAtkOf(f){return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor()}
+function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -334,7 +334,7 @@ var TUTS=[
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al conocer a Orin o al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren padre vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
 {ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas anteriores al último punto de control superado. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias, experiencia, materiales y progreso de misiones. No suma objetos de combate.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
-{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y Reflejos",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> los <b>3 siguientes ataques</b> del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 30 segundos.</li></ul>"},
+{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y magias",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> los <b>3 siguientes ataques</b> del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 30 segundos.</li></ul><h3>Comunes y raras</h3><p>Las magias <b>comunes</b> gastan <b>media barra amarilla</b>; las <b>raras</b> (Reflejos y Prisa) gastan la <b>barra entera</b> y salen con menos probabilidad.</p><ul><li><b>Escudo de luz 🛡️:</b> el equipo recibe un 30% menos de daño durante 20 segundos.</li><li><b>Relámpago 🌩️:</b> un rayo que hace mucho daño al enemigo, ignorando su defensa.</li><li><b>Hielo ❄️:</b> el enemigo tarda el doble en atacar durante 12 segundos.</li><li><b>Foco 🎯:</b> durante 10 segundos el aro dorado del crítico sale siempre.</li></ul>"},
 {ic:"🎒",t:"Mochila",d:"Equipo, materiales, objetos y gemas",h:"<p>La <b>Mochila</b> tiene arriba el muñeco del protagonista con sus huecos (casco, peto, piernas, botas, guantes, anillos, colgante, pendientes y arma) y abajo todo lo que llevas, en apartados:</p><ul><li><b>⚔️ Equipo:</b> las piezas que no llevas puestas. Toca una y pulsa «Equipar». Con los iconos puedes filtrar por hueco.</li><li><b>🧱 Materiales:</b> separados por tipo.</li><li><b>🧪 Objetos:</b> pociones y demás, que se usan en combate.</li><li><b>💠 Gemas:</b> tus gemas de magia.</li></ul>"}];
 var POPS=[["🎒","Primer botín","Mochila: materiales y objetos",function(){bagShow()}],["🔮","Invocar a tu primer compañero","Para qué sirven los cristales",function(){sumShow()}],["🚩","Punto de control","Qué es y dónde farmear",function(){cpTut(null)}],["🛡️","Equiparte una pieza","Cómo usar el equipo",function(){eqShow()}],["☠","Estados negativos","Veneno y antídotos",function(){psnTut()}],["🐾","Primera mascota","Cómo funcionan",function(){petShow()}],["⛏️","Farmeo","Talar y minar",function(){farmShow()}],["💠","Primera gema","Cómo equiparla",function(){gemShow()}],["🌟","Habilidad del nivel 5","Elegir tu primera habilidad",function(){skShow()}],["🧙","NPCs","Qué hay en la pestaña NPCs",function(){orinShow()}],["🏘️","Daren padre","Tienda, crafteo y charla",function(){darenShow()}]];
 function buildTut(open){
@@ -444,7 +444,7 @@ function canLoop(){return S.stage<=cp()}
 function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el punto de control de la etapa "+nxc()+".");render();return}var back=n<S.stage;S.stage=n;
   /* Hacia atrás: combate nuevo con todos vivos y a tope. Hacia delante: se mantiene la vida y los caídos reviven con el 30 %. */
   team().forEach(function(id){var m=mhp(id);if(back){AH[id]=m;delete PSN[id]}else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3)});
-  if(back){BF={};HT={};team().forEach(function(id){delete CQ[id]})}
+  if(back){BF={};HT={};SHL={};FOC=0;ICE=0;team().forEach(function(id){delete CQ[id]})}
   spawn();log("Viajas a la etapa "+n+(back?": tu equipo se recupera por completo.":"."))}render()}
 var SHOPB={potion:50,antidote:80,panacea:160,ultra:220,phoenix:1500,elixir:600} /* 2026-11-29: precio según lo raro que es el botín (pluma 1 % → 1500, antes 300) */,SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
 function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,Math.max(S.stage,S.best)-1))} /* por la etapa más lejana: viajar a la etapa 1 ya no abarata */
@@ -854,7 +854,8 @@ function bm(id){return BF[id]>0?1.3:1}
 function bless(){team().forEach(function(i){if(alive(i))BF[i]=BUFT+(i===25?1:0)})}
 var AH={},YB={},TGA={},PSN={},CQ={},TGE=0,busy=false,gen=0,BF={},BUFT=3,cmdFor=null,cmdStep=0,cmdIt=null,partyKey="";
 var CMDT={24:28,25:24,26:20},IBAR=.5; /* los objetos gastan media barra amarilla (antes la entera: usar pociones hacía perder el ataque final y la Bendición) */
-function qReady(id,q){return (YB[id]||0)>=(q&&q.t==="item"?IBAR:1)}
+function mgBar(m){return MG[m]&&MG[m].r?1:IBAR} /* magia común = media barra amarilla (1 segmento); rara = la barra entera (2) */
+function qReady(id,q){return (YB[id]||0)>=(q&&q.t==="item"?IBAR:q&&q.t==="magic"?mgBar(q.m):1)}
 /* Árboles de habilidades: SKT[id] = niveles con elección. S.sk[id][nivel] = clave elegida. Habilidades del protagonista (26): */
 var HSK={bleed:{k:"bleed",n:"Tajo sangrante",ic:"🩸",col:"#e0314b",par:"🩸",d:"Tu golpe hace sangrar al enemigo: 3 turnos de daño según tu ataque. Se acumula (hasta 4 a la vez). Ideal contra enemigos normales."},venom:{k:"venom",n:"Estocada venenosa",ic:"🧪",col:"#5be06a",par:"☠",d:"Tu golpe envenena al enemigo: 5 turnos de daño del 3% de su vida máxima (la mitad en jefes) y su ataque baja un 10%. No se acumula, se renueva. Ideal contra jefes."}};
 var SKT={26:[{lv:5,opts:["bleed","venom"]}]};
@@ -943,10 +944,11 @@ function step(dt){
  var ids=team();if(!ids.length)return;
  initHP();
  ids.forEach(function(id){if(alive(id)){YB[id]=Math.min(1,(YB[id]||0)+dt/(CMDT[id]||24)*(HT[id]>0?HASTE:1));if(HT[id]>0)HT[id]=Math.max(0,HT[id]-dt)}});
+ ids.forEach(function(id){if(SHL[id]>0)SHL[id]=Math.max(0,SHL[id]-dt)});if(FOC>0)FOC=Math.max(0,FOC-dt);if(ICE>0)ICE=Math.max(0,ICE-dt);
  if(busy)return;
  var bi=null,bv=.9999;
  ids.forEach(function(id){if(!alive(id))return;TGA[id]=(TGA[id]||0)+dt/turnTime(id);if(TGA[id]>bv){bv=TGA[id];bi=id}});
- TGE+=dt/eTime();
+ TGE+=dt/eTime()*(ICE>0?ICEM:1);
  if(TGE>bv){enemyTurn();return}
  if(bi!==null)allyTurn(bi);
 }
@@ -973,7 +975,7 @@ function hitFoe(d,kind,col,par,main){
  if(eHP<=0&&!vict)win();render();
 }
 function dealAlly(id,d,hid){
- if(!alive(id))return;AH[id]=Math.max(0,AH[id]-d);
+ if(!alive(id))return;if(SHL[id]>0)d=d*SHM;AH[id]=Math.max(0,AH[id]-d);
  var el=elOf(id);
  if(!hid&&el){hurtAlly(el);var p=C(el);mk("dmg r","-"+fmt(d),{x:p.x,y:p.y-40},null,800)}
  if(AH[id]<=0){delete CQ[id];delete PSN[id];log(CH[id][0]+" ha caído.");if(!team().some(alive))wipe()}
@@ -999,7 +1001,7 @@ function allyTurn(id){
  else if(S.auto&&sk&&(YB[id]||0)>=1&&!(id===26&&sk.k==="venom"&&FP>1)&&!(id===25&&team().every(function(i){return !alive(i)||BF[i]>1})))act="skill";
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
- if(act==="magic"){YB[id]=0;castMagic(id,q.m,done);return}
+ if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
  if(act==="skill"&&sk){YB[id]=0;useSkill(id,done);return}
  basicAttack(id,done);
 }
@@ -1096,14 +1098,14 @@ function useItem(id,q,done){
 /* ===== MAGIAS Y GEMAS (2026-11-29) =====
  Al picar mineral hay una probabilidad (FRP) de sacar una «esquirla arcana»; con GEMN esquirlas se forma sola una GEMA DE MAGIA al azar (S.gems = [{u,m}], m = clave de MG). Cada personaje tiene 2 huecos de gema (S.gs[id] = [u,u]); se equipan en Habilidades. Las magias de las gemas equipadas salen en el menú de combate («✨ Magia») y se usan como una habilidad (cola CQ, gastan la barra amarilla).
  REFLEJOS: los aliados vivos pueden hacer ESQUIVA PERFECTA en el siguiente ataque del enemigo: aro AZUL sobre el aliado atacado; si tocas la arena justo al impactar, no recibe daño. */
-var MG={reflejos:{n:"Reflejos",ic:"🔵",d:"Los aliados podrán esquivar por completo los 3 siguientes ataques del enemigo: toca la arena justo cuando el aro azul se cierre."},prisa:{n:"Prisa",ic:"⚡",d:"Los aliados cargan la barra amarilla el doble de rápido durante 30 segundos."}},FRP=.1,FRLV=8,GEMN=25,RFL={},HT={},HASTE=2,HASTE_T=30,RFLN=3,DG={win:null,lock:0};
+var MG={escudo:{n:"Escudo de luz",ic:"🛡️",d:"Todo el equipo recibe un 30% menos de daño durante 20 segundos."},relampago:{n:"Relámpago",ic:"🌩️",d:"Un rayo cae sobre el enemigo y le hace mucho daño, ignorando su defensa."},hielo:{n:"Hielo",ic:"❄️",d:"El enemigo se ralentiza: tarda el doble en atacar durante 12 segundos."},foco:{n:"Foco",ic:"🎯",d:"Durante 10 segundos, el aro dorado del crítico sale en todos los ataques normales."},reflejos:{n:"Reflejos",ic:"🔵",r:1,d:"Los aliados podrán esquivar por completo los 3 siguientes ataques del enemigo: toca la arena justo cuando el aro azul se cierre."},prisa:{n:"Prisa",ic:"⚡",r:1,d:"Los aliados cargan la barra amarilla el doble de rápido durante 30 segundos."}},FRP=.1,FRLV=8,GEMN=25,RFL={},HT={},SHL={},FOC=0,ICE=0,SHM=.7,SH_T=20,RLM=6,ICEM=.5,ICE_T=12,FOC_T=10,MGRARE=.15,HASTE=2,HASTE_T=30,RFLN=3,DG={win:null,lock:0};
 function gemByU(u){return S.gems.filter(function(g){return g.u===u})[0]}
 function gemOwner(u){for(var k in S.gs){if((S.gs[k]||[]).indexOf(u)>-1)return+k}return null}
 function gemsOf(id){return((S.gs&&S.gs[id])||[]).map(gemByU).filter(Boolean)}
 function magics(id){var o={},l=[];gemsOf(id).forEach(function(g){if(!o[g.m]){o[g.m]=1;l.push(g.m)}});return l}
 function gemFuse(){ /* FUSIÓN MANUAL (Mochila): GEMN esquirlas → una gema de magia al azar */
  if((S.mats.esquirla||0)<GEMN)return;S.mats.esquirla-=GEMN;
- var ks=Object.keys(MG),m=ks[Math.floor(Math.random()*ks.length)];S.gems.push({u:++S.gnu,m:m});dirty=true;skKey="";invKey="";save();
+ var ra=Math.random()<MGRARE,ks=Object.keys(MG).filter(function(k){return !!MG[k].r===ra}),m=ks[Math.floor(Math.random()*ks.length)]; /* las raras salen con menos probabilidad (MGRARE) */ S.gems.push({u:++S.gnu,m:m});dirty=true;skKey="";invKey="";save();
  log("💠 Fusionas "+GEMN+" esquirlas y obtienes la gema de "+MG[m].n+".");gemWin(m);gemTutStart();render()}
 /* TUTORIAL DE LA PRIMERA GEMA (S.tutGem: 0 pendiente, 1 guiando, 2 hecho): al fundir la primera, guía a Personajes → Habilidades, ventana explicada y cartel sobre «Equipar» (tapHint). Solo termina al equipar una gema (gemEquip). */
 var gemSeen=false,gemScr=false;
@@ -1112,7 +1114,7 @@ function gemTutEnd(){if(S.tutGem!==1)return;S.tutGem=2;S.gq=(S.gq||[]).filter(fu
 function gemShow(){gemSeen=true;popup('<h2>💠 ¡Tu primera gema de magia!</h2><p>Para usar su magia hay que <b>equiparla</b> en un personaje:</p><p>1. Con ◀ ▶ elige a quién dársela.<br>2. Abajo, en <b>«Gemas de magia»</b>, pulsa <b>«Equipar»</b>.</p><p class="dim">Después, en combate, toca la carta de ese personaje y elige <b>✨ Magia</b>. Gasta la barra amarilla, como una habilidad.</p>')}
 function gemWin(m){
  var o=document.createElement("div");o.className="ovl";
- o.innerHTML='<div class="win" style="text-align:center"><h2>💠 ¡Has obtenido '+MG[m].n+'!</h2><div style="font-size:64px;margin:6px 0">'+MG[m].ic+'</div><p><b style="color:var(--gold)">Gema de '+MG[m].n+'</b></p><p class="dim">'+MG[m].d+'</p><p class="dim">Equípala en <b>Personajes → Habilidades</b>.</p><div class="sumrow" style="justify-content:center"><button class="btn">¡Genial!</button></div></div>';
+ o.innerHTML='<div class="win" style="text-align:center"><h2>💠 ¡Has obtenido '+MG[m].n+'!</h2><div style="font-size:64px;margin:6px 0">'+MG[m].ic+'</div><p><b style="color:var(--gold)">Gema de '+MG[m].n+'</b>'+(MG[m].r?' <b style="color:#b48cff">· Rara</b>':' <span class="dim">· Común</span>')+'</p><p class="dim">'+MG[m].d+'</p><p class="dim">Equípala en <b>Personajes → Habilidades</b>.</p><div class="sumrow" style="justify-content:center"><button class="btn">¡Genial!</button></div></div>';
  o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});document.body.appendChild(o)}
 function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.length<2)a.push(0);if(gemOwner(u)!==null)return;var i=a.indexOf(0);if(i<0){log("No quedan huecos libres: quita una gema primero.");return}a[i]=u;S.gs[id]=a;gemTutEnd();dirty=true;skKey="";save();render()}
 function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";save();render()}
@@ -1130,7 +1132,42 @@ function castMagic(id,m,done){
   actFx(el,900);var c=C(el);mk("skill","⚡ Prisa",{x:Math.max(70,c.x),y:c.y-85},"#ffd84a",1400);
   allyEls().forEach(function(x){var p=C(x);mk("ring","",{x:p.x,y:p.y+10},"#ffd84a",600);A(x,[{filter:"none"},{filter:"drop-shadow(0 0 12px #ffd84a) brightness(1.35)"},{filter:"none"}],800)});
   render();ST(done,1000);return}
+ if(m==="escudo"){
+  team().forEach(function(i){if(alive(i))SHL[i]=SH_T});log(CH[id][0]+" lanza Escudo de luz: el equipo recibe un 30% menos de daño durante "+SH_T+" s.");
+  if(hdn()||!el){done();return}
+  actFx(el,900);var c=C(el);mk("skill","🛡️ Escudo de luz",{x:Math.max(70,c.x),y:c.y-85},"#ffe58a",1400);
+  allyEls().forEach(function(x){var p=C(x);mk("ring","",{x:p.x,y:p.y+10},"#ffe58a",700);skAura(p.x,p.y-30,150,170,"#fff0a8",900,.7);A(x,[{filter:"none"},{filter:"drop-shadow(0 0 12px #ffe58a) brightness(1.3)"},{filter:"none"}],800)});
+  render();ST(done,1000);return}
+ if(m==="foco"){
+  FOC=FOC_T;log(CH[id][0]+" lanza Foco: el aro dorado del crítico sale siempre durante "+FOC_T+" s.");
+  if(hdn()||!el){done();return}
+  actFx(el,900);var c2=C(el);mk("skill","🎯 Foco",{x:Math.max(70,c2.x),y:c2.y-85},"#ffd84a",1400);
+  allyEls().forEach(function(x){var p=C(x);if(+x.dataset.id===25)return;mk("ring","",{x:p.x,y:p.y+10},"#ffd84a",600);skRing(p.x,p.y+34,1.6,"#ffd84a",700);A(x,[{filter:"none"},{filter:"drop-shadow(0 0 12px #ffd84a) brightness(1.3)"},{filter:"none"}],800)});
+  render();ST(done,1000);return}
+ if(m==="hielo"){
+  ICE=ICE_T;log(CH[id][0]+" lanza Hielo: el enemigo ataca el doble de lento durante "+ICE_T+" s.");
+  if(hdn()||!el){done();return}
+  actFx(el,900);var c3=C(el);mk("skill","❄️ Hielo",{x:Math.max(70,c3.x),y:c3.y-85},"#8fd8ff",1400);
+  ST(function(){var f=C($("foe"));skRing(f.x,f.y+30,2.4,"#8fd8ff",800);skAura(f.x,f.y,200,200,"#bfe8ff",900,.8);
+   for(var k=0;k<9;k++)(function(k){var a=k/9*6.283,e=fxEl("shard",f.x,f.y,"--h:"+(22+Math.random()*22)+"px;rotate:"+(a*57.3+90)+"deg");fxGo(e,[{transform:"translate(0,0) scale(.2)",opacity:0},{transform:"translate("+Math.cos(a)*46+"px,"+Math.sin(a)*46+"px) scale(1)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*58+"px,"+Math.sin(a)*58+"px) scale(1)",opacity:0}],900)})(k);
+   foeKnock(10);buzz(20)},420);
+  render();ST(done,1100);return}
+ if(m==="relampago"){
+  var dm=st(id).atk*bm(id)*RLM;log(CH[id][0]+" lanza Relámpago.");
+  if(hdn()||!el){dealFoe(dm);done();return}
+  actFx(el,1000);var c4=C(el);mk("skill","🌩️ Relámpago",{x:Math.max(70,c4.x),y:c4.y-85},"#bfe6ff",1400);skAura(c4.x,c4.y-20,140,150,"#9ccfff",700,.7);
+  ST(function(){bolt()},520);
+  ST(function(){var f=C($("foe"));dealFoe(dm);mk("dmg big","-"+fmt(dm),{x:f.x,y:Math.max(40,f.y-70)},null,1100);foeHurt();foeKnock(26);sparks(f.x,f.y,14,"#bfe6ff");skRing(f.x,f.y+30,2.2,"#bfe6ff",600);buzz([60,30,70]);render()},640);
+  ST(done,1200);return}
  done()}
+/* Rayo: un zigzag que baja del cielo hasta el enemigo, con un fogonazo de pantalla. */
+function bolt(){
+ var f=C($("foe")),W=$("arena").offsetWidth,H=$("arena").offsetHeight,x=f.x,y=f.y+10,pts=[[x+(Math.random()*20-10),0]],n=7,k;
+ for(k=1;k<n;k++)pts.push([x+(Math.random()*54-27)*(1-k/n),y*k/n]);pts.push([x,y]);
+ var d=pts.map(function(p,i){return(i?"L":"M")+p[0].toFixed(0)+" "+p[1].toFixed(0)}).join(" ");
+ var e=fxEl("bolt",0,0,"");e.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><path d="'+d+'" fill="none" stroke="#7ac0ff" stroke-width="12" stroke-linejoin="round" opacity=".55"/><path d="'+d+'" fill="none" stroke="#f2faff" stroke-width="5" stroke-linejoin="round"/></svg>';
+ fxGo(e,[{opacity:0},{opacity:1,offset:.12},{opacity:.25,offset:.3},{opacity:1,offset:.45},{opacity:.2,offset:.7},{opacity:.9,offset:.8},{opacity:0}],520);
+ var fl=fxEl("flash",0,0,"");fxGo(fl,[{opacity:0},{opacity:.6,offset:.1},{opacity:0,offset:.35},{opacity:.35,offset:.5},{opacity:0}],520)}
 /* Esquiva perfecta: aro azul sobre el aliado atacado, se cierra justo al impactar */
 function dodgeArm(el,delay){
  var w={t:performance.now()+delay/SPD,used:false,ok:false};DG.win=w;
@@ -1195,7 +1232,7 @@ function tutCritEnd(){
 }
 function critReady(){return performance.now()>=CR.lock}
 /* PROBABILIDAD DE CRÍTICO: cada ataque normal de un personaje con crítico (protagonista y Valerius) tiene st(id).cr % de que aparezca el aro del crítico (quick time event). Mientras no se aprenda el tutorial, el del protagonista sale siempre. */
-function critRoll(id){return critReady()&&((id===26&&!S.tutCrit&&(S.tutCritN||0)<3)||Math.random()*100<st(id).cr)}
+function critRoll(id){return critReady()&&((id===26&&!S.tutCrit&&(S.tutCritN||0)<3)||FOC>0||Math.random()*100<st(id).cr)}
 function critArm(delay){
  if(!critReady()||hdn())return false;
  var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false,m:1+st(curAtk).cd/100};CR.win=w;
@@ -1687,14 +1724,14 @@ updBadges();
  $("thpt").textContent=team().length?(bl+(bl&&ps?" · ":"")+(ps?"Envenenado: "+ps:"")):"Sin equipo: invoca personajes";
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
-function stOf(id){var l=[];if(HT[id]>0)l.push(["⚡","g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
-function foeSt(){var l=FB.map(function(b){return ["🩸","d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push(["☠","d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);return l}
+function stOf(id){var l=[];if(HT[id]>0)l.push(["⚡","g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push(["🛡️","g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOC>0&&(id===24||id===26))l.push(["🎯","g",Math.ceil(FOC),"Foco: el aro dorado del crítico sale siempre"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
+function foeSt(){var l=FB.map(function(b){return ["🩸","d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push(["☠","d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(ICE>0)l.push(["❄️","d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
  if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
 }
-function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[])});var f=$("foe");if(f)putBadges(f,vict?[]:foeSt())}
+function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[]);el.classList.toggle("shl",alive(id)&&SHL[id]>0)});var f=$("foe");if(f){putBadges(f,vict?[]:foeSt());f.classList.toggle("iced",ICE>0&&!vict)}}
 /* ---- Pestaña Estadísticas: desglose de ataque y vida de cada personaje (misma fórmula que st()) ---- */
 var stSel=26,stKey="",ROLN={B:"Equilibrado",T:"Tanque",D:"Dañador",H:"Sanador"};
 function stBreak(id){
@@ -1901,7 +1938,7 @@ function renderCmd(){
  if(cmdStep===0){
   h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===3){
-  h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(2)+MG[m].ic+' '+MG[m].n+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
+  h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===1){
   h+='<div class="cg">';Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+segTag(1)+(ITEMS[k].i||"")+' '+ITEMS[k].n+' ×'+n+'<small>'+ITEMS[k].d+'</small></button>'});
   h+='</div><button class="btn" data-a="back">« Volver</button>';
@@ -1935,7 +1972,7 @@ function cmdClick(e){
  else if(a==="skill"){CQ[cmdFor]={t:"skill"};log(CH[cmdFor][0]+" usará "+skl(cmdFor).n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
  else if(a==="magic"){cmdStep=3;renderCmd()}
- else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
+ else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=mgBar(b.dataset.m)?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="it"){cmdIt=b.dataset.k;cmdStep=2;renderCmd()}
  else if(a==="back"){cmdStep=cmdStep===2?1:0;renderCmd()}
  else if(a==="tg"){CQ[cmdFor]={t:"item",i:cmdIt,tg:+b.dataset.t};log(CH[cmdFor][0]+" usará "+ITEMS[cmdIt].n+" en "+CH[+b.dataset.t][0]+((YB[cmdFor]||0)>=IBAR?" en su turno.":" en cuanto tenga 1 segmento de barra amarilla."));closeCmd()}
@@ -2043,7 +2080,7 @@ function askConfirm(title,msg,yes,cb){
 }
 function resetAll(){
  clearTimeout(victT);vHide();vict=0;
- S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};CQ={};TGE=0;BF={};HT={};busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
+ S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};CQ={};TGE=0;BF={};HT={};SHL={};FOC=0;ICE=0;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();

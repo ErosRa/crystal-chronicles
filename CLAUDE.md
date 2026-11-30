@@ -62,10 +62,9 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
   - LISTA DE PENDIENTES (actualizada el 2026-11-30 con las notas del usuario; solo lo que FALTA):
     1. Más imágenes animadas de monstruos (hechos: lobo, jabalí y lobo alfa; ver `docs/arte.md`).
     2. Banda sonora (OST) distinta por lugar.
-    3. Más magias, con las recetas de gema incluidas (diseño ACORDADO el 2026-11-30, detalle en `docs/equipo.md`): magias COMUNES (Escudo de luz, Relámpago, Hielo, Foco; gastan 1 barra amarilla; fusión de 25 esquirlas) y RARAS (Prisa y Reflejos, que ya existen, más las que vengan; gastan 2 barras; receta de 45 esquirlas). Todas con duración, para que no estén rotas.
+    3. Más magias y recetas (ver `docs/equipo.md`). HECHO: magias comunes (Escudo de luz, Relámpago, Hielo, Foco; media barra) y raras (Prisa, Reflejos; barra entera) con fusión al azar. FALTA: recetas de gema de un solo uso ganadas en misiones (común 25 esquirlas, rara 45; decidir qué misiones) y arreglar Foco, que el simulador dice que es flojo (esperando decisión del usuario).
     4. Eventos al viajar: en viajes largos (de una ciudad a otra, varias etapas) hay una pequeña probabilidad de evento, con recompensa. Ejemplos del usuario: te sale un monstruo y te ataca; aparece algo, lo persigues y lo atrapas. Los eventos se irán inventando.
-    5. Recetas de gema de un solo uso, que se consiguen en misiones (van dentro del punto 3: receta común = 25 esquirlas, rara = 45).
-    6. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc.
+    5. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc.
     Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»).
   - MANTENER LA LISTA AL DÍA (orden del usuario, 2026-11-30): al terminar algo de la lista, BORRARLO de ella en el mismo momento (para que no parezca que falta); si surge una idea o tarea nueva, AÑADIRLA a la lista en el mismo momento. Ya hechos y fuera de la lista: checkpoints, magias equipables y esquiva perfecta (Reflejos), mascotas, animación de muerte (personajes arrodillados), cartel de derrota. NO recitarle la lista tras cada cambio (orden del usuario, 2026-11-30): solo mostrársela cuando él la pida.
   - No explicarle que Pages tarda en publicar: ya lo sabe y normalmente son segundos. No repetir ese aviso ni lo de cerrar y reabrir la pestaña.

@@ -398,3 +398,11 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .map.gdm{outline:3px solid #ffe14a;outline-offset:2px;animation:gdp .8s ease-in-out infinite alternate}
 .mn.gdc{background:#ffe14a33;box-shadow:inset 0 0 0 2px #ffe14a}
 .taphint.wide{white-space:normal;width:250px;text-align:center;line-height:1.15}
+/* Magias comunes (2026-11-30): rayo, fogonazo, cristales de hielo, cúpula del Escudo de luz y escarcha sobre el enemigo congelado */
+.fx span.bolt{margin:0;left:0;top:0;filter:drop-shadow(0 0 8px #7ac0ff)}
+.fx span.flash{margin:0;width:100%;height:100%;background:rgba(210,235,255,.75)}
+.fx span.shard{width:10px;height:var(--h,28px);margin:0;translate:-50% -100%;transform-origin:50% 100%;background:linear-gradient(#f0fbff,#7cc8ff);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ally.shl::after{content:"";position:absolute;left:50%;bottom:calc(var(--vw,80px)*-.05);width:calc(var(--vw,80px)*1.5);height:calc(150px*var(--sc,1));translate:-50% 0;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,170,0) 52%,rgba(255,232,140,.38) 100%);border:2px solid rgba(255,235,150,.65);box-shadow:0 0 14px rgba(255,225,120,.55),inset 0 0 18px rgba(255,235,150,.35);pointer-events:none;animation:shp 1.6s ease-in-out infinite alternate}
+@keyframes shp{from{opacity:.6}to{opacity:1}}
+.foe.iced::before{content:"";position:absolute;inset:-6px;background:linear-gradient(160deg,rgba(190,235,255,.5),rgba(110,180,255,.22) 60%,rgba(190,235,255,.4));clip-path:polygon(8% 100%,0 40%,14% 22%,26% 34%,38% 6%,52% 26%,66% 2%,80% 24%,92% 18%,100% 46%,94% 100%);pointer-events:none}
+.rar{color:#b48cff;font-size:.85em}
