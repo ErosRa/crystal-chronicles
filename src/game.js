@@ -89,8 +89,14 @@ function reach(){var f=$("foe"),im=f&&f.firstChild,s=im&&im.dataset&&im.dataset.
 function enSp(k,b){var n=enKey(k,b);return n?EN[n]:null}
 Object.keys(EN).forEach(function(n){[].concat(EN[n].i,EN[n].a).forEach(function(u){new Image().src=u})});
 var ESEQ=[0,1,2,3,2,1];
+/* FUNDIDO ENTRE FOTOGRAMAS (2026-11-30, el usuario pidió que la animación se sintiera más FLUIDA, no más rápida): si el enemigo lleva EN[x].fade (ms), al cambiar de pose la imagen anterior se queda encima y se desvanece mientras aparece la nueva (en vez de saltar). EN[x].fadeA = lo mismo en el ataque (más corto, para no emborronar el golpe). */
+function enSrc(im,u,ms){
+ if(im.getAttribute("src")===u)return;
+ if(ms&&im.parentNode&&im.offsetWidth&&!hdn()){var f=im.parentNode,g=im.cloneNode();g.className="ghost";g.style.position="absolute";g.style.left=im.offsetLeft+"px";g.style.top=im.offsetTop+"px";g.style.margin="0";g.style.pointerEvents="none";g.style.animation="none";g.style.width=im.offsetWidth+"px";
+  f.insertBefore(g,im.nextSibling);A(g,[{opacity:1},{opacity:0}],ms,{easing:"linear",fill:"forwards"});ST(function(){g.remove()},ms+30)}
+ im.src=u}
 function enAnim(){var fo=$("foe"),im=fo&&fo.firstChild;if(!im||!im.dataset||!im.dataset.sp||im.dataset.atk)return;
- var u=EN[im.dataset.sp].i[ESEQ[Math.floor(GT()/220)%ESEQ.length]];if(im.getAttribute("src")!==u)im.src=u}
+ var u=EN[im.dataset.sp].i[ESEQ[Math.floor(GT()/220)%ESEQ.length]];enSrc(im,u,EN[im.dataset.sp].fade)}
 function setFoe(){
  var F=foeOf(S.stage),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc,lbl=F.name+"\nNv "+F.lv;
  var f=$("foe");
@@ -1228,7 +1234,7 @@ function enemyTurn(){
  if(g!==gen||vict||lose)return;
  foe.classList.add("act");
  var wi=foe.firstChild,esp=!isV&&wi&&wi.dataset&&wi.dataset.sp?EN[wi.dataset.sp]:null,dur=esp&&esp.dur||450; /* EN[x].dur/.hit/.dx (opcionales): duración del ataque, ms del golpe y avance en px (por defecto 450/250/110; la Bestia, 6 poses, es más larga) */
- if(esp){var wa=esp.a;wi.dataset.atk=1;(esp.t||[0,90,220,360]).forEach(function(t,j){ST(function(){wi.src=wa[j]},t)});ST(function(){delete wi.dataset.atk},dur)}
+ if(esp){var wa=esp.a;wi.dataset.atk=1;(esp.t||[0,90,220,360]).forEach(function(t,j){ST(function(){enSrc(wi,wa[j],esp.fadeA)},t)});ST(function(){delete wi.dataset.atk},dur)}
  if(isV)A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.27},{transform:"translateX(-110px) scale(1.1)",offset:.78},{transform:"none"}],720);
  else if(esp&&esp.hit){var dxs="translateX(-"+(esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)"; /* con EN[x].hit: se queda quieto preparándose y solo avanza justo antes del golpe */
   A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:esp.hit/dur},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur)}
