@@ -420,3 +420,9 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 
 .fx span.slsh{margin:0;translate:-50% -50%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.8) 0,rgba(0,0,0,.55) 45%,rgba(0,0,0,0) 72%);pointer-events:none}.fx span.slmk{margin:0;translate:-50% -50%;border-radius:50%;border:3px solid #ff4a4a;box-shadow:0 0 10px #ff4a4a,inset 0 0 8px #ff4a4a88;pointer-events:none} /* sombra y marcas de aviso de la Caída del cielo (Bestia) */
 .fx span.claw{margin:0;width:5px;height:74px;translate:-50% -50%;border-radius:3px;transform-origin:50% 0;background:linear-gradient(rgba(255,255,255,0),#fff 35%,var(--c,#dfe4f5) 75%,rgba(255,255,255,0));box-shadow:0 0 8px var(--c,#dfe4f5);pointer-events:none} /* zarpazos del lobo */
+
+#splash{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:opacity .6s}
+#splash.out{opacity:0;pointer-events:none}
+#splash img{width:min(94vw,900px);height:auto}
+#splash p{margin:0;color:var(--dim);font-size:20px;letter-spacing:.08em;animation:spl 1.6s ease-in-out infinite}
+@keyframes spl{50%{opacity:.35}}
