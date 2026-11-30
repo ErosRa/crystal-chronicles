@@ -29,7 +29,7 @@ Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAF
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
  b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]]}},
  ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]};
-for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.06]]);for(var PJ=0;PJ<6;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",1]]);
+for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.06]]);for(var PJ=0;PJ<6;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.1]]);
 /* Subir de nivel las piezas equipadas con piedras y oro (copia de game.js) */
 function upgrade(G){var did=true,n=0;while(did&&n++<200){did=false;var low=null,ls=null;SLOTS.forEach(function(s){var p=G.eq[s];if(p&&p.l<RLV[p.r][1]&&(!low||p.l<low.l)){low=p;ls=s}});if(!low)break;var cs=1+Math.floor(low.l/10),cg=Math.round(20*low.l*Math.pow(1.12,low.l));if((G.mats.piedra_mejora||0)<cs||G.gil<cg)break;G.mats.piedra_mejora-=cs;G.gil-=cg;var kf=lvF(low.l+1)/lvF(low.l);G.eq[ls]={t:low.t,ty:low.ty,r:low.r,l:low.l+1,s:low.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})};did=true}G.eqb=eqBonusOf(SLOTS.map(function(s){return G.eq[s]}))}
 function lvF(l){return l<LREF?l/LREF:Math.pow(1.1,l-LREF)}
@@ -70,7 +70,8 @@ function petRecalc(G){var best="",bv=-1;Object.keys(G.pets).forEach(function(k){
 /* ---------- BOTÍN ---------- */
 function matDrops(f){var l=(f.b?MD.b:MD.n)[f.k]||[];return C.zoneIx(f.n)>=1?l.concat(f.b?ZD.b:ZD.n):l}
 function addMat(G,k,n){G.mats[k]=(G.mats[k]||0)+n}
-function dropWin(G,f){P.DROPS.forEach(function(d){if(Math.random()<d[1]*P.dropMul*(f.b?3:1)){G.items[d[0]]++;f._got=1}});if(f.b&&!f._got)G.items.ultra++;
+function dropWin(G,f,first){if(first)addMat(G,"piedra_mejora",1); // 1ª victoria contra un jefe: piedra segura
+ P.DROPS.forEach(function(d){if(Math.random()<d[1]*P.dropMul*(f.b?3:1)){G.items[d[0]]++;f._got=1}});if(f.b&&!f._got)G.items.ultra++;
  matDrops(f).forEach(function(d){if(Math.random()<d[1])addMat(G,d[0],1)})}
 function binom(k,p){if(k<=60){var n=0;for(var i=0;i<k;i++)if(Math.random()<p)n++;return n}var g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());return Math.max(0,Math.round(k*p+Math.sqrt(k*p*(1-p))*g))}
 /* ---------- MISIONES DE ORIN ---------- */

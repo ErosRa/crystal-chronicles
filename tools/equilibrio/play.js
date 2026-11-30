@@ -11,7 +11,7 @@ function doFight(G,n,spd){
  var tm=R.fightTeam(G),g={own:G.own,team:tm,eqb:G.eqb,petB:G.petB,petSub:G.petSub};
  var r=C.fight(g,n,optFor(G,n,spd));G.clock+=r.t;G.active+=r.t;
  var f=C.foeOf(n);
- if(r.win){G.kills++;G.gil+=P.rew(n,f.b);var nw=n>G.best;if(f.b&&nw){G.cry+=P.bossCry(n)}if(nw)G.best=n;if(f.b&&nw){R.summon(G);tm=R.fightTeam(G);g.team=tm}R.qCount(G,n,1);R.petKill(G,f,1);R.dropWin(G,f);R.giveXp(G,f,1,tm);
+ if(r.win){G.kills++;G.gil+=P.rew(n,f.b);var nw=n>G.best;if(f.b&&nw){G.cry+=P.bossCry(n)}if(nw)G.best=n;if(f.b&&nw){R.summon(G);tm=R.fightTeam(G);g.team=tm}R.qCount(G,n,1);R.petKill(G,f,1);R.dropWin(G,f,nw&&f.b);R.giveXp(G,f,1,tm);
   G.hp={};G.yb=r.yb;var libre=n<=R.cp(G);tm.forEach(function(id){var x=r.hp[id];G.hp[id]=libre||x===undefined?1:x<=0?.3:Math.min(1,x+.25)})}
  else{G.hp=null;G.yb=r.yb}
  return r.win}

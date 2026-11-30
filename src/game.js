@@ -936,12 +936,12 @@ function dropFx(){
  if(hdn()||!LD.length)return;var f=$("foe"),n=LD.length,p=C(f),w=$("arena").clientWidth;
  LD.forEach(function(ic,i){ST(function(){var x=Math.min(Math.max(p.x+(i-(n-1)/2)*56,30),w-30);mk("drp",ic+" +1",{x:x,y:Math.max(70,p.y-30)},null,1600)},200+i*260)});
 }
-function dropItems(){
+function dropItems(first){
  var r=[],b=boss(),nm=[];LD=[];
  DROPS.forEach(function(d){if(Math.random()<d[1]*(b?3:1)){S.items[d[0]]=(S.items[d[0]]||0)+1;r.push(d[0])}});
  if(b&&!r.length){S.items.ultra=(S.items.ultra||0)+1;r.push("ultra")}
  r.forEach(function(k){nm.push(ITEMS[k].n);LD.push(ITEMS[k].i)});
- matDrops(foeOf(S.stage)).forEach(function(d){if(Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0]);LD.push(MAT[d[0]][1])}});
+ matDrops(foeOf(S.stage)).forEach(function(d){if((first&&d[0]==="piedra_mejora")||Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0]);LD.push(MAT[d[0]][1])}});
  if(nm.length&&!S.unl.bag){S.unl.bag=1;S.tutBag=2;dirty=true;guide("bag")}
  return nm.join(", ");
 }
@@ -950,7 +950,7 @@ function win(){if(vict)return;if(INC)return incWin();evt("win");fightClear();
  var nw=S.stage>S.best;
  if(val()){dirty=true;if(nw){log("¡Valerius derrotado! Recibes 3 cristales.");S.cry+=3;rc=3}else log("¡Valerius derrotado otra vez! Sin cristales: ya los recibiste.")}else if(boss()){if(nw){rc=2+Math.floor(S.stage/10);S.cry+=rc;log("¡Guardián derrotado! Recibes cristales.")}else log("¡Guardián derrotado otra vez! Sin cristales: ya los recibiste.")}
  S.best=Math.max(S.best,S.stage);qCount(1);petKill(1);
- var dr=dropItems();dropFx();giveXp();
+ var dr=dropItems(nw&&boss());dropFx();giveXp();
  var cpn=nw&&(S.stage===5||S.stage%10===0),dur=cpn?4200:1800;
  vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);if(sumPending())ST(sumCheck,dur+300);victT=ST(cpn&&!S.tutCp?function(){S.tutCp=1;S.unl.farm=1;dirty=true;cpTut(function(){guide("farm");guide("map");nextStage()})}:nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
 }
@@ -1581,8 +1581,8 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
   ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15,acero_clan:20,sello_clan:1}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8,acero_clan:10}],
   ["peto_jabali_alfa",{colmillo_jabali_alfa:2,cuero_jabali:10,ore:30,acero_clan:20,sello_clan:1}],["yelmo_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:6,ore:20,acero_clan:15,sello_clan:1}],
   ["grebas_clan",{ore:16,cuero_jabali:6,seda_arana:3,acero_clan:10}],["botas_clan",{ore:12,piel_lobo:6,escama_serpiente:3,acero_clan:10}],["guantes_clan",{ore:12,cuero_jabali:5,polvora:3,acero_clan:10}]];
-/* PIEDRA DE MEJORA (2026-11-30): la sueltan TODOS los monstruos, poca cantidad: normales PDM_N por victoria, jefes PDM_B (1 segura). */
-var PDM_N=.06,PDM_B=1,PDM_I;for(PDM_I=0;PDM_I<10;PDM_I++)MD.n[PDM_I]=(MD.n[PDM_I]||[]).concat([["piedra_mejora",PDM_N]]);for(PDM_I=0;PDM_I<6;PDM_I++)MD.b[PDM_I]=(MD.b[PDM_I]||[]).concat([["piedra_mejora",PDM_B]]);
+/* PIEDRA DE MEJORA (2026-11-30): la sueltan TODOS los monstruos, poca cantidad: normales PDM_N por victoria, jefes PDM_B (10 %) y 1 segura SOLO la primera vez que vences a cada jefe (ver dropItems); antes siempre 1 y se farmeaba sin fin repitiendo un jefe. */
+var PDM_N=.06,PDM_B=.1,PDM_I;for(PDM_I=0;PDM_I<10;PDM_I++)MD.n[PDM_I]=(MD.n[PDM_I]||[]).concat([["piedra_mejora",PDM_N]]);for(PDM_I=0;PDM_I<6;PDM_I++)MD.b[PDM_I]=(MD.b[PDM_I]||[]).concat([["piedra_mejora",PDM_B]]);
 /* Equipo de crafteo de NIVEL 30 (verde) con materiales de la Selva (todo antes del Clan): para completar un set de nivel 30 con lo que no te dio Orin. Las azules, moradas y legendarias (nivel > 30) piden materiales del Clan. */
 var F30=[["arma","Katana de la Selva","🗡️",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco","Casco de la Selva","🪖",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto","Peto de la Selva","🥋",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas","Grebas de la Selva","🦿",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas","Botas de la Selva","👢",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes","Guantes de la Selva","🧤",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo","Anillo de la Selva","💍",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante","Colgante de la Selva","📿",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes","Pendientes de la Selva","✨",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f[0],f[3]])});
