@@ -93,7 +93,7 @@ function fight(G,n,opt){
    else{
     if(a.id===26){if(opt.skill&&!(opt.skill==='venom'&&FP>1))act='skill'}
     else if(a.id===24)act='skill';
-    else if(a.id===25){if(!al().every(function(x){return x.BF>1}))act='skill'}
+    else if(a.id===25){if(al().length>1&&!al().every(function(x){return x.BF>1}))act='skill'}
    }
   }
   var dur=0;
@@ -117,7 +117,7 @@ function fight(G,n,opt){
    else if(a.id===24){eHP-=a.s.atk*P.ULTM*bm(a)*(1-a.fred);dur=4.45}
    else if(a.id===25){al().forEach(function(x){x.BF=3+(x.id===25?1:0)});dur=2.25}}
   else { // ataque normal
-   var solo=a.id===25&&al().length===1;if(a.id===25){if(!solo)a.LYS=0;if(solo&&a.LYS){dur=0}else if(h.m<.97){if(solo)a.LYS=1;al().forEach(function(x){x.hp=Math.min(x.s.hp,x.hp+x.s.hp*P.LYH)});dur=2.35}else{a.TGA=.55;dur=0}}
+   var solo=a.id===25&&al().length===1;if(a.id===25){if(solo){dur=0}else if(h.m<.97){al().forEach(function(x){x.hp=Math.min(x.s.hp,x.hp+x.s.hp*P.LYH)});dur=2.35}else{a.TGA=.55;dur=0}}
    else{var raw2=a.s.atk*3*bm(a),b2=raw2*(1-a.fred),pre=0;
     var fo=a.FT>0;if(Math.random()*100<(fo?Math.max(P.focP,a.s.cr):a.s.cr)){pre=.43;if(Math.random()<(opt.pc||0))b2+=b2*.55*((a.s.cd+(fo?P.focCD:0))/100)}
     eHP-=b2;dur=(a.id===26?1.33:.76)+pre}
