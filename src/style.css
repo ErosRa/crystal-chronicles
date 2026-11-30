@@ -426,3 +426,4 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 #splash img{width:min(94vw,900px);height:auto}
 #splash p{margin:0;color:var(--dim);font-size:20px;letter-spacing:.08em;animation:spl 1.6s ease-in-out infinite}
 @keyframes spl{50%{opacity:.35}}
+#splash .btn{font-size:24px;padding:8px 34px;letter-spacing:.06em}
