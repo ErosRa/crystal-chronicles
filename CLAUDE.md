@@ -62,9 +62,9 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
   - LISTA DE PENDIENTES (actualizada el 2026-11-30 con las notas del usuario; solo lo que FALTA):
     1. Más imágenes animadas de monstruos (hechos: lobo, jabalí y lobo alfa; ver `docs/arte.md`).
     2. Banda sonora (OST) distinta por lugar.
-    3. Más magias y recetas (ver `docs/equipo.md`). HECHO: magias comunes (Escudo de luz, Relámpago, Hielo, Foco; media barra) y raras (Prisa, Reflejos; barra entera) con fusión al azar. FALTA: recetas de gema de un solo uso ganadas en misiones (común 25 esquirlas, rara 45; decidir qué misiones).
+    3. Más magias (hechas: comunes Escudo de luz, Relámpago, Hielo y Foco; raras Prisa y Reflejos; ver `docs/equipo.md`). Se pueden añadir más cuando el usuario quiera. Las RECETAS de gema están APARCADAS a propósito (decisión del usuario, 2026-11-30): se harán más adelante, probablemente como recompensa de mazmorras; diseño ya acordado en `docs/equipo.md`.
     4. Eventos al viajar: en viajes largos (de una ciudad a otra, varias etapas) hay una pequeña probabilidad de evento, con recompensa. Ejemplos del usuario: te sale un monstruo y te ataca; aparece algo, lo persigues y lo atrapas. Los eventos se irán inventando.
-    5. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc.
+    5. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc. Posible recompensa extra: recetas de gema.
     Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»).
   - MANTENER LA LISTA AL DÍA (orden del usuario, 2026-11-30): al terminar algo de la lista, BORRARLO de ella en el mismo momento (para que no parezca que falta); si surge una idea o tarea nueva, AÑADIRLA a la lista en el mismo momento. Ya hechos y fuera de la lista: checkpoints, magias equipables y esquiva perfecta (Reflejos), mascotas, animación de muerte (personajes arrodillados), cartel de derrota. NO recitarle la lista tras cada cambio (orden del usuario, 2026-11-30): solo mostrársela cuando él la pida.
   - No explicarle que Pages tarda en publicar: ya lo sabe y normalmente son segundos. No repetir ese aviso ni lo de cerrar y reabrir la pestaña.
