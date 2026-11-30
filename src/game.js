@@ -187,7 +187,7 @@ function banner(id){
  d.querySelector("button").onclick=function(){d.remove()};document.body.appendChild(d);
  A(d.firstChild,[{transform:"scale(.7)",opacity:0},{transform:"scale(1)",opacity:1}],350);
 }
-var LVMAX=40,HIT_REF=142,EHIT=40,LYH=.06,ULTM=22;
+var LVMAX=40,HIT_REF=142,EHIT=40,LYH=.06,ULTM=15;
 function ehpHits(L){return 5+Math.min(L,30)/4}
 function lvM(L){return Math.pow(1.1,L-1)}
 function lvMax(){return Math.max(1,Math.min(LVMAX,lvOfStage(S.best||0)))}
@@ -546,7 +546,7 @@ function render(){spdUpd();unlCheck();syncNav();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" oro";
  buildParty();arena();updParty();updShop();renderSk();renderCraft();renderStats();$("tsk").classList.toggle("glow",skPending());
- $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;var sp=sumPending();if(S.cry<3||!$("p-sum").hidden)S.sumNew=0;else if(prevCry!==undefined&&prevCry<3)S.sumNew=1;prevCry=S.cry;tabEl("sum").classList.toggle("glow",sp||!!S.sumNew);$("sc").classList.toggle("glow",sp);tabEl("eq").classList.toggle("glow",S.tutEq===1);eqCheck();
+ $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;var sp=sumPending();if(S.cry<3||!$("p-sum").hidden)S.sumNew=0;else if(prevCry!==undefined&&prevCry<3)S.sumNew=1;prevCry=S.cry;tabEl("sum").classList.toggle("glow",sp||!!S.sumNew);$("sc").classList.toggle("glow",sp);tabEl("eq").classList.toggle("glow",S.tutEq===1||(ul("eqp")&&S.bag.some(function(p){return p.n&&eqBetter(p)})));eqCheck(); /* el botón Mochila brilla mientras haya dentro una pieza marcada «NUEVO» (nueva y que mejora), hasta tocarla o equiparla */
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
  if(dirty){buildGrid();dirty=false}

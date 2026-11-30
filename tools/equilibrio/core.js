@@ -2,7 +2,7 @@
 'use strict';
 var P = {}; // parámetros modificables (para probar propuestas)
 function defaults(){return {
- LVMAX:40,HIT_REF:142,EHIT:40,LYH:.06,ULTM:22,FLVMAX:50,AFK_SLOW:.5,
+ LVMAX:40,HIT_REF:142,EHIT:40,LYH:.06,ULTM:15,FLVMAX:50,AFK_SLOW:.5,
  ehpHits:function(L){return 5+Math.min(L,30)/4},
  eAtkF:function(lv,b){return P.EHIT*lvM(lv)*((P.early&&P.early[lv])||1)*Math.min(1,(lv+P.eRampBase)/P.eRamp)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
  bossHp:2.2,bossLv:2,SLAMK:.6,STUN:3,eRamp:19,eRampBase:4,hHp:1.1,midA:1.2,midH:1.15,lateA:1.5,lateH:1.25,valA:1,valH:1,early:{2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1},bossLvZ:[2,4],bossHpN:{10:.75,20:1.4,30:.65,40:1.2,50:1.3},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,iceT:12,ICEM:.5,focN:3,focP:80,focCD:100, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
