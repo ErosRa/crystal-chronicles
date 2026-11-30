@@ -420,7 +420,8 @@ function afk(away){
  if(k>0)ln.push("<li>⚔️ <b>"+fmt(k)+"</b> victorias</li>");
  if(g>0)ln.push("<li>💰 <b>+"+fmt(g)+"</b> gil</li>");
  if(a.cry>b.cry)ln.push("<li>🔮 <b>+"+(a.cry-b.cry)+"</b> cristales</li>");
- Object.keys(S.own).forEach(function(id){var l0=b.lv[id],l1=a.lv[id];if(l0===undefined)return;var t=a.xp[id]-b.xp[id],l;for(l=l0;l<l1;l++)t+=xpNeed(l);if(t>0||l1>l0)xl.push("<li>"+esc(CH[id][0])+": <b>+"+fmt(Math.round(t))+"</b> exp"+(l1>l0?" · ¡sube de nivel "+l0+" → <b>"+l1+"</b>!":"")+"</li>")});
+ Object.keys(S.own).forEach(function(id){var l0=b.lv[id],l1=a.lv[id];if(l0===undefined)return;var t=a.xp[id]-b.xp[id],l;for(l=l0;l<l1;l++)t+=xpNeed(l);if(t>0||l1>l0){var o1=S.own[id],cap=l1>=lvMax(o1),pc0=Math.min(100,Math.round(b.xp[id]/xpNeed(l0)*100)),pc1=cap?100:Math.min(100,Math.round(a.xp[id]/xpNeed(l1)*100)); /* barra de experiencia antes y después (2026-11-30) */
+  xl.push("<li>"+esc(CH[id][0])+": <b>+"+fmt(Math.round(t))+"</b> exp"+(l1>l0?" · ¡sube de nivel "+l0+" → <b>"+l1+"</b>!"+(cap?" (nivel tope)":" Barra: <b>"+pc1+"%</b>"):(cap?" · nivel máximo":" · barra <b>"+pc0+"% → "+pc1+"%</b>"))+"</li>")}});
  Object.keys(a.mats).forEach(function(m){var d=(a.mats[m]||0)-(b.mats[m]||0);if(d>0&&MAT[m])mt.push(MAT[m][1]+" "+MAT[m][0]+" ×"+d)});
  JOBK.forEach(function(j){var d=a.fm[j]-b.fm[j];if(d>0)mt.push((j==="wood"?"🪵 Madera":"⛏️ Mineral")+" ×"+d+" <span class='dim'>(en el almacén de Farmeo)</span>")});
  var qd=QS.filter(function(q){return b.q[q.id]!==undefined&&b.q[q.id]<2&&a.q[q.id]>=2}).map(function(q){return "<li>✅ Misión completada: <b>"+esc(q.n)+"</b></li>"});
