@@ -1227,12 +1227,14 @@ function enemyTurn(){
  var wi=foe.firstChild,esp=!isV&&wi&&wi.dataset&&wi.dataset.sp?EN[wi.dataset.sp]:null,dur=esp&&esp.dur||450; /* EN[x].dur/.hit/.dx (opcionales): duración del ataque, ms del golpe y avance en px (por defecto 450/250/110; la Bestia, 6 poses, es más larga) */
  if(esp){var wa=esp.a;wi.dataset.atk=1;(esp.t||[0,90,220,360]).forEach(function(t,j){ST(function(){wi.src=wa[j]},t)});ST(function(){delete wi.dataset.atk},dur)}
  if(isV)A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.27},{transform:"translateX(-110px) scale(1.1)",offset:.78},{transform:"none"}],720);
+ else if(esp&&esp.hit){var dxs="translateX(-"+(esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)"; /* con EN[x].hit: se queda quieto preparándose y solo avanza justo antes del golpe */
+  A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:esp.hit/dur},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur)}
  else A(foe,[{transform:"none"},{transform:"translateX(-"+(esp&&esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)",offset:.4},{transform:"none"}],dur);
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}
  ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid)}rflDown()},isV?330:(esp&&esp.hit||250));
  ST(function(){foe.classList.remove("act");done()},isV?780:dur+110);
  }
- if(dg){var W=700;dodgeArm(vic,W+(isV?330:250));ST(go,W)}else go();
+ if(dg){var W=700,fsp=!isV&&foe.firstChild&&foe.firstChild.dataset&&foe.firstChild.dataset.sp?EN[foe.firstChild.dataset.sp]:null;dodgeArm(vic,W+(isV?330:(fsp&&fsp.hit||250)));ST(go,W)}else go(); /* el aro de esquiva se cierra en el momento del golpe de ESE enemigo (EN[x].hit) */
 }
 var CR={lock:0,win:null,last:null},curAtk=26,drag=null,dragEnd=0;
 function xpNeed(l){return Math.round(kLv(l)*xpWin(l))}
