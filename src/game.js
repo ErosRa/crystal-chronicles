@@ -321,14 +321,15 @@ function roarFx(big){
  for(i=0;i<(big?4:2);i++)ST(function(){mk("ring","",{x:hx,y:hy},"#ff9a7a",620)},i*200);
  A(im,[{transform:"scale(1)",transformOrigin:"50% 100%"},{transform:"scale(1.06)",transformOrigin:"50% 100%",offset:.25},{transform:"scale(1)",transformOrigin:"50% 100%",offset:.5},{transform:"scale(1.04)",transformOrigin:"50% 100%",offset:.75},{transform:"scale(1)",transformOrigin:"50% 100%"}],big?900:520,{easing:"ease-in-out"});
  A($("arena"),[{translate:"0 0"},{translate:-5*s+"px "+3*s+"px"},{translate:5*s+"px "+-3*s+"px"},{translate:-4*s+"px "+2*s+"px"},{translate:3*s+"px "+-2*s+"px"},{translate:-2*s+"px 1px"},{translate:"0 0"}],big?900:480,{easing:"linear"});buzz(big?[40,30,60,30,40]:[25]);
- if(big){var b=document.createElement("div");b.className="bbl";b.textContent="¡GRAAAAARRR!";b.style.left=Math.min(Math.max(hx,90),$("arena").clientWidth-90)+"px";b.style.top=Math.max(10,hy-90)+"px";$("arena").appendChild(b);A(b,[{opacity:0,transform:"translateX(-50%) scale(.4)"},{opacity:1,transform:"translateX(-50%) scale(1.15)",offset:.2},{opacity:1,transform:"translateX(-50%) scale(1)",offset:.32},{opacity:1,transform:"translateX(-50%) scale(1)",offset:.85},{opacity:0,transform:"translateX(-50%) scale(1)"}],1700);ST(function(){b.remove()},1750)}}
+ if(big){var b=document.createElement("div");b.className="bbl";b.textContent="¡GRAAAAARRR!";$("arena").appendChild(b);var aw=$("arena").clientWidth,bw=b.offsetWidth; /* se mide el ancho REAL del globo y se mantiene dentro de la arena (antes se suponía 180 px y podía salirse y quedar cortado) */
+  if(bw>aw-16){b.style.fontSize=Math.max(14,Math.floor(26*(aw-16)/bw))+"px";bw=b.offsetWidth}
+  b.style.left=Math.min(Math.max(hx,bw/2+8),aw-bw/2-8)+"px";b.style.top=Math.max(8,hy-90)+"px";A(b,[{opacity:0,transform:"translateX(-50%) scale(.4)"},{opacity:1,transform:"translateX(-50%) scale(1.15)",offset:.2},{opacity:1,transform:"translateX(-50%) scale(1)",offset:.32},{opacity:1,transform:"translateX(-50%) scale(1)",offset:.85},{opacity:0,transform:"translateX(-50%) scale(1)"}],1700);ST(function(){b.remove()},1750)}}
 function bestiaIntro(){
  var F=foeOf(S.stage);if(!(F.b&&F.k===4&&zoneIx(S.stage)===0)||hdn()||!S.own[26])return;
  var st=S.cineB||0;
- if(st===0&&S.best>=30){ST(function(){roarFx(false)},650);return} /* ya la habías vencido antes de que existiera la cinemática: no se te cuela aquí; la verás al volver a ganar la etapa 29 */
- if(st===0){tutPause=true;orinCine(function(){S.cineB=1;dirty=true;bestiaIntro()});return}
- if(st===1){tutPause=true;ST(function(){roarFx(true)},650);ST(function(){tutPause=false;S.cineB=2;dirty=true},2500);return}
- ST(function(){roarFx(false)},650)}
+ if(st===0&&S.best<30){tutPause=true;orinCine(function(){S.cineB=1;dirty=true;bestiaIntro()});return}
+ /* SIEMPRE que empieza el combate contra la Bestia (primera vez, repetir la etapa, volver tras caer…): rugido largo con globo «¡GRAAAAARRR!» y el combate espera ~2 s (la primera vez, algo más). Pedido por el usuario el 2026-11-30 (antes, desde la 2.ª vez, solo salía un rugido corto sin globo). */
+ tutPause=true;ST(function(){roarFx(true)},st===1?650:450);ST(function(){tutPause=false;if(st===1){S.cineB=2;dirty=true}},st===1?2500:1900)}
 function wandView(o,first){
  var st=+o.dataset.st,ex=!!o.dataset.ex,z=wandBiz(st,ex),t,b="",msg=o.dataset.msg||"";
  var gl=orinDone()&&!S.orinWho?" glow":""; /* charla nueva sin leer (secreto de Orin): «Hablar» brilla en cada visita hasta que la leas */
