@@ -1,10 +1,11 @@
 """Hojas de animacion de ENEMIGOS (pixel art de IA sobre fondo blanco, 4 dibujos en fila cada hoja).
 Uso (desde la raiz; python3 + Pillow + numpy):
-  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1] [--atk-de-reposo K=J]
+  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1] [--atk-de-reposo K=J] [--unir 1] [--huecos 1]
 Genera src/assets/img/<nombre>_i0..3.png (reposo) y <nombre>_a0..3.png (ataque), todos en un lienzo igual con los pies
 abajo (para que no salten) y paleta comun (no parpadean los colores). --alto = alto en pixeles de dibujo del reposo
 (cuanto menor, mas gordos se ven los pixeles). Escribe en la salida el ancho/alto del lienzo para sprites.js.
 --ancla ojo = para voladores (alinea por el ojo rojo, no por los pies); --ojos 1 = repinta los ojos rojos tras reducir (se apagan); --atk-de-reposo K=J = sustituye el dibujo K del ataque por el J del reposo.
+--unir 1 = pega los trozos pequenos (lineas de velocidad) al dibujo mas cercano; --huecos 1 = borra el blanco encerrado (hueco entre ala y cola).
 Revisar SIEMPRE el resultado sobre fondo azul y oscuro. Imagen cambiada = nombre nuevo (cache de moviles)."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -29,13 +30,36 @@ def frames(path,minpx=300):
     rgb=np.array(Image.open(path).convert('RGB'));a=rgb.astype(int);fg=background(rgb)
     edge=fg&~er(fg);fg&=~(edge&(a.min(axis=2)>=170))
     lab,cs=comps(fg);keep=[i+1 for i,p in enumerate(cs) if len(p)>=minpx];out=[]
+    if UNIR:   # --unir 1: los trozos pequenos (lineas de velocidad, chispas) se pegan al dibujo grande mas cercano en vez de contar como dibujos
+        keep=[i+1 for i,p in enumerate(cs) if len(p)>=UNIR_MIN];bb={}
+        for n in keep:
+            q=np.array(cs[n-1]);bb[n]=(q[:,0].min(),q[:,0].max(),q[:,1].min(),q[:,1].max())
+        for i,p in enumerate(cs):
+            if i+1 in keep or len(p)<20:continue
+            q=np.array(p);cy,cx=q[:,0].mean(),q[:,1].mean()
+            dist=lambda b:np.hypot(max(b[0]-cy,0,cy-b[1]),max(b[2]-cx,0,cx-b[3]))
+            n=min(keep,key=lambda n:dist(bb[n]))
+            if dist(bb[n])<150:lab[q[:,0],q[:,1]]=n
     for n in keep:
         ys,xs=np.where(lab==n);y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
-        r=np.dstack([rgb[y0:y1,x0:x1],((lab[y0:y1,x0:x1]==n)*255).astype(np.uint8)]);out.append((x0,clean(r)))
+        r=np.dstack([rgb[y0:y1,x0:x1],((lab[y0:y1,x0:x1]==n)*255).astype(np.uint8)]);r=clean(r)
+        if HUECOS:   # --huecos 1: el blanco ENCERRADO (hueco entre ala y cola) no lo quita el relleno desde fuera: se borra aqui
+            w=(r[:,:,:3].min(axis=2)>=185)&(r[:,:,3]>0);l2,c2=comps(w)
+            hole=np.zeros(w.shape,bool)
+            for pl in c2:
+                if len(pl)>=60:
+                    for yy,xx in pl:hole[yy,xx]=True
+            ring=~er(~hole)&~hole&(r[:,:,:3].min(axis=2)>=130)&(r[:,:,3]>0)   # borde grisaceo del hueco (pegado a el y claro)
+            ring2=~er(~(hole|ring))&~(hole|ring)&(r[:,:,:3].min(axis=2)>=150)&(r[:,:,3]>0)
+            r[hole|ring|ring2,3]=0
+        out.append((x0,r))
     return [r for _,r in sorted(out,key=lambda t:t[0])]
+UNIR=HUECOS=False;UNIR_MIN=2500
 def main():
+    global UNIR,HUECOS
     nombre,fi,fa=sys.argv[1:4];opt=dict(zip(sys.argv[4::2],sys.argv[5::2]))
     H=float(opt.get('--alto',82));flip=opt.get('--flip-ataque','0')=='1';nc=int(opt.get('--colores',32))
+    UNIR=opt.get('--unir','0')=='1';HUECOS=opt.get('--huecos','0')=='1'
     I=frames(fi);A=frames(fa)
     if flip:A=[np.ascontiguousarray(r[:,::-1]) for r in A]
     print('reposo',len(I),'ataque',len(A),[r.shape[:2] for r in I],[r.shape[:2] for r in A])
