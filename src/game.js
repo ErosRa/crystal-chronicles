@@ -578,7 +578,10 @@ function fitArena(){
  if(aw.style.height!==hh)aw.style.height=hh;
  arK=k;
 }
-function C(el){var ar=$("arena"),a=ar.getBoundingClientRect(),r=el.getBoundingClientRect(),k=(a.width/ar.offsetWidth)||1;return{x:(r.left-a.left+r.width/2)/k,y:(r.top-a.top+r.height/2)/k}}
+function C(el){var ar=$("arena"),a=ar.getBoundingClientRect(),r=el.getBoundingClientRect(),k=(a.width/ar.offsetWidth)||1;
+ if(el.id==="foe"){var im=el.firstChild,sp=im&&im.dataset&&im.dataset.sp?EN[im.dataset.sp]:null; /* EN[x].cx/.cy (opcionales): centro del CUERPO en px del lienzo; el aro de crítico y los golpes salen ahí y no en el centro de la imagen (la Bestia tiene un lienzo muy ancho) */
+  if(sp&&sp.cx!==undefined){var ir=im.getBoundingClientRect();return{x:(ir.left-a.left+sp.cx*ir.width/sp.w)/k,y:(ir.top-a.top+sp.cy*ir.height/sp.h)/k}}}
+ return{x:(r.left-a.left+r.width/2)/k,y:(r.top-a.top+r.height/2)/k}}
 function mk(cls,txt,pos,col,dur){
  var s=document.createElement("span");s.className=cls;s.textContent=txt||"";s.style.left=pos.x+"px";s.style.top=pos.y+"px";
  if(col)s.style.setProperty("--c",col);$("fx").appendChild(s);
