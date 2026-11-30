@@ -442,3 +442,8 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 #spla[hidden]{display:none}
 #spla .win{max-width:340px;text-align:center}
 #aboutv h4{margin:14px 0 4px;color:#ffd870}#aboutv ul:empty{display:none}
+
+/* Resumen al volver: barra de experiencia (2026-11-30). Morado fuerte = lo que tenías; morado flojo = lo que has subido. */
+.xrow{list-style:none;margin-left:-18px}.xup{color:#ffd870;font-weight:bold;margin-left:4px}
+.afkx{position:relative;height:12px;background:#1a1040;border:1px solid #6a58b8;border-radius:3px;margin:3px 0 8px;overflow:hidden}
+.afkx i{position:absolute;top:0;bottom:0;display:block}.afkx .a0{left:0;background:#b49aff}.afkx .a1{background:rgba(180,154,255,.42)}

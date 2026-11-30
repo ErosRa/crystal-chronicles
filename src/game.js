@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{inc:{d:"",n:0,mx:0,u:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{tutIncB:0,inc:{d:"",n:0,mx:0,u:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
@@ -454,8 +454,8 @@ function afk(away){
  if(k>0)ln.push("<li>⚔️ <b>"+fmt(k)+"</b> victorias</li>");
  if(g>0)ln.push("<li>💰 <b>+"+fmt(g)+"</b> oro</li>");
  if(a.cry>b.cry)ln.push("<li>🔮 <b>+"+(a.cry-b.cry)+"</b> cristales</li>");
- Object.keys(S.own).forEach(function(id){var l0=b.lv[id],l1=a.lv[id];if(l0===undefined)return;var t=a.xp[id]-b.xp[id],l;for(l=l0;l<l1;l++)t+=xpNeed(l);if(t>0||l1>l0){var o1=S.own[id],cap=l1>=lvMax(o1),pc0=Math.min(100,Math.round(b.xp[id]/xpNeed(l0)*100)),pc1=cap?100:Math.min(100,Math.round(a.xp[id]/xpNeed(l1)*100)); /* barra de experiencia antes y después (2026-11-30) */
-  xl.push("<li>"+esc(CH[id][0])+": <b>+"+fmt(Math.round(t))+"</b> exp"+(l1>l0?" · ¡sube de nivel "+l0+" → <b>"+l1+"</b>!"+(cap?" (nivel tope)":" Barra: <b>"+pc1+"%</b>"):(cap?" · nivel máximo":" · barra <b>"+pc0+"% → "+pc1+"%</b>"))+"</li>")}});
+ Object.keys(S.own).forEach(function(id){var l0=b.lv[id],l1=a.lv[id];if(l0===undefined)return;var t=a.xp[id]-b.xp[id],l;for(l=l0;l<l1;l++)t+=xpNeed(l);if(t>0||l1>l0){var o1=S.own[id],cap=l1>=lvMax(o1),pc0=Math.min(100,b.xp[id]/xpNeed(l0)*100),pc1=cap?100:Math.min(100,a.xp[id]/xpNeed(l1)*100),up=l1>l0; /* barra de experiencia (2026-11-30): morado fuerte = lo que tenías; morado flojo = lo que has subido; si subes de nivel, la 1.ª barra se llena hasta el máximo y sale una 2.ª con el trozo del nivel nuevo */
+  xl.push('<li class="xrow"><div><b>'+esc(CH[id][0])+'</b> <span class="dim">Nv '+l0+(up?' → ':'')+(up?'<b>'+l1+'</b>':'')+(cap&&up?' (tope)':'')+'</span>'+(up?' <span class="xup">+'+(l1-l0)+'</span>':'')+'</div><div class="afkx"><i class="a0" style="width:'+pc0+'%"></i><i class="a1" style="left:'+pc0+'%;width:'+((up?100:pc1)-pc0)+'%"></i></div>'+(up&&!cap?'<div class="afkx"><i class="a1" style="width:'+pc1+'%"></i></div>':'')+'</li>')}});
  Object.keys(a.mats).forEach(function(m){var d=(a.mats[m]||0)-(b.mats[m]||0);if(d>0&&MAT[m])mt.push(MAT[m][1]+" "+MAT[m][0]+" ×"+d)});
  JOBK.forEach(function(j){var d=a.fm[j]-b.fm[j];if(d>0)mt.push((j==="wood"?"🪵 Madera":"⛏️ Mineral")+" ×"+d+" <span class='dim'>(en el almacén de Farmeo)</span>")});
  var qd=QS.filter(function(q){return b.q[q.id]!==undefined&&b.q[q.id]<2&&a.q[q.id]>=2}).map(function(q){return "<li>✅ Misión completada: <b>"+esc(q.n)+"</b></li>"});
@@ -983,7 +983,7 @@ function defShow(bk,st,ms){
  Varios combates seguidos (4 enemigos + jefe) en una «guarida». El combate normal sigue siendo el mismo, pero el enemigo sale de `INC.f` (`curFoe()`) y no de la etapa: `win()`/`wipe()` se desvían a `incWin()`/`incWipe()`. Enemigos de NIVEL FIJO (no se adaptan al jugador: si ya eres muy fuerte, los destrozas). 3 dificultades (`DIFS`): Normal (para pasarla con el combate automático, sin objetos ni magias), Difícil (hay que usar alguna poción) y Pesadilla (exige usar bien todo). Las piedras de mejora se dan al ganar CADA combate (si cierras el juego o caes, te quedas con lo ganado). 2 entradas al día en total (`INC_DAY`), con anti-trampa del reloj (`incDay`). */
 var INC_DAY=2,
  DIFS=[{n:"Normal",dl:0,hp:.85,atk:.8,heal:.6,m:1,fang:.15},{n:"Difícil",dl:3,hp:1.15,atk:1.05,heal:.4,m:1.5,fang:.2},{n:"Pesadilla",dl:7,hp:1.6,atk:1.4,heal:.25,m:2,fang:.25}],
- INCS=[{id:"lobo",n:"Guarida del Lobo alfa",ic:"🐺",d:"Una manada de lobos y, al final, su líder: el Lobo alfa.",req:10,zone:0,
+ INCS=[{id:"lobo",n:"Cubil de Nika",ic:"🐺",d:"Los lobos de la vieja selva guardan su cubil. Al fondo te espera su líder, el Lobo alfa.",req:10,zone:0,
   seq:[{st:4,lv:7},{st:4,lv:8},{st:4,lv:9},{st:4,lv:10},{st:10}],rs:[2,3,3,4,6],rg:[30,35,40,50,200],fang:"colmillo_alfa"}];
 function incDay(){var n=new Date(Math.max(Date.now(),S.inc.mx||0));return n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate()}
 function incLeft(){var o=S.inc;if(o.d!==incDay()){o.d=incDay();o.n=0}return Math.max(0,INC_DAY-o.n)}
@@ -992,10 +992,10 @@ function incStart(id,d){
  var c=INCS.filter(function(x){return x.id===id})[0];if(!c||INC||S.best<c.req||!team().length)return;
  if(d>(S.inc.u[id]||0)){log("Todavía no has desbloqueado esa dificultad.");return}
  if(!incLeft()){log("Hoy ya no te quedan entradas. Se renuevan a medianoche.");return}
- S.inc.n++;S.inc.mx=Math.max(S.inc.mx||0,Date.now());
+ S.inc.n++;S.inc.mx=Math.max(S.inc.mx||0,Date.now());if(S.tutIncB===1)S.tutIncB=2;
  INC={id:id,c:c,dif:d,i:0,foes:incFoes(c,d),st:0,g:0,fang:0,zone:c.zone};INC.f=INC.foes[0];
  team().forEach(function(i){AH[i]=mhp(i);delete PSN[i];delete STN[i];delete CQ[i]});BF={};HT={};SHL={};FOT={};ICE=0;
- dirty=true;save();goPanel("battle");spawn();log("Entras en la "+c.n+" ("+DIFS[d].n+"). Combate 1 de "+INC.foes.length+".");render()}
+ dirty=true;save();goPanel("battle");spawn();log("Entras en «"+c.n+"» ("+DIFS[d].n+"). Combate 1 de "+INC.foes.length+".");render()}
 function incBanner(t,sub,rows,cls,ms){
  if($("p-battle").hidden)return;vHide();
  var d=document.createElement("div");d.id="vict";d.className="vict"+(cls?" "+cls:"");
@@ -1026,20 +1026,20 @@ function incEnd(won,quit){
  team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete STN[id];delete CQ[id]});BF={};HT={};SHL={};FOT={};ICE=0;
  dirty=true;save();spawn();render();
  popup('<h2>'+(won?"🏆 ¡Incursión superada!":quit?"🚪 Has abandonado la incursión":"💀 Incursión terminada")+'</h2><p><b>'+I.c.n+'</b> · '+DIFS[I.dif].n+'</p><ul><li>🌠 Piedras de mejora: <b>'+I.st+'</b></li><li>💰 Oro: <b>'+fmt(I.g)+'</b></li>'+(I.fang?'<li>'+MAT[I.c.fang][1]+' '+MAT[I.c.fang][0]+': <b>'+I.fang+'</b></li>':'')+'</ul>'+(won&&I.dif<DIFS.length-1&&(S.inc.u[I.id]||0)===I.dif+1?'<p class="dim">¡Has desbloqueado la dificultad <b>'+DIFS[I.dif+1].n+'</b>!</p>':'')+'<p class="dim">Entradas que te quedan hoy: '+incLeft()+' de '+INC_DAY+'.</p>')}
-function incShow(){popup('<h2>🏰 ¡Nuevas incursiones!</h2><p>Has derrotado al <b>Lobo alfa</b> y se abre la <b>Guarida del Lobo alfa</b>. Entra desde <b>Batalla → Incursiones</b>.</p><ul><li>Son <b>5 combates seguidos</b> (4 enemigos y un jefe).</li><li>Solo <b>2 entradas al día</b>, se renuevan a medianoche.</li><li>Dan <b>🌠 piedras de mejora</b>. Si caes, te quedas con lo ganado.</li><li>Entre combates recuperas poca vida y <b>los caídos no reviven</b>.</li></ul>')}
+function incShow(){if(!S.tutIncB&&!(S.inc.n>0))S.tutIncB=1;dirty=true;popup('<h2>🏰 ¡Nuevas incursiones!</h2><p>Has derrotado al <b>Lobo alfa</b> y se abre el <b>Cubil de Nika</b>, tu primera incursión.</p><ul><li>Son <b>5 combates seguidos</b> (4 enemigos y un jefe).</li><li>Solo <b>2 entradas al día</b>, se renuevan a medianoche.</li><li>Dan <b>🌠 piedras de mejora</b>. Si caes, te quedas con lo ganado.</li><li>Entre combates recuperas poca vida y <b>los caídos no reviven</b>.</li></ul><p class="dim">Al cerrar esta ventana te señalo el botón <b>Normal</b>: púlsalo para hacer tu primera incursión.</p>')}
 var incKey="";
 function renderInc(){
  var inb=$("tinca"),mp=$("map");if(inb)inb.hidden=!INC;if(mp)mp.style.display=INC?"none":"";
  if(INC){$("stage").textContent="🏰 "+INC.c.n+" · "+DIFS[INC.dif].n+" · Combate "+(INC.i+1)+" de "+INC.foes.length+" · 🌠 "+INC.st;$("tprev").disabled=$("tnext").disabled=true}
- var t=$("tinc");if(t){t.hidden=S.best<10;t.classList.toggle("lk",false)}
+ var t=$("tinc");if(t){t.hidden=S.best<10;t.classList.toggle("lk",false);t.classList.toggle("glow",S.tutIncB===1)}
  if(S.best>=10&&!S.tutInc){S.tutInc=1;dirty=true;guide("inc")}
  var pn=$("p-inc");if(!pn||pn.hidden)return;
- var key=JSON.stringify([S.best,S.inc,S.mats.piedra_mejora||0,!!INC,Math.floor(Date.now()/60000)]);if(key===incKey)return;incKey=key;
+ var key=JSON.stringify([S.best,S.inc,S.mats.piedra_mejora||0,!!INC,S.tutIncB,Math.floor(Date.now()/60000)]);if(key===incKey)return;incKey=key;
  var h='<h2>🏰 Incursiones</h2><div class="dim">Entradas de hoy: <b style="color:var(--gold)">'+incLeft()+' / '+INC_DAY+'</b> · se renuevan a medianoche · 🌠 Piedras: <b>'+(S.mats.piedra_mejora||0)+'</b></div>';
  INCS.forEach(function(c){
   h+='<div class="up"><div><div style="color:var(--gold)">'+c.ic+' '+c.n+'</div><div class="dim">'+c.d+' 5 combates seguidos.</div></div><div class="sumrow">'+DIFS.map(function(D,d){
    var ok=d<=(S.inc.u[c.id]||0),n=c.rs.reduce(function(a,b){return a+Math.round(b*D.m)},0);
-   return '<button class="btn" data-inc="'+c.id+'" data-d="'+d+'"'+(ok&&!INC&&incLeft()?"":" disabled")+'>'+(ok?"":"🔒 ")+D.n+' · 🌠 '+n+'</button>'}).join("")+'</div></div>'});
+   return '<button class="btn'+(d===0&&S.tutIncB===1?" gd":"")+'" data-inc="'+c.id+'" data-d="'+d+'"'+(ok&&!INC&&incLeft()?"":" disabled")+'>'+(ok?"":"🔒 ")+D.n+' · 🌠 '+n+'</button>'}).join("")+'</div></div>'});
  h+='<div class="dim" style="margin-top:8px">Normal: se pasa con el combate automático. Difícil: usa alguna poción. Pesadilla: exige usar bien objetos, habilidades y magias. Cada dificultad se abre al superar la anterior. Entre combates recuperas poca vida y los caídos no reviven.</div>';
  pn.innerHTML=h}
 function wipe(){if(lose)return;if(INC)return incWipe();evt("wipe");if(sumPending()){sumAsked=false;ST(sumCheck,LOSE_MS+300)}fightClear();var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);
@@ -2137,6 +2137,13 @@ function tapHint(){
   if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
   var rg=ge.getBoundingClientRect(),up=rg.top>40,off=rg.bottom<0||rg.top>window.innerHeight;
   h.hidden=off;h.textContent=up?"👇 Equípala aquí":"👆 Equípala aquí";h.style.left=Math.min(rg.left+rg.width/2,window.innerWidth-90)+"px";h.style.top=(up?rg.top-34:rg.bottom+6)+"px";return}
+ /* primera incursión sin hacer y ya en Incursiones (sin guía de menú pendiente): se señala el botón «Normal» */
+ var ib=S.tutIncB===1&&!$("p-inc").hidden&&(S.gq||[]).indexOf("inc")<0?document.querySelector('#p-inc button[data-inc][data-d="0"]:not([disabled])'):null;
+ if(ib){
+  if(document.querySelector(".ovl")){if(h)h.hidden=true;return}
+  if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
+  var ri=ib.getBoundingClientRect(),upi=ri.top>40,offi=ri.bottom<0||ri.top>window.innerHeight;
+  h.hidden=offi;h.textContent=upi?"👇 Empieza aquí":"👆 Empieza aquí";h.style.left=Math.min(ri.left+ri.width/2,window.innerWidth-90)+"px";h.style.top=(upi?ri.top-34:ri.bottom+6)+"px";return}
  var b=document.querySelector("#subtabs .gd")||document.querySelector("#gtabs .gd");
  if(!b||document.querySelector(".ovl")){if(h)h.hidden=true;return}
  if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
