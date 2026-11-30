@@ -1,10 +1,10 @@
 """Hojas de animacion de ENEMIGOS (pixel art de IA sobre fondo blanco, 4 dibujos en fila cada hoja).
 Uso (desde la raiz; python3 + Pillow + numpy):
-  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1]
+  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1] [--atk-de-reposo K=J]
 Genera src/assets/img/<nombre>_i0..3.png (reposo) y <nombre>_a0..3.png (ataque), todos en un lienzo igual con los pies
 abajo (para que no salten) y paleta comun (no parpadean los colores). --alto = alto en pixeles de dibujo del reposo
 (cuanto menor, mas gordos se ven los pixeles). Escribe en la salida el ancho/alto del lienzo para sprites.js.
---ancla ojo = para voladores (alinea por el ojo rojo, no por los pies); --ojos 1 = repinta los ojos rojos tras reducir (se apagan).
+--ancla ojo = para voladores (alinea por el ojo rojo, no por los pies); --ojos 1 = repinta los ojos rojos tras reducir (se apagan); --atk-de-reposo K=J = sustituye el dibujo K del ataque por el J del reposo.
 Revisar SIEMPRE el resultado sobre fondo azul y oscuro. Imagen cambiada = nombre nuevo (cache de moviles)."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -45,7 +45,10 @@ def main():
     print('escala ataque',round(ke,3));s=H/mh
     def red(r,k):
         im=Image.fromarray(r,'RGBA');w=max(1,round(im.width*s*k));h=max(1,round(im.height*s*k));return np.array(im.resize((w,h),Image.BOX))
-    R=[red(r,1) for r in I]+[red(r,ke) for r in A]
+    sus={}   # --atk-de-reposo K=J: el dibujo K del ataque se sustituye por el J del reposo (p.ej. si el de ataque salio cortado); va a la escala del reposo
+    if '--atk-de-reposo' in opt:
+        k_,j_=opt['--atk-de-reposo'].split('=');sus[int(k_)]=int(j_)
+    R=[red(r,1) for r in I]+[red(I[sus[i]],1) if i in sus else red(r,ke) for i,r in enumerate(A)]
     def redm(r,k):   # ojos rojos: al reducir se apagan (se mezclan con el pelo); se guarda su mascara para repintarlos al final
         m=((r[:,:,3]>0)&(r[:,:,0]>110)&(r[:,:,0]-r[:,:,1]>60)&(r[:,:,0]-r[:,:,2]>50))
         lab,cs=comps(m)   # ojos = la mancha roja mas grande + las que estan a su misma altura (las venas rojizas de las alas, no)
@@ -54,7 +57,7 @@ def main():
             if abs(np.mean([a for a,b in pl])-cy)<=10:
                 for a,b in pl:o[a,b]=255
         im=Image.fromarray(o,'L');return np.array(im.resize((max(1,round(im.width*s*k)),max(1,round(im.height*s*k))),Image.BOX))>=40
-    M=[redm(r,1) for r in I]+[redm(r,ke) for r in A] if opt.get('--ojos','0')=='1' else None
+    M=[redm(r,1) for r in I]+[redm(I[sus[i]],1) if i in sus else redm(r,ke) for i,r in enumerate(A)] if opt.get('--ojos','0')=='1' else None
     suave=opt.get('--suave','0')=='1'   # 1 = conserva el polvo/bordes semitransparentes (PNG con alfa)
     for i,r in enumerate(R):r[:,:,3]=np.where(r[:,:,3]>=170,255,np.where(r[:,:,3]>=40,r[:,:,3],0)) if suave else np.where(r[:,:,3]>110,255,0)
     def bx(r):
