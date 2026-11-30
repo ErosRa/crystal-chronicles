@@ -369,6 +369,10 @@ function buildTut(open){
  var t=TUTS[open];l.hidden=true;v.hidden=false;$("tuth").textContent=t.ic+" "+t.t;
  v.innerHTML='<div class="sumrow"><button class="btn" data-t="-1">◀ Volver a los tutoriales</button></div>'+t.h;
 }
+/* ACERCA DEL JUEGO (2026-11-30): versión, notas de la versión y derechos de autor. Al hacer una VERSIÓN NUEVA (cuando el usuario lo diga): subir VERSION y añadir arriba de VERNOTES un bloque con sus cambios. */
+var VERSION="0.1",VERNOTES=[{v:"0.1",d:"30 de noviembre de 2026",n:["La Bestia invocada tiene un segundo ataque en área, «Caída del cielo»: sale volando, deja una sombra sobre el equipo y cae con una onda de choque (al 50 % y al 25 % de su vida).","Nuevo estado «Aturdido»: el personaje pierde 3 turnos (💫 sobre la cabeza). La Panacea lo cura.","Ataques nuevos con efectos para el lobo (zarpazo con arrancada), el jabalí (embestida con cabezazo), el murciélago (picado con ondas sonoras) y la serpiente (se enrosca y muerde).","Lobo alfa: aúlla con ondas antes de atacar, su aura late y salta con más fuerza.","Nuevo jefe: el Jabalí alfa (etapa 20), con su ataque «Carga devastadora», su mascota y el Colmillo del Jabalí alfa.","Los enemigos que saltan ya no se pasan del aliado ni se salen de la arena.","Nueva pestaña «Acerca de» con la versión, estas notas y los derechos de autor."]}];
+function aboutInit(){var e=$("aboutv");if(!e)return;
+ e.innerHTML='<h3>Crystal Chronicles Idle</h3><p class="dim">Versión '+VERSION+'</p><h3>Notas de la versión</h3>'+VERNOTES.map(function(x){return'<p><b>Versión '+x.v+'</b> · <span class="dim">'+x.d+'</span></p><ul>'+x.n.map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'}).join("")+'<h3>Derechos de autor</h3><p>© 2026 ErosRa. Todos los derechos reservados.</p><p class="dim">Crystal Chronicles Idle, su historia, personajes, textos, imágenes y música son obra de su autor, que es titular de los derechos de autor. No se permite copiarlo, distribuirlo, modificarlo ni utilizarlo con fines comerciales (venderlo o ganar dinero con él) sin permiso expreso y por escrito del autor.</p>'}
 function initTut(){buildTut(-1);$("p-tut").addEventListener("click",function(e){var pb=e.target.closest("button[data-pop]");if(pb){POPS[+pb.dataset.pop][3]();return}var b=e.target.closest("button[data-t]");if(!b)return;buildTut(+b.dataset.t)})}
 var npcOpen=-1,npcTab="",npcKey="",sayT=0,orinOpen=false;
 var DLN=0;
@@ -500,7 +504,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var GROUPS=[["battle","⚔️","Batalla",["battle"]],["per","👥","Personajes",["stats","sk","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","test"]]],lastIn={};
+var GROUPS=[["battle","⚔️","Batalla",["battle"]],["per","👥","Personajes",["stats","sk","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -2257,7 +2261,7 @@ function svImport(){
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
 function init(){
- load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;
+ load();S.gift=1;giftStart();buildShop();initNpc();initTut();aboutInit();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;
   if(S.stage>cp()&&cp()>=1){n=S.stage>cp()+1?cp()+1:cp();var pc=n===cp();askConfirm(pc?"¿Volver al punto de control?":"¿Volver al inicio del tramo?","¡Cuidado! Volverás a la etapa "+n+(pc?" (el último punto de control)":" (la primera después del punto de control, así no tienes que avanzar)")+" y perderás el avance de este tramo. ¿Seguro?","Sí, volver",function(){log(pc?"Vuelves al punto de control: etapa "+n+".":"Vuelves al inicio del tramo: etapa "+n+".");travel(n)});return}
   travel(n)};$("tnext").onclick=function(){travel(S.stage+1)};$("tspd").onclick=function(){if(!canLoop()){log("La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);

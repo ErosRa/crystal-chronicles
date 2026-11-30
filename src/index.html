@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crystal Chronicles Idle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=220">
+<link rel="stylesheet" href="style.css?v=221">
 </head>
 <body>
 <div class="wrap">
@@ -28,7 +28,8 @@
   <button class="tab" id="tnpc" role="tab" data-p="npc" aria-selected="false" aria-label="NPCs" hidden><span class="ti">🧙</span><span class="tl">NPCs</span></button>
   <button class="tab" role="tab" data-p="save" aria-selected="false" aria-label="Partida"><span class="ti">💾</span><span class="tl">Partida</span></button>
   <button class="tab" role="tab" data-p="tut" aria-selected="false" aria-label="Tutoriales"><span class="ti">❓</span><span class="tl">Tutorial</span></button>
-  <button class="tab" id="ttest" role="tab" data-p="test" aria-selected="false" aria-label="Pruebas" hidden><span class="ti">🧪</span><span class="tl">Pruebas</span></button>
+  <button class="tab" role="tab" data-p="about" aria-selected="false" aria-label="Acerca de"><span class="ti">ℹ️</span><span class="tl">Acerca de</span></button>
+ <button class="tab" id="ttest" role="tab" data-p="test" aria-selected="false" aria-label="Pruebas" hidden><span class="ti">🧪</span><span class="tl">Pruebas</span></button>
  </div>
  <div class="tabs" role="tablist" id="gtabs"></div>
 
@@ -121,6 +122,11 @@
   <div id="tutv" hidden></div>
  </div>
 
+ <div class="win panel" id="p-about" hidden>
+  <h2>Acerca del juego</h2>
+  <div id="aboutv"></div>
+ </div>
+
  <div class="win panel" id="p-save" hidden>
   <h2>Partida</h2>
   <p class="dim">Para seguir jugando en otro dispositivo: pulsa «Copiar partida» y envíate el código (por ejemplo en una nota o un mensaje). En el otro dispositivo, abre esta pestaña, pega el código abajo y pulsa «Cargar partida».</p>
@@ -159,7 +165,7 @@
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=220"></script>
-<script src="game.js?v=220"></script>
+<script src="sprites.js?v=221"></script>
+<script src="game.js?v=221"></script>
 </body>
 </html>
