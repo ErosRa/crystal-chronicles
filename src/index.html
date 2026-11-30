@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=222">
+<link rel="stylesheet" href="style.css?v=223">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><button class="btn" id="splb" hidden>Comenzar</button></div>
@@ -18,7 +18,7 @@
 function fade(){var v=m?m.volume:0,iv=setInterval(function(){v-=.05;if(m&&v>0)m.volume=v;else{clearInterval(iv);if(m){m.pause();m=null}}},100)}
 function start(){if(st)return;st=1;t.hidden=true;b.hidden=false;try{m=new Audio("assets/audio/titulo_requiem.mp3");m.loop=true;m.volume=.8;var p=m.play();if(p&&p.catch)p.catch(function(){m=null})}catch(x){m=null}}
 function go(){if(st!==1)return;st=2;e.classList.add("out");fade();setTimeout(function(){e.remove()},700)}
-e.addEventListener("pointerdown",function(ev){if(ev.target===b)return;start()});b.addEventListener("click",go)})()</script>
+e.addEventListener("click",function(ev){if(ev.target===b)return;start()});b.addEventListener("click",go)})()</script>
 <div class="wrap">
  <div class="win top">
   <h1 id="ttl">Sombra de Ángel: Réquiem</h1>
@@ -170,7 +170,7 @@ e.addEventListener("pointerdown",function(ev){if(ev.target===b)return;start()});
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=222"></script>
-<script src="game.js?v=222"></script>
+<script src="sprites.js?v=223"></script>
+<script src="game.js?v=223"></script>
 </body>
 </html>
