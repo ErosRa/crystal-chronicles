@@ -1666,12 +1666,16 @@ function renderPets(){
  el.innerHTML=PKEYS.map(function(k){
   var P=PETS[k],o=S.pets[k]||{n:0,lv:1,xp:0},s=petStars(k,o.n),un=s>0,nx=P.s[s],pv=s?P.s[s-1]:0,st="",i,sp=EN[k];
   for(i=0;i<P.s.length;i++)st+=i<s?"★":"☆";
-  var pr=nx?Math.min(100,(o.n-pv)/(nx-pv)*100):100;
-  return '<div class="pet'+(un?"":" lock")+(eq===k?" eqd":"")+'"><div class="pimg"><img src="'+sp.i[0]+'" alt=""'+(sp.m?' style="transform:scale('+sp.m+');transform-origin:50% 100%"':'')+'></div><div class="pinf"><b>'+(un?P.n:"???")+'</b> <span class="pst">'+st+'</span>'+(eq===k?' <span class="peq">EQUIPADA</span>':'')
-  +(un?'<div class="dim">Nivel '+(o.lv||1)+(o.lv>=LVMAX?" (máx.)":" · exp "+Math.floor(o.xp||0)+"/"+xpNeed(o.lv||1))+'</div>':'<div class="dim">Sin descubrir</div>')
-  +'<div class="dim">Victorias: '+fmt(o.n)+(nx?" / "+nx:" (máx.)")+'</div><div class="bar thin"><i style="width:'+pr+'%"></i></div>'
-  +'<div class="pps">'+(un?'Pasiva (solo equipada): +'+petPct(s,k)+'% de '+P.d+' al equipo'+(nx?' <span class="dim">(★'+(s+1)+': +'+petPct(s+1,k)+'%)</span>':''):'Pasiva al conseguirla: +'+petPct(1,k)+'% de '+P.d+' al equipo')+'</div>'
-  +(un?petStatTxt(k)+petDropTxt(k):'')+(un?'<div class="dim">Subestadísticas (siempre activas): '+petSubTxt(k)+' · '+petN(o)+'/4'+(o.lv<30?' <span class="dim">(próxima: nivel '+(o.lv<10?10:o.lv<20?20:30)+')</span>':'')+'</div>':'<div class="dim">Al conseguirla: subestadística '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.uh+" vida")+'</div>')
+  var pr=nx?Math.min(100,(o.n-pv)/(nx-pv)*100):100,lv=o.lv||1,xn=xpNeed(lv),xr=lv>=LVMAX?100:Math.min(100,(o.xp||0)/xn*100),nl=lv<10?10:lv<20?20:lv<30?30:0;
+  /* Dos recuadros causa → efecto: VICTORIAS suben ★ y mejoran la PASIVA; el NIVEL (experiencia) da SUBESTADÍSTICAS (debajo de la pasiva) */
+  var bs='<div class="pbx pbs"><div class="pbh"><span class="pst">'+st+'</span> suben con <b>victorias</b></div><div class="dim">⚔️ Victorias: '+fmt(o.n)+(nx?" / "+nx+" para ★"+(s+1):" (máximo de estrellas)")+'</div><div class="bar thin"><i style="width:'+pr+'%"></i></div>'
+   +'<div class="pps">'+(un?'Pasiva (solo equipada): <b>+'+petPct(s,k)+'% de '+P.d+'</b> al equipo'+(nx?' <span class="dim">(con ★'+(s+1)+': +'+petPct(s+1,k)+'%)</span>':''):'Pasiva al conseguirla: +'+petPct(1,k)+'% de '+P.d+' al equipo')+'</div></div>';
+  var bl='<div class="pbx pbl"><div class="pbh">'+(un?'<b>Nivel '+lv+'</b> sube con <b>experiencia</b>':'<b>Nivel</b>')+'</div>'
+   +(un?'<div class="dim">'+(lv>=LVMAX?"Nivel máximo":"✨ Experiencia: "+Math.floor(o.xp||0)+" / "+xn+" (solo equipada)")+'</div><div class="bar thin"><i style="width:'+xr+'%"></i></div>'
+    +'<div class="psb">Subestadísticas (siempre activas): <b>'+petSubTxt(k)+'</b> · '+petN(o)+'/4'+(nl?' <span class="dim">(otra al nivel '+nl+')</span>':'')+'</div>'
+    :'<div class="psb">Subestadística al conseguirla: '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.uh+" vida")+'</div>')+'</div>';
+  return '<div class="pet'+(un?"":" lock")+(eq===k?" eqd":"")+'"><div class="pimg"><img src="'+sp.i[0]+'" alt=""'+(sp.m?' style="transform:scale('+sp.m+');transform-origin:50% 100%"':'')+'></div><div class="pinf"><b>'+(un?P.n:"???")+'</b>'+(un?'':' <span class="dim">Sin descubrir</span>')+(eq===k?' <span class="peq">EQUIPADA</span>':'')
+  +bs+bl+(un?petStatTxt(k)+petDropTxt(k):'')
   +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
 }
 /* PIEZAS DE EQUIPO ÚNICAS (2026-11-29). EQ[id]=[nombre,tipo,icono,rareza,nivel de armamento] es solo la plantilla. Cada pieza real es {u:id único,t:plantilla,l:nivel de armamento,s:[[stat,valor],...]}.
