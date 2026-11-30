@@ -1,9 +1,10 @@
 """Hojas de animacion de ENEMIGOS (pixel art de IA sobre fondo blanco, 4 dibujos en fila cada hoja).
 Uso (desde la raiz; python3 + Pillow + numpy):
-  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32]
+  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1]
 Genera src/assets/img/<nombre>_i0..3.png (reposo) y <nombre>_a0..3.png (ataque), todos en un lienzo igual con los pies
 abajo (para que no salten) y paleta comun (no parpadean los colores). --alto = alto en pixeles de dibujo del reposo
 (cuanto menor, mas gordos se ven los pixeles). Escribe en la salida el ancho/alto del lienzo para sprites.js.
+--ancla ojo = para voladores (alinea por el ojo rojo, no por los pies); --ojos 1 = repinta los ojos rojos tras reducir (se apagan).
 Revisar SIEMPRE el resultado sobre fondo azul y oscuro. Imagen cambiada = nombre nuevo (cache de moviles)."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -45,13 +46,30 @@ def main():
     def red(r,k):
         im=Image.fromarray(r,'RGBA');w=max(1,round(im.width*s*k));h=max(1,round(im.height*s*k));return np.array(im.resize((w,h),Image.BOX))
     R=[red(r,1) for r in I]+[red(r,ke) for r in A]
+    def redm(r,k):   # ojos rojos: al reducir se apagan (se mezclan con el pelo); se guarda su mascara para repintarlos al final
+        m=((r[:,:,3]>0)&(r[:,:,0]>110)&(r[:,:,0]-r[:,:,1]>60)&(r[:,:,0]-r[:,:,2]>50))
+        lab,cs=comps(m)   # ojos = la mancha roja mas grande + las que estan a su misma altura (las venas rojizas de las alas, no)
+        big=max(cs,key=len);cy=np.mean([a for a,b in big]);o=np.zeros(m.shape,np.uint8)
+        for pl in cs:
+            if abs(np.mean([a for a,b in pl])-cy)<=10:
+                for a,b in pl:o[a,b]=255
+        im=Image.fromarray(o,'L');return np.array(im.resize((max(1,round(im.width*s*k)),max(1,round(im.height*s*k))),Image.BOX))>=40
+    M=[redm(r,1) for r in I]+[redm(r,ke) for r in A] if opt.get('--ojos','0')=='1' else None
     suave=opt.get('--suave','0')=='1'   # 1 = conserva el polvo/bordes semitransparentes (PNG con alfa)
     for i,r in enumerate(R):r[:,:,3]=np.where(r[:,:,3]>=170,255,np.where(r[:,:,3]>=40,r[:,:,3],0)) if suave else np.where(r[:,:,3]>110,255,0)
     def bx(r):
         yy,xx=np.where(r[:,:,3]>=230);return np.median(xx[yy>yy.max()-max(3,int(r.shape[0]*.1))])
     def fy(r):
         yy,xx=np.where(r[:,:,3]>=230);return int(yy.max())   # fila de las pezuñas (el polvo puede asomar por debajo)
-    B=[bx(r) for r in R];F=[fy(r) for r in R];L=int(max(b for b in B))+1;Rr=int(max(r.shape[1]-b for r,b in zip(R,B)))+1
+    def ojo(r):   # voladores (murcielago): se alinea por el centro de los ojos rojos, no por los pies (las alas suben y bajan)
+        yy,xx=np.where(r)
+        if not len(xx):raise SystemExit('no encuentro el ojo rojo en un dibujo')
+        return int(round(xx.mean())),int(round(yy.mean()))
+    if opt.get('--ancla','pies')=='ojo':
+        E=[ojo(m) for m in M];B=[e[0] for e in E];F=[e[1] for e in E];print('ojos',E)
+    else:
+        B=[bx(r) for r in R];F=[fy(r) for r in R]
+    L=int(max(b for b in B))+1;Rr=int(max(r.shape[1]-b for r,b in zip(R,B)))+1
     Up=max(F)+1;Dn=max(r.shape[0]-f-1 for r,f in zip(R,F))
     LW=L+Rr;LH=Up+Dn
     cv=[]
@@ -62,6 +80,8 @@ def main():
     q=np.array(q);d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','assets','img')
     for k,c in enumerate(cv):
         o=np.dstack([q[k*LH:(k+1)*LH],c[:,:,3]]);o[o[:,:,3]==0]=0
+        if M is not None:
+            mm=np.zeros((LH,LW),bool);x=int(round(L-B[k]));y=Up-(F[k]+1);mm[y:y+M[k].shape[0],x:x+M[k].shape[1]]=M[k];o[mm]=(235,40,40,255)
         Image.fromarray(o,'RGBA').save(os.path.join(d,'%s_%s%d.png'%(nombre,'i' if k<len(I) else 'a',k if k<len(I) else k-len(I))))
     print('lienzo',LW,LH)
 main()

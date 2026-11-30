@@ -84,7 +84,7 @@ function enemyImg(k,bs){
  return '<img src="'+EC[key]+'" alt="enemigo" onerror="this.outerHTML=&quot;👾&quot;">';
 }
 var foeKey="";
-function enKey(k,b){return b?(k===3?"alfa":null):(k===5||k===2)?"lobo":k===6?"jabali":null}
+function enKey(k,b){return b?(k===3?"alfa":null):(k===5||k===2)?"lobo":k===6?"jabali":k===1?"murcielago":null}
 function reach(){var f=$("foe"),im=f&&f.firstChild,s=im&&im.dataset&&im.dataset.sp?EN[im.dataset.sp]:null;return s&&s.r?s.r*($("arena").clientWidth>=480?10:7)/7:0}
 function enSp(k,b){var n=enKey(k,b);return n?EN[n]:null}
 Object.keys(EN).forEach(function(n){[].concat(EN[n].i,EN[n].a).forEach(function(u){new Image().src=u})});
