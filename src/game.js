@@ -906,8 +906,9 @@ function win(){if(vict)return;evt("win");fightClear();
  vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);if(sumPending())ST(sumCheck,dur+300);victT=ST(cpn&&!S.tutCp?function(){S.tutCp=1;S.unl.farm=1;dirty=true;cpTut(function(){guide("farm");guide("map");nextStage()})}:nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
 }
 function nextStage(){
- vict=0;if(!(S.loop&&canLoop()))S.stage++;
- team().forEach(function(id){var m=mhp(id);if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3);else AH[id]=Math.min(m,AH[id]+m*.25);delete PSN[id]});
+ vict=0;var free=canLoop(); /* etapa libre (hasta el último punto de control): tras cada victoria TODOS se curan al máximo y los caídos reviven con la vida llena (2026-11-30); en el tramo nuevo sigue el desgaste: +25 % y los caídos al 30 % */
+ if(!(S.loop&&free))S.stage++;
+ team().forEach(function(id){var m=mhp(id);if(free)AH[id]=m;else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3);else AH[id]=Math.min(m,AH[id]+m*.25);delete PSN[id]});
  spawn();render();
  var f=$("foe");if(f&&!$("p-battle").hidden)A(f,[{opacity:0,transform:"translateX(40px) scale(.9)"},{opacity:1,transform:"none"}],450);
 }
