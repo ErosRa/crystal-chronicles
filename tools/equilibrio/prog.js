@@ -29,6 +29,9 @@ Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAF
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
  b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]]}},
  ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]};
+for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.06]]);for(var PJ=0;PJ<6;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",1]]);
+/* Subir de nivel las piezas equipadas con piedras y oro (copia de game.js) */
+function upgrade(G){var did=true,n=0;while(did&&n++<200){did=false;var low=null,ls=null;SLOTS.forEach(function(s){var p=G.eq[s];if(p&&p.l<RLV[p.r][1]&&(!low||p.l<low.l)){low=p;ls=s}});if(!low)break;var cs=1+Math.floor(low.l/10),cg=Math.round(20*low.l*Math.pow(1.12,low.l));if((G.mats.piedra_mejora||0)<cs||G.gil<cg)break;G.mats.piedra_mejora-=cs;G.gil-=cg;var kf=lvF(low.l+1)/lvF(low.l);G.eq[ls]={t:low.t,ty:low.ty,r:low.r,l:low.l+1,s:low.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})};did=true}G.eqb=eqBonusOf(SLOTS.map(function(s){return G.eq[s]}))}
 function lvF(l){return l<LREF?l/LREF:Math.pow(1.1,l-LREF)}
 function fixedVal(t,l){var e=EQ[t];return Math.max(1,Math.round(FLAT[SLF[e[0]]][e[1]]*lvF(l)))}
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
@@ -40,8 +43,8 @@ function eqBonusOf(list){var o=C.eqZero();list.forEach(function(p){if(!p)return;
 var SLOTS=["arma","casco","peto","piernas","botas","guantes","anillo1","anillo2","colgante","pendientes"];
 function slotTy(s){return s.indexOf("anillo")===0?"anillo":s}
 /* ---------- MASCOTAS ---------- */
-var PETS={lobo:{p:"a",g:"aaha",b:0},jabali:{p:"h",g:"hhah",b:0},alfa:{p:"a",g:"aaha",b:1}};
-function enKey(f){return f.b?(f.k===3?"alfa":null):(f.k===5||f.k===2)?"lobo":f.k===6?"jabali":null}
+var PETS={};[['lobo','a',0],['jabali','h',0],['alfa','a',1],['murcielago','a',0],['serpiente','a',0],['jabali_alfa','h',1],['arana','a',0],['oso','h',0],['bestia','a',1]].forEach(function(x){PETS[x[0]]={p:x[1],g:x[1]==='a'?'aaha':'hhah',b:x[2]};P.petS[x[0]]=P.petS.lobo;P.PB[x[0]]=x[2]?10:6});
+function enKey(f){var k=f.k;return f.b?(k===3?"alfa":k===4?"bestia":k===5?"jabali_alfa":null):(k===5||k===2)?"lobo":k===6?"jabali":k===1?"murcielago":k===7?"serpiente":k===8?"arana":k===9?"oso":null}
 function petStars(k,n){var s=0;P.petS[k].forEach(function(v){if(n>=v)s++});return s}
 function petPct(s,k){return s>0?(k?P.PB[k]:P.PBASE)+P.PSTEP*(s-1):0}
 function petN(o){var l=o.lv;return 1+(l>=10)+(l>=20)+(l>=30)}
@@ -103,7 +106,7 @@ function crafting(G){var did=true,n=0;while(did&&n<20){did=false;n++;var w=wantR
  if(G.q.tut1&&G.q.tut1.st===2){G.q.tut1.st=3;G.gil+=1000;G.cry+=3;G.bag.push(rollPiece(Math.random()<.5?"anillo_plata":"pend_jade"));equipBest(G)}}
 function oreNeed(G){var n=0,w=0;wantRecipes(G).forEach(function(rc){if(EQ[rc[0]][2]>30&&C.zoneIx(G.best+1)<1)return;n+=rc[1].ore||0;w+=rc[1].wood||0});return{ore:Math.max(0,n-G.mats.ore),wood:Math.max(0,w-G.mats.wood)}}
 /* ---------- INVOCAR ---------- */
-function summon(G){while(G.cry>=3){G.cry-=3;var mis=[24,25].filter(function(x){return !G.own[x]}),id=(P.pity&&mis.length)?mis[0]:(Math.random()<.5?24:25),rad=Math.random()<1/16,o=G.own[id];
+function summon(G){while(G.cry>=3){G.cry-=3;var mis=[24,25].filter(function(x){return !G.own[x]}),id=(P.pity&&mis.length)?mis[Math.floor(Math.random()*mis.length)]:(Math.random()<.5?24:25),rad=Math.random()<1/16,o=G.own[id];
  if(!o){G.own[id]={lv:Math.max(1,G.own[26].lv-2),xp:0,rad:false};G.team.push(id);note(G,"invoca "+C.CH[id][0])}if(rad&&!G.own[id].rad){G.own[id].rad=true;note(G,C.CH[id][0]+" RADIANTE")}}}
 /* ---------- FARMEO ---------- */
 var JB={wood:1/12,ore:1/14};
@@ -114,6 +117,6 @@ function collect(G){var F=G.farm;if(F.job&&F.store){addMat(G,F.job,F.store);F.st
  while((G.mats.esquirla||0)>=P.GEMN){G.mats.esquirla-=P.GEMN;G.gems.push(Math.random()<.5?"prisa":"reflejos");note(G,"gema "+G.gems[G.gems.length-1])}}
 function note(G,t){G.log.push([G.clock,G.active,G.best,t])}
 function setFlat(m){['a','h','d'].forEach(function(k){FLAT[k]=FLAT[k].map(function(v,i){return Math.round(v*m[i])})})}
-module.exports={setFlat:setFlat,FLAT:FLAT,newGame:newGame,cp:cp,lvMax:lvMax,giveXp:giveXp,petKill:petKill,petRecalc:petRecalc,dropWin:dropWin,matDrops:matDrops,addMat:addMat,binom:binom,
+module.exports={upgrade:upgrade,setFlat:setFlat,FLAT:FLAT,newGame:newGame,cp:cp,lvMax:lvMax,giveXp:giveXp,petKill:petKill,petRecalc:petRecalc,dropWin:dropWin,matDrops:matDrops,addMat:addMat,binom:binom,
  qCount:qCount,qCur:qCur,orinMeet:orinMeet,equipBest:equipBest,crafting:crafting,oreNeed:oreNeed,summon:summon,farmFor:farmFor,collect:collect,note:note,fightTeam:fightTeam,
  heroScore:heroScore,rollPiece:rollPiece,EQ:EQ,eqBonusOf:eqBonusOf,SLOTS:SLOTS,petStars:petStars,QS:QS};

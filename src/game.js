@@ -149,11 +149,16 @@ var VAL_ON=false; /* Valerius como enemigo/rival: desactivado (se reactivará m�
 var INC=null; /* incursión en curso (null = juego normal); ver «INCURSIONES» más abajo */
 function curFoe(){return INC?INC.f:foeOf(S.stage)}
 function val(){return !INC&&VAL_ON&&S.stage%15===5}function boss(){return INC?!!INC.f.b:(S.stage%10===0||val())}
-var NHP=1.35,NATK=1.6,BHP=2.2,BLVZ=[2,4],BHPN={10:.75,20:1.25,30:.62,40:.9}; /* jefes: nivel extra por zona (Selva +2, Clan +4) y retoque de vida por etapa (20 algo más duro, 30 más blando): equilibrio 2026-11-29 con tools/equilibrio */ /* enemigos normales: +35 % vida y +60 % ataque (equilibrio 2026-11-29: antes se ganaba el 95 % a la primera) */
+var NHP=1.35,NATK=1.6,BHP=2.2,BLVZ=[2,4],BHPN={10:.75,20:1.4,30:.65,40:1.2,50:1.3}; /* jefes: nivel extra por zona (Selva +2, Clan +4) y retoque de vida por etapa (20 algo más duro, 30 más blando): equilibrio 2026-11-29 con tools/equilibrio */ /* enemigos normales: +35 % vida y +60 % ataque (equilibrio 2026-11-29: antes se ganaba el 95 % a la primera) */
+/* DIFICULTAD CON TRES PERSONAJES (2026-11-30, decisión del usuario): desde la etapa 11 los enemigos normales tienen más daño y vida (MID: etapas 11-30; LATE: 31+, el Clan, bastante más duro para que haya que farmear y fabricar equipo). Entra poco a poco entre la 11 y la 13. No toca jefes (van por BHPN) ni incursiones (usan etapas 4 y 10). */
+var MIDA=1.2,MIDH=1.15,LATEA=1.5,LATEH=1.25;
+function lateK(f,m,l){if(f.b||f.v||!(f.n>10))return 1;return 1+((f.n>30?l:m)-1)*Math.min(1,(f.n-10)/3)}
 function eMax(){var f=curFoe();return eMaxOf(f)}
-function eMaxOf(f){return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?BHP*(BHPN[f.n]||1):NHP)*(f.xh||1)}
+function eMaxOf(f){return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?BHP*(BHPN[f.n]||1):NHP)*lateK(f,MIDH,LATEH)*(f.xh||1)}
 function eAtk(){return eAtkOf(curFoe())*(FP>0?.9:1)}
-function eAtkOf(f){return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*(f.xa||1)}
+/* PRINCIPIO MÁS DURO (2026-11-30, estudio de equilibrio): los enemigos de nivel 2 a 8 pegan hasta un 60 % más (EARLY por nivel); no toca las incursiones (llevan `xa`) ni los jefes (nivel 12+). */
+var EARLY={2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1};
+function eAtkOf(f){return EHIT*lvM(f.lv)*(f.xa?1:EARLY[f.lv]||1)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*lateK(f,MIDA,LATEA)*(f.xa||1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
 function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;gen++;busy=false;TGE=0;LYS=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}

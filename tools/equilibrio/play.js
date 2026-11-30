@@ -11,8 +11,8 @@ function doFight(G,n,spd){
  var tm=R.fightTeam(G),g={own:G.own,team:tm,eqb:G.eqb,petB:G.petB,petSub:G.petSub};
  var r=C.fight(g,n,optFor(G,n,spd));G.clock+=r.t;G.active+=r.t;
  var f=C.foeOf(n);
- if(r.win){G.kills++;G.gil+=P.rew(n,f.b);var nw=n>G.best;if(f.b&&nw)G.cry+=P.bossCry(n);if(nw)G.best=n;R.qCount(G,n,1);R.petKill(G,f,1);R.dropWin(G,f);R.giveXp(G,f,1,tm);
-  G.hp={};G.yb=r.yb;tm.forEach(function(id){var x=r.hp[id];G.hp[id]=x<=0?.3:Math.min(1,x+.25)})}
+ if(r.win){G.kills++;G.gil+=P.rew(n,f.b);var nw=n>G.best;if(f.b&&nw){G.cry+=P.bossCry(n)}if(nw)G.best=n;if(f.b&&nw){R.summon(G);tm=R.fightTeam(G);g.team=tm}R.qCount(G,n,1);R.petKill(G,f,1);R.dropWin(G,f);R.giveXp(G,f,1,tm);
+  G.hp={};G.yb=r.yb;var libre=n<=R.cp(G);tm.forEach(function(id){var x=r.hp[id];G.hp[id]=libre||x===undefined?1:x<=0?.3:Math.min(1,x+.25)})}
  else{G.hp=null;G.yb=r.yb}
  return r.win}
 function offline(G,away){
@@ -22,7 +22,7 @@ function offline(G,away){
   var k;if(P.afkReal){var e=EST({own:G.own,team:tm,eqb:G.eqb,petB:G.petB,petSub:G.petSub},G.stage),wp=Math.max(0,Math.min(1,(e.surv-.6)/.6));k=Math.floor(Math.min(away,8*3600)/((e.T*1.35+3)/P.AFK_SLOW)*wp)}else k=Math.floor(Math.min(away,8*3600)/(f.max/(a*3/2.6)+2.5)*P.AFK_SLOW);
   if(k>0){G.gil+=k*P.rew(G.stage,f.b);G.kills+=k;R.qCount(G,G.stage,k);R.petKill(G,f,k,1);R.giveXp(G,f,k,tm);R.matDrops(f).forEach(function(d){R.addMat(G,d[0],R.binom(k,d[1]))});G.afkK=(G.afkK||0)+k}}
  G.clock+=away}
-function sessionStart(G){R.collect(G);G.farm.job=null;if(!G.inStretch)G.hp=null;R.petRecalc(G);R.summon(G);R.equipBest(G);R.crafting(G);
+function sessionStart(G){R.collect(G);G.farm.job=null;if(!G.inStretch)G.hp=null;R.petRecalc(G);R.summon(G);R.equipBest(G);R.crafting(G);R.upgrade(G);
  if(G.best>=30&&!G.npc){G.npc=true;G.q.tut1={st:1}}
  if(G.npc){var pr=function(k,b){return Math.ceil(b*Math.pow(1.09,G.stage-1))};while(G.items.potion<5&&G.gil>=pr('potion',50)){G.gil-=pr('potion',50);G.items.potion++}if(G.items.phoenix<1&&G.gil>=pr('ph',1500)){G.gil-=pr('ph',1500);G.items.phoenix++}}
  G.sw=0;G.grind=false}
@@ -41,6 +41,7 @@ function act(G,end){
  if(G.grind){var gs=G.gstage||cpv;G.stage=gs;var t0=G.active;var w=doFight(G,gs,2);G.grindT+=G.active-t0;if(!w){G.gstage=Math.max(1,gs-1)}return}
  if(G.stage<=cpv){G.stage=PL.skipStretch?G.best+1:cpv+1;G.hp=null}
  var n=G.stage,nw=n>G.best,rec=nw?stageRec(G,n):null;
+ if(rec&&!rec.gear){var el=R.SLOTS.map(function(s){return G.eq[s]}).filter(Boolean),tm0=R.fightTeam(G),s1=C.st(G,26),s0=C.st({own:G.own,eqb:C.eqZero(),petB:G.petB,petSub:G.petSub},26);rec.gear={n:el.length,r:el.map(function(p){return p.r}),l:el.map(function(p){return p.l}),src:el.map(function(p){return p.t.charAt(0)==="q"&&p.t.charAt(2)==="_"?"orin":"taller"}),atk:s1.atk/s0.atk-1,hp:s1.hp/s0.hp-1,pet:(G.petB.a||0)+(G.petB.h||0),team:tm0.length}}
  if(rec&&rec.mc===null){rec.mc=mcWin(G,n,300);rec.lvA=G.own[26].lv;rec.team=R.fightTeam(G).length}
  if(rec&&n%10===0&&PL.bossMc){rec.mcs=rec.mcs||[];rec.mcs.push(mcWin(G,n,150))}
  var w=doFight(G,n,1);
