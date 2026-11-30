@@ -88,3 +88,8 @@ Cada 10 etapas hay un jefe. Hoy: etapas 10 y 20 = Lobo alfa (el mismo, `k=3`), 3
 - Cómo se hace un alfa (receta del Lobo alfa): el MISMO sprite del monstruo recoloreado con un script (`tools/lobo_alfa.py`: pelaje negro azulado, ojos rojos…), `m`:1.3, `r`:16, resplandor violeta/rojo (`setFoe`, ya generalizado), nombre en `FN_B`, entradas en `enKey`, `EN`, drops de jefe `MD.b`, `FDEF_B`/`FVEL_B` y `BHPN`/`BLVZ` (vida/nivel de jefe por etapa; hoy `BHPN`: 10→0,75 · 20→1,25 · 30→0,62 · 40→0,9). Cada alfa NUEVO es TAMBIÉN una MASCOTA (regla del usuario: jefes 10 %, `u`:6/`uh`:20; de ataque o defensiva según su monstruo) y debe llevar sus efectos propios (ver «RECETA PARA ANIMACIONES NUEVAS»).
 - Recomendación de Claude: hacer ANTES la «REVISIÓN DE LOS ENEMIGOS ANTERIORES» (jabalí, murciélago, serpiente…): los alfas se derivan de esos sprites y heredarán las mejoras de animación.
 
+
+## LOGO DEL JUEGO (pendiente, pedido por el usuario el 2026-11-30)
+- Nombre nuevo: «Sombra de Ángel: Réquiem» (antes «Crystal Chronicles Idle»; cambiado el 2026-11-30 por el parecido con *Final Fantasy Crystal Chronicles*). Ya cambiado en `src/index.html` (título y `#ttl`) y en el `index.html` de la raíz. La clave de guardado `crystal-chronicles` NO se toca (borraría partidas).
+- Estilo pedido: logo al estilo de los de Final Fantasy (letras metálicas/cristalinas, emblema central, brillo).
+- Fondo NEGRO (efecto de luz; se integra con `mix-blend-mode:screen`, ver regla de imágenes de IA). Cuando llegue la imagen: recortar/revisar según esta nota, guardarla con nombre nuevo en `src/assets/img/` y decidir dónde se muestra (cabecera `#ttl`, pantalla de inicio…). Mantener el texto «Sombra de Ángel: Réquiem» como texto real en el `<title>`.

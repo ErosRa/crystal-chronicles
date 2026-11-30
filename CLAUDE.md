@@ -1,6 +1,7 @@
-# Crystal Chronicles Idle
+# Sombra de Ángel: Réquiem (antes «Crystal Chronicles Idle»)
 
 Juego idle/RPG por turnos para navegador, en español, pensado para jugarse también en el móvil.
+NOMBRE (decisión del usuario, 2026-11-30): «Sombra de Ángel: Réquiem» (Sombra de Ángel es el título de su libro). Se cambió porque «Crystal Chronicles» es parte de *Final Fantasy Crystal Chronicles* (Square Enix) y podía dar problemas de marca. Por dentro se conservan a propósito la clave de guardado `crystal-chronicles`, el nombre del repositorio y el archivo `dist/Crystal_Chronicles_Idle.html` (cambiarlos borraría las partidas o rompería el enlace de Pages). Pendiente: logo (`docs/arte.md`).
 Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y se separó en archivos el 2026-11-27.
 
 ## Cómo hablar con el usuario
