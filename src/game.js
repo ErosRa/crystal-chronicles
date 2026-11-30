@@ -266,7 +266,7 @@ function wandBiz(st,ex){ /* ¿qué puede hacer Orin en la etapa st? d = misión 
 function orinCdLeft(){return Math.max(0,ORIN_CD-(Date.now()-(S.orinT||0)))}
 var rumT=0;
 function rumor(){ /* pista para quien se saltó a Orin en la etapa 5: de vez en cuando, un mensaje discreto en la selva */
- if(INC||S.mt||S.stage<=5||zoneIx(S.stage)!==0||hdn()||Date.now()-rumT<75000||Math.random()>.25)return;
+ if(INC||S.mt||S.stage<=5||zoneIx(S.stage)!==0||hdn()||Date.now()-rumT<75000||Math.random()>.5)return;
  var a=$("arena");if(!a)return;rumT=Date.now();var t=["Se oyen ruidos más atrás, entre los árboles…","Algo se mueve en la selva, más atrás…","Se escucha un susurro lejano… viene de más atrás."],e=document.createElement("div");
  e.className="rum";e.textContent=t[Math.floor(Math.random()*t.length)];a.appendChild(e);setTimeout(function(){e.remove()},5300)}
 function wandHide(now){clearTimeout(wandT);var w=$("wand"),l=$("wwl"),bb=$("wbb");if(!w)return;if(now){w.remove();if(l)l.remove();if(bb)bb.remove();return}w.classList.add("out");if(bb)bb.classList.add("out");setTimeout(function(){w.remove();if(l)l.remove();if(bb)bb.remove()},520)}
