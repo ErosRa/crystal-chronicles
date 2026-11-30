@@ -3,14 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Crystal Chronicles Idle</title>
+<title>Sombra de Ángel: Réquiem</title>
+<meta property="og:title" content="Sombra de Ángel: Réquiem">
+<meta property="og:description" content="Juego de rol por turnos para el navegador y el móvil.">
+<meta property="og:image" content="https://erosra.github.io/crystal-chronicles/src/assets/img/logo_sombra_requiem.webp">
+<link rel="icon" type="image/png" href="assets/img/icono_64.png">
+<link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=221">
+<link rel="stylesheet" href="style.css?v=226">
 </head>
 <body>
+<div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
+<script>(function(){var e=document.getElementById("splash"),T=document.getElementById("splt"),M=document.getElementById("splm"),m=null,st=0,pend="",KO="cc-opts",O={vol:80,mute:0},VER="Alfa 0.1";window.CCVER=VER;
+try{if(sessionStorage.getItem("ccSkip")){sessionStorage.removeItem("ccSkip");e.remove();return}}catch(x){}
+try{var o=JSON.parse(localStorage.getItem(KO)||"{}");if(typeof o.vol==="number")O.vol=Math.max(0,Math.min(100,o.vol));O.mute=o.mute?1:0}catch(x){}
+function sv(){try{localStorage.setItem(KO,JSON.stringify(O))}catch(x){}}
+function vl(){return O.mute?0:O.vol/100}
+function esc(q){return String(q).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function saved(){try{var q=JSON.parse(localStorage.getItem("crystal-chronicles")||"null");return q&&q.hero?q:null}catch(x){return null}}
+function msg(q){var d=document.getElementById("spmsg");if(d)d.textContent=q}
+function fade(){var v=m?m.volume:0,iv=setInterval(function(){v-=.05;if(m&&v>0)m.volume=v;else{clearInterval(iv);if(m){m.pause();m=null}}},100)}
+function enter(){if(st===2)return;st=2;e.classList.add("out");fade();setTimeout(function(){e.remove()},700)}
+function btn(a,l,c){return'<button class="btn'+(c?" "+c:"")+'" data-a="'+a+'">'+l+'</button>'}
+function view(n){var s=saved(),h="";
+ if(n==="main")h=btn("go",s?"Continuar":"Comenzar")+(s?'<div class="dim spi">'+esc(s.hero)+" · etapa "+(s.stage|0)+"</div>"+btn("new","Nueva partida"):"")+btn("load","Cargar partida")+btn("opt","Opciones");
+ else if(n==="new")h='<p class="spw">⚠ Esto va a sobrescribir los datos de tu partida anterior: se borrará la partida anterior y no se puede deshacer. ¿Estás seguro? Te recomiendo copiar antes el código de tu partida.</p>'+btn("copy","Copiar mi partida")+btn("newyes","Sí, empezar de nuevo","red")+btn("back","Cancelar")+'<div class="dim spm" id="spmsg"></div>';
+ else if(n==="load")h='<p class="spw">Pega aquí el código de tu partida (se copia en Más → Partida → Copiar partida).</p><textarea id="spt" class="spt" rows="4" spellcheck="false" autocomplete="off"></textarea>'+btn("loadyes","Cargar")+btn("back","Volver")+'<div class="dim spm" id="spmsg"></div>';
+ else if(n==="loadc")h='<p class="spw">⚠ Esta partida sustituirá la que hay en este dispositivo (etapa '+((saved()||{}).stage|0)+" por la etapa "+pend.stage+'). No se puede deshacer. Te recomiendo copiar antes el código de la actual.</p>'+btn("copy","Copiar la actual")+btn("loadgo","Sí, cargar","red")+btn("back","Cancelar")+'<div class="dim spm" id="spmsg"></div>';
+ else if(n==="opt")h='<label class="spo">Música <input type="range" id="spv" min="0" max="100" value="'+O.vol+'"></label><label class="spo"><input type="checkbox" id="spq"'+(O.mute?" checked":"")+'> Silenciar la música</label>'+btn("back","Volver");
+ M.innerHTML=h;M.hidden=false}
+function copyCode(){var G=window.CCtitulo;if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}var c=G.codigo();
+ function man(){var x=document.createElement("textarea");x.value=c;x.rows=3;x.readOnly=true;x.className="spt";M.appendChild(x);x.focus();x.select();msg("Selecciona el código entero y cópialo a mano.")}
+ try{navigator.clipboard.writeText(c).then(function(){msg("✓ Código copiado. Pégalo en una nota para guardarlo.")},man)}catch(x){man()}}
+function act(a){var G=window.CCtitulo;
+ if(a==="go")enter();
+ else if(a==="back")view("main");
+ else if(a==="new"||a==="load"||a==="opt")view(a);
+ else if(a==="copy")copyCode();
+ else if(a==="newyes"){if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}G.nueva();enter()}
+ else if(a==="loadyes"){if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}var c=document.getElementById("spt").value,r=G.leer(c);if(!r){msg("Ese código no es válido. Cópialo entero desde Más → Partida → Copiar partida.");return}if(saved()){pend={c:c,stage:r.stage};view("loadc")}else G.cargar(c)}
+ else if(a==="loadgo"){if(G)G.cargar(pend.c)}}
+function start(){if(st)return;st=1;T.hidden=true;view("main");try{m=new Audio("assets/audio/titulo_requiem.mp3");m.loop=true;m.volume=vl();m.muted=!!O.mute;var p=m.play();if(p&&p.catch)p.catch(function(){m=null})}catch(x){m=null}}
+M.addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)act(b.dataset.a)});
+M.addEventListener("input",function(ev){if(ev.target.id==="spv"){O.vol=+ev.target.value;sv();if(m)m.volume=vl()}});
+M.addEventListener("change",function(ev){if(ev.target.id==="spq"){O.mute=ev.target.checked?1:0;sv();if(m){m.muted=!!O.mute;m.volume=vl()}}});
+var A=document.getElementById("spla");document.getElementById("splv").textContent=VER+" · Versión de prueba";document.getElementById("splvn").textContent="Versión "+VER.toLowerCase();
+document.getElementById("splv").addEventListener("click",function(){A.hidden=false});document.getElementById("splok").addEventListener("click",function(){A.hidden=true});
+e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla"))start()})})()</script>
 <div class="wrap">
  <div class="win top">
-  <h1 id="ttl">Crystal Chronicles Idle</h1>
+  <h1 id="ttl">Sombra de Ángel: Réquiem</h1>
   <span><span class="dim">Gil</span> <b id="gil"></b></span>
   <span><span class="dim">Cristales</span> <b id="cry"></b></span>
   <span><span class="dim">Colección</span> <b id="cc"></b></span>
@@ -165,7 +207,7 @@
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=221"></script>
-<script src="game.js?v=221"></script>
+<script src="sprites.js?v=226"></script>
+<script src="game.js?v=226"></script>
 </body>
 </html>
