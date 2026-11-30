@@ -26,3 +26,6 @@ Los tutoriales ligados a un menú NO abren la ventana de golpe: se ILUMINA el bo
 
 ## Pantalla de inicio con el logo (2026-11-30)
 Al abrir el juego sale `#splash` (en `src/index.html`, estilos al final de `style.css`): logo `assets/img/logo_sombra_requiem.webp` sobre negro y «Toca para empezar». Se cierra al tocar o solo a los 3,5 s (fundido de 0,6 s y se quita del HTML); usa un script pequeño dentro de `index.html`, no `game.js`, y `setTimeout` normal (no depende de la velocidad x2). El juego carga por debajo mientras tanto. Además `index.html` lleva etiquetas `og:` para que al compartir el enlace salga el logo (la imagen se pide por la dirección completa de Pages). Logo hecho por el usuario con ChatGPT (2026-11-30), reducido a 1200 px de ancho (190 KB) desde el original de 1672 px.
+
+## Icono del juego (2026-11-30)
+Recorte del logo (cristal + protagonista, sin letras, que a tamaño pequeño no se leerían): `assets/img/icono_64.png` (pestaña del navegador, `rel="icon"`) y `icono_180.png` (`apple-touch-icon`: al «Añadir a pantalla de inicio» en el móvil). Antes: sin icono. Si se quiere cambiar, guardarlo con NOMBRE NUEVO (caché).
