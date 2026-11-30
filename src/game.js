@@ -1787,7 +1787,10 @@ function skNodes(id){
  [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
  return N;
 }
+/* El apartado de gemas está en gris y bloqueado hasta tener la primera gema (2026-11-30): esquirlas → fusionarlas → tutorial → gema → tutorial de magias. Sin pistas de dónde salen las esquirlas (es un secreto). */
+function gemUnl(){return S.gems.length>0||S.tutGem>=1}
 function gemBlock(id){
+ if(!gemUnl())return '<h3 class="skl">💠 Gemas de magia 🔒</h3><div class="stx glk"><div class="dim">Bloqueado: todavía no has conseguido ninguna gema de magia.</div><div class="gslots gblk"><button class="gslot" disabled><span class="gic">▫️</span><b>Hueco vacío</b></button><button class="gslot" disabled><span class="gic">▫️</span><b>Hueco vacío</b></button></div></div>';
  var a=(S.gs[id]||[0,0]).slice(0,2),h='<h3 class="skl">💠 Gemas de magia</h3><div class="stx"><div class="dim">Cada gema da una magia que sale en el menú de combate (✨ Magia) de este personaje. Tiene 2 huecos. Para conseguir gemas, funde '+GEMN+' esquirlas arcanas en la Mochila.</div><div class="gslots gblk">';
  [0,1].forEach(function(i){var g=gemByU(a[i]);h+='<button class="gslot'+(g?" on":"")+'" data-gs="'+i+'">'+(g?'<span class="gic">'+MG[g.m].ic+'</span><b>'+MG[g.m].n+'</b><small>Toca para quitar</small>':'<span class="gic">▫️</span><b>Hueco vacío</b>')+'</button>'});
  h+='</div><div class="gblk" style="margin-top:8px"><b>Gemas disponibles</b></div>';
@@ -1799,7 +1802,7 @@ function gemBlock(id){
 function renderSk(){
  if($("p-sk").hidden)return;
  var ids=skIds();if(!ids.length)return;if(ids.indexOf(skSel)<0){skSel=ids[0];skNode="r"}
- var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.gems,S.gs,S.mats.esquirla||0]);if(key===skKey)return;skKey=key;
+ var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.gems,S.gs,S.mats.esquirla||0,S.tutGem||0]);if(key===skKey)return;skKey=key;
  var N=skNodes(id),nd=N[skNode]||N.r,hero=!!SKT[id];
  var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+lv+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
  h+='<div class="tree"><svg viewBox="0 0 100 580" preserveAspectRatio="none">'+SKE.map(function(e){var A1=N[e[0]],B1=N[e[1]],m=(A1.y+B1.y)/2,on=A1.st==="on"&&B1.st==="on",off=A1.st==="off"||B1.st==="off";

@@ -406,3 +406,4 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 @keyframes shp{from{opacity:.6}to{opacity:1}}
 .foe.iced::before{content:"";position:absolute;inset:-6px;background:linear-gradient(160deg,rgba(190,235,255,.5),rgba(110,180,255,.22) 60%,rgba(190,235,255,.4));clip-path:polygon(8% 100%,0 40%,14% 22%,26% 34%,38% 6%,52% 26%,66% 2%,80% 24%,92% 18%,100% 46%,94% 100%);pointer-events:none}
 .rar{color:#b48cff;font-size:.85em}
+.glk{filter:grayscale(1);opacity:.5;pointer-events:none}
