@@ -1,11 +1,11 @@
 """Hojas de animacion de ENEMIGOS (pixel art de IA sobre fondo blanco, 4 dibujos en fila cada hoja).
 Uso (desde la raiz; python3 + Pillow + numpy):
-  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo] [--ojos 1] [--atk-de-reposo K=J] [--unir 1] [--huecos 1] [--cuerpo-reposo 1|2]
+  python3 tools/hoja_enemigo.py lobo reposo.jpg ataque.jpg [--alto 82] [--flip-ataque 1] [--atk-escala 1.15] [--colores 32] [--ancla ojo|trasera] [--ojos 1] [--atk-de-reposo K=J] [--unir 1] [--huecos 1] [--cuerpo-reposo 1|2]
 Genera src/assets/img/<nombre>_i0..3.png (reposo) y <nombre>_a0..3.png (ataque), todos en un lienzo igual con los pies
 abajo (para que no salten) y paleta comun (no parpadean los colores). --alto = alto en pixeles de dibujo del reposo
 (cuanto menor, mas gordos se ven los pixeles). Escribe en la salida el ancho/alto del lienzo para sprites.js.
 --ancla ojo = para voladores (alinea por el ojo rojo, no por los pies); --ojos 1 = repinta los ojos rojos tras reducir (se apagan); --atk-de-reposo K=J = sustituye el dibujo K del ataque por el J del reposo.
---unir 1 = pega los trozos pequenos (lineas de velocidad) al dibujo mas cercano; --huecos 1 = borra el blanco encerrado (hueco entre ala y cola).
+--ancla trasera = alinea por las patas traseras (animal que se alza); --unir 1 = pega los trozos pequenos (lineas de velocidad) al dibujo mas cercano; --huecos 1 = borra el blanco encerrado (hueco entre ala y cola).
 --cuerpo-reposo 1 = alinea el reposo por el centro del cuerpo y no por los pies (si el cuerpo se balancea de lado a lado entre dibujos); 2 = también los de ataque.
 Revisar SIEMPRE el resultado sobre fondo azul y oscuro. Imagen cambiada = nombre nuevo (cache de moviles)."""
 import sys,os
@@ -95,6 +95,10 @@ def main():
         return int(round(xx.mean())),int(round(yy.mean()))
     if opt.get('--ancla','pies')=='ojo':
         E=[ojo(m) for m in M];B=[e[0] for e in E];F=[e[1] for e in E];print('ojos',E)
+    elif opt.get('--ancla','pies')=='trasera':   # cuadrupedos que miran a la izquierda y se alzan sobre las patas traseras (oso): se alinea por el borde DERECHO de lo que toca el suelo (las patas traseras), que no se mueven
+        def trasera(r):
+            yy,xx=np.where(r[:,:,3]>=230);return int(xx[yy>yy.max()-max(3,int(r.shape[0]*.08))].max())
+        B=[trasera(r) for r in R];F=[fy(r) for r in R]
     else:
         B=[bx(r) for r in R];F=[fy(r) for r in R]
     if opt.get('--cuerpo-reposo','0') in('1','2'):   # el reposo se alinea por el CENTRO DEL CUERPO (no por los pies): si la IA dibujo el cuerpo desplazado de un dibujo a otro, el bicho se balanceaba de lado a lado
