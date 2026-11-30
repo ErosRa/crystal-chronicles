@@ -62,7 +62,7 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
   - LISTA DE PENDIENTES (actualizada el 2026-11-30 con las notas del usuario; solo lo que FALTA):
     1. Más imágenes animadas de monstruos (hechos: lobo, jabalí y lobo alfa; ver `docs/arte.md`).
     2. Banda sonora (OST) distinta por lugar.
-    3. Más magias y recetas (ver `docs/equipo.md`). HECHO: magias comunes (Escudo de luz, Relámpago, Hielo, Foco; media barra) y raras (Prisa, Reflejos; barra entera) con fusión al azar. FALTA: recetas de gema de un solo uso ganadas en misiones (común 25 esquirlas, rara 45; decidir qué misiones) y arreglar Foco, que el simulador dice que es flojo (esperando decisión del usuario).
+    3. Más magias y recetas (ver `docs/equipo.md`). HECHO: magias comunes (Escudo de luz, Relámpago, Hielo, Foco; media barra) y raras (Prisa, Reflejos; barra entera) con fusión al azar. FALTA: recetas de gema de un solo uso ganadas en misiones (común 25 esquirlas, rara 45; decidir qué misiones).
     4. Eventos al viajar: en viajes largos (de una ciudad a otra, varias etapas) hay una pequeña probabilidad de evento, con recompensa. Ejemplos del usuario: te sale un monstruo y te ataca; aparece algo, lo persigues y lo atrapas. Los eventos se irán inventando.
     5. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc.
     Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»).

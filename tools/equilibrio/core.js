@@ -5,7 +5,7 @@ function defaults(){return {
  LVMAX:40,HIT_REF:142,EHIT:40,LYH:.06,ULTM:22,FLVMAX:50,AFK_SLOW:.5,
  ehpHits:function(L){return 5+Math.min(L,30)/4},
  eAtkF:function(lv,b){return P.EHIT*lvM(lv)*Math.min(1,(lv+4)/19)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
- bossHp:2.2,bossLv:2,bossLvZ:[2,4],bossHpN:{10:.75,20:1.25,30:.62,40:.9},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,focCD:0,iceT:12,ICEM:.5,focT:10, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
+ bossHp:2.2,bossLv:2,bossLvZ:[2,4],bossHpN:{10:.75,20:1.25,30:.62,40:.9},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,iceT:12,ICEM:.5,focN:3,focP:80,focCD:100, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
  kLv:function(l){return 4.8+.4*l}, xpWin:function(L){return 10*L},
  petS:{lobo:[30,400,800,1400,2200,3200],jabali:[30,400,800,1400,2200,3200],alfa:[30,400,800,1400,2200,3200]},
  petU:{n:[3,10],b:[6,20]}, PBASE:10,PB:{lobo:6,jabali:6,alfa:10},PSTEP:2,
@@ -48,7 +48,7 @@ function st(G,id){var o=G.own[id],c=CH[id],m=lvM(o.lv),r=o.rad?2:1,f=RF[c[2]],b=
   hp:{id:fracción inicial}, yb:{id}, spd:1|2, potAt: umbral para usar poción}
  Devuelve {win, t (s reales), hp:{id:frac}, yb, used:{}} */
 function fight(G,n,opt){
- var f=foeStats(n),team=G.team.slice(),A={},t=0,TGE=0,FOC=0,ICE=0,FB=[],FP=0,eHP=f.max,used={},busy=0,spd=opt.spd||1,ev=0,limit=900;
+ var f=foeStats(n),team=G.team.slice(),A={},t=0,TGE=0,ICE=0,FB=[],FP=0,eHP=f.max,used={},busy=0,spd=opt.spd||1,ev=0,limit=900;
  team.forEach(function(id){var s=st(G,id);A[id]={id:id,s:s,hp:s.hp*((opt.hp&&opt.hp[id]!==undefined)?opt.hp[id]:1),TGA:Math.random()*.35,YB:(opt.yb&&opt.yb[id]!==undefined)?opt.yb[id]:.35,BF:0,HT:0,PSN:false,RFL:0,red:dred(s.def,f.lv),fred:dred(f.def,G.own[id].lv)}});
  var items=opt.items||{};
  function alive(a){return a.hp>0}
@@ -59,7 +59,7 @@ function fight(G,n,opt){
  var dt=.1;
  while(!done()&&t<limit){
   // carga barra amarilla siempre (también durante animaciones)
-  al().forEach(function(a){a.YB=Math.min(1,a.YB+dt/(P.CMDT[a.id]||24)*(a.HT>0?P.HASTE:1));if(a.HT>0)a.HT=Math.max(0,a.HT-dt);if(a.SH>0)a.SH=Math.max(0,a.SH-dt)});if(FOC>0)FOC=Math.max(0,FOC-dt);if(ICE>0)ICE=Math.max(0,ICE-dt);
+  al().forEach(function(a){a.YB=Math.min(1,a.YB+dt/(P.CMDT[a.id]||24)*(a.HT>0?P.HASTE:1));if(a.HT>0)a.HT=Math.max(0,a.HT-dt);if(a.SH>0)a.SH=Math.max(0,a.SH-dt)});if(ICE>0)ICE=Math.max(0,ICE-dt);
   t+=dt/spd;
   if(busy>0){busy-=dt;continue}
   var bi=null,bv=.9999;
@@ -83,9 +83,9 @@ function fight(G,n,opt){
   if(ib&&dead.length&&items.phoenix>0)act='phoenix';
   else if(ib&&h.m<(opt.potAt||.3)&&(items.ultra>0||items.potion>0||items.elixir>0))act='heal';
   else if(ib&&a.PSN&&a.hp/a.s.hp<.6&&(items.antidote>0||items.panacea>0))act='cure';
-  else if(opt.magic&&opt.magic[a.id]&&opt.magic[a.id].length&&ib&&['escudo','relampago','hielo','foco'].indexOf(opt.magic[a.id][0])>=0&&(function(m){return m==='relampago'||(m==='escudo'&&!al().some(function(x){return x.SH>0}))||(m==='hielo'&&ICE<=0)||(m==='foco'&&FOC<=0)})(opt.magic[a.id][0]))act='magic'; // magia COMÚN (media barra): se vuelve a lanzar cuando se acaba su efecto (Relámpago, en cuanto hay media barra)
+  else if(opt.magic&&opt.magic[a.id]&&opt.magic[a.id].length&&ib&&['escudo','relampago','hielo','foco'].indexOf(opt.magic[a.id][0])>=0&&(function(m){return m==='relampago'||(m==='escudo'&&!al().some(function(x){return x.SH>0}))||(m==='hielo'&&ICE<=0)||(m==='foco'&&!al().some(function(x){return x.FT>0})&&!(opt.focOnce&&opt._fo))})(opt.magic[a.id][0]))act='magic'; // magia COMÚN (media barra): se vuelve a lanzar cuando se acaba su efecto (Relámpago, en cuanto hay media barra)
   else if(full){
-   if(opt.magic&&opt.magic[a.id]&&opt.magic[a.id].length&&!opt._mused){act='magic'}
+   if(opt.magic&&opt.magic[a.id]&&opt.magic[a.id].length&&!opt._mused&&(opt.magic[a.id][0]==='prisa'||opt.magic[a.id][0]==='reflejos')){act='magic'} // solo las RARAS gastan la barra entera
    else{
     if(a.id===26){if(opt.skill&&!(opt.skill==='venom'&&FP>1))act='skill'}
     else if(a.id===24)act='skill';
@@ -101,7 +101,8 @@ function fight(G,n,opt){
    if(m==='escudo')al().forEach(function(x){x.SH=P.shT});
    if(m==='relampago')eHP-=a.s.atk*bm(a)*P.RLM; // ignora la defensa del enemigo
    if(m==='hielo')ICE=P.iceT;
-   if(m==='foco')FOC=P.focT;
+   if(m==='foco')opt._fo=1;
+   if(m==='foco')al().forEach(function(x){x.FT=P.focN+(x===a?1:0)}); // 3 turnos de cada personaje (el que lanza gasta este turno)
    if(m==='prisa')al().forEach(function(x){x.HT=P.prisaT});
    if(m==='reflejos')al().forEach(function(x){x.RFL=P.reflN});
    if(m==='prisa')opt._mused=1; // Prisa: una vez por combate (luego las barras van a habilidades)
@@ -114,10 +115,10 @@ function fight(G,n,opt){
   else { // ataque normal
    if(a.id===25){if(h.m<.97){al().forEach(function(x){x.hp=Math.min(x.s.hp,x.hp+x.s.hp*P.LYH)});dur=2.35}else{a.TGA=.55;dur=0}}
    else{var raw2=a.s.atk*3*bm(a),b2=raw2*(1-a.fred),pre=0;
-    if(FOC>0||Math.random()*100<a.s.cr){pre=.43;if(Math.random()<(opt.pc||0))b2+=b2*.55*((a.s.cd+(FOC>0?P.focCD:0))/100)}
+    var fo=a.FT>0;if(Math.random()*100<(fo?Math.max(P.focP,a.s.cr):a.s.cr)){pre=.43;if(Math.random()<(opt.pc||0))b2+=b2*.55*((a.s.cd+(fo?P.focCD:0))/100)}
     eHP-=b2;dur=(a.id===26?1.33:.76)+pre}
   }
-  if(a.BF>0)a.BF--;
+  if(a.BF>0)a.BF--;if(a.FT>0)a.FT--;
   busy=dur;
  }
  var win=eHP<=0,hp={},yb={};

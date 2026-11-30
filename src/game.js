@@ -334,7 +334,7 @@ var TUTS=[
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al conocer a Orin o al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren padre vende pociones y otros objetos por gil. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
 {ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas anteriores al último punto de control superado. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma gil, victorias, experiencia, materiales y progreso de misiones. No suma objetos de combate.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
-{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y magias",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> los <b>3 siguientes ataques</b> del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 30 segundos.</li></ul><h3>Comunes y raras</h3><p>Las magias <b>comunes</b> gastan <b>media barra amarilla</b>; las <b>raras</b> (Reflejos y Prisa) gastan la <b>barra entera</b> y salen con menos probabilidad.</p><ul><li><b>Escudo de luz 🛡️:</b> el equipo recibe un 30% menos de daño durante 20 segundos.</li><li><b>Relámpago 🌩️:</b> un rayo que hace mucho daño al enemigo, ignorando su defensa.</li><li><b>Hielo ❄️:</b> el enemigo tarda el doble en atacar durante 12 segundos.</li><li><b>Foco 🎯:</b> durante 10 segundos el aro dorado del crítico sale siempre.</li></ul>"},
+{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y magias",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> los <b>3 siguientes ataques</b> del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 30 segundos.</li></ul><h3>Comunes y raras</h3><p>Las magias <b>comunes</b> gastan <b>media barra amarilla</b>; las <b>raras</b> (Reflejos y Prisa) gastan la <b>barra entera</b> y salen con menos probabilidad.</p><ul><li><b>Escudo de luz 🛡️:</b> el equipo recibe un 30% menos de daño durante 20 segundos.</li><li><b>Relámpago 🌩️:</b> un rayo que hace mucho daño al enemigo, ignorando su defensa.</li><li><b>Hielo ❄️:</b> el enemigo tarda el doble en atacar durante 12 segundos.</li><li><b>Foco 🎯:</b> durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y hace mucho más daño (+100%).</li></ul>"},
 {ic:"🎒",t:"Mochila",d:"Equipo, materiales, objetos y gemas",h:"<p>La <b>Mochila</b> tiene arriba el muñeco del protagonista con sus huecos (casco, peto, piernas, botas, guantes, anillos, colgante, pendientes y arma) y abajo todo lo que llevas, en apartados:</p><ul><li><b>⚔️ Equipo:</b> las piezas que no llevas puestas. Toca una y pulsa «Equipar». Con los iconos puedes filtrar por hueco.</li><li><b>🧱 Materiales:</b> separados por tipo.</li><li><b>🧪 Objetos:</b> pociones y demás, que se usan en combate.</li><li><b>💠 Gemas:</b> tus gemas de magia.</li></ul>"}];
 var POPS=[["🎒","Primer botín","Mochila: materiales y objetos",function(){bagShow()}],["🔮","Invocar a tu primer compañero","Para qué sirven los cristales",function(){sumShow()}],["🚩","Punto de control","Qué es y dónde farmear",function(){cpTut(null)}],["🛡️","Equiparte una pieza","Cómo usar el equipo",function(){eqShow()}],["☠","Estados negativos","Veneno y antídotos",function(){psnTut()}],["🐾","Primera mascota","Cómo funcionan",function(){petShow()}],["⛏️","Farmeo","Talar y minar",function(){farmShow()}],["💠","Primera gema","Cómo equiparla",function(){gemShow()}],["🌟","Habilidad del nivel 5","Elegir tu primera habilidad",function(){skShow()}],["🧙","NPCs","Qué hay en la pestaña NPCs",function(){orinShow()}],["🏘️","Daren padre","Tienda, crafteo y charla",function(){darenShow()}]];
 function buildTut(open){
@@ -444,7 +444,7 @@ function canLoop(){return S.stage<=cp()}
 function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el punto de control de la etapa "+nxc()+".");render();return}var back=n<S.stage;S.stage=n;
   /* Hacia atrás: combate nuevo con todos vivos y a tope. Hacia delante: se mantiene la vida y los caídos reviven con el 30 %. */
   team().forEach(function(id){var m=mhp(id);if(back){AH[id]=m;delete PSN[id]}else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3)});
-  if(back){BF={};HT={};SHL={};FOC=0;ICE=0;team().forEach(function(id){delete CQ[id]})}
+  if(back){BF={};HT={};SHL={};FOT={};ICE=0;team().forEach(function(id){delete CQ[id]})}
   spawn();log("Viajas a la etapa "+n+(back?": tu equipo se recupera por completo.":"."))}render()}
 var SHOPB={potion:50,antidote:80,panacea:160,ultra:220,phoenix:1500,elixir:600} /* 2026-11-29: precio según lo raro que es el botín (pluma 1 % → 1500, antes 300) */,SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
 function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,Math.max(S.stage,S.best)-1))} /* por la etapa más lejana: viajar a la etapa 1 ya no abarata */
@@ -944,7 +944,7 @@ function step(dt){
  var ids=team();if(!ids.length)return;
  initHP();
  ids.forEach(function(id){if(alive(id)){YB[id]=Math.min(1,(YB[id]||0)+dt/(CMDT[id]||24)*(HT[id]>0?HASTE:1));if(HT[id]>0)HT[id]=Math.max(0,HT[id]-dt)}});
- ids.forEach(function(id){if(SHL[id]>0)SHL[id]=Math.max(0,SHL[id]-dt)});if(FOC>0)FOC=Math.max(0,FOC-dt);if(ICE>0)ICE=Math.max(0,ICE-dt);
+ ids.forEach(function(id){if(SHL[id]>0)SHL[id]=Math.max(0,SHL[id]-dt)});if(ICE>0)ICE=Math.max(0,ICE-dt);
  if(busy)return;
  var bi=null,bv=.9999;
  ids.forEach(function(id){if(!alive(id))return;TGA[id]=(TGA[id]||0)+dt/turnTime(id);if(TGA[id]>bv){bv=TGA[id];bi=id}});
@@ -994,7 +994,7 @@ function psnTut(){
 function maybePoison(id){if(alive(id)&&!PSN[id]&&poisoners()&&Math.random()<.4){PSN[id]=true;if(!S.tutPsn){S.tutPsn=1;dirty=true;ST(psnTut,1100)}var el=elOf(id);if(el&&!hdn()){var p=C(el);mk("fxp","☠ Veneno",{x:p.x,y:p.y-60},"#c070ff",1000)}log(CH[id][0]+" ha sido envenenado.")}}
 function allyTurn(id){
  TGA[id]=0;busy=true;var g=gen,sk=skl(id);
- function done(){if(g===gen){busy=false;if(BF[id]>0)BF[id]--}}
+ function done(){if(g===gen){busy=false;if(BF[id]>0)BF[id]--;if(FOT[id]>0)FOT[id]--}}
  if(PSN[id]){var pd=Math.max(1,Math.floor(mhp(id)*.07)),pe=elOf(id);AH[id]=Math.max(1,AH[id]-pd);if(pe&&!hdn()){var pp=C(pe);mk("dmg r","☠ -"+fmt(pd),{x:pp.x,y:pp.y-40},"#c070ff",800);A(pe,[{filter:"none"},{filter:"hue-rotate(80deg) brightness(1.3)"},{filter:"none"}],500)}}
  var q=CQ[id],act="atk";
  if(q&&qReady(id,q)){delete CQ[id];act=q.t}
@@ -1098,7 +1098,7 @@ function useItem(id,q,done){
 /* ===== MAGIAS Y GEMAS (2026-11-29) =====
  Al picar mineral hay una probabilidad (FRP) de sacar una «esquirla arcana»; con GEMN esquirlas se forma sola una GEMA DE MAGIA al azar (S.gems = [{u,m}], m = clave de MG). Cada personaje tiene 2 huecos de gema (S.gs[id] = [u,u]); se equipan en Habilidades. Las magias de las gemas equipadas salen en el menú de combate («✨ Magia») y se usan como una habilidad (cola CQ, gastan la barra amarilla).
  REFLEJOS: los aliados vivos pueden hacer ESQUIVA PERFECTA en el siguiente ataque del enemigo: aro AZUL sobre el aliado atacado; si tocas la arena justo al impactar, no recibe daño. */
-var MG={escudo:{n:"Escudo de luz",ic:"🛡️",d:"Todo el equipo recibe un 30% menos de daño durante 20 segundos."},relampago:{n:"Relámpago",ic:"🌩️",d:"Un rayo cae sobre el enemigo y le hace mucho daño, ignorando su defensa."},hielo:{n:"Hielo",ic:"❄️",d:"El enemigo se ralentiza: tarda el doble en atacar durante 12 segundos."},foco:{n:"Foco",ic:"🎯",d:"Durante 10 segundos, el aro dorado del crítico sale en todos los ataques normales."},reflejos:{n:"Reflejos",ic:"🔵",r:1,d:"Los aliados podrán esquivar por completo los 3 siguientes ataques del enemigo: toca la arena justo cuando el aro azul se cierre."},prisa:{n:"Prisa",ic:"⚡",r:1,d:"Los aliados cargan la barra amarilla el doble de rápido durante 30 segundos."}},FRP=.1,FRLV=8,GEMN=25,RFL={},HT={},SHL={},FOC=0,ICE=0,SHM=.7,SH_T=20,RLM=6,ICEM=.5,ICE_T=12,FOC_T=10,MGRARE=.15,HASTE=2,HASTE_T=30,RFLN=3,DG={win:null,lock:0};
+var MG={escudo:{n:"Escudo de luz",ic:"🛡️",d:"Todo el equipo recibe un 30% menos de daño durante 20 segundos."},relampago:{n:"Relámpago",ic:"🌩️",d:"Un rayo cae sobre el enemigo y le hace mucho daño, ignorando su defensa."},hielo:{n:"Hielo",ic:"❄️",d:"El enemigo se ralentiza: tarda el doble en atacar durante 12 segundos."},foco:{n:"Foco",ic:"🎯",d:"Durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y pega mucho más fuerte."},reflejos:{n:"Reflejos",ic:"🔵",r:1,d:"Los aliados podrán esquivar por completo los 3 siguientes ataques del enemigo: toca la arena justo cuando el aro azul se cierre."},prisa:{n:"Prisa",ic:"⚡",r:1,d:"Los aliados cargan la barra amarilla el doble de rápido durante 30 segundos."}},FRP=.1,FRLV=8,GEMN=25,RFL={},HT={},SHL={},FOT={},ICE=0,SHM=.7,SH_T=20,RLM=6,ICEM=.5,ICE_T=12,FOC_N=3,FOC_P=80,FOC_CD=100,MGRARE=.15,HASTE=2,HASTE_T=30,RFLN=3,DG={win:null,lock:0};
 function gemByU(u){return S.gems.filter(function(g){return g.u===u})[0]}
 function gemOwner(u){for(var k in S.gs){if((S.gs[k]||[]).indexOf(u)>-1)return+k}return null}
 function gemsOf(id){return((S.gs&&S.gs[id])||[]).map(gemByU).filter(Boolean)}
@@ -1139,7 +1139,7 @@ function castMagic(id,m,done){
   allyEls().forEach(function(x){var p=C(x);mk("ring","",{x:p.x,y:p.y+10},"#ffe58a",700);skAura(p.x,p.y-30,150,170,"#fff0a8",900,.7);A(x,[{filter:"none"},{filter:"drop-shadow(0 0 12px #ffe58a) brightness(1.3)"},{filter:"none"}],800)});
   render();ST(done,1000);return}
  if(m==="foco"){
-  FOC=FOC_T;log(CH[id][0]+" lanza Foco: el aro dorado del crítico sale siempre durante "+FOC_T+" s.");
+  team().forEach(function(i){if(alive(i))FOT[i]=FOC_N+(i===id?1:0)});log(CH[id][0]+" lanza Foco: durante "+FOC_N+" turnos de cada personaje, el crítico sale el "+FOC_P+"% de las veces y pega mucho más fuerte.");
   if(hdn()||!el){done();return}
   actFx(el,900);var c2=C(el);mk("skill","🎯 Foco",{x:Math.max(70,c2.x),y:c2.y-85},"#ffd84a",1400);
   allyEls().forEach(function(x){var p=C(x);if(+x.dataset.id===25)return;mk("ring","",{x:p.x,y:p.y+10},"#ffd84a",600);skRing(p.x,p.y+34,1.6,"#ffd84a",700);A(x,[{filter:"none"},{filter:"drop-shadow(0 0 12px #ffd84a) brightness(1.3)"},{filter:"none"}],800)});
@@ -1232,10 +1232,10 @@ function tutCritEnd(){
 }
 function critReady(){return performance.now()>=CR.lock}
 /* PROBABILIDAD DE CRÍTICO: cada ataque normal de un personaje con crítico (protagonista y Valerius) tiene st(id).cr % de que aparezca el aro del crítico (quick time event). Mientras no se aprenda el tutorial, el del protagonista sale siempre. */
-function critRoll(id){return critReady()&&((id===26&&!S.tutCrit&&(S.tutCritN||0)<3)||FOC>0||Math.random()*100<st(id).cr)}
+function critRoll(id){return critReady()&&((id===26&&!S.tutCrit&&(S.tutCritN||0)<3)||Math.random()*100<(FOT[id]>0?Math.max(FOC_P,st(id).cr):st(id).cr))}
 function critArm(delay){
  if(!critReady()||hdn())return false;
- var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false,m:1+st(curAtk).cd/100};CR.win=w;
+ var n=performance.now(),w={t:n+delay/SPD,tapped:false,used:false,m:1+(st(curAtk).cd+(FOT[curAtk]>0?FOC_CD:0))/100};CR.win=w;
  var f=C($("foe")),r=document.createElement("div");r.className="crcue";r.style.left=f.x+"px";r.style.top=f.y+"px";r.style.animationDuration=delay+"ms";$("fx").appendChild(r);syncAnim();
  ST(function(){r.remove()},delay+240);
  ST(function(){if(CR.win===w)CR.win=null},delay+500);
@@ -1724,7 +1724,7 @@ updBadges();
  $("thpt").textContent=team().length?(bl+(bl&&ps?" · ":"")+(ps?"Envenenado: "+ps:"")):"Sin equipo: invoca personajes";
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
-function stOf(id){var l=[];if(HT[id]>0)l.push(["⚡","g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push(["🛡️","g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOC>0&&(id===24||id===26))l.push(["🎯","g",Math.ceil(FOC),"Foco: el aro dorado del crítico sale siempre"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
+function stOf(id){var l=[];if(HT[id]>0)l.push(["⚡","g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push(["🛡️","g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOT[id]>0&&(id===24||id===26))l.push(["🎯","g",FOT[id],"Foco: "+FOC_P+"% de crítico y +"+FOC_CD+"% de daño crítico durante "+FOT[id]+" turnos de este personaje"]);if(PSN[id])l.push(["☠","d","","Veneno"]);return l}
 function foeSt(){var l=FB.map(function(b){return ["🩸","d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push(["☠","d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(ICE>0)l.push(["❄️","d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
@@ -2080,7 +2080,7 @@ function askConfirm(title,msg,yes,cb){
 }
 function resetAll(){
  clearTimeout(victT);vHide();vict=0;
- S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};CQ={};TGE=0;BF={};HT={};SHL={};FOC=0;ICE=0;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
+ S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();
