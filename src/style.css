@@ -100,7 +100,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .arena{position:absolute;left:0;top:0;width:560px;transform-origin:0 0;isolation:isolate;height:300px;border:2px solid var(--edge);border-radius:8px;overflow:hidden;background:linear-gradient(#0b1470 0,#2a3fd0 55%,#1c6a52 55%,#124034 100%)}
 .allies{position:absolute;left:4px;top:0;bottom:0;width:62%}
 .ally{position:absolute}.ally .px{width:64px;height:64px;filter:drop-shadow(0 4px 0 #0007)}
-.arena .foe{position:absolute;right:24px;bottom:22px;margin:0;line-height:1;--s:10}.foe img{max-width:none}
+.arena .foe{position:absolute;right:24px;bottom:22px;margin:0;line-height:1;--s:10;pointer-events:none}.foe img{max-width:none}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .fx span{position:absolute;margin:-12px 0 0 -12px}
 .proj{font-size:40px;color:var(--c);text-shadow:0 0 8px var(--c);transition:transform .32s linear}
@@ -416,3 +416,4 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .fx span.silk{margin:0;height:2px;border-radius:1px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(235,240,255,.15),rgba(240,244,255,.7) 50%,rgba(250,252,255,.85));box-shadow:0 0 3px rgba(220,230,255,.55);pointer-events:none} /* hilo de seda de la Araña */
 .arena .bbl{position:absolute;z-index:14;translate:0 0;padding:6px 14px;background:#fff6ee;color:#7a1408;border:3px solid #2a0a06;border-radius:14px;font-size:26px;font-weight:bold;line-height:1.1;white-space:nowrap;box-shadow:0 0 14px #ff7a5a;pointer-events:none;transform:translateX(-50%)} /* globo de texto de la Bestia */
 .arena .bbl::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-8px;border:8px solid transparent;border-top-color:#2a0a06;border-bottom:0}
+.wb2{z-index:15;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;animation:wPop 1.3s ease-in-out infinite 1s both,wbIn .3s ease-out both}.wb2.out{opacity:0;transition:opacity .4s} @keyframes wbIn{from{opacity:0}to{opacity:1}} /* globo «Tss…» de Orin, siempre por encima del enemigo */

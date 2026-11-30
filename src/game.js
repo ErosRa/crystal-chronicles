@@ -104,9 +104,9 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{cineBestia:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,tutCritN:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(!S.cineBestia&&S.best>=30)S.cineBestia=2;if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kaikias",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
@@ -262,7 +262,7 @@ function rumor(){ /* pista para quien se saltó a Orin en la etapa 5: de vez en 
  if(S.mt||S.stage<=5||zoneIx(S.stage)!==0||hdn()||Date.now()-rumT<75000||Math.random()>.25)return;
  var a=$("arena");if(!a)return;rumT=Date.now();var t=["Se oyen ruidos más atrás, entre los árboles…","Algo se mueve en la selva, más atrás…","Se escucha un susurro lejano… viene de más atrás."],e=document.createElement("div");
  e.className="rum";e.textContent=t[Math.floor(Math.random()*t.length)];a.appendChild(e);setTimeout(function(){e.remove()},5300)}
-function wandHide(now){clearTimeout(wandT);var w=$("wand"),l=$("wwl");if(!w)return;if(now){w.remove();if(l)l.remove();return}w.classList.add("out");setTimeout(function(){w.remove();if(l)l.remove()},520)}
+function wandHide(now){clearTimeout(wandT);var w=$("wand"),l=$("wwl"),bb=$("wbb");if(!w)return;if(now){w.remove();if(l)l.remove();if(bb)bb.remove();return}w.classList.add("out");if(bb)bb.classList.add("out");setTimeout(function(){w.remove();if(l)l.remove();if(bb)bb.remove()},520)}
 function wandRoll(){ /* al empezar cada combate: ¿sale Orin? Sale casi al instante (hay quien mata de un golpe) y NO se esconde al ganar/cambiar de etapa: se va solo a los 10 s. Tiempo real, no depende de la velocidad. */
  clearTimeout(wandR);
  var p=!S.mt?(S.stage===5?1:0):(wandBiz(S.stage)?(APP[S.stage]||0):0),ex=false;
@@ -279,10 +279,12 @@ function wandShow(ex){
   wl=document.createElement("div"),w=document.createElement("div");
  wl.className="wwl";wl.id="wwl";wl.style.backgroundImage='url("'+ORIN.m+'")';wl.style.left=(ox+MURO.x*sc)+"px";wl.style.top=(oy+MURO.y*sc)+"px";wl.style.width=(MURO.w*sc)+"px";wl.style.height=(MURO.h*sc)+"px";
  w.className="wand";w.id="wand";w.style.width=ww+"px";w.style.left=(ex-8-Math.round(.4*ww))+"px";w.style.top=(fy-Math.round(.35*wh))+"px";
- w.innerHTML=wandImg().replace('class="orin"','class="orin wf"')+'<div class="wb">Tss…</div>';
- w.addEventListener("pointerdown",function(e){e.stopPropagation()});
- w.addEventListener("click",function(e){e.stopPropagation();wandHide(true);wandTalk(wst,ex)});
- a.appendChild(w);a.appendChild(wl);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
+ w.innerHTML=wandImg().replace('class="orin wf"','class="orin wf"').replace('class="orin"','class="orin wf"');
+ /* El globo «Tss…» va APARTE, por encima de todo (z-index 15): los enemigos grandes (araña, oso, Bestia) tapaban a Orin y no se le podía pulsar (2026-11-30). Pulsar el globo = pulsar a Orin. Además `.foe` ya no recibe toques (pointer-events:none) y los atraviesan hasta Orin. */
+ var bb=document.createElement("div");bb.className="wb wb2";bb.id="wbb";bb.textContent="Tss…";bb.style.left=(parseFloat(w.style.left)-50)+"px";bb.style.top=(parseFloat(w.style.top)-36)+"px";
+ function oc(e){e.stopPropagation();wandHide(true);wandTalk(wst,ex)}
+ [w,bb].forEach(function(x){x.addEventListener("pointerdown",function(e){e.stopPropagation()});x.addEventListener("click",oc)});
+ a.appendChild(w);a.appendChild(wl);a.appendChild(bb);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
 }
 /* TIENDA DE ORIN (2026-11-29): vende materiales de la Selva. Precio = valor de venta × multiplicador por rareza × 1,12^(etapa más lejana−1), parecido a lo que ganarías farmeándolo (los raros, muy caros). No vende materiales del Clan, esquirlas ni objetos. */
 var ORIN_SHOP=["wood","ore","gel_limo","colmillo_lobo","piel_lobo","colmillo_jabali","cuero_jabali","ala_murcielago","escama_serpiente","seda_arana","garra_oso","polvora","ectoplasma","colmillo_alfa","nucleo_bestia"],ORIN_MULT={0:10,1:12,3:28,4:20},ORLN=0;
@@ -305,7 +307,7 @@ function wandTalk(st,ex){
   wandView(o)});
  document.body.appendChild(o);wandView(o,first);render();
 }
-/* CINEMÁTICA DE ORIN ANTES DE LA BESTIA (2026-11-30, pedida por el usuario): la primera vez que se va a pasar a la etapa 30, ventana con el busto de Orin que avisa de la Bestia invocada; «Siguiente»/«Aceptar» y empieza el combate. Estados en S.cineBestia: 0 = no vista, 1 = vista (falta el rugido largo), 2 = todo visto (en los siguientes combates solo un rugido corto). */
+/* CINEMÁTICA DE ORIN ANTES DE LA BESTIA (2026-11-30, pedida por el usuario): la primera vez que se va a pasar a la etapa 30, ventana con el busto de Orin que avisa de la Bestia invocada; «Siguiente»/«Aceptar» y empieza el combate. Estados en S.cineB: 0 = no vista, 1 = vista (falta el rugido largo), 2 = todo visto (en los siguientes combates solo un rugido corto). */
 var CINE_B=["Tss… Detente un momento, viajero. Esta selva tiene una historia oscura: aquí se libraron innumerables batallas entre demonios y deganos. Miles de guerreros y civiles murieron bajo estos árboles.","Cuenta la leyenda que, para que los deganos pudieran huir, el rey de Dega invocó a un monstruo catastrófico. Una bestia que camina, corre, salta y vuela. Con garras y colmillos, capaz de matar a un hombre en un abrir y cerrar de ojos.","Y más adelante, viajero, la encontrarás. Ve con mucho ojo."];
 function orinCine(cb){
  tutPause=true;var o=document.createElement("div"),n=0;o.className="ovl";
@@ -322,9 +324,10 @@ function roarFx(big){
  if(big){var b=document.createElement("div");b.className="bbl";b.textContent="¡GRAAAAARRR!";b.style.left=Math.min(Math.max(hx,90),$("arena").clientWidth-90)+"px";b.style.top=Math.max(10,hy-90)+"px";$("arena").appendChild(b);A(b,[{opacity:0,transform:"translateX(-50%) scale(.4)"},{opacity:1,transform:"translateX(-50%) scale(1.15)",offset:.2},{opacity:1,transform:"translateX(-50%) scale(1)",offset:.32},{opacity:1,transform:"translateX(-50%) scale(1)",offset:.85},{opacity:0,transform:"translateX(-50%) scale(1)"}],1700);ST(function(){b.remove()},1750)}}
 function bestiaIntro(){
  var F=foeOf(S.stage);if(!(F.b&&F.k===4&&zoneIx(S.stage)===0)||hdn()||!S.own[26])return;
- var st=S.cineBestia||0;
- if(st===0){tutPause=true;orinCine(function(){S.cineBestia=1;dirty=true;bestiaIntro()});return}
- if(st===1){tutPause=true;ST(function(){roarFx(true)},650);ST(function(){tutPause=false;S.cineBestia=2;dirty=true},2500);return}
+ var st=S.cineB||0;
+ if(st===0&&S.best>=30){ST(function(){roarFx(false)},650);return} /* ya la habías vencido antes de que existiera la cinemática: no se te cuela aquí; la verás al volver a ganar la etapa 29 */
+ if(st===0){tutPause=true;orinCine(function(){S.cineB=1;dirty=true;bestiaIntro()});return}
+ if(st===1){tutPause=true;ST(function(){roarFx(true)},650);ST(function(){tutPause=false;S.cineB=2;dirty=true},2500);return}
  ST(function(){roarFx(false)},650)}
 function wandView(o,first){
  var st=+o.dataset.st,ex=!!o.dataset.ex,z=wandBiz(st,ex),t,b="",msg=o.dataset.msg||"";
@@ -935,7 +938,7 @@ function win(){if(vict)return;evt("win");fightClear();
  vict=Date.now()+dur;vShow(rg,rc,dr,cpn,dur);if(sumPending())ST(sumCheck,dur+300);victT=ST(cpn&&!S.tutCp?function(){S.tutCp=1;S.unl.farm=1;dirty=true;cpTut(function(){guide("farm");guide("map");nextStage()})}:nextStage,dur);if(cpn)log("🚩 Punto de control: si caes, reaparecerás en la etapa "+(S.stage+1)+".");
 }
 function nextStage(){
- if(S.stage===29&&!S.cineBestia&&!(S.loop&&canLoop())){orinCine(function(){S.cineBestia=1;dirty=true;nextStage()});return} /* primera vez: cinemática de Orin ANTES de saltar a la etapa 30 (la Bestia); `vict` sigue puesto, así que el combate está en pausa */
+ if(S.stage===29&&!S.cineB){orinCine(function(){S.cineB=1;dirty=true;nextStage()});return} /* primera vez: cinemática de Orin ANTES de saltar a la etapa 30 (la Bestia); `vict` sigue puesto, así que el combate está en pausa */
  vict=0;var free=canLoop(); /* etapa libre (hasta el último punto de control): tras cada victoria TODOS se curan al máximo y los caídos reviven con la vida llena (2026-11-30); en el tramo nuevo sigue el desgaste: +25 % y los caídos al 30 % */
  if(!(S.loop&&free))S.stage++;
  team().forEach(function(id){var m=mhp(id);if(free)AH[id]=m;else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3);else AH[id]=Math.min(m,AH[id]+m*.25);delete PSN[id]});
