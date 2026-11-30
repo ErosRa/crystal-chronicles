@@ -443,7 +443,7 @@ function afkCore(away){
 }
 function cp(){return S.best>=10?Math.floor(S.best/10)*10:S.best>=5?5:0}
 function nxc(){return S.best<5?5:(Math.floor(S.best/10)+1)*10}
-function canGo(n){return n>=1&&n<=S.best+1&&(n<=cp()||(n===S.best+1&&(S.stage>=S.best||S.best<=cp()))||(n===cp()+1&&S.stage<=cp()))} /* a la etapa nueva solo desde la anterior: tras caer no se puede saltar directo al jefe */
+function canGo(n){return n>=1&&n<=S.best+1&&(n<=cp()||(n===S.best+1&&(S.stage>=S.best||S.best<=cp()))||n===cp()+1)} /* a la etapa nueva solo desde la anterior: tras caer no se puede saltar directo al jefe */
 function canLoop(){return S.stage<=cp()}
 function travel(n){n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el punto de control de la etapa "+nxc()+".");render();return}var back=n<S.stage;S.stage=n;
   /* Hacia atrás: combate nuevo con todos vivos y a tope. Hacia delante: se mantiene la vida y los caídos reviven con el 30 %. */
@@ -2144,7 +2144,7 @@ function svImport(){
 }
 function init(){
  load();S.gift=1;giftStart();buildShop();initNpc();initTut();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;
-  if(S.stage>cp()&&cp()>=1){n=cp();askConfirm("¿Volver al punto de control?","¡Cuidado! Volverás a la etapa "+n+" (el último punto de control) y perderás el avance de este tramo. ¿Seguro?","Sí, volver",function(){log("Vuelves al punto de control: etapa "+n+".");travel(n)});return}
+  if(S.stage>cp()&&cp()>=1){n=S.stage>cp()+1?cp()+1:cp();var pc=n===cp();askConfirm(pc?"¿Volver al punto de control?":"¿Volver al inicio del tramo?","¡Cuidado! Volverás a la etapa "+n+(pc?" (el último punto de control)":" (la primera después del punto de control, así no tienes que avanzar)")+" y perderás el avance de este tramo. ¿Seguro?","Sí, volver",function(){log(pc?"Vuelves al punto de control: etapa "+n+".":"Vuelves al inicio del tramo: etapa "+n+".");travel(n)});return}
   travel(n)};$("tnext").onclick=function(){travel(S.stage+1)};$("tspd").onclick=function(){if(!canLoop()){log("La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}S.loop=!S.loop;render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();fightRestore();
