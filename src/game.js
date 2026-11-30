@@ -90,7 +90,7 @@ function enSp(k,b){var n=enKey(k,b);return n?EN[n]:null}
 Object.keys(EN).forEach(function(n){[].concat(EN[n].i,EN[n].a).forEach(function(u){new Image().src=u})});
 var ESEQ=[0,1,2,3,2,1];
 function enAnim(){var fo=$("foe"),im=fo&&fo.firstChild;if(!im||!im.dataset||!im.dataset.sp||im.dataset.atk)return;
- var u=EN[im.dataset.sp].i[ESEQ[Math.floor(GT()/220)%ESEQ.length]];if(im.getAttribute("src")!==u)im.src=u}
+ var u=EN[im.dataset.sp].i[ESEQ[Math.floor(GT()/(EN[im.dataset.sp].ts||220))%ESEQ.length]];if(im.getAttribute("src")!==u)im.src=u}
 function setFoe(){
  var F=foeOf(S.stage),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc,lbl=F.name+"\nNv "+F.lv;
  var f=$("foe");
@@ -1228,13 +1228,16 @@ function enemyTurn(){
  if(g!==gen||vict||lose)return;
  foe.classList.add("act");
  var wi=foe.firstChild,esp=!isV&&wi&&wi.dataset&&wi.dataset.sp?EN[wi.dataset.sp]:null,dur=esp&&esp.dur||450; /* EN[x].dur/.hit/.dx (opcionales): duración del ataque, ms del golpe y avance en px (por defecto 450/250/110; la Bestia, 6 poses, es más larga) */
+ if(esp&&esp.chg){var jt=[],jn=Math.round(esp.chg/45),ji; /* EN[x].chg (ms, opcional): CARGA antes de atacar: se queda en la 1.ª pose (agachado) TEMBLANDO, cada vez más fuerte; luego ataca */
+  for(ji=0;ji<=jn;ji++){var ja=ji%jn===0&&ji?0:1+3*ji/jn;jt.push({transform:"translate("+((ji%2?-1:1)*ja*(1+(ji%3)*.4)).toFixed(1)+"px,"+((ji%3-1)*ja*.5).toFixed(1)+"px)"})}
+  A(wi,jt,esp.chg,{easing:"linear"})}
  if(esp){var wa=esp.a;wi.dataset.atk=1;(esp.t||[0,90,220,360]).forEach(function(t,j){ST(function(){wi.src=wa[j]},t)});ST(function(){delete wi.dataset.atk},dur)}
  if(isV)A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.27},{transform:"translateX(-110px) scale(1.1)",offset:.78},{transform:"none"}],720);
  else if(esp&&esp.hit){var dxs="translateX(-"+(esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)"; /* con EN[x].hit: se queda quieto preparándose y solo avanza justo antes del golpe */
   A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:esp.hit/dur},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur)}
  else A(foe,[{transform:"none"},{transform:"translateX(-"+(esp&&esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)",offset:.4},{transform:"none"}],dur);
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}
- ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid)}rflDown()},isV?330:(esp&&esp.hit||250));
+ ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid);if(esp&&esp.pow){var pw=C(vic);A($("arena"),[{translate:"0 0"},{translate:"-9px 5px"},{translate:"9px -5px"},{translate:"-7px 3px"},{translate:"5px -2px"},{translate:"-2px 1px"},{translate:"0 0"}],380);mk("ring","",{x:pw.x,y:pw.y+10},"#ff5a5a",520);mk("burst","✦",pw,"#ff7a5a",620);buzz([70,30,100])}}rflDown()},isV?330:(esp&&esp.hit||250)); /* EN[x].pow: el golpe es más potente (sacudida fuerte de la arena, anillo y destello rojos, vibración); no cambia el daño */
  ST(function(){foe.classList.remove("act");done()},isV?780:dur+110);
  }
  if(dg){var W=700,fsp=!isV&&foe.firstChild&&foe.firstChild.dataset&&foe.firstChild.dataset.sp?EN[foe.firstChild.dataset.sp]:null;dodgeArm(vic,W+(isV?330:(fsp&&fsp.hit||250)));ST(go,W)}else go(); /* el aro de esquiva se cierra en el momento del golpe de ESE enemigo (EN[x].hit) */
