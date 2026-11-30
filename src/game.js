@@ -533,8 +533,9 @@ function render(){spdUpd();unlCheck();syncNav();
  var t=tstats(),z=ZN[zoneIx(S.stage)].n;
  $("zone").textContent=z;
  var zi=INC?INC.zone:zoneIx(S.stage),ar=$("arena"),zb=ZN[zi].bg;
- if(ar.dataset.z!==String(zi)){ar.dataset.z=zi;
-  if(zb){ar.style.backgroundImage='url("'+zb+'")';ar.style.backgroundSize="cover";ar.style.backgroundPosition="center bottom";ar.style.backgroundRepeat="no-repeat"}
+ var zk=zi+(INC?"i":"");ar.classList.toggle("incd",!!INC); /* en una incursión: fondo teñido de rojo + bruma que se mueve (CSS .arena.incd, provisional hasta tener un fondo propio) */
+ if(ar.dataset.z!==zk){ar.dataset.z=zk;
+  if(zb){ar.style.backgroundImage=(INC?'linear-gradient(rgba(150,25,35,.42),rgba(70,0,25,.52)),':'')+'url("'+zb+'")';ar.style.backgroundSize="cover";ar.style.backgroundPosition="center bottom";ar.style.backgroundRepeat="no-repeat"}
   else{ar.style.backgroundImage=ar.style.backgroundSize=ar.style.backgroundPosition=ar.style.backgroundRepeat=""}}$("stage").textContent=(val()?"Rival · ":boss()?"Guardián · ":"")+"Etapa "+S.stage+" · "+S.kills+" victorias · Ataque "+fmt(t.atk)+(S.stage>cp()?" · 🚩 etapa "+(cp()+1):"");
  setFoe();buildMap();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
