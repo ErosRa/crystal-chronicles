@@ -42,7 +42,9 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 @keyframes rdyp{from{box-shadow:0 0 3px #ffe14a}to{box-shadow:0 0 16px #ffe14a}}
 .pc.ko{filter:grayscale(1);opacity:.55;cursor:default}
 .pc.qd{outline:2px dashed #ffe14a}
-.ally.ko .vp{rotate:-80deg;translate:8px 16px;filter:grayscale(1) brightness(.55)}
+.ally .kox{display:none;position:absolute;left:50%;bottom:0;translate:-50% 0;pointer-events:none;filter:grayscale(.8) brightness(calc(.62*var(--dk,1)))}
+.ally.ko .vp{visibility:hidden}.ally.ko .kox{display:block}
+.ally .kox.k26{height:calc(92px*var(--sc,1))}.ally .kox.k24{height:calc(118px*var(--sc,1))}.ally .kox.k25{height:calc(102px*var(--sc,1));bottom:calc(-15px*var(--sc,1))}
 .ally.act::before{background:radial-gradient(ellipse at center,rgba(255,226,120,.95) 0,rgba(255,226,120,.45) 55%,rgba(255,226,120,0) 72%)}
 .foe.act::after{background:radial-gradient(ellipse at center,rgba(255,90,90,.9) 0,rgba(255,90,90,.4) 55%,rgba(255,90,90,0) 72%)}
 .tmw{position:relative}.tmw.cm .team{visibility:hidden}

@@ -63,12 +63,11 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
     1. Más imágenes animadas de monstruos (hechos: lobo, jabalí y lobo alfa; ver `docs/arte.md`).
     2. Banda sonora (OST) distinta por lugar.
     3. Más magias (hay Reflejos y Prisa).
-    4. Animación de muerte: los personajes se agachan al caer.
-    5. Eventos al viajar: en viajes largos (de una ciudad a otra, varias etapas) hay una pequeña probabilidad de evento, con recompensa. Ejemplos del usuario: te sale un monstruo y te ataca; aparece algo, lo persigues y lo atrapas. Los eventos se irán inventando.
-    6. Recetas de un solo uso para una gema fija, que se consiguen en misiones.
-    7. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc.
+    4. Eventos al viajar: en viajes largos (de una ciudad a otra, varias etapas) hay una pequeña probabilidad de evento, con recompensa. Ejemplos del usuario: te sale un monstruo y te ataca; aparece algo, lo persigues y lo atrapas. Los eventos se irán inventando.
+    5. Recetas de un solo uso para una gema fija, que se consiguen en misiones.
+    6. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc.
     Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»).
-  - MANTENER LA LISTA AL DÍA (orden del usuario, 2026-11-30): al terminar algo de la lista, BORRARLO de ella en el mismo momento (para que no parezca que falta); si surge una idea o tarea nueva, AÑADIRLA a la lista en el mismo momento. Ya hechos y fuera de la lista: checkpoints, magias equipables y esquiva perfecta (Reflejos), mascotas.
+  - MANTENER LA LISTA AL DÍA (orden del usuario, 2026-11-30): al terminar algo de la lista, BORRARLO de ella en el mismo momento (para que no parezca que falta); si surge una idea o tarea nueva, AÑADIRLA a la lista en el mismo momento. Ya hechos y fuera de la lista: checkpoints, magias equipables y esquiva perfecta (Reflejos), mascotas, animación de muerte (personajes arrodillados).
   - No explicarle que Pages tarda en publicar: ya lo sabe y normalmente son segundos. No repetir ese aviso ni lo de cerrar y reabrir la pestaña.
 - En el PC: `git pull` antes de empezar para traer lo hecho desde el móvil. Al terminar un cambio en el PC, probarlo en el preview "juego" y PREGUNTAR antes de hacer commit y push a `main` (al revés que en la nube).
 - El usuario solo juega en GitHub Pages. El artefacto de claude.ai ya no se mantiene: no regenerarlo ni publicarlo.
