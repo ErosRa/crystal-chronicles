@@ -1458,7 +1458,9 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   anillo_cobre:["Anillo de cobre","anillo","💍",0,5],anillo_plata:["Anillo de plata","anillo","💍",2,32],
   colgante_cristal:["Colgante de cristal","colgante","📿",3,36],pend_jade:["Pendientes de jade","pendientes","✨",2,32],
   katana_ent:["Katana de entrenamiento","arma","🗡️",0,5],katana_hierro:["Katana de hierro","arma","🗡️",1,10],katana_colmillo:["Katana de colmillo","arma","🗡️",2,32],
-  katana_alfa:["Katana del alfa","arma","⚔️",3,36],filo_bestia:["Filo de la Bestia","arma","⚔️",4,40]},
+  katana_alfa:["Katana del alfa","arma","⚔️",3,36],filo_bestia:["Rompecráneos","arma","⚔️",4,40],
+  peto_jabali_alfa:["Peto del Jabalí alfa","peto","🥋",3,36],yelmo_jabali_alfa:["Yelmo del Jabalí alfa","casco","🪖",3,36],
+  grebas_clan:["Grebas del Clan","piernas","🦿",2,32],botas_clan:["Botas del Clan","botas","👢",2,32],guantes_clan:["Guantes del Clan","guantes","🧤",2,32]},
  invSel=null,invKey="";
 /* Equipo de las misiones de Orin: 6 escalones (nivel de armamento, rareza) × 9 huecos, generado aquí. EQ[id][5]=1 lo marca como pieza de misión (no se fabrica). Hasta nivel 30: lo más alto, verde; las azules, moradas y legendarias son de crafteo y de más de nivel 30. */
 var QT=[[5,0],[10,0],[15,1],[20,1],[25,1],[30,1]],QTY=[["arma","Katana","🗡️"],["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Pantalones","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]];
@@ -1489,7 +1491,9 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
   
   
   ["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3,acero_clan:10}],
-  ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15,acero_clan:20,sello_clan:1}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8,acero_clan:10}]];
+  ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15,acero_clan:20,sello_clan:1}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8,acero_clan:10}],
+  ["peto_jabali_alfa",{colmillo_jabali_alfa:2,cuero_jabali:10,ore:30,acero_clan:20,sello_clan:1}],["yelmo_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:6,ore:20,acero_clan:15,sello_clan:1}],
+  ["grebas_clan",{ore:16,cuero_jabali:6,seda_arana:3,acero_clan:10}],["botas_clan",{ore:12,piel_lobo:6,escama_serpiente:3,acero_clan:10}],["guantes_clan",{ore:12,cuero_jabali:5,polvora:3,acero_clan:10}]];
 /* Equipo de crafteo de NIVEL 30 (verde) con materiales de la Selva (todo antes del Clan): para completar un set de nivel 30 con lo que no te dio Orin. Las azules, moradas y legendarias (nivel > 30) piden materiales del Clan. */
 var F30=[["arma","Katana de la Selva","🗡️",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco","Casco de la Selva","🪖",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto","Peto de la Selva","🥋",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas","Grebas de la Selva","🦿",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas","Botas de la Selva","👢",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes","Guantes de la Selva","🧤",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo","Anillo de la Selva","💍",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante","Colgante de la Selva","📿",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes","Pendientes de la Selva","✨",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f[0],f[3]])});
