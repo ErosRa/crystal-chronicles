@@ -1,0 +1,3 @@
+# Clearn y Zyra
+**Clearn**: hijo de Demon que nunca se sintió demonio. Enorme (medio metro más alto que los demás), pelo largo y rubio, piel nívea, ojos claros, **sin cuernos**; hacha de leñador; vivió años en **Toga** (conoce las tribus); feliz pero de pocos amigos. Cede el trono a Dim; localiza el libro «Habenqui» y avisa del Lobo; lleva a Erik a morir a su tierra.
+**Zyra**: hermana mayor de Demon, ~40 años (más según la edad de Demon), mandoble a la espalda, esconde los cuernos bajo un manto y se hace pasar por mujer de pueblo; mentora de Dim; amó a su sobrino como a un hijo; avisó al Valle del ataque. Fue maltratada por su padre. (Zarco la insulta.) En un pasaje aparece mal nombrada «Lyra»: es una errata del libro por «Zyra».

@@ -1,0 +1,7 @@
+# Demon / Drackan (rey de los demonios; la «Sombra de Ángel»)
+- **Nombre**: «Demon» es el título de los reyes demonios (también de los primogénitos); su nombre de pila es **Drackan**; tras vencer a Zarco exigió que le llamaran Drackan.
+- **Aspecto**: sin pelo, símbolos pintados en la cabeza, largos cuernos (el izquierdo roto por León), ojos rojos (de niño azules; vuelven azules al morir), piel oscura, voz susurrante; **muy friolero** (siempre junto a la chimenea); bastón/cetro de madera oscura de la Selva. Bebe **berbere**.
+- **Historia**: hijo mayor de un rey sádico y de una madre-ángel (Mar). De niño le obligaron a matar; su madre fue asesinada por su padre con su mano; ojos rojos; nunca dejó de querer ser bueno. La leyenda popular dice que de joven decapitó a su madre e intentó matar a su padre (deformación de lo ocurrido: lo cuenta su recuerdo en `historia/08`). De adulto reina con bondad: acaba con la corrupción, evita invasiones, libera a su pueblo. Adopta a Kai como hijo. Buscaba la paz con deganos y musaäshi.
+- **Poderes**: magia oscura (cúpula protectora), saltos con humo oscuro, y como **«sombra de ángel»** (mezcla demonio/ángel): **alas blancas** (la derecha más oscura), ojos de dos colores. Su cetro se imbuye de luz.
+- **Muerte**: (1) León lo atraviesa con la espada y lo encierra en la Tabla Eterna; (2) el Lobo lo rescata; (3) lo mata Van tras la reconquista (pacto). Tumba de piedra con su forma; estatua «Sombra de Ángel».
+- **Hijos**: Mar, Dim, Clearn. Hermanos: Zyra, Zarco, Talaeth (ver `zarco_y_hermanos.md`).

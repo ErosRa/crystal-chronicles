@@ -1,0 +1,5 @@
+# Los musaäshi («los hombres de blanco», clan del norte)
+- Guerreros astutos e imaginativos; espionaje, ataque a traición, evitan el combate en igualdad. Traje camuflaje (cambia de color con el entorno; diseñado por **Eoloa Habenqui** en casi 20 años, hace <200 años; antes era el «aspecto clásico de ninja»). Arma: **shoto** (mini-catana), dagas, a veces guadañas/lanzas.
+- Costumbres: saludo = golpe seco con el puño derecho en el pecho; lema «Vive como un shinobi»; pruebas con **Rompecráneos**; enseñanza por un senséi; fiestas de coronación con combates a muerte de gladiadores y varios días de bebida.
+- Historia: el Conquistador (hace +300 años) venció a los demonios y conquistó el norte → nacieron las tres naciones. En la guerra de los tres clanes (11 años) expulsaron a los demonios del norte. Con Ivar, aliados de León; Erik, aliado del Lobo; el clan queda arrasado y se «restaura» bajo Kai al final.
+- Los hombres de Mar con poder de sombras eran musaäshi desaparecidos (por eso creyeron que los demonios los atacaban).

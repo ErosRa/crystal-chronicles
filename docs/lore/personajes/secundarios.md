@@ -1,0 +1,15 @@
+# Personajes secundarios (orden alfabético)
+- **Cairo**: aspirante a rey en el Corazón de Yuga; arquero que incita a matarse; intenta matar a Van.
+- **Drake**: abusón de la infancia (con 3 más); huyen al ver a Kai y a sus hermanos.
+- **Elfo**: jefe de la guardia de la entrada de la acrópolis de Demon; amistoso con Kai.
+- **Gaisu Habenqui**: padre de los tres hermanos, ~40 años, ojos claros, perilla; decía «no nacemos ricos, fuertes ni supervivientes».
+- **Kaettas**: shinobi degano superviviente del batallón de élite; flecha envenenada; muere tras decir «dile a tu rey que he vuelto».
+- **Líridas**: guardia demonio al que Kai mata en el granero (primo de un preso).
+- **Mírlock**: viejo consejero de Dega, «ex consejero»; con Rinuk gobernaba Dega en las sombras; delató la posición del Valle a León.
+- **Pir-Kas**: demonio enorme y curtido, buen hombre; evacúa heridos de Hérbert.
+- **Riko y Riku**: mellizos guardias de la escalera de Dega; ayudan a Van; presentación: «Riko y Riku, fácil y para toda la familia».
+- **Rinuk**: gran maestro de Dega (~30 años); invulnerable por un pacto; mata cada año al superviviente de las pruebas; muere a manos de Van.
+- **Rinus**: sargento demonio que muere en Hérbert («Zarco asesinó a mi familia»).
+- **Zane**: aliado de Demon; ejecutado por Zarco.
+- **Comandante de Interior**: medio demonio traidor (sin nombre), ejecutó a los leales de Demon; lo mata Dim.
+- **Lyra**: hermana de Nel, ver `lyra_del_libro.md`.

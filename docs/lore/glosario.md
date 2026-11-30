@@ -1,0 +1,11 @@
+# Glosario del libro (palabras, saludos, lemas)
+- **Yuga / Toga**: mundos/continentes. **Dega**: reino-montaña; **deganos**: su gente. **Musaäshi**: clan del norte («hombres de blanco»); **shinobi**: ninja.
+- **Shoto**: pequeña catana. **Kusarigama**: cadena con bola y guadaña. **Catana**: espada japonesa. **Senséi**: maestro.
+- **Berbere**: licor demoníaco. **Pirontenón**: estadio colosal del desierto de Toga.
+- **Tabla Eterna**: tortura de la que no se sale. **Sombra de ángel**: mezcla de demonio y ángel (Demon); título del libro y de la estatua.
+- **Los oscuros / el ejército del Lobo**: shinobis con pelaje de lobo que se desvanecen. **Sangrienta Degana**: élite de infiltración. **Escuadrón de Élite**: gigantes de armadura completa.
+- **Habenqui**: apellido de los tres hermanos, linaje de arcángeles desterrados. **Cinfa**: niña Habenqui = la Loba. **Nika**: la loba que acompaña a Van.
+- **Saludos**: musaäshi = puño derecho al pecho; deganos = manos cruzadas con dedos estirados; deganos (canción) = puño derecho al corazón y mano izquierda al cinturón; demonios (después de Drackan) = puño izquierdo sobre el lado izquierdo de la cabeza (cuerno roto); hermanos Habenqui = dos dedos en forma de pistola apuntando a la sien; Van/Nel = dos dedos al pecho (señal secreta).
+- **Lemas**: «Vive como un shinobi» (musaäshi). «Si quieres la paz, prepárate para la guerra» (dicho de Van). «El degano se protege y avanza / No dejamos a nadie atrás» (León). «No nacemos ricos, ni fuertes, ni supervivientes; solo nacemos y decidimos qué ser» (Gaisu). «Sueña» (Van).
+- **Frases poéticas de Van**: «Ella siempre vence, dicen. La luz es incansable… su peor enemiga no entiende de choques. Está en todas partes, excepto donde está ella. Bastaría con arriesgar un poco en la alquimia para crear la mejor forma de todas» (el acertijo de la luz y la oscuridad = sombra de ángel).
+- **Guerras**: guerra de los tres clanes (11 años, todos contra todos); «La guerra de los ángeles en el infierno» (civil de los demonios); asaltos a Hérbert.

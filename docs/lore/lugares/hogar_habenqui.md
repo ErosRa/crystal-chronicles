@@ -1,0 +1,2 @@
+# Granja Habenqui (hogar de los hermanos)
+Granja al norte de Yuga, en territorio musaäshi; con árbol grande en el jardín (rama donde llora Kai; tronco donde León se golpeaba), depósito de agua del pueblo en el que miran las estrellas; el padre Gaisu en la puerta; apellido apestado. El apellido Habenqui = familia ancestral (descendientes de arcángeles) cuyos antepasados diseñaron muralla y camuflaje.

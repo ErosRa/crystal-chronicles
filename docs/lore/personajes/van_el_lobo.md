@@ -1,0 +1,11 @@
+# Van (Van Habenqui, «el Lobo», «el rey de la oscuridad», «el lobo desterrado»)
+- **Quién es**: hermano MAYOR de Kai y León. De niño bondadoso y protector; de adulto, el gran villano trágico del libro.
+- **Infancia**: no aceptado en Dega por apellido; hijo de Gaisu (padre) y de una madre sin nombre; quería que sus hermanos vivieran juntos en Dega.
+- **Dega**: escala la montaña (una semana), conoce a Lyra, se enfrenta a Rinuk y Mírlock, entra como alumno; tras 5 años, en la prueba del Corazón de Yuga pierde a Lyra, el brazo izquierdo y una parte de sí; la loba Cinfa/Nika le ofrece venganza. Mata a los culpables; es repudiado por Dega y por León.
+- **Después**: conquista las 12 tribus de **Toga** (fama de temible); monta un ejército de «oscuros» (shinobis con pelaje de lobo) y deganos corrompidos; salva a Kai en el clan musaäshi (arrasa el clan); rescata a Demon con un trato; luego lo mata para absorber su vida; conquista Sarat y Hérbert para liberar a los arcángeles Habenqui con la espada dorada.
+- **Aspecto**: pelo largo plateado con flequillo que cruza la cara, cicatrices, cicatriz en la nariz, brazo izquierdo vendado y apoyado en **cabestrillo** (oscuro hasta más allá del codo), pecho descubierto, ojos negros (miel cuando usa su poder), voz grave, tranquila y espesa. Parece de ~50 años (envejecido por la oscuridad), rejuvenece al drenar vida.
+- **Poderes**: detener el tiempo (le agota), portales oscuros, hacer flotar/estallar corazones, transformarse en otra persona (se hizo pasar por Mar), cortes de energía oscura, oscuridad que consume. Arma: catana (primero normal, luego **catana de hoja roja con zarzas negras** = espada dorada transformada). Usa la **kusarigama** a través de Nel.
+- **Gestos**: dos dedos al pecho (señal secreta con Nel), el gesto de los dedos a la sien (se lo enseñó a León).
+- **Frases**: «Si quieres la paz, prepárate para la guerra» (Siono/Nel lo atribuyen a él), «la venganza es un ciclo infinito… solo yo puedo romperlo».
+- **Final**: poseído por Cinfa desde que aceptó el poder de Nika; mata a León; reacciona en su mente, pide a Kai que lo mate; muere a manos de Kai («Bien hecho, Kai»).
+- **Secreto**: Van y Siono son de fiar: Van mandó a Siono a proteger a Kai y a Nel a proteger a León.

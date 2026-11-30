@@ -1,0 +1,2 @@
+# La Tabla Eterna
+Círculo de madera de roble, ruin y anticuado; el condenado va de rodillas, atado de muñecas con cadenas oxidadas del techo, como una crucifixión; grabado un **infinito**: quien muere allí sigue sufriendo las heridas por toda la eternidad. Creada por los antiguos dioses deganos contra los demonios. Temida en Yuga, Toga y los desiertos del sur. Hay una en Dega; allí encadenan a Demon (León) y retienen a Van joven (Rinuk).

@@ -1,0 +1,14 @@
+# Armas y objetos
+- **Rompecráneos**: espada gigante de los musaäshi, clavada en el patio y luego en la armadura del salón; edad y forja desconocidas; hace trizas contra Van.
+- **Shoto**: pequeña catana de los shinobis.
+- **Kusarigama**: cadena con bola de hierro y guadaña (Nel).
+- **Lanza de dos puntas** (Erik) y **máscara** (de su abuelo; ceremonias del dios Hikiïo).
+- **Espada Fuego** y **joya roja** de Zarco: la joya, de la sangre del primer demonio, se la puso su padre tras la muerte de su esposa; Zarco la rompe para convertirse en bestia.
+- **Cetro/bastón de Demon**: madera oscura de la Selva de los Antiguos; imbuido de oscuridad o luz.
+- **Cuerno de Demon**: cortado por León y Nel; León lo lleva al cuello.
+- **Diario de Van**: libro magullado de tapa descolorida (primero de Lyra: «Papá, mamá, gracias»); Siono lo guarda.
+- **Libro «Habenqui»**: leyenda de arcángeles (biblioteca del padre de Demon).
+- **Berbere**: licor fuerte.
+- **Estatua «Sombra de Ángel»** y la tumba de Demon.
+- **Cuerno de guerra** del Valle (se toca para retirada).
+- **Tabla Eterna**: ver `tabla_eterna.md`.

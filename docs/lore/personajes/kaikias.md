@@ -1,0 +1,8 @@
+# Kaikías «Kai» Habenqui (narrador, protagonista; también protagonista del JUEGO)
+- **Quién es**: hermano menor de Van y León. Narra en primera persona el libro (a su hijo Drackan). Termina como rey degano que gobierna los tres clanes.
+- **Aspecto/rasgos**: cuando es niño, tímido, llorón (sube al árbol); de adulto sereno pero impulsivo, protector con los suyos, sonrisa fácil con Mar. Ojos «de ser de corazón puro» (Demon). Falso tatuaje en el ojo derecho cuando se infiltra. Cicatriz en la espalda en forma de **X** (Erik). En el final, ojos y pelo brillan y levitan al empuñar la espada dorada.
+- **Armas**: shoto (se rompe en Dega), **Rompecráneos** (se hace trizas contra Van), **espada dorada** (mandoble de oro con plumas) al final.
+- **Historia resumida**: a los 15 años sale hacia los musaäshi (León lo deja en el camino); conoce a Siono; levanta Rompecráneos; misión en Lunín; con ~20 años es el espía en el clan de Demon; se enamora de Mar; ayuda a los demonios; mata a Ivar (rey musaäshi); es salvado por el Lobo (su hermano Van); asiste a la muerte de Demon (padre adoptivo), de León y mata a Van; gobierna los tres reinos.
+- **Frases/lemas**: «Vive como un shinobi» (lema norte); saluda con puño al pecho (musaäshi); imita el gesto de León (dos dedos a la sien); «Provocar a tu rival» (consejo de Van).
+- **Relaciones**: Van (mayor, admirado luego odiado, finalmente perdona), León (rivalidad cariñosa, reconcilian antes de su muerte), Siono y Nel (amigos), Demon/Drackan (figura paterna), Mar (esposa), Dim (amigo, «uno de los míos»), Daren (amigo muerto).
+- **En el juego**: es el PROTAGONISTA (nombre por defecto «Kaikias»; los archivos internos aún dicen «leon»). Ver `../notas_juego.md`.

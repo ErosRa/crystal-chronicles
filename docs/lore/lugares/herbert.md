@@ -1,0 +1,2 @@
+# Hérbert (ciudad)
+Capital comercial musaäshi («ciudad más importante del reino»; cultiva, comercia con todo); a dos días a caballo al Este del clan; allí un armero forjó la lanza de Erik; matriarca **Eoloa Habenqui**. Tomada por el Lobo (Erik la entrega); batalla con asedio; **bajo su castillo** hay mazmorras y la **cámara sellada de los arcángeles** (círculo con 11 estatuas y una cerradura extraña). Muro de piedra con muralla; puerta sellada con oscuridad.

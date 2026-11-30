@@ -1,0 +1,6 @@
+# Nobles y jefes musaäshi
+- **Ivar**: rey de los musaäshi; anciano, barba larga canosa, tos ronca, enfermo; hijo de otro rey; su madre fue torturada y su padre asesinado por demonios (odio profundo). Pacta con León. Kai lo mata sin querer.
+- **El senséi** (maestro): hermano mellizo de Ivar; viejo, bebedor; instructor de Kai; de joven cazó un jabalí gigante con Ivar; muere en la caída del clan (cuando Van rescata a Kai).
+- **Erik**: hijo de Ivar; rey tras su muerte. Armadura pesada con **máscara** que cubre rostro (cicatriz de nacimiento; era de su abuelo, usada en ceremonias del dios **Hikiïo**); larga coleta, pelo hasta las nalgas, ojos azules; **lanza de dos puntas** (arte nacido en las tribus de Toga, usada en el estadio «pirontenón» del desierto; la usa desde los 8 años, enseñada por su tío; forjada por un armero de Hérbert). Aliado del Lobo, pero odia a Kai; muere consumido por el poder oscuro.
+- **Rey Conquistador**: antiguo rey musaäshi que amaba el combate y conquistó el norte de Yuga hace +300 años (maza oxidada en las catacumbas).
+- **Eoloa Habenqui**: matriarca rica de Hérbert, diseñó el camuflaje actual en casi dos décadas (hace <200 años). (Dato del apéndice; la narración dice «tatarabuela de Kai».)
