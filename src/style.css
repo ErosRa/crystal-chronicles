@@ -441,3 +441,4 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 #spla{position:fixed;inset:0;background:rgba(0,0,10,.88);display:grid;place-items:center;padding:12px}
 #spla[hidden]{display:none}
 #spla .win{max-width:340px;text-align:center}
+#aboutv h4{margin:14px 0 4px;color:#ffd870}#aboutv ul:empty{display:none}
