@@ -238,7 +238,7 @@ function qPick(tier,n){
 function qClaim(q){var o=qs(q);if(o.st!==2)return;o.st=3;S.gil+=q.gil;S.cry+=q.cry;invKey="";var got=[],i;if((q.tier!==undefined||q.rw)&&!S.unl.eqp){S.unl.eqp=1;S.tutEq=1;guide("eqp")}
  if(q.tier!==undefined){qPick(q.tier,q.pcs||1).forEach(function(ty){var id="q"+q.tier+"_"+ty;S.bag.push(rollPiece(id));got.push(EQ[id][2]+" "+EQ[id][0]+" (Nv "+EQ[id][4]+")")})}
  else if(q.rw){var id3=q.rw[Math.floor(Math.random()*q.rw.length)];S.bag.push(rollPiece(id3));got.push(EQ[id3][2]+" "+EQ[id3][0]+" (Nv "+EQ[id3][4]+")")}
- else{var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]}),id2=ids[Math.floor(Math.random()*ids.length)];S.bag.push(rollPiece(id2));got.push(EQ[id2][2]+" "+EQ[id2][0])}
+ else{var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]&&!CRAFTED[k]}),id2=ids[Math.floor(Math.random()*ids.length)];S.bag.push(rollPiece(id2));got.push(EQ[id2][2]+" "+EQ[id2][0])}
  o.got=got.join(", ");log("Misión completada: +"+fmt(q.gil)+" gil"+(q.cry?", +"+q.cry+" cristales":"")+" y "+o.got+".")}
 /* Daren padre: imagen de Gemini (daren_busto.png). */
 function npcImg(){return '<img class="npcimg" src="'+DAREN.b+'" alt="Daren padre">'}
@@ -1497,6 +1497,10 @@ var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Far
 /* Equipo de crafteo de NIVEL 30 (verde) con materiales de la Selva (todo antes del Clan): para completar un set de nivel 30 con lo que no te dio Orin. Las azules, moradas y legendarias (nivel > 30) piden materiales del Clan. */
 var F30=[["arma","Katana de la Selva","🗡️",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco","Casco de la Selva","🪖",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto","Peto de la Selva","🥋",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas","Grebas de la Selva","🦿",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas","Botas de la Selva","👢",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes","Guantes de la Selva","🧤",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo","Anillo de la Selva","💍",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante","Colgante de la Selva","📿",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes","Pendientes de la Selva","✨",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f[0],f[3]])});
+/* NIVEL MÁXIMO POR RAREZA (orden del usuario, 2026-11-30): RLV[rareza]=[mínimo,máximo]. Blanca 1-10, verde 11-20, azul 21-30, morada 31-40, legendaria 41-50. Las piezas que se fabrican (o vienen de una recompensa fija) nacen en el MÍNIMO de su rareza y luego subirán hasta el máximo (sistema de subida: PENDIENTE). Las demás se quedan dentro del rango. CRAFTED = ids fabricables/de recompensa fija: no salen como botín al azar de las misiones. */
+var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
+RCP.forEach(function(r){CRAFTED[r[0]]=1});QS.forEach(function(q){if(q.rw)q.rw.forEach(function(id){CRAFTED[id]=1})});
+Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[3]];e[4]=!e[5]&&CRAFTED[k]?r[0]:Math.min(r[1],Math.max(r[0],e[4]))});
 /* Qué enemigo corresponde a cada mascota para mostrar su botín (solo se enseña cuando la mascota está desbloqueada). AL AÑADIR UNA MASCOTA NUEVA: añadir aquí su [tipo, k] (n = normal, b = jefe). */
 var PETDROP={lobo:["n",2],jabali:["n",6],alfa:["b",3],murcielago:["n",1],serpiente:["n",7],jabali_alfa:["b",5],bestia:["b",4],arana:["n",8],oso:["n",9]};
 function petStatTxt(k){var pd=PETDROP[k];if(!pd)return"";var b=pd[0]==="b",f={b:b,k:pd[1],v:false},c=b?FDEF_B[f.k]:FDEF_N[f.k],v=foeVelOf(f),lv=Math.max(1,lvOfStage(S.best||0)),lb=c>=1.2?"alta":c>=.6?"media":"baja";
@@ -1610,19 +1614,22 @@ function rollPiece(t){
  return{u:++S.nu,t:t,l:l,s:st,n:1}} /* n:1 = pieza NUEVA (sin ver); se quita al tocarla o equiparla */
 function legacyQ(){ /* la misión antigua «Cazador de la selva» (selva1) ya no existe: si estaba completada sin recoger, se paga ahora */
  var o=S.q&&S.q.selva1;if(!o)return;
- if(o.st===2){S.gil+=1000;S.cry+=3;var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]});S.bag.push(rollPiece(ids[Math.floor(Math.random()*ids.length)]))}
+ if(o.st===2){S.gil+=1000;S.cry+=3;var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]&&!CRAFTED[k]});S.bag.push(rollPiece(ids[Math.floor(Math.random()*ids.length)]))}
  delete S.q.selva1}
 function eqMigrate(){
  var nb=[],old=S.bag;S.nu=S.nu||0;
- function fix(p){if(!p||typeof p!=="object"||!EQ[p.t]||!Array.isArray(p.s))return null;if(p.l===undefined){p.l=EQ[p.t][4];p.s=p.s.slice(1)}return p}
+ function fix(p){if(!p||typeof p!=="object"||!EQ[p.t]||!Array.isArray(p.s))return null;if(p.l===undefined){p.l=EQ[p.t][4];p.s=p.s.slice(1)}
+  var rg=RLV[EQ[p.t][3]],nl=Math.min(rg[1],Math.max(rg[0],p.l)); /* nivel fuera del rango de su rareza (2026-11-30): se lleva al rango y las stats planas se reescalan */
+  if(nl!==p.l){var kf=lvF(nl)/lvF(p.l);p.s=p.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x});p.l=nl}
+  return p}
  if(Array.isArray(old))old.forEach(function(p){p=fix(p);if(p)nb.push(p)});
  else if(old&&typeof old==="object")Object.keys(old).forEach(function(id){var n=+old[id]||0,i;if(EQ[id])for(i=0;i<n;i++)nb.push(rollPiece(id))});
  S.bag=nb;
  Object.keys(S.eq).forEach(function(k){var p=S.eq[k];if(typeof p==="string"&&EQ[p])p=rollPiece(p);p=fix(p);if(p)S.eq[k]=p;else delete S.eq[k]})}
 function stLine(x){var k=x[0],v=x[1];return(k==="pa"||k==="ph"||k==="c"||k==="pc"?"+"+v+"% ":"+"+v+" ")+(k==="pa"?"Ataque":k==="ph"?"Vida":SN[k])}
 function eqStat(p){return pstats(p).map(stLine).join(" · ")}
-function pcHtml(p){return'<div class="dim">Nivel de armamento <b>'+p.l+'</b></div>'+pstats(p).map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
-function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" · Fija: "+stLine([SLF[e[1]],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
+function pcHtml(p){return'<div class="dim">Nivel de armamento <b>'+p.l+'</b> <span class="dim">(máx. '+RLV[EQ[p.t][3]][1]+')</span></div>'+pstats(p).map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
+function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" (máx. "+RLV[e[3]][1]+") · Fija: "+stLine([SLF[e[1]],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
 function rngTxt(k,r,l){var g=statRange(k,r,l);return"+"+(g[0]===g[1]?g[0]:g[0]+"-"+g[1])+(k==="pa"||k==="ph"||k==="c"||k==="pc"?" %":"")}
 function probTxt(t){var e=EQ[t],r=e[3],ty=e[1],fx=SLF[ty],n=NST[r]-1,pool=sPool(ty),pr=slotQ(ty);
  var h='<div><b>Stat fija:</b> '+stLine([fx,fixedVal({t:t,l:e[4]})])+' (siempre igual)</div>';

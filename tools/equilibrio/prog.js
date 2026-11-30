@@ -19,7 +19,13 @@ var RCP=[["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4,acero_clan
  ["anillo_plata",{ore:12,escama_serpiente:4,seda_arana:3,acero_clan:10}],
  ["colgante_cristal",{nucleo_bestia:1,seda_arana:6,ore:15,acero_clan:20,sello_clan:1}],["pend_jade",{ala_murcielago:5,garra_oso:3,ore:8,acero_clan:10}]];
 var F30=[["arma",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
+EQ.peto_jabali_alfa=["peto",3,36];EQ.yelmo_jabali_alfa=["casco",3,36];EQ.grebas_clan=["piernas",2,32];EQ.botas_clan=["botas",2,32];EQ.guantes_clan=["guantes",2,32];
+RCP.push(["peto_jabali_alfa",{colmillo_jabali_alfa:2,cuero_jabali:10,ore:30,acero_clan:20,sello_clan:1}],["yelmo_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:6,ore:20,acero_clan:15,sello_clan:1}],["grebas_clan",{ore:16,cuero_jabali:6,seda_arana:3,acero_clan:10}],["botas_clan",{ore:12,piel_lobo:6,escama_serpiente:3,acero_clan:10}],["guantes_clan",{ore:12,cuero_jabali:5,polvora:3,acero_clan:10}]);
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[0],1,30];RCP.push(["f30_"+f[0],f[1]])});
+/* Nivel máximo por rareza (copia de game.js): lo fabricado nace en el mínimo; lo demás se queda dentro del rango. */
+var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
+RCP.forEach(function(r){CRAFTED[r[0]]=1});
+Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAFTED[k]?r[0]:Math.min(r[1],Math.max(r[0],e[2]))});
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
  b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]]}},
  ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]};
