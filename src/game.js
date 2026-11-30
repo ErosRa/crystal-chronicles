@@ -153,7 +153,7 @@ function eMaxOf(f){return HIT_REF*ehpHits(f.lv)*lvM(f.lv)*(f.v?2:f.b?BHP*(BHPN[f
 function eAtk(){return eAtkOf(foeOf(S.stage))*(FP>0?.9:1)}
 function eAtkOf(f){return EHIT*lvM(f.lv)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor()}
+function spawn(){if(lose){clearTimeout(loseT);lose=0;vHide()}if(vict){clearTimeout(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};eUlt=false;gen++;busy=false;TGE=0;team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -915,7 +915,7 @@ var FK="crystal-chronicles-fight",fsT=0;
 function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
 function fightSave(force){
  var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
- try{if(vict||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
+ try{if(vict||lose||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
   localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,eh:eHP,bt:BF,fb:FB,fp:FP}))}catch(e){}
 }
 function fightRestore(){
@@ -926,9 +926,19 @@ function fightRestore(){
   eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
  }catch(e){}
 }
-function wipe(){evt("wipe");if(sumPending()){sumAsked=false;ST(sumCheck,900)}fightClear();var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.")}
+/* DERROTA (2026-11-30): al caer los tres, el combate se queda quieto `LOSE_MS` con el cartel (`defShow`) y los personajes arrodillados; la etapa nueva se fija en el acto (así recargar no sirve para esquivar la caída) pero la curación y el nuevo enemigo llegan al acabar el cartel. */
+var lose=0,loseT=0,LOSE_MS=3200;
+function defShow(bk,st,ms){
+ if($("p-battle").hidden)return;vHide();
+ var d=document.createElement("div");d.id="vict";d.className="vict lose";
+ d.innerHTML='<div class="vt">DERROTA</div><div class="vs">Tu equipo ha caído…</div><div class="vr">'+(bk?'🚩 Vuelves al último punto de control<br>Reapareces en la etapa '+st:'Retrocedes a la etapa '+st+' para recuperarte')+'</div>';
+ d.style.animationDuration=ms+"ms";$("arena").appendChild(d);syncAnim()
+}
+function wipe(){if(lose)return;evt("wipe");if(sumPending()){sumAsked=false;ST(sumCheck,LOSE_MS+300)}fightClear();var bk=S.stage>cp();S.stage=bk?cp()+1:Math.max(1,S.stage-1);
+ lose=1;log(bk?"Tu equipo cayó. Vuelves al punto de control: etapa "+S.stage+".":"Tu equipo cayó. Retrocedes una etapa para recuperarte.");defShow(bk,S.stage,LOSE_MS);var fo=$("foe");if(fo)fo.style.visibility="hidden"; /* sin enemigo mientras sale el cartel: su nombre ya sería el de la etapa nueva; spawn() lo vuelve a mostrar */
+ loseT=ST(function(){lose=0;vHide();team().forEach(function(id){AH[id]=mhp(id);delete PSN[id];delete CQ[id]});spawn();render()},LOSE_MS)}
 var SLOW=.08;
-function tick(dt){if(vict||tutPause)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
+function tick(dt){if(vict||lose||tutPause)return;if(!team().length)return;step((cmdFor!==null?dt*SLOW:dt)*SPD)}
 function step(dt){
  var ids=team();if(!ids.length)return;
  initHP();
@@ -1149,7 +1159,7 @@ function enemyTurn(){
  var isV=foe.dataset.v&&foe.firstChild&&foe.firstChild.tagName==="IMG";
  var dg=!!RFL[vid]&&!hdn();
  function go(){
- if(g!==gen||vict)return;
+ if(g!==gen||vict||lose)return;
  foe.classList.add("act");
  var wi=foe.firstChild;if(!isV&&wi&&wi.dataset&&wi.dataset.sp){var wa=EN[wi.dataset.sp].a;wi.dataset.atk=1;(EN[wi.dataset.sp].t||[0,90,220,360]).forEach(function(t,j){ST(function(){wi.src=wa[j]},t)});ST(function(){delete wi.dataset.atk},450)}
  if(isV)A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.27},{transform:"translateX(-110px) scale(1.1)",offset:.78},{transform:"none"}],720);
@@ -1208,7 +1218,7 @@ function critLate(w){
  if(eHP<=0&&!vict)win();render();
 }
 function critTap(){
- if(vict||hdn())return;
+ if(vict||lose||hdn())return;
  if(DG.win&&!DG.win.used){dodgeTap();return}
  var n=performance.now(),w=CR.win;
  if(!w||w.used||w.tapped||n<CR.lock)return;
