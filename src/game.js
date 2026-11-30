@@ -1291,6 +1291,10 @@ function enemyTurn(){
  if(esp&&esp.chg){var jt=[],jn=Math.round(esp.chg/45),ji; /* EN[x].chg (ms, opcional): CARGA antes de atacar: se queda en la 1.ª pose (agachado) TEMBLANDO, cada vez más fuerte; luego ataca */
   for(ji=0;ji<=jn;ji++){var ja=ji%jn===0&&ji?0:1+3*ji/jn;jt.push({transform:"translate("+((ji%2?-1:1)*ja*(1+(ji%3)*.4)).toFixed(1)+"px,"+((ji%3-1)*ja*.5).toFixed(1)+"px)"})}
   A(wi,jt,esp.chg,{easing:"linear"})}
+ if(esp&&esp.scr){var sj=[],sn=Math.round(esp.scr/90),si; /* EN[x].scr (ms): ESCARBA el suelo antes de embestir (jabalí): la imagen da golpecitos hacia abajo y salta tierra delante de las patas */
+  for(si=0;si<=sn;si++)sj.push({transform:"translate("+(si%2?-2:0)+"px,"+(si%2?-3:0)+"px) rotate("+(si%2?-1.5:0)+"deg)"});
+  A(wi,sj,esp.scr,{easing:"linear"});
+  for(si=0;si<esp.scr-100;si+=120)ST(function(){if(g!==gen)return;var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,sx=(fr.left-ar.left+fr.width*.16)/kk,sy=(fr.bottom-ar.top)/kk-14;dustAt(sx,sy,2,.8);skDrops(sx,sy,"#7a5532",4,"blood")},si+60)}
  if(esp&&esp.roar){ST(function(){var ir=wi.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,hx=(ir.left-ar.left+esp.roar.x*ir.width/esp.w)/kk,hy=(ir.top-ar.top+esp.roar.y*ir.height/esp.h)/kk,i; /* EN[x].roar={at,x,y}: RUGIDO: 3 ondas que salen de la boca (x,y en px del lienzo), pulso del pecho y temblor suave de la arena */
    for(i=0;i<3;i++)ST(function(){mk("ring","",{x:hx,y:hy},"#ffe2b0",560)},i*180); /* anillos redondos que se expanden desde la boca (ondas del rugido) */
    A(wi,[{transform:"scale(1)",transformOrigin:"50% 100%"},{transform:"scale(1.05)",transformOrigin:"50% 100%",offset:.3},{transform:"scale(1)",transformOrigin:"50% 100%",offset:.55},{transform:"scale(1.04)",transformOrigin:"50% 100%",offset:.8},{transform:"scale(1)",transformOrigin:"50% 100%"}],600,{easing:"ease-in-out"});
@@ -1306,13 +1310,16 @@ function enemyTurn(){
    ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x,(fr.bottom-ar.top)/kk-14,8,1.3)},esp.hit);
    if(esp.dust0)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x+10,(fr.bottom-ar.top)/kk-14,6,1.1)},esp.hit*.5); /* EN[x].dust0: polvo también al ARRANCAR el salto */
    if(esp.trl)ST(function(){trail(foe,0,esp.hit*.5,esp.trl,12)},esp.hit*.5)}
-  else A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:H},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur)}
+  else{A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:H},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur);
+   if(esp.dust0)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1;dustAt((fr.left-ar.left+fr.width*.6)/kk,(fr.bottom-ar.top)/kk-14,6,1.1)},Math.max(0,esp.hit-300)); /* polvo al arrancar la embestida */
+   if(esp.trl)ST(function(){trail(foe,0,300,esp.trl,12)},Math.max(0,esp.hit-300))}}
  else A(foe,[{transform:"none"},{transform:"translateX(-"+(esp&&esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)",offset:.4},{transform:"none"}],dur);
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}
  ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid);if(esp&&esp.pow){var pw=C(vic),pk=esp.pow,pc=esp.powc||"#ff5a5a",ps=function(a,b){return(a*pk).toFixed(1)+"px "+(b*pk).toFixed(1)+"px"};
    A($("arena"),[{translate:"0 0"},{translate:ps(-9,5)},{translate:ps(9,-5)},{translate:ps(-7,3)},{translate:ps(5,-2)},{translate:ps(-2,1)},{translate:"0 0"}],380);mk("ring","",{x:pw.x,y:pw.y+10},pc,520);mk("burst","✦",pw,esp.powc||"#ff7a5a",620);buzz(pk>=1?[70,30,100]:[30,20,40]);
    if(esp.drops)skDrops(pw.x,pw.y,esp.drops,11,"bub");
    if(esp.claw)clawFx(pw.x,pw.y,esp.claw);
+   if(esp.push)A(vic,[{translate:"0 0"},{translate:esp.push+"px 0",offset:.3},{translate:"0 0"}],420,{easing:"ease-out"}); /* EN[x].push (px): el golpe EMPUJA al aliado hacia atrás (jabalí) */
    if(esp.wave){var fr2=foe.getBoundingClientRect(),ar2=$("arena").getBoundingClientRect(),k2=(ar2.width/$("arena").offsetWidth)||1,gy=(fr2.bottom-ar2.top)/k2-14,fx0=C(foe).x,nw=7; /* EN[x].wave: ONDA DE POLVO Y TIERRA por el suelo desde el enemigo hasta el aliado, con trocitos de tierra que saltan */
     for(var wi2=0;wi2<=nw;wi2++)(function(q){ST(function(){var xx=fx0+(pw.x-fx0)*q/nw;dustAt(xx,gy,3,1.25);if(q%2===0)skDrops(xx,gy,"#7a5532",5,"blood")},q*55)})(wi2)}}}rflDown()},isV?330:(esp&&esp.hit||250)); /* EN[x].pow: el golpe es más potente (sacudida fuerte de la arena, anillo y destello rojos, vibración); no cambia el daño */
  ST(function(){foe.classList.remove("act");done()},isV?780:dur+110);
