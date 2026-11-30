@@ -1,7 +1,7 @@
 # Sombra de Ángel: Réquiem (antes «Crystal Chronicles Idle»)
 
 Juego idle/RPG por turnos para navegador, en español, pensado para jugarse también en el móvil.
-NOMBRE (decisión del usuario, 2026-11-30): «Sombra de Ángel: Réquiem» (Sombra de Ángel es el título de su libro). Se cambió porque «Crystal Chronicles» es parte de *Final Fantasy Crystal Chronicles* (Square Enix) y podía dar problemas de marca. Por dentro se conservan a propósito la clave de guardado `crystal-chronicles`, el nombre del repositorio y el archivo `dist/Crystal_Chronicles_Idle.html` (cambiarlos borraría las partidas o rompería el enlace de Pages). Logo en `src/assets/img/logo_sombra_requiem.webp` (pantalla de inicio, ver `docs/interfaz.md`).
+NOMBRE (decisión del usuario, 2026-11-30): «Sombra de Ángel: Réquiem» (Sombra de Ángel es el título de su libro). Se cambió porque «Crystal Chronicles» es parte de *Final Fantasy Crystal Chronicles* (Square Enix) y podía dar problemas de marca. Por dentro se conservan a propósito la clave de guardado `crystal-chronicles` (cambiarla borraría las partidas) y el archivo `dist/Crystal_Chronicles_Idle.html`. El repositorio se renombró a `sombra-de-angel-requiem` el 2026-11-30 (antes `crystal-chronicles`; el enlace viejo de Pages dejó de funcionar). Logo en `src/assets/img/logo_sombra_requiem.webp` (pantalla de inicio, ver `docs/interfaz.md`).
 Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y se separó en archivos el 2026-11-27.
 
 ## Cómo hablar con el usuario
@@ -61,8 +61,8 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
 - `.ps1` con acentos: guardar en UTF-8 con BOM (PowerShell 5.1).
 
 ## Móvil y nube
-- Repositorio: https://github.com/ErosRa/crystal-chronicles (público, rama `main`).
-- Web jugable (GitHub Pages, se actualiza sola al llegar cambios a `main`): https://erosra.github.io/crystal-chronicles/ — el `index.html` de la raíz redirige a `src/`.
+- Repositorio: https://github.com/ErosRa/sombra-de-angel-requiem (público, rama `main`).
+- Web jugable (GitHub Pages, se actualiza sola al llegar cambios a `main`): https://erosra.github.io/sombra-de-angel-requiem/ — el `index.html` de la raíz redirige a `src/`.
 - El usuario trabaja a menudo desde el móvil en sesiones de Claude Code en la nube (Linux, sin PowerShell):
   - Editar solo `src/`. No hace falta ejecutar `build.ps1`: Pages sirve `src/` directamente.
   - Probar con `python3 -m http.server 8080 -d src`.
