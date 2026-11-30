@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=224">
+<link rel="stylesheet" href="style.css?v=225">
 </head>
 <body>
-<div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div></div>
-<script>(function(){var e=document.getElementById("splash"),T=document.getElementById("splt"),M=document.getElementById("splm"),m=null,st=0,pend="",KO="cc-opts",O={vol:80,mute:0};
+<div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
+<script>(function(){var e=document.getElementById("splash"),T=document.getElementById("splt"),M=document.getElementById("splm"),m=null,st=0,pend="",KO="cc-opts",O={vol:80,mute:0},VER="Alfa 0.1";
 try{if(sessionStorage.getItem("ccSkip")){sessionStorage.removeItem("ccSkip");e.remove();return}}catch(x){}
 try{var o=JSON.parse(localStorage.getItem(KO)||"{}");if(typeof o.vol==="number")O.vol=Math.max(0,Math.min(100,o.vol));O.mute=o.mute?1:0}catch(x){}
 function sv(){try{localStorage.setItem(KO,JSON.stringify(O))}catch(x){}}
@@ -47,7 +47,9 @@ function start(){if(st)return;st=1;T.hidden=true;view("main");try{m=new Audio("a
 M.addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)act(b.dataset.a)});
 M.addEventListener("input",function(ev){if(ev.target.id==="spv"){O.vol=+ev.target.value;sv();if(m)m.volume=vl()}});
 M.addEventListener("change",function(ev){if(ev.target.id==="spq"){O.mute=ev.target.checked?1:0;sv();if(m){m.muted=!!O.mute;m.volume=vl()}}});
-e.addEventListener("click",function(ev){if(!ev.target.closest("#splm"))start()})})()</script>
+var A=document.getElementById("spla");document.getElementById("splv").textContent=VER+" · Versión de prueba";document.getElementById("splvn").textContent="Versión "+VER.toLowerCase();
+document.getElementById("splv").addEventListener("click",function(){A.hidden=false});document.getElementById("splok").addEventListener("click",function(){A.hidden=true});
+e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla"))start()})})()</script>
 <div class="wrap">
  <div class="win top">
   <h1 id="ttl">Sombra de Ángel: Réquiem</h1>
@@ -199,7 +201,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm"))start()})
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=224"></script>
-<script src="game.js?v=224"></script>
+<script src="sprites.js?v=225"></script>
+<script src="game.js?v=225"></script>
 </body>
 </html>
