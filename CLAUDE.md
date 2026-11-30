@@ -59,7 +59,15 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
   - Editar solo `src/`. No hace falta ejecutar `build.ps1`: Pages sirve `src/` directamente.
   - Probar con `python3 -m http.server 8080 -d src`.
   - Al terminar un cambio, llevarlo a `main` SIEMPRE y directamente, sin preguntar antes (orden explícita del usuario, repetida el 2026-11-28): fusionar la rama de trabajo en `main` y subirla. Después INFORMAR siempre de si el cambio ya está en `main` o no (dicho claro y al principio de la respuesta; no preguntar, solo informar).
-  - LISTA DE PENDIENTES (corregida el 2026-11-30; solo lo que FALTA): imágenes animadas del resto de enemigos (hechos: lobo, jabalí y lobo alfa; ver `docs/arte.md`), banda sonora. Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»). LAS MAZMORRAS ESTÁN APARCADAS: no proponerlas ni empezarlas hasta que el usuario lo diga.
+  - LISTA DE PENDIENTES (actualizada el 2026-11-30 con las notas del usuario; solo lo que FALTA):
+    1. Más imágenes animadas de monstruos (hechos: lobo, jabalí y lobo alfa; ver `docs/arte.md`).
+    2. Banda sonora (OST) distinta por lugar.
+    3. Más magias (hay Reflejos y Prisa).
+    4. Animación de muerte: los personajes se agachan al caer.
+    5. Eventos al viajar: en viajes largos (de una ciudad a otra, varias etapas) hay una pequeña probabilidad de evento, con recompensa. Ejemplos del usuario: te sale un monstruo y te ataca; aparece algo, lo persigues y lo atrapas. Los eventos se irán inventando.
+    6. Recetas de un solo uso para una gema fija, que se consiguen en misiones.
+    7. (APARCADO, no empezar hasta que el usuario lo diga) Mazmorras donde pueden caer armas y armaduras legendarias, épicas, etc.
+    Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»).
   - MANTENER LA LISTA AL DÍA (orden del usuario, 2026-11-30): al terminar algo de la lista, BORRARLO de ella en el mismo momento (para que no parezca que falta); si surge una idea o tarea nueva, AÑADIRLA a la lista en el mismo momento. Ya hechos y fuera de la lista: checkpoints, magias equipables y esquiva perfecta (Reflejos), mascotas.
   - No explicarle que Pages tarda en publicar: ya lo sabe y normalmente son segundos. No repetir ese aviso ni lo de cerrar y reabrir la pestaña.
 - En el PC: `git pull` antes de empezar para traer lo hecho desde el móvil. Al terminar un cambio en el PC, probarlo en el preview "juego" y PREGUNTAR antes de hacer commit y push a `main` (al revés que en la nube).
