@@ -291,17 +291,21 @@ function wandShow(ex){
  var bb=document.createElement("div");bb.className="wb wb2";bb.id="wbb";bb.textContent="Tss…";bb.style.left=(parseFloat(w.style.left)-50)+"px";bb.style.top=(parseFloat(w.style.top)-36)+"px";
  function oc(e){e.stopPropagation();wandHide(true);wandTalk(wst,ex)}
  [w,bb].forEach(function(x){x.addEventListener("pointerdown",function(e){e.stopPropagation()});x.addEventListener("click",oc)});
- a.appendChild(w);a.appendChild(wl);a.appendChild(bb);wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
+ a.appendChild(w);a.appendChild(wl);a.appendChild(bb);
+ /* P2 (2026-11-30): tras el «Tss…» el globo llama al jugador; se mantiene dentro de la arena. */
+ function clampB(){var m=a.offsetWidth-bb.offsetWidth-4,l=parseFloat(bb.style.left);if(l>m)bb.style.left=Math.max(4,m)+"px"}
+ clampB();setTimeout(function(){if(bb.parentNode){bb.textContent="¡Viajero, ven aquí!";clampB()}},1100);
+ wandT=setTimeout(function(){wandHide();if(!S.mt&&S.stage===5)wandR=setTimeout(function(){if(!hdn()&&!S.mt&&!$("wand"))wandShow()},3000+Math.random()*3000)},10000);
 }
 /* TIENDA DE ORIN (2026-11-29): vende materiales de la Selva. Precio = valor de venta × multiplicador por rareza × 1,12^(etapa más lejana−1), parecido a lo que ganarías farmeándolo (los raros, muy caros). No vende materiales del Clan, esquirlas ni objetos. */
 var ORIN_SHOP=["wood","ore","gel_limo","colmillo_lobo","piel_lobo","colmillo_jabali","cuero_jabali","ala_murcielago","escama_serpiente","seda_arana","garra_oso","polvora","ectoplasma","colmillo_alfa","colmillo_jabali_alfa","nucleo_bestia"],ORIN_MULT={0:10,1:12,3:28,4:20},ORLN=0;
 function orinPrice(m){return Math.ceil(MAT[m][2]*ORIN_MULT[MAT[m][3]]*Math.pow(1.12,Math.max(0,S.best-1)))}
 function orinTalkLine(){var L=(S.orinWho?["(Orin se ajusta la capucha, nervioso.) Lo que te conté de mis cuernos… ni una palabra a nadie, ¿eh?","Gracias por guardar mi secreto, viajero. No todos lo habrían hecho.","A veces echo de menos el clan. Pero la selva no pregunta de dónde vienes."]:[]).concat([S.npc?"¿Objetos como pociones? Ya diste con Daren, ¿no? Buen tipo, aunque cobra caro por las plumas de fénix.":"¿Buscas objetos, como pociones y esas cosas? Yo no vendo de eso. Pero sé de un comerciante que los vende más adelante… Si no recuerdo mal, se llama Daren o algo así. Lo encontrarás cuando llegues más lejos.","Yo solo vendo materiales de la selva. Los comunes son baratos; los raros, como el colmillo del lobo alfa, cuestan una fortuna. Cuesta mucho conseguirlos, ¿sabes?","Si prefieres farmearlos tú mismo, repite etapas ya superadas. Cada enemigo suelta lo suyo.","Los árboles hablan, viajero. Dicen que vas por buen camino."]);return L[ORLN++%L.length]}
 function wandTalk(st,ex){
- var first=!S.mt,o=document.createElement("div");o.className="ovl";o.dataset.st=st;if(ex)o.dataset.ex="1";S.orinT=Date.now();dirty=true;
+ var first=!S.mt,o=document.createElement("div");tutPause=true; /* P1: el combate se para mientras dura su ventana */ o.className="ovl";o.dataset.st=st;if(ex)o.dataset.ex="1";S.orinT=Date.now();dirty=true;
  if(first){S.mt=1;S.npcSeen=0;dirty=true;o.dataset.fm="1";log("Has conocido a Orin, el Errante. Búscalo en la pestaña NPCs: allí verás en qué etapas puede aparecer.")}
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.w;
-  if(a==="x"){o.remove();if(o.dataset.fm)guide("orin");render();return}
+  if(a==="x"){o.remove();tutPause=false;if(o.dataset.fm)guide("orin");render();return}
   var z=wandBiz(st,!!o.dataset.ex);
   if(a==="shop"){o.dataset.mode="shop";o.dataset.msg=""}
   else if(a==="talk"){o.dataset.mode="talk";if(orinDone()&&!S.orinWho&&!o.dataset.sp){o.dataset.sp="1";o.dataset.line="Has cumplido hasta el último de mis encargos… Pocos llegan tan lejos, viajero. (Orin te observa en silencio unos instantes.)"}else o.dataset.line=orinTalkLine()}

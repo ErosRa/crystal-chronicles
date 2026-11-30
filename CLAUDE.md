@@ -69,9 +69,6 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
   - Probar con `python3 -m http.server 8080 -d src`.
   - Al terminar un cambio, llevarlo a `main` SIEMPRE y directamente, sin preguntar antes (orden explícita del usuario, repetida el 2026-11-28): fusionar la rama de trabajo en `main` y subirla. Después INFORMAR siempre de si el cambio ya está en `main` o no (dicho claro y al principio de la respuesta; no preguntar, solo informar).
   - LISTA DE PENDIENTES (actualizada el 2026-11-30 con las notas del usuario; solo lo que FALTA):
-    ⚠ PRIORIDAD (urgente, pedido del usuario el 2026-11-30; hacer antes que el resto de la lista):
-    P1. ORIN: al tocarlo cuando aparece en combate, la batalla debe PARARSE (pausa mientras dura su ventana). Código: `wandShow`/`wandTalk`/`wandView`; ver `docs/orin.md`.
-    P2. ORIN: al asomarse, además del «Tss…», que diga algo como «¡Viajero, ven aquí!» para llamar más la atención y que el jugador lo toque. Ver `docs/orin.md`.
     1. Más imágenes animadas de monstruos (hechos TODOS los de la Selva: lobo, jabalí, lobo alfa, murciélago, serpiente, araña, oso y Bestia invocada; faltan los de las zonas siguientes; ver `docs/arte.md`).
     2. Banda sonora (OST) distinta por lugar.
     3. Más magias: DE MOMENTO NO HACEN FALTA (decisión del usuario, 2026-11-30: «ya hay bastantes, con las que hay está bien»). Hay 6: comunes Escudo de luz, Relámpago, Hielo y Foco; raras Prisa y Reflejos (ver `docs/equipo.md`). Se seguirán añadiendo en un futuro, cuando el usuario lo pida. Las RECETAS de gema están APARCADAS a propósito (decisión del usuario, 2026-11-30): se harán más adelante, probablemente como recompensa de mazmorras; diseño ya acordado en `docs/equipo.md`.
