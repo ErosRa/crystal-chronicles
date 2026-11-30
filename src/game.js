@@ -672,7 +672,7 @@ function ult(done){
 function zf(el){var v=el&&el.querySelector&&el.querySelector(".vp");if(!v||!v.offsetHeight)return 1;return v.offsetHeight/(v.classList.contains("ln")?140:v.classList.contains("ly")?114:130)}
 function valSlash(el,vi,flip){
  var im=document.createElement("img"),z=zf(el);im.className="vx";im.alt="";
- function pose(k){var p=VX[k];im.src=p.u;im.style.height=p.h*(flip?1.6:.78)*z+"px";im.style.transform=flip?"translateX(-"+(100-p.ax)+"%) scaleX(-1)":"translateX(-"+p.ax+"%)"}
+ function pose(k){var p=VX[k];im.src=p.u;im.style.height=p.h*(flip?1.6:.86)*z+"px";im.style.transform=flip?"translateX(-"+(100-p.ax)+"%) scaleX(-1)":"translateX(-"+p.ax+"%)"}
  ST(function(){if(!el.isConnected)return;pose("a");el.appendChild(im);vi.style.visibility="hidden"},195);
  ST(function(){pose("b")},325);
  ST(function(){pose("c")},480);
