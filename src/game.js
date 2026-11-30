@@ -1271,6 +1271,8 @@ function slamGo(cb){
  },2160);
  ST(function(){if(g===gen){delete wi.dataset.atk;foe.classList.remove("act")}cb()},T);
 }
+function fitDx(esp,wi,vic){var d=esp.dx!==undefined?esp.dx:110;if(!esp.fit||!wi)return d; /* EN[x].fit (px de solape): el salto/embestida NO se pasa del aliado: como mucho llega hasta el centro del aliado menos `fit` (antes el lobo alfa, grande y en la arena estrecha del móvil, se salía por el borde izquierdo y quedaba cortado), nunca menos de 30 px */
+ var fr=wi.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),k=(ar.width/$("arena").offsetWidth)||1,fl=(fr.left-ar.left)/k;return Math.max(30,Math.min(d,fl-C(vic).x+esp.fit))}
 function howlFx(foe,esp,g){var wi=foe.firstChild,ms=esp.howl,i;wi.dataset.atk=1;wi.src=esp.i[0];
  A(wi,[{transform:"scale(1)",transformOrigin:"50% 100%"},{transform:"scale(1.04,1.1)",transformOrigin:"50% 100%",offset:.25},{transform:"scale(1.04,1.1)",transformOrigin:"50% 100%",offset:.8},{transform:"scale(1)",transformOrigin:"50% 100%"}],ms);
  function mouth(){var ir=wi.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1;return{x:(ir.left-ar.left+esp.hx*ir.width/esp.w)/kk,y:(ir.top-ar.top+esp.hy*ir.height/esp.h)/kk}}
@@ -1306,8 +1308,8 @@ function enemyTurn(){
    A($("arena"),[{translate:"0 0"},{translate:"-2px 1px"},{translate:"2px -1px"},{translate:"-2px 0"},{translate:"2px 1px"},{translate:"0 0"}],520,{easing:"linear"});buzz([20,20,20])},esp.roar.at)}
  if(esp){var wa=esp.a;wi.dataset.atk=1;(esp.t||[0,90,220,360]).forEach(function(t,j){ST(function(){wi.src=wa[esp.ord?esp.ord[j]:j]},t)});ST(function(){delete wi.dataset.atk},dur)}
  if(isV)A(foe,[{transform:"none"},{transform:"translateX(-110px) scale(1.1)",offset:.27},{transform:"translateX(-110px) scale(1.1)",offset:.78},{transform:"none"}],720);
- else if(esp&&esp.hit){var dxs="translateX(-"+(esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)"; /* con EN[x].hit: se queda quieto preparándose y solo avanza justo antes del golpe */
-  var H=esp.hit/dur,dxn=esp.dx!==undefined?esp.dx:110;
+ else if(esp&&esp.hit){var DXF=fitDx(esp,wi,vic),dxs="translateX(-"+(DXF)+"px) scale(1.1)"; /* con EN[x].hit: se queda quieto preparándose y solo avanza justo antes del golpe */
+  var H=esp.hit/dur,dxn=DXF;
   if(esp.hop){var bk=esp.bk||14,crq="translate("+bk+"px,0) scale(1,.94)",lnd="translate(-"+dxn+"px,0) scale(1.06)"; /* EN[x].hop (px): SALTO en arco: retrocede un saltito y se encoge (bk), salta (altura hop), cae sobre el aliado en el golpe; con .silk deja un HILO DE SEDA hasta el aliado y al caer levanta polvo */
    A(foe,[{transform:"none"},{transform:crq,offset:H*.32},{transform:crq,offset:H*.5},{transform:"translate(-"+dxn*.5+"px,-"+esp.hop+"px) scale(1.04)",offset:H*.78},{transform:lnd,offset:H},{transform:lnd,offset:Math.min(.95,H+.12)},{transform:"none"}],dur);
    ST(function(){var p0=C(foe),p1=C(vic),ddx=p1.x-p0.x,ddy=p1.y-p0.y,dist=Math.hypot(ddx,ddy),rt="rotate("+Math.atan2(ddy,ddx)*180/Math.PI+"deg)";
@@ -1315,12 +1317,12 @@ function enemyTurn(){
    ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x,(fr.bottom-ar.top)/kk-14,8,1.3)},esp.hit);
    if(esp.dust0)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x+10,(fr.bottom-ar.top)/kk-14,6,1.1)},esp.hit*.5); /* EN[x].dust0: polvo también al ARRANCAR el salto */
    if(esp.trl)ST(function(){trail(foe,0,esp.hit*.5,esp.trl,12)},esp.hit*.5)}
-  else if(esp.dive){var dvu=esp.dive,rs=esp.rise||450,hv=esp.hov||750,dxd=esp.dx!==undefined?esp.dx:110,up="translate(14px,-"+dvu+"px)"; /* EN[x].dive (px): PICADO (murciélago): sube y se echa atrás (rise ms), se queda en el aire soltando ONDAS SONORAS (.sonic = color) hasta hov ms, y baja en diagonal hasta el aliado en el golpe (hit) con estela (trl) y líneas de velocidad */
+  else if(esp.dive){var dvu=esp.dive,rs=esp.rise||450,hv=esp.hov||750,dxd=DXF,up="translate(14px,-"+dvu+"px)"; /* EN[x].dive (px): PICADO (murciélago): sube y se echa atrás (rise ms), se queda en el aire soltando ONDAS SONORAS (.sonic = color) hasta hov ms, y baja en diagonal hasta el aliado en el golpe (hit) con estela (trl) y líneas de velocidad */
    A(foe,[{transform:"none",easing:"ease-out"},{transform:up,offset:rs/dur},{transform:up,offset:hv/dur,easing:"ease-in"},{transform:"translate(-"+dxd+"px,0) scale(1.1)",offset:H},{transform:"translate(-"+dxd+"px,0) scale(1.1)",offset:Math.min(.95,(esp.hit+120)/dur)},{transform:"none"}],dur);
    if(esp.sonic)for(var so=0;so<3;so++)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1;mk("ring","",{x:(fr.left-ar.left+fr.width*.24)/kk,y:(fr.top-ar.top+fr.height*.3)/kk},esp.sonic,650)},rs+so*(Math.max(150,hv-rs-300)/2));
    ST(function(){var p0=C(foe),p1=C(vic),an=180-Math.atan2(p1.y-p0.y,p0.x-p1.x)*180/Math.PI,i;buzz(10);if(esp.trl)trail(foe,0,esp.hit-hv,esp.trl,12);
     for(i=0;i<6;i++){var ln=fxEl("spd",p0.x+14+i*5,p0.y-22+i*9,"width:"+(48+Math.random()*50)+"px;transform:rotate("+(an+(i%2?3:-3))+"deg);background:linear-gradient(90deg,rgba(190,150,255,0),rgba(215,190,255,.95))");fxGo(ln,[{opacity:.9},{opacity:0}],esp.hit-hv+120)}},hv)}
-  else if(esp.sq){var sqo=esp.sqt||540,rel=esp.rel||700,dxq=esp.dx!==undefined?esp.dx:110,og="50% 100%"; /* EN[x].sq (px de la escala, p. ej. .88): SE ENCOGE como un muelle (hasta sqt ms), se SUELTA de golpe (rel ms) y muerde; con .spit lanza GOTAS desde la boca al aliado y con .trl deja estela (serpiente) */
+  else if(esp.sq){var sqo=esp.sqt||540,rel=esp.rel||700,dxq=DXF,og="50% 100%"; /* EN[x].sq (px de la escala, p. ej. .88): SE ENCOGE como un muelle (hasta sqt ms), se SUELTA de golpe (rel ms) y muerde; con .spit lanza GOTAS desde la boca al aliado y con .trl deja estela (serpiente) */
    A(foe,[{transform:"none",transformOrigin:og},{transform:"none",transformOrigin:og,offset:Math.max(0,sqo-480)/dur,easing:"ease-in"},{transform:"scale(1.05,"+esp.sq+")",transformOrigin:og,offset:sqo/dur,easing:"cubic-bezier(.2,.9,.3,1)"},{transform:"translateX(-"+dxq+"px) scale(1.08,1.02)",transformOrigin:og,offset:rel/dur},{transform:"translateX(-"+dxq+"px) scale(1.08,1.02)",transformOrigin:og,offset:Math.min(.95,(esp.hit+200)/dur)},{transform:"none",transformOrigin:og}],dur);
    if(esp.trl)ST(function(){trail(foe,0,esp.hit-sqo,esp.trl,12)},sqo);
    if(esp.spit)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,x0=(fr.left-ar.left+fr.width*.45)/kk,y0=(fr.top-ar.top+fr.height*.4)/kk,p1=C(vic),i;
@@ -1329,7 +1331,7 @@ function enemyTurn(){
   else{A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:H},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur);
    if(esp.dust0)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1;dustAt((fr.left-ar.left+fr.width*.6)/kk,(fr.bottom-ar.top)/kk-14,6,1.1)},Math.max(0,esp.hit-300)); /* polvo al arrancar la embestida */
    if(esp.trl)ST(function(){trail(foe,0,300,esp.trl,12)},Math.max(0,esp.hit-300))}}
- else A(foe,[{transform:"none"},{transform:"translateX(-"+(esp&&esp.dx!==undefined?esp.dx:110)+"px) scale(1.1)",offset:.4},{transform:"none"}],dur);
+ else A(foe,[{transform:"none"},{transform:"translateX(-"+(esp&&DXF)+"px) scale(1.1)",offset:.4},{transform:"none"}],dur);
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}
  ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid);if(esp&&esp.pow){var pw=C(vic),pk=esp.pow,pc=esp.powc||"#ff5a5a",ps=function(a,b){return(a*pk).toFixed(1)+"px "+(b*pk).toFixed(1)+"px"};
    A($("arena"),[{translate:"0 0"},{translate:ps(-9,5)},{translate:ps(9,-5)},{translate:ps(-7,3)},{translate:ps(5,-2)},{translate:ps(-2,1)},{translate:"0 0"}],380);mk("ring","",{x:pw.x,y:pw.y+10},pc,520);mk("burst","✦",pw,esp.powc||"#ff7a5a",620);buzz(pk>=1?[70,30,100]:[30,20,40]);
