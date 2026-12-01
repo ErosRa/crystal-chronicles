@@ -2024,7 +2024,7 @@ function buildParty(){
  var ids=team(),away=!!S.own[26]&&ids.indexOf(26)<0,key=ids.join(",")+"|"+(away?1:0);if(key===partyKey)return;partyKey=key;
  var h="",cs=ids.filter(function(i){return i!==26}),i;
  var pcard=pcardH;
- if(S.own[26])h+=away?'<div class="pc hero away dim"><div class="hbadge">★ Protagonista</div><div class="e">⛏️</div>'+CH[26][0]+'<br>Farmeando</div>':pcard(26);
+ if(S.own[26])h+=away?'<div class="pc hero away dim" role="button"><div class="hbadge">★ Protagonista</div><div class="e">⛏️</div>'+CH[26][0]+'<br>Farmeando<br><small>👆 Toca para traerlo</small></div>':pcard(26);
  for(i=0;i<2;i++)h+=cs[i]!==undefined?pcard(cs[i]):'<div class="pc comp empty dim"><div class="e">➕</div>Acompañante</div>';
  $("team").innerHTML=h;
 }
@@ -2357,8 +2357,15 @@ function compPick(rep){
   else if(b.dataset.id&&!rep&&comps().length<2){S.team.push(+b.dataset.id);o.remove();dirty=true;fitTeam();render()}});
  document.body.appendChild(o);
 }
+/* TRAER AL PROTAGONISTA DEL FARMEO (2026-12-01, pedido del usuario): tocar su carta «Farmeando» en Batalla pregunta «¿Traer a X?» y, si se acepta, deja de farmear (`farmUnassign`) y vuelve al equipo de combate. */
+function farmBring(){
+ var j=farmOf(26);if(!j||document.querySelector(".ovl"))return;
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>'+JOBS[j].tool+' ¿Traer a '+esc(CH[26][0])+'?</h2><p>'+esc(CH[26][0])+' deja de '+JOBS[j].n.toLowerCase()+' y vuelve al combate. Lo que haya guardado en el almacén no se pierde.</p><div class="sumrow" style="justify-content:center"><button class="btn" data-y="1">Sí</button><button class="btn" data-y="0">No</button></div></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.y==="1"&&farmOf(26))farmUnassign(farmOf(26))});
+ document.body.appendChild(o)}
 function partyClick(e){
- if(Date.now()<dragEnd)return;var sw=e.target.closest(".swp");if(sw){compPick(+sw.dataset.sw);return}if(e.target.closest(".pc.empty")){compPick();return}var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
+ if(Date.now()<dragEnd)return;var sw=e.target.closest(".swp");if(sw){compPick(+sw.dataset.sw);return}if(e.target.closest(".pc.empty")){compPick();return}if(e.target.closest(".pc.away")){farmBring();return}var c=e.target.closest(".pc[data-id]");if(!c)return;var id=+c.dataset.id;
  if(CQ[id]){delete CQ[id];log("Acción de "+CH[id][0]+" cancelada.");render();return}
  if(!alive(id))return;
  if(c._pr)return;c._pr=1;pressFx(c);ST0(function(){c._pr=0;if(cmdFor===null&&alive(id)&&!CQ[id])openCmd(id);render()},120);
