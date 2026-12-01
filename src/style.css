@@ -132,6 +132,11 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .mn.cur{opacity:1}.mn.cur .mnum{color:#ffe08a;font-weight:bold}.mn.cur .mic{filter:drop-shadow(0 0 6px #ffd86b)}.mn.cur .mnm{color:#ffe08a}
 .mn.boss .mnum{color:#ff6a6a}.mn.boss .mnm::after{content:" ♛";color:#ff6a6a}
 .mn.vboss .mnum{color:#b49aff}.mn.vboss .mnm{color:#b49aff}
+/* Marcas del mapa (2026-12-01): la primera etapa sin superar y las que aún no se han alcanzado */
+.mn.new{opacity:1;background:#ff8a3a2e;box-shadow:inset 0 0 0 2px #ff9a4a;border-radius:6px}.mn.new.cpt{box-shadow:inset 0 0 0 2px #ff9a4a,inset 0 -5px 0 #ffd86b66}
+.mn{padding-bottom:17px}.mn.new::after{content:"NUEVA";position:absolute;left:50%;bottom:3px;translate:-50% 0;z-index:3;font-size:13px;line-height:1;padding:1px 4px;border-radius:4px;background:#d2481c;color:#fff;border:1px solid #ffd0a0;pointer-events:none}
+.mn.lock{opacity:.6}.mn.lock .mic{filter:grayscale(1) brightness(.45)}
+.mn.lock::after{content:"🔒";position:absolute;left:50%;top:36px;translate:-50% -50%;z-index:3;font-size:17px;text-shadow:0 0 4px #000;pointer-events:none}
 .vict{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;pointer-events:none;text-align:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 72%);animation:vfade 1.8s forwards}
 .vict.lose{background:radial-gradient(ellipse at center,rgba(8,10,34,.78),rgba(8,10,34,.35) 80%)}
 .lose .vt{color:#aab4d6;text-shadow:0 0 10px #4a5a9a,0 3px 0 #1a2040;letter-spacing:6px;animation:lsink 1s .2s both}

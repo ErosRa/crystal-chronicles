@@ -2312,8 +2312,9 @@ function buildMap(){
  }
  var cur=null,ch=false;
  mapCells.forEach(function(c){
-  var n=+c.dataset.n,p=n<S.stage||(n===S.stage&&vict),u=n===S.stage;
-  if(p!==c.classList.contains("past")){c.classList.toggle("past",p);var q=c.querySelector(".mnum");q.textContent=(p?"✔ ":"")+n}
+ var n=+c.dataset.n,u=n===S.stage,ok=n<=S.best,p=ok&&(n<S.stage||(u&&!!vict));
+  c.classList.toggle("new",n===S.best+1);c.classList.toggle("lock",n>S.best+1); /* mapa: ✔ = superada · NUEVA = la primera sin superar (habilidades a mano) · 🔒 = aún no alcanzada */
+  c.classList.toggle("past",p);var q=c.querySelector(".mnum"),tx=(ok?"✔ ":"")+n;if(q.textContent!==tx)q.textContent=tx;
   c.classList.toggle("cur",u);if(u)cur=c;c.classList.toggle("gdc",n===1&&!!gcur()&&gcur()[0]==="map");
   c.classList.toggle("go",n<=cp()&&!u);
   if(c.classList.contains("cpt"))c.classList.toggle("cpg",n<=S.best);
