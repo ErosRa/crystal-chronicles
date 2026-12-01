@@ -490,3 +490,11 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .trz{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:16px}.trz .btn{padding:2px 12px;font-size:20px;min-width:40px}.trz input[type=range]{flex:1;min-width:0}.trz #trzl{min-width:42px;text-align:right}
 .trv{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.trv:active{cursor:grabbing}.trw{position:relative;margin:0 auto}.trc{transform-origin:0 0}
 .trw>.trc{position:absolute;left:0;top:0}
+
+/* ICONOS PROPIOS (2026-12-01) */
+img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;object-fit:contain;image-rendering:auto}
+.ti img.ic{width:1.3em;height:1.3em;vertical-align:middle}
+.tn2 .ic{width:26px;height:26px;vertical-align:middle}.tn2.k .ic{width:42px;height:42px}.tn2.b .ic{width:40px;height:40px}.tn2.c .ic{width:34px;height:34px}
+.sb img.ic{width:18px;height:18px;vertical-align:middle}
+.tab .ti img.ic,.crsub img.ic{filter:drop-shadow(0 0 1px #dfe8ff) drop-shadow(0 0 2px #6f8fff)}
+.hdr img.ic,.top img.ic{width:1.3em;height:1.3em}

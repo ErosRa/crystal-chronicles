@@ -244,9 +244,9 @@ function qPick(tier,n){
   g.push({t:ty,k:tier});out.push(ty)}
  return out}
 function qClaim(q){var o=qs(q);if(o.st!==2)return;o.st=3;S.gil+=q.gil;S.cry+=q.cry;invKey="";var got=[],i;if((q.tier!==undefined||q.rw)&&!S.unl.eqp){S.unl.eqp=1;S.tutEq=1;S.mats.piedra_mejora=(S.mats.piedra_mejora||0)+3;guide("eqp")}
- if(q.tier!==undefined){qPick(q.tier,q.pcs||1).forEach(function(ty){var id="q"+q.tier+"_"+ty;S.bag.push(rollPiece(id));got.push(EQ[id][2]+" "+EQ[id][0]+" (Nv "+EQ[id][4]+")")})}
- else if(q.rw){var id3=q.rw[Math.floor(Math.random()*q.rw.length)];S.bag.push(rollPiece(id3));got.push(EQ[id3][2]+" "+EQ[id3][0]+" (Nv "+EQ[id3][4]+")")}
- else{var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]&&!CRAFTED[k]}),id2=ids[Math.floor(Math.random()*ids.length)];S.bag.push(rollPiece(id2));got.push(EQ[id2][2]+" "+EQ[id2][0])}
+ if(q.tier!==undefined){qPick(q.tier,q.pcs||1).forEach(function(ty){var id="q"+q.tier+"_"+ty;S.bag.push(rollPiece(id));got.push(EQ[id][0]+" (Nv "+EQ[id][4]+")")})}
+ else if(q.rw){var id3=q.rw[Math.floor(Math.random()*q.rw.length)];S.bag.push(rollPiece(id3));got.push(EQ[id3][0]+" (Nv "+EQ[id3][4]+")")}
+ else{var ids=Object.keys(EQ).filter(function(k){return EQ[k][4]<=QLVMAX&&!EQ[k][5]&&!CRAFTED[k]}),id2=ids[Math.floor(Math.random()*ids.length)];S.bag.push(rollPiece(id2));got.push(EQ[id2][0])}
  o.got=got.join(", ");log("Misión completada: +"+fmt(q.gil)+" oro"+(q.cry?", +"+q.cry+" cristales":"")+" y "+o.got+".")}
 /* Daren padre: imagen de Gemini (daren_busto.png). */
 function npcImg(){return '<img class="npcimg" src="'+DAREN.b+'" alt="Daren padre">'}
@@ -523,17 +523,17 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
+var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
  var cs=document.querySelector('#tabs .tab[aria-selected="true"]'),cur=cs?cs.dataset.p:"battle",h="",sub="",cg=null;
  GROUPS.forEach(function(g){var vis=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden});if(!vis.length)return;
   var on=g[3].indexOf(cur)>-1,glow=vis.some(function(p){return tabEl(p).classList.contains("glow")}),lk=vis.every(function(p){return tabEl(p).classList.contains("lk")}),gc=gcur(),gdg=!!gc&&vis.indexOf(gc[0]==="map"?"battle":gc[0])>-1&&!(gc[0]==="map"&&!$("p-battle").hidden);if(on){cg=g;lastIn[g[0]]=cur}
-  h+='<button class="tab'+(glow?" glow":"")+(lk?" lk":"")+(gdg?" gd":"")+'" role="tab" aria-selected="'+on+'" data-g="'+g[0]+'" aria-label="'+g[2]+'"><span class="ti">'+g[1]+'</span><span class="tl">'+g[2]+'</span></button>'});
+  h+='<button class="tab'+(glow?" glow":"")+(lk?" lk":"")+(gdg?" gd":"")+'" role="tab" aria-selected="'+on+'" data-g="'+g[0]+'" aria-label="'+g[2]+'"><span class="ti">'+(ic(ICGR[g[0]])||g[1])+'</span><span class="tl">'+g[2]+'</span></button>'});
  var gt=$("gtabs");if(gt.dataset.h!==h){gt.dataset.h=h;gt.innerHTML=h}
  if(cg){var vs=cg[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden});
-  if(vs.length>1)sub=vs.map(function(p){var t=tabEl(p);return '<button class="crsub'+(p===cur?" on":"")+(t.classList.contains("glow")?" glow":"")+(t.classList.contains("lk")?" lk":"")+(gcur()&&gcur()[0]===p?" gd":"")+'" data-p="'+p+'">'+t.querySelector(".ti").textContent+' '+t.querySelector(".tl").textContent+'</button>'}).join("")}
+  if(vs.length>1)sub=vs.map(function(p){var t=tabEl(p);return '<button class="crsub'+(p===cur?" on":"")+(t.classList.contains("glow")?" glow":"")+(t.classList.contains("lk")?" lk":"")+(gcur()&&gcur()[0]===p?" gd":"")+'" data-p="'+p+'">'+(ic(ICTAB[p])||t.querySelector(".ti").textContent)+' '+t.querySelector(".tl").textContent+'</button>'}).join("")}
  var st=$("subtabs");if(st.dataset.h!==sub){st.dataset.h=sub;st.innerHTML=sub}st.hidden=!sub;tapHint();
 }
 /* BRUMA DE INCURSIÓN (2026-12-01): jirones de niebla dibujados con ruido en un canvas (sin imágenes), que se repiten sin costura en horizontal. `--fogb` = bruma densa a ras de suelo; `--fogt` = jirones altos. Se crean una sola vez. */
@@ -649,7 +649,7 @@ function C(el){var ar=$("arena"),a=ar.getBoundingClientRect(),r=el.getBoundingCl
   if(sp&&sp.cx!==undefined){var ir=im.getBoundingClientRect();return{x:(ir.left-a.left+sp.cx*ir.width/sp.w)/k,y:(ir.top-a.top+sp.cy*ir.height/sp.h)/k}}}
  return{x:(r.left-a.left+r.width/2)/k,y:(r.top-a.top+r.height/2)/k}}
 function mk(cls,txt,pos,col,dur){
- var s=document.createElement("span");s.className=cls;s.textContent=txt||"";s.style.left=pos.x+"px";s.style.top=pos.y+"px";
+ var s=document.createElement("span");s.className=cls;if(txt&&txt.indexOf("<img")>-1)s.innerHTML=txt;else s.textContent=txt||"";s.style.left=pos.x+"px";s.style.top=pos.y+"px";
  if(col)s.style.setProperty("--c",col);$("fx").appendChild(s);
  var k=K[cls.split(" ")[0]];if(k)A(s,k,dur||700,{fill:"forwards"});
  ST(function(){s.remove()},dur||700);return s;
@@ -935,20 +935,22 @@ var CMDT={24:28,25:24,26:20},IBAR=.5; /* los objetos gastan media barra amarilla
 function mgBar(m){return MG[m]&&MG[m].r?1:IBAR} /* magia común = media barra amarilla (1 segmento); rara = la barra entera (2) */
 function qReady(id,q){return (YB[id]||0)>=(q&&q.t==="item"?IBAR:q&&q.t==="magic"?mgBar(q.m):1)}
 /* Habilidades del protagonista (26): se desbloquean en su red de habilidades (ver «ÁRBOL DE HABILIDADES DE KURO» más abajo). */
-var HSK={bleed:{k:"bleed",n:"Tajo sangrante",ic:"🩸",col:"#e0314b",par:"🩸",d:"Tu golpe hace sangrar al enemigo: 3 turnos de daño según tu ataque. Se acumula (hasta 4 a la vez). Ideal contra enemigos normales."},venom:{k:"venom",n:"Estocada venenosa",ic:"🧪",col:"#5be06a",par:"☠",d:"Tu golpe envenena al enemigo: 5 turnos de daño del 3% de su vida máxima (la mitad en jefes) y su ataque baja un 10%. No se acumula, se renueva. Ideal contra jefes."},shadow:{k:"shadow",n:"Sombras",ic:"🌑",col:"#9a7bff",par:"🌑",d:"Kuro se esfuma entre las sombras y reaparece junto al enemigo con un tajo de ×1,8 de daño que ignora su defensa. Ideal contra enemigos con mucha defensa."}};
+var HSK={bleed:{k:"bleed",n:"Tajo sangrante",ic:ic("bleed"),col:"#e0314b",par:"🩸",d:"Tu golpe hace sangrar al enemigo: 3 turnos de daño según tu ataque. Se acumula (hasta 4 a la vez). Ideal contra enemigos normales."},venom:{k:"venom",n:"Estocada venenosa",ic:ic("venom"),col:"#5be06a",par:"☠",d:"Tu golpe envenena al enemigo: 5 turnos de daño del 3% de su vida máxima (la mitad en jefes) y su ataque baja un 10%. No se acumula, se renueva. Ideal contra jefes."},shadow:{k:"shadow",n:"Sombras",ic:ic("shadow"),col:"#9a7bff",par:"🌑",d:"Kuro se esfuma entre las sombras y reaparece junto al enemigo con un tajo de ×1,8 de daño que ignora su defensa. Ideal contra enemigos con mucha defensa."}};
 function skl(id){if(id===26){var k=kuroSk()[0];return k?HSK[k]:null}return SKL[id]}
 /* ===== ÁRBOL DE HABILIDADES DE KURO (2026-12-01, pedido del usuario) =====
  Antes: árbol de 2 ramas, una habilidad a elegir en el Nv 5 (S.sk[26][5], SKT). Ahora una RED que sale del centro en 8 direcciones (anillos 1-5 = 40 nodos + el centro). Cada nodo pequeño cuesta 1 punto y da una mejora FIJA pequeña (`TRSTAT`); las 3 habilidades (Tajo sangrante, Estocada venenosa, Sombras) cuestan 3; 2 nodos lejanos (esquinas NO y SE) cuestan 5 y dan +1 SEGMENTO de barra amarilla cada uno (de 2 a 4 en el endgame). 1 punto por nivel (`trPts` = nivel − gastado). Solo se puede desbloquear un nodo pegado a uno ya desbloqueado (o al centro). Restablecer es gratis. S.tr[id] = lista de nodos desbloqueados (solo Kuro por ahora). Coste total ≈ 54 puntos > 40 de nivel 40: hay que elegir. */
-var TRSTAT={a:["Ataque","⚔️",5],h:["Vida","❤️",30],d:["Defensa","🛡️",3],pc:["Prob. de crítico","🎯",1],c:["Daño crítico","💥",3],v:["Velocidad","⚡",1]},
+/* ICONOS PROPIOS (2026-12-01): `ic(id)` = <img class="ic"> del icono `IC[id]` (sprites.js, hojas de Gemini); sin icono devuelve "" y se usa el emoji provisional (ver docs/arte.md). Los emojis de datos (MAT, ITEMS, MG, HSK, EQ, JOBS) se sustituyen por la imagen en un bloque tras `WOODC`; los textos de LOG no llevan icono (log usa textContent). */
+function ic(id,c){var u=IC[id];return u?'<img class="ic'+(c?" "+c:"")+'" src="'+u+'" alt="">':""}
+var TRSTAT={a:["Ataque",ic("atk"),5],h:["Vida",ic("hp"),30],d:["Defensa",ic("def"),3],pc:["Prob. de crítico",ic("crit"),1],c:["Daño crítico",ic("critdmg"),3],v:["Velocidad",ic("speed"),1]},
  TRARM=[["a","a","pc","a","c"],["pc","pc","c","pc","v"],["c","c","a","c","h"],["v","v","pc","v","d"],["d","d","h","d","a"],["h","h","d","h","pc"],["d","h","v","h","c"],["a","c","a","pc","v"]], /* TRARM[dirección][anillo−1] = estadística del nodo; direcciones en sentido horario desde el norte */
  TRSK={"1_2":"bleed","7_2":"venom","0_4":"shadow"},TRBAR={"7_5":"bar1","3_5":"bar2"},TRCX=600,TRRS=105,TRN={},TRE=[],TRA={},TR0={a:0,h:0,d:0,v:0,c:0,pc:0,seg:0};
 (function(){
  function pos(d,r){var a=d*Math.PI/4;return{x:Math.round(TRCX+r*TRRS*Math.sin(a)),y:Math.round(TRCX-r*TRRS*Math.cos(a))}}
- TRN.c={id:"c",x:TRCX,y:TRCX,ic:"⭐",t:"Inicio",d:"El centro del árbol. Desde aquí se abren todas las ramas: solo puedes desbloquear un nodo si está pegado a uno que ya tengas.",cost:0,kind:"c"};
+ TRN.c={id:"c",x:TRCX,y:TRCX,ic:ic("treecenter"),t:"Inicio",d:"El centro del árbol. Desde aquí se abren todas las ramas: solo puedes desbloquear un nodo si está pegado a uno que ya tengas.",cost:0,kind:"c"};
  for(var d=0;d<8;d++)for(var r=1;r<=5;r++){
   var key=d+"_"+r,p=pos(d,r),sk=TRSK[key],br=TRBAR[key],st=TRARM[d][r-1],id=sk||br||"n"+key;
   if(sk)TRN[id]={id:id,x:p.x,y:p.y,kind:"k",sk:sk,cost:3};
-  else if(br)TRN[id]={id:id,x:p.x,y:p.y,kind:"b",ic:"🟡",t:"Segmento de barra amarilla",d:"+1 segmento a la barra amarilla (de 2 a "+(br==="bar1"?3:4)+" en total si los desbloqueas los dos). Más barra = más habilidades, magias y objetos seguidos. Cuesta 5 puntos y está muy lejos del centro.",cost:5};
+  else if(br)TRN[id]={id:id,x:p.x,y:p.y,kind:"b",ic:ic("barnode"),t:"Segmento de barra amarilla",d:"+1 segmento a la barra amarilla (de 2 a "+(br==="bar1"?3:4)+" en total si los desbloqueas los dos). Más barra = más habilidades, magias y objetos seguidos. Cuesta 5 puntos y está muy lejos del centro.",cost:5};
   else TRN[id]={id:id,x:p.x,y:p.y,kind:"s",st:st,ic:TRSTAT[st][1],t:"+"+TRSTAT[st][2]+" "+TRSTAT[st][0],d:"Mejora pequeña y fija. Cuesta 1 punto.",cost:1};
   TRN[id].key=key;TRN[id].dir=d;TRN[id].ring=r}
  function nid(d,r){d=(d+8)%8;return TRN[(TRSK[d+"_"+r]||TRBAR[d+"_"+r])||"n"+d+"_"+r].id}
@@ -1000,7 +1002,7 @@ var ITEMS={
  antidote:{n:"Antídoto",d:"cura el veneno"},
  phoenix:{n:"Pluma de fénix",d:"revive a un aliado caído (30% de PV)"}
 };
-(function(){var ic={potion:"🧪",ultra:"⚗️",panacea:"🌿",elixir:"🍷",antidote:"💧",phoenix:"🪶"};Object.keys(ic).forEach(function(k){ITEMS[k].i=ic[k]})})();
+(function(){var em={potion:"🧪",ultra:"⚗️",panacea:"🌿",elixir:"🍷",antidote:"💧",phoenix:"🪶"};Object.keys(em).forEach(function(k){ITEMS[k].i=ic(k)||em[k]})})();
 var DROPS=[["potion",.1],["antidote",.05],["panacea",.025],["ultra",.025],["elixir",.014],["phoenix",.01]]; /* 2026-11-29: un 65 % menos (antes se acumulaban 200-350 pociones) */
 function itemDropTxt(k){var d=DROPS.filter(function(x){return x[0]===k})[0];if(!d)return"";function p(v){return String(Math.round(v*1000)/10).replace(".",",")+" %"}return '<div class="dim">🎲 Botín al ganar un combate: <b>'+p(d[1])+'</b> en enemigos normales y <b>'+p(d[1]*3)+'</b> en jefes.'+(k==="ultra"?" Si un jefe no suelta ningún objeto, te da una segura.":"")+' No cae en el AFK ni en las incursiones.</div>'}
 function mhp(id){return st(id).hp}
@@ -1325,7 +1327,7 @@ function useItem(id,q,done){
  mk("skill",ITEMS[k].n,{x:Math.max(70,from.x),y:from.y-70},"#ffe08a",1100);
  /* gesto con el mismo dibujo de las magias (más corto) y el objeto vuela hasta el objetivo (2026-12-01) */
  gesture(id,col,330,function(){
-  var fl=fxEl("fico",from.x,from.y-30,"position:absolute;font-size:28px;line-height:1;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 0 6px "+col+")");fl.textContent=ITEMS[k].i;
+  var fl=fxEl("fico",from.x,from.y-30,"position:absolute;font-size:28px;line-height:1;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 0 6px "+col+")");fl.innerHTML=ITEMS[k].i;
   fxGo(fl,[{transform:"translate(0,0) scale(.7)",opacity:0},{transform:"translate("+(tp.x-from.x)*.5+"px,"+(tp.y-from.y-70)+"px) scale(1.15)",opacity:1,offset:.5},{transform:"translate("+(tp.x-from.x)+"px,"+(tp.y-from.y-30)+"px) scale(.9)",opacity:0}],420);
   ST(function(){
    if(gain>0.5)mk("dmg g","+"+fmt(gain),{x:tp.x,y:tp.y-40},null,900);
@@ -1661,6 +1663,7 @@ function partyUp(e){
 }
 /* ===== Inventario y equipo del protagonista ===== */
 var MGIM=[].concat.apply([],Object.keys(MGP).map(function(k){return MGP[k].map(function(f){var i=new Image();i.src=f.u;return i})})),VXIM=Object.keys(VX).map(function(k){var i=new Image();i.src=VX[k].u;return i}),VMIM=Object.keys(VIMG).map(function(k){var i=new Image();i.src=VIMG[k];return i}),LNIM=LN.run.concat(LN.atk.map(function(f){return f.u})).map(function(u){var i=new Image();i.src=u;return i}); /* precarga: si la imagen no ha cargado cuando el personaje oculta su dibujo de reposo, desaparece un instante (2026-12-01) */
+var ICIM=Object.keys(IC).map(function(k){var i=new Image();i.src=IC[k];return i});
 var HEI=HE.idle.concat(HE.combat).map(function(u){var i=new Image();i.src=u;return i}),HSEQ=[0,1,2,3,2,1];
 function hcbIdx(e){return HSEQ[Math.floor(clk(e)/230)%HSEQ.length]}
 var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"],["arma","Arma","🗡️"]],
@@ -1719,6 +1722,15 @@ F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f
 /* MADERA EN LAS RECETAS (2026-12-01, pedido del usuario; antes la madera solo se vendía): mangos de las armas y armazón de la ropa. Las joyas (anillos, colgantes, pendientes) no llevan. */
 var WOODC={f30_arma:12,f30_casco:6,f30_peto:6,f30_piernas:6,f30_botas:6,f30_guantes:6,katana_colmillo:15,katana_alfa:25,filo_bestia:40,peto_jabali_alfa:10,yelmo_jabali_alfa:10,grebas_clan:10,botas_clan:10,guantes_clan:10};
 RCP.forEach(function(r){if(WOODC[r[0]])r[1].wood=WOODC[r[0]]});
+/* Sustituir emojis por iconos propios en los datos (solo si hay icono) */
+(function(){
+ var M={wood:"wood",ore:"ore",colmillo_lobo:"fang_wolf",piel_lobo:"pelt_wolf",colmillo_jabali:"fang_boar",cuero_jabali:"hide_boar",ala_murcielago:"wing_bat",escama_serpiente:"scale_snake",seda_arana:"silk_spider",garra_oso:"claw_bear",gel_limo:"gel_slime",polvora:"ash",ectoplasma:"ecto",piedra_mejora:"ascstone",esquirla:"shard",colmillo_alfa:"fang_alpha",colmillo_jabali_alfa:"fang_boar_alpha",nucleo_bestia:"core_beast",escama_dragon:"scale_dragon",nucleo_golem:"core_golem",tentaculo:"tentacle",acero_clan:"steel_clan",sello_clan:"seal_clan"};
+ Object.keys(M).forEach(function(k){if(MAT[k])MAT[k][1]=ic(M[k])||MAT[k][1]});
+ var G={escudo:"shield",relampago:"lightning",hielo:"ice",foco:"focus",prisa:"haste"}; /* reflejos: sin icono (el de la hoja salió como una bota): se queda el 🔵 provisional */
+ Object.keys(G).forEach(function(k){if(MG[k])MG[k].ic=ic(G[k])||MG[k].ic});
+ var T={arma:"eq_weapon",casco:"eq_helm",peto:"eq_chest",piernas:"eq_legs",botas:"eq_boots",guantes:"eq_gloves",anillo:"eq_ring",colgante:"eq_pendant",pendientes:"eq_earrings"};
+ Object.keys(EQ).forEach(function(k){var i=ic(T[EQ[k][1]]);if(i)EQ[k][2]=i});
+ SLOTS.forEach(function(d){var i=ic(T[d[0].replace(/\d/,"")]);if(i)d[2]=i});})();
 /* NIVEL MÁXIMO POR RAREZA (orden del usuario, 2026-11-30): RLV[rareza]=[mínimo,máximo]. Blanca 1-10, verde 11-20, azul 21-30, morada 31-40, legendaria 41-50. Las piezas que se fabrican (o vienen de una recompensa fija) nacen en el MÍNIMO de su rareza y luego subirán hasta el máximo (sistema de subida: PENDIENTE). Las demás se quedan dentro del rango. CRAFTED = ids fabricables/de recompensa fija: no salen como botín al azar de las misiones. */
 var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
 RCP.forEach(function(r){CRAFTED[r[0]]=1});QS.forEach(function(q){if(q.rw)q.rw.forEach(function(id){CRAFTED[id]=1})});
@@ -1732,13 +1744,13 @@ function matDrops(f){if(f.v)return[];var l=(f.b?MD.b:MD.n)[f.k]||[];return zoneI
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random())}
 /* Drops de k victorias seguidas (para el AFK): binomial exacta si son pocas, aproximación normal si son muchas */
 function matBulk(k){var o={};matDrops(foeOf(S.stage)).forEach(function(d){var n=0,i;if(k<=60){for(i=0;i<k;i++)if(Math.random()<d[1])n++}else n=Math.max(0,Math.round(k*d[1]+Math.sqrt(k*d[1]*(1-d[1]))*gauss()));if(n>0){S.mats[d[0]]=(S.mats[d[0]]||0)+n;o[d[0]]=n}});return o}
-function matTxt(o){return Object.keys(o).map(function(k){return MAT[k][1]+" "+MAT[k][0]+" ×"+o[k]}).join(", ")}
+function matTxt(o){return Object.keys(o).map(function(k){return MAT[k][0]+" ×"+o[k]}).join(", ")}
 function canCraft(c){return Object.keys(c).every(function(m){return (S.mats[m]||0)>=c[m]})}
 function craft(id){var rc=RCP.filter(function(x){return x[0]===id})[0];if(!rc||!canCraft(rc[1]))return;
  Object.keys(rc[1]).forEach(function(m){S.mats[m]-=rc[1][m]});var np=rollPiece(id);S.bag.push(np);dirty=true;save();log("Fabricas: "+EQ[id][0]+" ("+eqStat(np)+"). Guardada en la Mochila.");QS.forEach(function(q){if(q.kind==="craft"&&q.item===id&&qs(q).st===1){qs(q).st=2;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}});crKey="";render()}
 function sellMat(id,all){var n=S.mats[id]||0;if(n<1)return;var q=all?n:1,g=MAT[id][2]*q;S.mats[id]-=q;S.gil+=g;dirty=true;save();log("Vendes "+q+" × "+MAT[id][0]+" por "+fmt(g)+" oro.");invKey="";render()}
 var crKey="",crCat="arma",crSub="arma",crOpen="",crInfo="",
- CRC=[["arma","Armas","🗡️",[["arma","Arma principal"]]],["ropa","Ropa","🥋",[["casco","Casco"],["peto","Peto"],["piernas","Piernas"],["botas","Botas"],["guantes","Guantes"]]],["joy","Joyería","💍",[["anillo","Anillos"],["colgante","Colgantes"],["pendientes","Pendientes"]]]];
+ CRC=[["arma","Armas",ic("eq_weapon")||"🗡️",[["arma","Arma principal"]]],["ropa","Ropa",ic("eq_chest")||"🥋",[["casco","Casco"],["peto","Peto"],["piernas","Piernas"],["botas","Botas"],["guantes","Guantes"]]],["joy","Joyería",ic("eq_ring")||"💍",[["anillo","Anillos"],["colgante","Colgantes"],["pendientes","Pendientes"]]]];
 function crAny(types){return RCP.some(function(rc){return types.indexOf(EQ[rc[0]][1])>-1&&canCraft(rc[1])})}
 function renderCraft(){
  var pc=$("p-craft");if(pc.hidden)return;
@@ -1973,6 +1985,7 @@ function initInv(){setInterval(heroAnim,60);
   renderInv()})});
 }
 var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FA={wood:{k:"f",d:[260,280,120,160,160,300],hit:2},ore:{k:"m",d:[260,260,300,140,200,220],hit:3}},fbgc={};
+JOBS.wood.ic=ic("wood")||JOBS.wood.ic;JOBS.ore.ic=ic("ore")||JOBS.ore.ic;JOBS.wood.tool=ic("wood")||JOBS.wood.tool;JOBS.ore.tool=ic("ore")||JOBS.ore.tool;
 FW.imgs=FW.f.concat(FW.m).map(function(u){var i=new Image();i.src=u;return i});
 function fLv(id,j){var f=(S.farmLv[id]=S.farmLv[id]||{});return f[j]=f[j]||{lv:1,xp:0}}
 function fNeed(l){return Math.round(20*Math.pow(1.25,l-1))}
@@ -2065,7 +2078,7 @@ function fScene(j){
 }
 function fpop(j,n,box){
  if($("p-farm").hidden)return;var sc=$("fs-"+j);if(!sc)return;
- var p=document.createElement("div");p.className="fpop"+(box?" fpb":"");p.textContent="+"+n+" "+JOBS[j].ic;sc.appendChild(p);
+ var p=document.createElement("div");p.className="fpop"+(box?" fpb":"");p.innerHTML="+"+n+" "+JOBS[j].ic;sc.appendChild(p);
  A(p,[{transform:"translateY(0)",opacity:1},{transform:"translateY(-60px)",opacity:0}],1100);ST(function(){p.remove()},1100);
 }
 var fIdx={};
@@ -2086,10 +2099,10 @@ function updFarm(){
   d.querySelector(".fwho").textContent=id===null?"Sin personaje asignado":CH[id][0]+" · Nv de oficio "+o.lv+(o.lv>=FLMAX?" (máx)":" ("+o.xp+"/"+fNeed(o.lv)+")");
   d.querySelector(".fxi").style.width=(o?(o.lv>=FLMAX?100:o.xp/fNeed(o.lv)*100):0)+"%";
   d.querySelector(".fst").textContent=id===null?"Producción: —":"Producción: "+rt.toFixed(1)+"/min";
-  var bx=d.querySelector(".fbox");bx.querySelector(".fbl").textContent=JOBS[j].ic+" "+F.store+"/"+FCAP;bx.querySelector(".fbb i").style.width=(F.store/FCAP*100)+"%";
+  var bx=d.querySelector(".fbox");bx.querySelector(".fbl").innerHTML=JOBS[j].ic+" "+F.store+"/"+FCAP;bx.querySelector(".fbb i").style.width=(F.store/FCAP*100)+"%";
   bx.classList.toggle("has",F.store>0);bx.classList.toggle("full",F.store>=FCAP);
  });
- $("mats").textContent=JOBK.map(function(j){return JOBS[j].ic+" "+JOBS[j].mat+": "+(S.mats[j]||0)}).join("   ");
+ $("mats").innerHTML=JOBK.map(function(j){return JOBS[j].ic+" "+JOBS[j].mat+": "+(S.mats[j]||0)}).join("   ");
 }
 /* Carta de personaje (también la usa el tutorial `cardTut`). */
 function pcardH(id){return '<div class="pc'+(id===26?" hero":" comp")+'" data-id="'+id+'" style="--c:var(--r'+CH[id][2]+')">'+(id===26?'<div class="hbadge">★ Protagonista</div>':'<button class="swp" data-sw="'+id+'" aria-label="Cambiar acompañante" title="Cambiar acompañante">🔄</button>')+'<div class="e">'+art(id)+'</div><div class="plv"></div><div class="pn">'+CH[id][0]+'</div><div class="pbar"><i class="php"></i></div><div class="pt"></div><div class="ybar"><i></i></div><div class="tbar"><i></i></div><div class="xbar"><i></i></div><div class="pxt"></div><div class="pst"></div></div>'}
@@ -2127,8 +2140,8 @@ updBadges();
  $("thpt").textContent=team().length?(bl+(bl&&ps?" · ":"")+(ps?"Envenenado: "+ps:"")):"Sin equipo: invoca personajes";
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
-function stOf(id){var l=[];if(id===25&&(PROV>0||PVA))l.push(["🛡️","g pv",PROV+(PVA?1:0),"Provocar: los próximos ataques del enemigo van contra ella y recibe un 20 % menos de daño"]);if(HT[id]>0)l.push(["⚡","g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push(["🛡️","g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOT[id]>0&&(id===24||id===26))l.push(["🎯","g",FOT[id],"Foco: "+FOC_P+"% de crítico y +"+FOC_CD+"% de daño crítico durante "+FOT[id]+" turnos de este personaje"]);if(PSN[id])l.push(["☠","d","","Veneno"]);if(STN[id]>0)l.push(["💫","d",STN[id],"Aturdido: no puede atacar durante "+STN[id]+" turno"+(STN[id]>1?"s":"")+" suyo"+(STN[id]>1?"s":"")+" (sus barras siguen cargando). La Panacea lo cura"]);return l}
-function foeSt(){var l=FB.map(function(b){return ["🩸","d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push(["☠","d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(ICE>0)l.push(["❄️","d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
+function stOf(id){var l=[];if(id===25&&(PROV>0||PVA))l.push([ic("st_taunt"),"g pv",PROV+(PVA?1:0),"Provocar: los próximos ataques del enemigo van contra ella y recibe un 20 % menos de daño"]);if(HT[id]>0)l.push([ic("haste"),"g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push([ic("bless"),"g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push([ic("st_shield"),"g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOT[id]>0&&(id===24||id===26))l.push([ic("focus"),"g",FOT[id],"Foco: "+FOC_P+"% de crítico y +"+FOC_CD+"% de daño crítico durante "+FOT[id]+" turnos de este personaje"]);if(PSN[id])l.push([ic("st_poison"),"d","","Veneno"]);if(STN[id]>0)l.push([ic("st_stun"),"d",STN[id],"Aturdido: no puede atacar durante "+STN[id]+" turno"+(STN[id]>1?"s":"")+" suyo"+(STN[id]>1?"s":"")+" (sus barras siguen cargando). La Panacea lo cura"]);return l}
+function foeSt(){var l=FB.map(function(b){return [ic("st_bleed"),"d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push([ic("st_poison"),"d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(ICE>0)l.push([ic("ice"),"d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
@@ -2165,11 +2178,11 @@ function renderStats(){
  h+='<div class="stp" style="--c:var(--r'+c[2]+')"><div class="stf">'+art(id,"p")+'</div><div class="sti"><div class="stn">'+esc(c[0])+'</div><div>Nivel <b>'+(o.lv||1)+'</b>'+((o.lv||1)>=lvMax()?' <small>(tope)</small>':"")+'</div><div class="dim">'+RN[c[2]]+' · '+ROLN[c[3]]+'</div><div class="dim">'+(id===26?"Protagonista":"Copias: "+(o.n||1))+'</div></div></div>';
  var xlv=o.lv||1,xmx=lvMax(o),xnd=xpNeed(xlv),xnow=Math.floor(o.xp||0);
  h+='<div class="stx"><b>⭐ Experiencia</b>'+(xlv>=xmx?'<div class="dim">'+(xmx>=LVMAX?"Nivel máximo.":"Está en el tope de nivel que permite tu etapa.")+'</div>':'<div class="xbar xlg"><i style="width:'+Math.min(100,xnow/xnd*100)+'%"></i></div><div><b>'+fmt(xnow)+' / '+fmt(xnd)+'</b> <span class="dim">('+Math.floor(Math.min(100,xnow/xnd*100))+' %) · te faltan <b>'+fmt(xnd-xnow)+'</b> para el nivel '+(xlv+1)+'</span></div>')+'</div>';
- h+=stBlock("⚔️","Ataque",B.a)+stBlock("❤️","Vida (PV)",B.h);
- h+=stBlock("🛡️","Defensa",B.d,"","Quita un <b>"+Math.round(allyRed(id)*100)+" %</b> del daño de un enemigo de la etapa actual (Nv "+fl.lv+"). No frena sangrado ni veneno.");
- h+=stBlock("⚡","Velocidad",B.v,"","Su barra de turno tarda <b>"+(300/B.v.tot).toFixed(2)+" s</b> en llenarse (100 = 3 s; más es más rápido).");
- if(id===24||id===26)h+=stBlock("🎯","Prob. de crítico",B.p,"%","Cada ataque normal tiene un <b>"+Math.round(B.p.tot)+" %</b> de que aparezca el aro del crítico. Si lo aciertas, el golpe hace más daño; si lo fallas, nada.");
- if(id===24||id===26)h+=stBlock("💥","Daño crítico",B.c,"%","Un crítico hace x<b>"+(1+B.c.tot/100).toFixed(2)+"</b> de daño.");
+ h+=stBlock(ic("atk"),"Ataque",B.a)+stBlock(ic("hp"),"Vida (PV)",B.h);
+ h+=stBlock(ic("def"),"Defensa",B.d,"","Quita un <b>"+Math.round(allyRed(id)*100)+" %</b> del daño de un enemigo de la etapa actual (Nv "+fl.lv+"). No frena sangrado ni veneno.");
+ h+=stBlock(ic("speed"),"Velocidad",B.v,"","Su barra de turno tarda <b>"+(300/B.v.tot).toFixed(2)+" s</b> en llenarse (100 = 3 s; más es más rápido).");
+ if(id===24||id===26)h+=stBlock(ic("crit"),"Prob. de crítico",B.p,"%","Cada ataque normal tiene un <b>"+Math.round(B.p.tot)+" %</b> de que aparezca el aro del crítico. Si lo aciertas, el golpe hace más daño; si lo fallas, nada.");
+ if(id===24||id===26)h+=stBlock(ic("critdmg"),"Daño crítico",B.c,"%","Un crítico hace x<b>"+(1+B.c.tot/100).toFixed(2)+"</b> de daño.");
  if(BF[id]>0)h+='<div class="stx">✨ Bendición activa (+30 % ataque, '+BF[id]+' turnos): en combate el ataque es <b>'+fmt(B.a.tot*1.3)+'</b></div>';
  if(id===26){var eqs=Object.keys(S.eq).map(function(k){var p=S.eq[k],e=p&&EQ[p.t];return e?'<div>'+e[2]+' '+e[0]+' <b>'+eqStat(p)+'</b></div>':""}).join("");h+='<h3 class="skl">Equipo puesto</h3><div class="stx">'+(eqs||'<span class="dim">Sin equipo. Fabrica piezas en el Taller.</span>')+'</div>'}
  var pk=PKEYS.filter(function(k){return S.pets[k]&&petStars(k,S.pets[k].n)>0}),pe=petEqd();
@@ -2222,12 +2235,12 @@ function skIds(){return Object.keys(S.own).map(Number).sort(function(a,b){return
 var SKE=[["r","a5"],["r","b5"],["a5","a10"],["b5","b10"],["a10","a20"],["b10","b20"],["a20","cap"],["b20","cap"]],skNode="c";
 function skNodes(id){
  var lv=S.own[id].lv||1,base=SKL[id],N={};
- N.r={x:50,y:46,ic:"⚔️",lb:"Ataque",st:"on",lv:1,t:"Ataque básico",d:id===25?"El ataque normal de "+CH[id][0]+": cura un poco a los aliados heridos.":"El ataque normal de "+CH[id][0]+"."};
+ N.r={x:50,y:46,ic:ic("atk"),lb:"Ataque",st:"on",lv:1,t:"Ataque básico",d:id===25?"El ataque normal de "+CH[id][0]+": cura un poco a los aliados heridos.":"El ataque normal de "+CH[id][0]+"."};
  [["a5",25,0],["b5",75,1]].forEach(function(q){
-  if(q[2]===0&&base)N[q[0]]={x:q[1],y:170,ic:id===25?"✨":"🌙",lb:base.n,t:base.n,d:base.d,st:"on",lv:1};
+  if(q[2]===0&&base)N[q[0]]={x:q[1],y:170,ic:id===25?ic("bless"):ic("ultimate"),lb:base.n,t:base.n,d:base.d,st:"on",lv:1};
   else N[q[0]]={x:q[1],y:170,ic:"🔒",lb:"Nv 5 · Pronto",lv:5,t:"Habilidad por descubrir",d:"",st:"soon"}});
  [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
- if(id===25)N.a10={x:25,y:290,ic:"🛡️",lb:PRSK.n,col:"#ffc840",lv:PRLV,t:PRSK.n,d:PRSK.d,st:lv>=PRLV?"on":"lvl"};
+ if(id===25)N.a10={x:25,y:290,ic:ic("taunt"),lb:PRSK.n,col:"#ffc840",lv:PRLV,t:PRSK.n,d:PRSK.d,st:lv>=PRLV?"on":"lvl"};
  return N;
 }
 /* ===== RED DE HABILIDADES DE KURO (interfaz) ===== el mapa se desplaza con el dedo; los nodos pegados a uno desbloqueado brillan si te llegan los puntos */
@@ -2265,9 +2278,9 @@ function treeHtml(){
 /* El apartado de gemas está en gris y bloqueado hasta tener la primera gema (2026-11-30): esquirlas → fusionarlas → tutorial → gema → tutorial de magias. Sin pistas de dónde salen las esquirlas (es un secreto). */
 function gemUnl(){return S.gems.length>0||S.tutGem>=1}
 function gemBlock(id){
- if(!gemUnl())return '<h3 class="skl">💠 Gemas de magia 🔒</h3><div class="stx glk"><div class="dim">Bloqueado: todavía no has conseguido ninguna gema de magia.</div><div class="gslots gblk"><button class="gslot" disabled><span class="gic">▫️</span><b>Hueco vacío</b></button><button class="gslot" disabled><span class="gic">▫️</span><b>Hueco vacío</b></button></div></div>';
+ if(!gemUnl())return '<h3 class="skl">💠 Gemas de magia 🔒</h3><div class="stx glk"><div class="dim">Bloqueado: todavía no has conseguido ninguna gema de magia.</div><div class="gslots gblk"><button class="gslot" disabled><span class="gic">'+ic("gem_empty")+'</span><b>Hueco vacío</b></button><button class="gslot" disabled><span class="gic">'+ic("gem_empty")+'</span><b>Hueco vacío</b></button></div></div>';
  var a=(S.gs[id]||[0,0]).slice(0,2),h='<h3 class="skl">💠 Gemas de magia</h3><div class="stx"><div class="dim">Cada gema da una magia que sale en el menú de combate (✨ Magia) de este personaje. Tiene 2 huecos. Para conseguir gemas, funde '+GEMN+' esquirlas arcanas en la Mochila.</div><div class="gslots gblk">';
- [0,1].forEach(function(i){var g=gemByU(a[i]);h+='<button class="gslot'+(g?" on":"")+'" data-gs="'+i+'">'+(g?'<span class="gic">'+MG[g.m].ic+'</span><b>'+MG[g.m].n+'</b><small>Toca para quitar</small>':'<span class="gic">▫️</span><b>Hueco vacío</b>')+'</button>'});
+ [0,1].forEach(function(i){var g=gemByU(a[i]);h+='<button class="gslot'+(g?" on":"")+'" data-gs="'+i+'">'+(g?'<span class="gic">'+MG[g.m].ic+'</span><b>'+MG[g.m].n+'</b><small>Toca para quitar</small>':'<span class="gic">'+ic("gem_empty")+'</span><b>Hueco vacío</b>')+'</button>'});
  h+='</div><div class="gblk" style="margin-top:8px"><b>Gemas disponibles</b></div>';
  var free=S.gems.filter(function(g){return gemOwner(g.u)===null}),used=S.gems.filter(function(g){var o=gemOwner(g.u);return o!==null&&o!==id});
  h+=free.length?free.map(function(g){return '<div class="gem"><span>'+MG[g.m].ic+' <b>Gema de '+MG[g.m].n+'</b><small class="dim"> '+MG[g.m].d+'</small></span><button class="btn" data-ge="'+g.u+'">Equipar</button></div>'}).join(""):'<div class="dim">No tienes gemas libres.</div>';
@@ -2440,12 +2453,12 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skills">'+segTag(2)+'✦ Habilidades<small>'+(sk?(id===26?kuroSk().map(function(k){return HSK[k].n}).join(" · "):sk.n)+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">🤖 Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skills">'+segTag(2)+ic('skills')+' Habilidades<small>'+(sk?(id===26?kuroSk().map(function(k){return HSK[k].n}).join(" · "):sk.n)+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+ic('bag')+' Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+ic('magic')+' Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">'+ic('auto')+' Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
   if(id===26)h+=sk?kuroSk().map(function(k){var q2=HSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+"✦ "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás desbloquearla en Personajes → Habilidades."):lk("Desbloquea una habilidad","Gasta tus puntos en Personajes → Habilidades.");
   else h+=sk?'<button class="btn" data-a="skill">'+segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small></button>":lk("Próximamente","Habilidad por descubrir.");
-  if(id!==26)h+=provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+"🛡️ "+PRSK.n+"<small>"+PRSK.d+"</small></button>":id===25?lk(PRSK.n+" · Nivel "+PRLV,PRSK.d):lk("Próximamente","Habilidad por descubrir.");
+  if(id!==26)h+=provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+ic("taunt")+" "+PRSK.n+"<small>"+PRSK.d+"</small></button>":id===25?lk(PRSK.n+" · Nivel "+PRLV,PRSK.d):lk("Próximamente","Habilidad por descubrir.");
   h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
