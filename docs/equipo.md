@@ -26,3 +26,5 @@ Detalle técnico movido desde CLAUDE.md (2026-11-29). Léelo al tocar piezas de 
 - NIVEL EN LA ESQUINA (2026-11-30, pedido del usuario): cada pieza lleva su nivel en la esquina superior izquierda de su icono, tanto equipada (huecos del muñeco) como guardada en la Mochila (`lvTag`, clase `.clv`).
 - MOCHILA ILUMINADA (2026-11-30, pedido del usuario): el botón «Mochila» del menú brilla mientras haya dentro una pieza marcada «NUEVO» (nueva y mejor que lo puesto), venga de Orin, del Taller o de misiones; se apaga al tocarla o equiparla. Materiales y objetos de combate no lo encienden (caen casi en cada combate).
 - PROBABILIDAD DE LOS OBJETOS (2026-11-30, pedido del usuario): al tocar un objeto en la Mochila sale su % de botín (enemigos normales y jefes ×3), calculado desde `DROPS` (`itemDropTxt`); antes no se veía en ningún sitio.
+
+- (2026-12-01) Las gemas de magia se equipan ahora en Personajes → **Magias** (pestaña propia; antes al final de Habilidades). Ver `docs/interfaz.md`.

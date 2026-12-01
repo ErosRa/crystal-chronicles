@@ -374,7 +374,7 @@ var TUTS=[
 {ic:"🏘️",t:"NPCs y misiones",d:"La tienda y los encargos",h:"<p>La pestaña NPCs se desbloquea al conocer a Orin o al llegar al Clan Musaäshi.</p><h3>Tienda</h3><p>Daren padre vende pociones y otros objetos por oro. Los precios suben con la etapa. Se usan en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto.</p><h3>Misiones</h3><p>Acepta una misión con el NPC, cúmplela y vuelve a recoger la recompensa. El botón «Viajar a la Selva» te lleva a una etapa donde puedes cumplirla.</p>"},
 {ic:"💤",t:"Modo AFK",d:"Qué pasa con el juego cerrado",h:"<p>Cuando vuelves después de un rato, el juego calcula las victorias que habrías conseguido.</p><ul><li>Va a la <b>mitad de velocidad</b> que jugando.</li><li>Solo funciona en etapas anteriores al último punto de control superado. Usa ◀ y «Repetir etapa» para dejarlo preparado.</li><li>Suma oro, victorias, experiencia, materiales y progreso de misiones. No suma objetos de combate.</li><li>Máximo 8 horas.</li></ul><p>El farmeo de materiales también sigue con el juego cerrado.</p>"},
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
-{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y magias",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Habilidades, abajo, verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> los <b>3 siguientes ataques</b> del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 30 segundos.</li></ul><h3>Comunes y raras</h3><p>Las magias <b>comunes</b> gastan <b>media barra amarilla</b>; las <b>raras</b> (Reflejos y Prisa) gastan la <b>barra entera</b> y salen con menos probabilidad.</p><ul><li><b>Escudo de luz 🛡️:</b> el equipo recibe un 30% menos de daño durante 20 segundos.</li><li><b>Relámpago 🌩️:</b> un rayo que hace mucho daño al enemigo, ignorando su defensa.</li><li><b>Hielo ❄️:</b> el enemigo tarda el doble en atacar durante 12 segundos.</li><li><b>Foco 🎯:</b> durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y hace mucho más daño (+100%).</li></ul>"},
+{ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y magias",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Magias verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> los <b>3 siguientes ataques</b> del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 30 segundos.</li></ul><h3>Comunes y raras</h3><p>Las magias <b>comunes</b> gastan <b>media barra amarilla</b>; las <b>raras</b> (Reflejos y Prisa) gastan la <b>barra entera</b> y salen con menos probabilidad.</p><ul><li><b>Escudo de luz 🛡️:</b> el equipo recibe un 30% menos de daño durante 20 segundos.</li><li><b>Relámpago 🌩️:</b> un rayo que hace mucho daño al enemigo, ignorando su defensa.</li><li><b>Hielo ❄️:</b> el enemigo tarda el doble en atacar durante 12 segundos.</li><li><b>Foco 🎯:</b> durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y hace mucho más daño (+100%).</li></ul>"},
 {ic:"🎒",t:"Mochila",d:"Equipo, materiales, objetos y gemas",h:"<p>La <b>Mochila</b> tiene arriba el muñeco del protagonista con sus huecos (casco, peto, piernas, botas, guantes, anillos, colgante, pendientes y arma) y abajo todo lo que llevas, en apartados:</p><ul><li><b>⚔️ Equipo:</b> las piezas que no llevas puestas. Toca una y pulsa «Equipar». Con los iconos puedes filtrar por hueco.</li><li><b>🧱 Materiales:</b> separados por tipo.</li><li><b>🧪 Objetos:</b> pociones y demás, que se usan en combate.</li><li><b>💠 Gemas:</b> tus gemas de magia.</li></ul>"}];
 var POPS=[["🃏","La carta del personaje","Qué es cada barra",function(){cardTut(true)}],["🎒","Primer botín","Mochila: materiales y objetos",function(){bagShow()}],["🔮","Invocar a tu primer compañero","Para qué sirven los cristales",function(){sumShow()}],["🚩","Punto de control","Qué es y dónde farmear",function(){cpTut(null)}],["🛡️","Equiparte una pieza","Cómo usar el equipo",function(){eqShow()}],["☠","Estados negativos","Veneno y antídotos",function(){psnTut()}],["🐾","Primera mascota","Cómo funcionan",function(){petShow()}],["⛏️","Farmeo","Talar y minar",function(){farmShow()}],["💠","Primera gema","Cómo equiparla",function(){gemShow()}],["🌟","Habilidad del nivel 5","Elegir tu primera habilidad",function(){skShow()}],["🧙","NPCs","Qué hay en la pestaña NPCs",function(){orinShow()}],["🏘️","Daren padre","Tienda, crafteo y charla",function(){darenShow()}]];
 function buildTut(open){
@@ -391,7 +391,7 @@ function initTut(){buildTut(-1);$("p-tut").addEventListener("click",function(e){
 var npcOpen=-1,npcTab="",npcKey="",sayT=0,orinOpen=false;
 var DLN=0;
 function darenLine(){
- var L=(S.gnu>0||(S.mats.esquirla||0)>0)?["¡Esas esquirlas! Cuando reúnas bastantes, fúndelas en la Mochila y saldrá una gema de magia. Equípala en Habilidades y tendrás magia en combate.","Los viejos del clan decían que la magia pide paciencia… y mucho mineral."]:["Hmm… Dicen que del mineral nace una energía…","Quizás, si lo picas lo suficiente…","…y con la suficiente maestría, claro…","(Daren padre se queda pensando, mirando el mineral que llevas.)"];
+ var L=(S.gnu>0||(S.mats.esquirla||0)>0)?["¡Esas esquirlas! Cuando reúnas bastantes, fúndelas en la Mochila y saldrá una gema de magia. Equípala en Magias (Personajes → Magias) y tendrás magia en combate.","Los viejos del clan decían que la magia pide paciencia… y mucho mineral."]:["Hmm… Dicen que del mineral nace una energía…","Quizás, si lo picas lo suficiente…","…y con la suficiente maestría, claro…","(Daren padre se queda pensando, mirando el mineral que llevas.)"];
  return L[DLN++%L.length]}
 function say(t){clearInterval(sayT);var e=$("npcsay"),i=0;e.textContent="";sayT=setInterval(function(){i++;e.textContent=t.slice(0,i);if(i>=t.length)clearInterval(sayT)},25)}
 function npcQuestLine(q){var o=qs(q);if(q.kind==="craft")return o.st===0?"Tengo un encargo que te enseñará a forjar. ¿Te interesa?":o.st===1?"¿Ya has forjado la katana? Mira en el Taller lo que te falta.":o.st===2?"¡Mira qué buena pieza! Toma tu recompensa.":"Ya sabes forjar. Por ahora no tengo más encargos.";return o.st===0?"Tengo un encargo para ti. ¿Te interesa?":o.st===1?"¿Cómo va el encargo? Aún te faltan "+(q.goal-o.n)+".":o.st===2?"¡Lo lograste! Toma tu recompensa.":"Gracias por tu ayuda. Por ahora no tengo más encargos."}
@@ -523,7 +523,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
+var GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -567,7 +567,7 @@ function render(){spdUpd();unlCheck();syncNav();
  setFoe();buildMap();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" oro";
- buildParty();arena();updParty();updShop();renderSk();renderCraft();renderStats();$("tsk").classList.toggle("glow",skPending());
+ buildParty();arena();updParty();updShop();renderSk();renderMg();renderCraft();renderStats();$("tsk").classList.toggle("glow",skPending());
  $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;var sp=sumPending();if(S.cry<3||!$("p-sum").hidden)S.sumNew=0;else if(prevCry!==undefined&&prevCry<3)S.sumNew=1;prevCry=S.cry;tabEl("sum").classList.toggle("glow",sp||!!S.sumNew);$("sc").classList.toggle("glow",sp);tabEl("eq").classList.toggle("glow",S.tutEq===1||(ul("eqp")&&S.bag.some(function(p){return p.n&&eqBetter(p)})));eqCheck(); /* el botón Mochila brilla mientras haya dentro una pieza marcada «NUEVO» (nueva y que mejora), hasta tocarla o equiparla */
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card'+(r.rad?" rad":"")+'" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+(r.rad?" · Radiante":"")+'</div></div>'}).join("");
@@ -1284,7 +1284,7 @@ function useItem(id,q,done){
  ST(done,1000);
 }
 /* ===== MAGIAS Y GEMAS (2026-11-29) =====
- Al picar mineral hay una probabilidad (FRP) de sacar una «esquirla arcana»; con GEMN esquirlas se forma sola una GEMA DE MAGIA al azar (S.gems = [{u,m}], m = clave de MG). Cada personaje tiene 2 huecos de gema (S.gs[id] = [u,u]); se equipan en Habilidades. Las magias de las gemas equipadas salen en el menú de combate («✨ Magia») y se usan como una habilidad (cola CQ, gastan la barra amarilla).
+ Al picar mineral hay una probabilidad (FRP) de sacar una «esquirla arcana»; con GEMN esquirlas se forma sola una GEMA DE MAGIA al azar (S.gems = [{u,m}], m = clave de MG). Cada personaje tiene 2 huecos de gema (S.gs[id] = [u,u]); se equipan en la pestaña Magias. Las magias de las gemas equipadas salen en el menú de combate («✨ Magia») y se usan como una habilidad (cola CQ, gastan la barra amarilla).
  REFLEJOS: los aliados vivos pueden hacer ESQUIVA PERFECTA en el siguiente ataque del enemigo: aro AZUL sobre el aliado atacado; si tocas la arena justo al impactar, no recibe daño. */
 var MG={escudo:{n:"Escudo de luz",ic:"🛡️",d:"Todo el equipo recibe un 30% menos de daño durante 20 segundos."},relampago:{n:"Relámpago",ic:"🌩️",d:"Un rayo cae sobre el enemigo y le hace mucho daño, ignorando su defensa."},hielo:{n:"Hielo",ic:"❄️",d:"El enemigo se ralentiza: tarda el doble en atacar durante 12 segundos."},foco:{n:"Foco",ic:"🎯",d:"Durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y pega mucho más fuerte."},reflejos:{n:"Reflejos",ic:"🔵",r:1,d:"Los aliados podrán esquivar por completo los 3 siguientes ataques del enemigo: toca la arena justo cuando el aro azul se cierre."},prisa:{n:"Prisa",ic:"⚡",r:1,d:"Los aliados cargan la barra amarilla el doble de rápido durante 30 segundos."}},FRP=.1,FRLV=8,GEMN=25,RFL={},HT={},SHL={},FOT={},ICE=0,SHM=.7,SH_T=20,RLM=6,ICEM=.5,ICE_T=12,FOC_N=3,FOC_P=80,FOC_CD=100,MGRARE=.15,HASTE=2,HASTE_T=30,RFLN=3,DG={win:null,lock:0};
 function gemByU(u){return S.gems.filter(function(g){return g.u===u})[0]}
@@ -1293,19 +1293,19 @@ function gemsOf(id){return((S.gs&&S.gs[id])||[]).map(gemByU).filter(Boolean)}
 function magics(id){var o={},l=[];gemsOf(id).forEach(function(g){if(!o[g.m]){o[g.m]=1;l.push(g.m)}});return l}
 function gemFuse(){ /* FUSIÓN MANUAL (Mochila): GEMN esquirlas → una gema de magia al azar */
  if((S.mats.esquirla||0)<GEMN)return;S.mats.esquirla-=GEMN;
- var ra=Math.random()<MGRARE,ks=Object.keys(MG).filter(function(k){return !!MG[k].r===ra}),m=ks[Math.floor(Math.random()*ks.length)]; /* las raras salen con menos probabilidad (MGRARE) */ S.gems.push({u:++S.gnu,m:m});dirty=true;skKey="";invKey="";save();
+ var ra=Math.random()<MGRARE,ks=Object.keys(MG).filter(function(k){return !!MG[k].r===ra}),m=ks[Math.floor(Math.random()*ks.length)]; /* las raras salen con menos probabilidad (MGRARE) */ S.gems.push({u:++S.gnu,m:m});dirty=true;skKey="";mgKey="";invKey="";save();
  log("💠 Fusionas "+GEMN+" esquirlas y obtienes la gema de "+MG[m].n+".");gemWin(m);gemTutStart();render()}
-/* TUTORIAL DE LA PRIMERA GEMA (S.tutGem: 0 pendiente, 1 guiando, 2 hecho): al fundir la primera, guía a Personajes → Habilidades, ventana explicada y cartel sobre «Equipar» (tapHint). Solo termina al equipar una gema (gemEquip). */
+/* TUTORIAL DE LA PRIMERA GEMA (S.tutGem: 0 pendiente, 1 guiando, 2 hecho): al fundir la primera, guía a Personajes → Magias, ventana explicada y cartel sobre «Equipar» (tapHint). Solo termina al equipar una gema (gemEquip). */
 var gemSeen=false,gemScr=false;
-function gemTutStart(){if(S.tutGem||S.gems.some(function(g){return gemOwner(g.u)!==null}))return;S.tutGem=1;S.unl.sk=1;gemSeen=gemScr=false;S.gq=(Array.isArray(S.gq)?S.gq:[]).filter(function(k){return k!=="gem"});S.gq.unshift("gem");dirty=true;save()}
+function gemTutStart(){if(S.tutGem||S.gems.some(function(g){return gemOwner(g.u)!==null}))return;S.tutGem=1;S.unl.mg=1;gemSeen=gemScr=false;S.gq=(Array.isArray(S.gq)?S.gq:[]).filter(function(k){return k!=="gem"});S.gq.unshift("gem");dirty=true;save()}
 function gemTutEnd(){if(S.tutGem!==1)return;S.tutGem=2;S.gq=(S.gq||[]).filter(function(k){return k!=="gem"});dirty=true;log("💠 ¡Gema equipada! En combate: toca la carta del personaje → ✨ Magia.")}
-function gemShow(){gemSeen=true;popup('<h2>💠 ¡Tu primera gema de magia!</h2><p>Para usar su magia hay que <b>equiparla</b> en un personaje:</p><p>1. Con ◀ ▶ elige a quién dársela.<br>2. Abajo, en <b>«Gemas de magia»</b>, pulsa <b>«Equipar»</b>.</p><p class="dim">Después, en combate, toca la carta de ese personaje y elige <b>✨ Magia</b>. Gasta la barra amarilla, como una habilidad.</p>')}
+function gemShow(){gemSeen=true;popup('<h2>💠 ¡Tu primera gema de magia!</h2><p>Para usar su magia hay que <b>equiparla</b> en un personaje:</p><p>1. Con ◀ ▶ elige a quién dársela.<br>2. Pulsa <b>«Equipar»</b> en la gema (estás en <b>Personajes → Magias</b>).</p><p class="dim">Después, en combate, toca la carta de ese personaje y elige <b>✨ Magia</b>. Gasta la barra amarilla, como una habilidad.</p>')}
 function gemWin(m){
  var o=document.createElement("div");o.className="ovl";
- o.innerHTML='<div class="win" style="text-align:center"><h2>💠 ¡Has obtenido '+MG[m].n+'!</h2><div style="font-size:64px;margin:6px 0">'+MG[m].ic+'</div><p><b style="color:var(--gold)">Gema de '+MG[m].n+'</b>'+(MG[m].r?' <b style="color:#b48cff">· Rara</b>':' <span class="dim">· Común</span>')+'</p><p class="dim">'+MG[m].d+'</p><p class="dim">Equípala en <b>Personajes → Habilidades</b>.</p><div class="sumrow" style="justify-content:center"><button class="btn">¡Genial!</button></div></div>';
+ o.innerHTML='<div class="win" style="text-align:center"><h2>💠 ¡Has obtenido '+MG[m].n+'!</h2><div style="font-size:64px;margin:6px 0">'+MG[m].ic+'</div><p><b style="color:var(--gold)">Gema de '+MG[m].n+'</b>'+(MG[m].r?' <b style="color:#b48cff">· Rara</b>':' <span class="dim">· Común</span>')+'</p><p class="dim">'+MG[m].d+'</p><p class="dim">Equípala en <b>Personajes → Magias</b>.</p><div class="sumrow" style="justify-content:center"><button class="btn">¡Genial!</button></div></div>';
  o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});document.body.appendChild(o)}
-function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.length<2)a.push(0);if(gemOwner(u)!==null)return;var i=a.indexOf(0);if(i<0){log("No quedan huecos libres: quita una gema primero.");return}a[i]=u;S.gs[id]=a;gemTutEnd();dirty=true;skKey="";save();render()}
-function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";save();render()}
+function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.length<2)a.push(0);if(gemOwner(u)!==null)return;var i=a.indexOf(0);if(i<0){log("No quedan huecos libres: quita una gema primero.");return}a[i]=u;S.gs[id]=a;gemTutEnd();dirty=true;skKey="";mgKey="";save();render()}
+function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";mgKey="";save();render()}
 /* GESTO AL LANZAR UNA MAGIA (2026-12-01): antes de que salga el efecto, el que lanza CARGA unos 550 ms en su sitio: aura, anillos que se cierran en los pies y motas de luz del color de la magia. Kuro además levanta la espada (misma pose que al cargar sus habilidades, `LN.atk[2]`). Valerius y Lyra no tienen pose de lanzar: solo aura y motas. Luego un destello y sale el efecto de siempre (`castMagicFx`). Sin gesto si la pestaña está oculta (modo rápido). */
 var MGCOL={escudo:"#ffe58a",relampago:"#cfe6ff",hielo:"#8fd8ff",foco:"#ffc83a",prisa:"#fff05a",reflejos:"#5aa8ff"},MGPRE=550;
 function castMagic(id,m,done){
@@ -1915,7 +1915,7 @@ function farmTick(){
   var dt=Math.max(0,(now-F.t)/1000);F.t=now;
   if(F.store>=FCAP){F.acc=0;return}
   F.acc+=dt*fRate(j);var n=Math.floor(F.acc);
-  if(n>0){n=Math.min(n,FCAP-F.store);F.acc-=Math.floor(F.acc);F.store+=n;if(j==="ore"&&fLv(F.id,j).lv>=FRLV){var fi,fc=0;for(fi=0;fi<n;fi++)if(Math.random()<FRP)fc++;if(fc){S.mats.esquirla=(S.mats.esquirla||0)+fc;log("🔷 Entre el mineral encuentras "+fc+" esquirla"+(fc>1?"s":"")+" arcana"+(fc>1?"s":"")+" ("+S.mats.esquirla+"/"+GEMN+" para fusionar).");invKey="";skKey=""}}farmXp(F.id,j,n);fpop(j,n);dirty=true}
+  if(n>0){n=Math.min(n,FCAP-F.store);F.acc-=Math.floor(F.acc);F.store+=n;if(j==="ore"&&fLv(F.id,j).lv>=FRLV){var fi,fc=0;for(fi=0;fi<n;fi++)if(Math.random()<FRP)fc++;if(fc){S.mats.esquirla=(S.mats.esquirla||0)+fc;log("🔷 Entre el mineral encuentras "+fc+" esquirla"+(fc>1?"s":"")+" arcana"+(fc>1?"s":"")+" ("+S.mats.esquirla+"/"+GEMN+" para fusionar).");invKey="";skKey="";mgKey=""}}farmXp(F.id,j,n);fpop(j,n);dirty=true}
  });
 }
 function farmFree(id){if(id===26&&S.team.indexOf(id)<0&&S.own[id]){S.team.unshift(id);partyKey="";arenaKey="";initHP();log(CH[id][0]+" vuelve al equipo de combate.")}}
@@ -2101,7 +2101,7 @@ function renderStats(){
 }
 function stClick(e){var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var ids=skIds(),i=ids.indexOf(stSel);stSel=ids[(i+(b.dataset.a==="prev"?ids.length-1:1))%ids.length];stKey="";render()}
 /* ---- Pestaña Habilidades ---- */
-var skSel=26,skKey="",skAsked=false;
+var skSel=26,skKey="",mgSel=26,mgKey="",skAsked=false;
 /* MODO AUTOMÁTICO POR PERSONAJE (2026-12-01, pedido del usuario): S.au[id]={m:"smart"|"mine",r:[{c:condición,s:habilidad}]}. "smart" = el juego decide; "mine" = se miran las reglas de arriba abajo y manda la primera que se cumpla y se pueda usar; si ninguna, se guarda la barra. s: "" = la primera habilidad, "prov" = Provocar, "hold" = guardar la barra. */
 var AUMAX=3,AUC={always:"Siempre",ally25:"Un compañero con menos del 25 % de vida",ally50:"Un compañero con menos del 50 % de vida",ally75:"Un compañero con menos del 75 % de vida",melt:"Él mismo con menos del 50 % de vida",megt:"Él mismo con más del 50 % de vida",flt25:"Enemigo con menos del 25 % de vida",flt50:"Enemigo con menos del 50 % de vida",flt75:"Enemigo con menos del 75 % de vida",fgt25:"Enemigo con más del 25 % de vida",fgt50:"Enemigo con más del 50 % de vida",fgt75:"Enemigo con más del 75 % de vida",boss:"El enemigo es un jefe"};
 function auCfg(id){var a=S.au&&S.au[id];return a&&Array.isArray(a.r)?a:{m:"smart",r:id===25?[{c:"ally50",s:"prov"},{c:"always",s:""}]:[{c:"always",s:""}]}}
@@ -2135,8 +2135,8 @@ function autoBlock(id){
 function auClick(b){var id=skSel,k=b.dataset.au,i=+b.dataset.i,a=auEdit(id),t;
  if(k==="smart"||k==="mine")a.m=k;else if(k==="add"&&a.r.length<AUMAX)a.r.push({c:"always",s:""});else if(k==="del")a.r.splice(i,1);
  else{var j=k==="up"?i-1:i+1;if(a.r[i]&&a.r[j]){t=a.r[i];a.r[i]=a.r[j];a.r[j]=t}}
- dirty=true;save();skKey="";render()}
-function auChange(e){var s=e.target.closest("select[data-ausel]");if(!s)return;var a=auEdit(skSel),r=a.r[+s.dataset.i];if(!r)return;r[s.dataset.ausel]=s.value;dirty=true;save();skKey="";render()}
+ dirty=true;save();skKey="";mgKey="";render()}
+function auChange(e){var s=e.target.closest("select[data-ausel]");if(!s)return;var a=auEdit(skSel),r=a.r[+s.dataset.i];if(!r)return;r[s.dataset.ausel]=s.value;dirty=true;save();skKey="";mgKey="";render()}
 function skPending(){return !!S.own[26]&&(S.own[26].lv||1)>=5&&!skPick(26,5)}
 function skIds(){return Object.keys(S.own).map(Number).sort(function(a,b){return a===26?-1:b===26?1:a-b})}
 /* Árbol: nodos con posición (x en %, y en px) y líneas entre ellos. Estados: on = aprendida, avail = se puede elegir, lvl = falta nivel, off = rama no elegida, soon = aún sin diseñar (próximamente). */
@@ -2167,7 +2167,7 @@ function gemBlock(id){
 function renderSk(){
  if($("p-sk").hidden)return;
  var ids=skIds();if(!ids.length)return;if(ids.indexOf(skSel)<0){skSel=ids[0];skNode="r"}
- var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.gems,S.gs,S.mats.esquirla||0,S.tutGem||0,S.au]);if(key===skKey)return;skKey=key;
+ var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.au]);if(key===skKey)return;skKey=key;
  var N=skNodes(id),nd=N[skNode]||N.r,hero=!!SKT[id];
  var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+lv+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
  h+='<div class="tree"><svg viewBox="0 0 100 580" preserveAspectRatio="none">'+SKE.map(function(e){var A1=N[e[0]],B1=N[e[1]],m=(A1.y+B1.y)/2,on=A1.st==="on"&&B1.st==="on",off=A1.st==="off"||B1.st==="off";
@@ -2178,19 +2178,29 @@ function renderSk(){
  h+='<div class="skc'+(nd.st==="on"?" on":"")+'"><div class="skt"><span class="ski"'+(nd.col?' style="border-color:'+nd.col+'"':"")+'>'+nd.ic+'</span><b>'+nd.t+'</b></div>'+(nd.d?'<div class="dim">'+nd.d+'</div>':"")+'<div class="sko">'+(nd.st==="soon"&&nd.lv===1?"":stt)+'</div>'+(nd.st==="avail"?'<button class="btn" data-a="pick" data-k="'+nd.k+'">Elegir esta habilidad</button>':"")+'</div>';
  h+='<div class="sumrow" style="margin-top:12px"><button class="btn" data-a="reset"'+(S.sk[id]&&Object.keys(S.sk[id]).length?"":" disabled")+'>↺ Restablecer habilidades (gratis)</button></div>';
  h+=autoBlock(id);
- h+=gemBlock(id);
  $("skbody").innerHTML=h;
 }
+/* PESTAÑA «MAGIAS» (2026-12-01, pedido del usuario): las gemas de magia tienen su propia pestaña en Personajes (antes eran un apartado al final de Habilidades, difícil de encontrar). Mismo selector ◀ ▶ de personaje; `gemBlock(id)` pinta huecos y gemas. Más adelante: fusionar gemas para subir de nivel, etc. */
+function renderMg(){
+ if($("p-mg").hidden)return;
+ var ids=skIds();if(!ids.length)return;if(ids.indexOf(mgSel)<0)mgSel=ids[0];
+ var id=mgSel,key=id+"|"+ids.join(",")+"|"+CH[26][0]+"|"+JSON.stringify([S.gems,S.gs,S.mats.esquirla||0,S.tutGem||0]);if(key===mgKey)return;mgKey=key;
+ var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+(S.own[id].lv||1)+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
+ $("mgbody").innerHTML=h+gemBlock(id)}
+function mgClick(e){
+ var gb=e.target.closest("button[data-gs]"),ge=e.target.closest("button[data-ge]");if(gb){gemUnequip(mgSel,+gb.dataset.gs);return}if(ge){gemEquip(mgSel,+ge.dataset.ge);return}
+ var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var ids=skIds(),i=ids.indexOf(mgSel);
+ if(b.dataset.a==="prev")mgSel=ids[(i+ids.length-1)%ids.length];else if(b.dataset.a==="next")mgSel=ids[(i+1)%ids.length];
+ mgKey="";render()}
 function skClick(e){
  var au=e.target.closest("button[data-au]");if(au){if(!au.disabled)auClick(au);return}
- var gb=e.target.closest("button[data-gs]"),ge=e.target.closest("button[data-ge]");if(gb){gemUnequip(skSel,+gb.dataset.gs);return}if(ge){gemEquip(skSel,+ge.dataset.ge);return}
- var nb=e.target.closest("button[data-n]");if(nb){skNode=nb.dataset.n;skKey="";render();return}
+ var nb=e.target.closest("button[data-n]");if(nb){skNode=nb.dataset.n;skKey="";mgKey="";render();return}
  var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var a=b.dataset.a,ids=skIds(),i=ids.indexOf(skSel);
  if(a==="prev"){skSel=ids[(i+ids.length-1)%ids.length];skNode="r"}
  else if(a==="next"){skSel=ids[(i+1)%ids.length];skNode="r"}
  else if(a==="pick"&&HSK[b.dataset.k]){S.sk[skSel]=S.sk[skSel]||{};S.sk[skSel][5]=b.dataset.k;dirty=true;save();log(CH[skSel][0]+" aprende "+HSK[b.dataset.k].n+".")}
  else if(a==="reset"){delete S.sk[skSel];skNode="r";if(skSel===26&&CQ[26]&&CQ[26].t==="skill")delete CQ[26];dirty=true;save();log("Habilidades de "+CH[skSel][0]+" restablecidas.")}
- skKey="";render();
+ skKey="";mgKey="";render();
 }
 /* TUTORIAL DE INVOCAR: tras ganar la etapa 1 (o al caer) sin acompañantes y con cristales, ventana que lleva a Invocar; la pestaña brilla hasta la primera invocación (S.tutSum). Solo, el segundo lobo es muy duro y no se llega al nivel 2. */
 var sumAsked=false;
@@ -2207,7 +2217,7 @@ function cpTut(cb){
 }
 /* ===== DESBLOQUEO PROGRESIVO DE MENÚS (2026-11-29) =====
  Los menús bloqueados se ven en gris con 🔒 (clase `lk` en el .tab original, que syncNav copia a los botones de grupo y subpestañas) y al tocarlos sale `lockMsg`. Estado: `S.unl` = {bag,eqp,sk,pet,farm,craft}. Se abren así: bag = primer botín (`dropItems`), eqp = primera pieza (`qClaim` de Orin; abre Equipo y Estadísticas), sk = protagonista Nv 5, pet = primera mascota, farm = primer punto de control (`win`), craft = llegar al Clan (`S.npc`, Daren). `unlMigrate()` abre lo que una partida vieja ya tenía. LKT[pestaña] = [clave, nombre, pista]. */
-var LKT={eq:["bag","Mochila","Se abre cuando consigas tu primer botín: los enemigos sueltan materiales y objetos al derrotarlos."],stats:["eqp","Estadísticas","Se abre cuando consigas tu primera pieza de equipo."],sk:["sk","Habilidades","Se abre cuando el protagonista llegue al nivel 5."],pet:["pet","Mascotas","Se abre cuando desbloquees tu primera mascota."],farm:["farm","Farmeo","Se abre cuando superes tu primer punto de control (etapa 5)."],craft:["craft","Taller","Se abre cuando llegues al Clan Musaäshi y conozcas a Daren padre."]};
+var LKT={eq:["bag","Mochila","Se abre cuando consigas tu primer botín: los enemigos sueltan materiales y objetos al derrotarlos."],stats:["eqp","Estadísticas","Se abre cuando consigas tu primera pieza de equipo."],sk:["sk","Habilidades","Se abre cuando el protagonista llegue al nivel 5."],pet:["pet","Mascotas","Se abre cuando desbloquees tu primera mascota."],farm:["farm","Farmeo","Se abre cuando superes tu primer punto de control (etapa 5)."],mg:["mg","Magias","Se abre cuando consigas tu primera gema de magia."],craft:["craft","Taller","Se abre cuando llegues al Clan Musaäshi y conozcas a Daren padre."]};
 function ul(k){return !!(S.unl&&S.unl[k])}
 function unlMigrate(){
  if(!S.unl||typeof S.unl!=="object")S.unl={};
@@ -2226,8 +2236,9 @@ function lockMsg(p){
  o.addEventListener("click",function(e){if(e.target.closest("button")||e.target===o)o.remove()});document.body.appendChild(o)}
 function unlCheck(){
  var u=S.unl;if(!u)return;
- if(S.tutGem===1&&$("p-sk").hidden)guide("gem"); /* si se va sin equipar la gema, se vuelve a iluminar el camino */
+ if(S.tutGem===1&&$("p-mg").hidden)guide("gem"); /* si se va sin equipar la gema, se vuelve a iluminar el camino */
  if(!u.sk&&S.own[26]&&(S.own[26].lv||1)>=5){u.sk=1;dirty=true}
+ if(!u.mg&&gemUnl()){u.mg=1;dirty=true}
  if(!u.craft&&S.npc){u.craft=1;dirty=true}
  if(!u.eqp&&(S.bag.length||Object.keys(S.eq).length)){u.eqp=1;dirty=true}
  if(!u.pet)PKEYS.forEach(function(k){if(S.pets[k]&&S.pets[k].n>=PETS[k].s[0]){u.pet=1;dirty=true;if(!S.tutPet){S.tutPet=1;guide("pet")}}});
@@ -2238,7 +2249,7 @@ function popup(html,go){ /* ventana de aviso con botón «Entendido» y, si hay 
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1"&&go)goPanel(go)});document.body.appendChild(o)}
 /* ===== TUTORIALES GUIADOS (2026-11-29, idea del usuario) =====
  En vez de abrir la ventana del tutorial de golpe, se ILUMINA el menú donde se explica y sale «👆 Toca aquí»: el tutorial aparece al entrar. `guide(clave)` pone la guía en la cola `S.gq` (se guarda); la primera de la cola es la activa: `syncNav` marca con `gd` el botón del grupo (y de la subpestaña) que lleva a su pestaña y `tapHint` coloca el cartel flotante; al entrar en esa pestaña (`gdone`, en el clic de #tabs) se muestra el tutorial (GD[clave][1]) y la guía se retira. Para añadir una: entrada en GD + función `xShow` + llamar a `guide("x")` donde antes salía la ventana. */
-var GD={inc:["inc",function(){incShow()}],bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){skShow()}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],gem:["sk",function(){if(!gemSeen)gemShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
+var GD={inc:["inc",function(){incShow()}],bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){skShow()}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],gem:["mg",function(){if(!gemSeen)gemShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
 function guide(k){if(!GD[k])return;if(!Array.isArray(S.gq))S.gq=[];if(S.gq.indexOf(k)<0){S.gq.push(k);dirty=true}}
 function gcur(){if(!Array.isArray(S.gq))return null;while(S.gq.length&&!GD[S.gq[0]])S.gq.shift();return S.gq.length?GD[S.gq[0]]:null}
 function gdone(p){var g=gcur();if(g&&g[0]===p){S.gq.shift();dirty=true;ST0(g[1],300)}}
@@ -2248,8 +2259,8 @@ function tapHint(){
   if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
   var rm=$("map").getBoundingClientRect();h.hidden=false;h.className="taphint wide";h.textContent="👆 ¡Esta barra se puede desplazar! Deslízala con el dedo (o arrastrando) y toca la etapa 1 para viajar a ella.";h.style.left=(rm.left+rm.width/2)+"px";h.style.top=(rm.bottom+6)+"px";return}
  if(h)h.className="taphint";
- /* primera gema sin equipar y ya en Habilidades (sin guía de menú pendiente): se señala el botón «Equipar» */
- var ge=S.tutGem===1&&!$("p-sk").hidden&&(S.gq||[]).indexOf("gem")<0?document.querySelector("#skbody button[data-ge]"):null;
+ /* primera gema sin equipar y ya en Magias (sin guía de menú pendiente): se señala el botón «Equipar» */
+ var ge=S.tutGem===1&&!$("p-mg").hidden&&(S.gq||[]).indexOf("gem")<0?document.querySelector("#mgbody button[data-ge]"):null;
  if(ge){
   if(document.querySelector(".ovl")){if(h)h.hidden=true;return}
   ge.classList.add("gd");if(!gemScr){gemScr=true;ge.scrollIntoView({block:"center",behavior:"smooth"})}
@@ -2313,7 +2324,7 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skills">'+segTag(2)+'✦ Habilidades<small>'+(sk?sk.n+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">🤖 Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skills">'+segTag(2)+'✦ Habilidades<small>'+(sk?sk.n+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">🤖 Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
   h+=sk?'<button class="btn" data-a="skill">'+segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small></button>":id===26&&(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás elegirla en Personajes → Habilidades."):id===26?lk("Elige tu habilidad","En Personajes → Habilidades."):lk("Próximamente","Habilidad por descubrir.");
@@ -2353,7 +2364,7 @@ function cmdClick(e){
  if(a==="x")closeCmd();
  else if(a==="skill"){CQ[cmdFor]={t:"skill",s:b.dataset.s||""};log(CH[cmdFor][0]+" usará "+skName(cmdFor,b.dataset.s)+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
- else if(a==="aucfg"){var cid=cmdFor;closeCmd();skSel=cid;skNode="r";skKey="";goPanel("sk")}
+ else if(a==="aucfg"){var cid=cmdFor;closeCmd();skSel=cid;skNode="r";skKey="";mgKey="";goPanel("sk")}
  else if(a==="skills"){cmdStep=4;renderCmd()}
  else if(a==="magic"){cmdStep=3;renderCmd()}
  else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=mgBar(b.dataset.m)?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
@@ -2498,7 +2509,7 @@ function init(){
  initHP();spawn();fightRestore();
  afk(away);
  $("gtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;var g=GROUPS.filter(function(x){return x[0]===b.dataset.g})[0],vs=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden}),p=lastIn[g[0]],un=vs.filter(function(x){return !tabEl(x).classList.contains("lk")});if(un.length)vs=un;if(vs.indexOf(p)<0)p=vs[0];var gc=gcur();if(gc&&vs.indexOf(gc[0])>-1)p=gc[0];if(p)goPanel(p)});$("subtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(b)goPanel(b.dataset.p)});
- $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]");if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
+ $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick);$("p-mg").addEventListener("click",mgClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]");if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
@@ -2522,17 +2533,17 @@ function init(){
  $("tpe").onclick=function(){PKEYS.forEach(function(k){var o=S.pets[k]||(S.pets[k]={n:0,lv:1,xp:0});if(o.n<PETS[k].s[0])o.n=PETS[k].s[0]});if(!petEqd())S.petEq=PKEYS[0];S.petNew=1;initHP();log("🐾 Todas las mascotas desbloqueadas (prueba).");render()};
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
  $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag.push(rollPiece(k))});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
- [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba).");render()}});
- [].forEach.call(document.querySelectorAll(".gk"),function(b){b.onclick=function(){var k=b.dataset.gk;S.tutGem=S.tutGem===1?2:S.tutGem;if(k==="gem"){S.gs={};if(!S.gems.length)S.gems.push({u:++S.gnu,m:"reflejos"});S.tutGem=1;S.unl.sk=1;gemSeen=gemScr=false;skKey=invKey="";log("Tutorial de la primera gema: se quitan las gemas equipadas (prueba).")}S.gq=[k];dirty=true;render()}});
+ [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";mgKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba).");render()}});
+ [].forEach.call(document.querySelectorAll(".gk"),function(b){b.onclick=function(){var k=b.dataset.gk;S.tutGem=S.tutGem===1?2:S.tutGem;if(k==="gem"){S.gs={};if(!S.gems.length)S.gems.push({u:++S.gnu,m:"reflejos"});S.tutGem=1;S.unl.mg=1;gemSeen=gemScr=false;skKey=invKey=mgKey="";log("Tutorial de la primera gema: se quitan las gemas equipadas (prueba).")}S.gq=[k];dirty=true;render()}});
  $("tua").onclick=function(){Object.keys(LKT).forEach(function(p){S.unl[LKT[p][0]]=1});S.tutBag=2;dirty=true;invKey="";log("Todos los menús desbloqueados (prueba).");render()};
  $("tul").onclick=function(){goPanel("battle");S.unl={};S.tutBag=0;bagAsked=false;dirty=true;invKey="";log("Menús bloqueados (prueba).");render()};
  /* Pruebas: materiales por grupos (MAT[k][3] = rareza), esquirlas y gemas. «Dame de todo» (tall) los junta con objetos, oro y cristales. */
- function tGive(f,n){MATK.forEach(function(k){if(f(k))S.mats[k]=(S.mats[k]||0)+n});dirty=true;invKey="";crKey="";skKey=""}
+ function tGive(f,n){MATK.forEach(function(k){if(f(k))S.mats[k]=(S.mats[k]||0)+n});dirty=true;invKey="";crKey="";skKey="";mgKey=""}
  var TG={tmf:["+50 de madera y mineral",function(){tGive(function(k){return k==="wood"||k==="ore"},50)}],
   tm:["+50 de cada material de enemigos",function(){tGive(function(k){return k!=="wood"&&k!=="ore"&&k!=="esquirla"&&MAT[k][3]<3},50)}],
   tmr:["+5 de cada material raro",function(){tGive(function(k){return MAT[k][3]>=3},5)}],
   tsh:["+50 esquirlas arcanas",function(){tGive(function(k){return k==="esquirla"},50)}],
-  tge:["+1 gema de cada magia",function(){Object.keys(MG).forEach(function(m){S.gems.push({u:++S.gnu,m:m})});dirty=true;invKey="";skKey=""}]};
+  tge:["+1 gema de cada magia",function(){Object.keys(MG).forEach(function(m){S.gems.push({u:++S.gnu,m:m})});dirty=true;invKey="";skKey="";mgKey=""}]};
  Object.keys(TG).forEach(function(b){$(b).onclick=function(){TG[b][1]();save();log(TG[b][0]+" (prueba).");render()}});
  $("tall").onclick=function(){Object.keys(TG).forEach(function(b){TG[b][1]()});Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});S.gil+=10000;S.cry+=10;save();log("🎁 Materiales, esquirlas, gemas, objetos, oro y cristales (prueba).");render()};
  $("tk").onclick=function(){var ids=team();if(ids.length){AH[ids[0]]=0;delete CQ[ids[0]];log(CH[ids[0]][0]+" ha caído (prueba).");render()}};
