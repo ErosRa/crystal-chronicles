@@ -2525,7 +2525,7 @@ function updStrip(){
 function pressFx(c){A2(c,[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(.92)",filter:"brightness(.75)",offset:.45},{transform:"scale(1)",filter:"brightness(1)"}],150);buzz(8)}
 function ST0(f,ms){return setTimeout(f,ms)}
 function A2(el,k,ms){try{el.animate(k,{duration:ms,easing:"ease-out"})}catch(e){}}
-function segTag(n){return '<span class="seg" title="Gasta '+n+(n>1?" segmentos":" segmento")+' de la barra amarilla"><i class="on"></i><i'+(n>1?' class="on"':"")+'></i></span>'}
+function segTag(n){var s="";for(var i=0;i<n;i++)s+='<i class="on"></i>';return '<span class="seg" title="Gasta '+n+(n>1?" segmentos":" segmento")+' de la barra amarilla">'+s+'</span>'} /* n pips (1-4): cada habilidad/magia/objeto muestra SU coste; los botones de grupo (Habilidades, Magia) no llevan etiqueta porque dentro hay costes distintos */
 function renderCmd(){
  var c=$("cmd"),want=cmdFor!==null;
  if(want!==slowOn){slowOn=want;slowFx(want)}
@@ -2533,10 +2533,10 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skills">'+segTag(2)+ic('skills')+' Habilidades<small>'+(sk?eqSk(id).map(function(k){return skInfo(id,k).n}).join(" · "):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+ic('bag')+' Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+ic('magic')+' Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">'+ic('auto')+' Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skills">'+ic('skills')+' Habilidades<small>'+(sk?eqSk(id).map(function(k){return skInfo(id,k).n}).join(" · "):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+ic('bag')+' Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+ic('magic')+' Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">'+ic('auto')+' Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
-  if(id===26)h+=sk?kuroSk().map(function(k){var q2=HSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+"✦ "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás desbloquearla en Personajes → Habilidades."):kuroLearned().length?lk("Equipa una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades."):lk("Desbloquea una habilidad","Gasta tus puntos en Personajes → Habilidades.");
+  if(id===26)h+=sk?kuroSk().map(function(k){var q2=HSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(skCost(id,k)*2)+"✦ "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás desbloquearla en Personajes → Habilidades."):kuroLearned().length?lk("Equipa una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades."):lk("Desbloquea una habilidad","Gasta tus puntos en Personajes → Habilidades.");
   else h+=sk?eqSk(id).map(function(k){var q2=skInfo(id,k);return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(skCost(id,k)*2)+q2.ic+" "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):lk(trLearned(id).length?"Equipa una habilidad":"Desbloquea una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades.");
   h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
