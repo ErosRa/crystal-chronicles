@@ -40,9 +40,9 @@ function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*
 // G = estado de progreso: own{id:{lv,rad}}, eq bonus, pets
 function eqZero(){return{a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0}}
 function st(G,id){var o=G.own[id],c=CH[id],m=lvM(o.lv),r=o.rad?2:1,f=RF[c[2]],b=RB[c[1]];
- var q=id===26?G.eqb:eqZero(),fh=c[2]==="H"?P.hHp:f[1],pb=G.petB||{a:0,h:0},ps=G.petSub||{a:0,h:0};
+ var q=id===26?G.eqb:eqZero(),fh=c[2]==="H"?P.hHp:f[1],pb=Object.assign({a:0,h:0,d:0,v:0,c:0,t:0},G.petB||{}),ps=G.petSub||{a:0,h:0};
  return{atk:(b[0]*f[0]*(id===24?P.valA:1)*m*r*(1+q.a)+ps.a+q.fa)*(1+pb.a),hp:(b[1]*fh*(id===24?P.valH:1)*m*r*(1+q.h)+ps.h+q.fh)*(1+pb.h),
-  def:RDEF[c[2]]+c[1]*1.5+(o.lv-1)*.1+q.d,vel:Math.max(VMIN,Math.min(VMAX,RVEL[c[2]]+q.v)),cd:CD0+q.c,cr:Math.min(100,PC0+q.pc)}}
+  def:(RDEF[c[2]]+c[1]*1.5+(o.lv-1)*.1+q.d)*(1+pb.d),vel:Math.max(VMIN,Math.min(VMAX,(RVEL[c[2]]+q.v)*(1+pb.v))),cd:CD0+q.c,cr:Math.min(100,PC0+q.pc+pb.c*100)}}
 
 /* ---------- COMBATE ----------
  opt: {skill:'bleed'|'venom'|null, pc: acierto de críticos (0-1), pd: acierto de esquivas, items:{...} (se gastan), magic:{id:[...]},
@@ -69,8 +69,8 @@ function fight(G,n,opt){
   TGE+=dt/(300/f.vel)*(ICE>0?P.ICEM:1);
   if(TGE>bv){ // turno enemigo
    TGE=0;ACT='e';
-   var tot=0;FB.forEach(function(b){tot+=b.d;b.t--});FB=FB.filter(function(b){return b.t>0});
-   if(FP>0){tot+=f.max*.03*(f.b?.5:1);FP--}
+   var tot=0,ptx=1+((G.petB&&G.petB.t)||0);FB.forEach(function(b){tot+=b.d;b.t--});FB=FB.filter(function(b){return b.t>0});tot*=ptx; // pasiva de la Araña: más daño de sangrado y veneno
+   if(FP>0){tot+=f.max*.03*(f.b?.5:1)*ptx;FP--}
    eHP-=tot;if(eHP<=0)break;
    var pva=PV>0&&A[25]&&alive(A[25]);if(pva)PV--; // Provocar (Lyra Nv 10): el enemigo va a por ella y recibe un 20 % menos
    if(f.b&&f.k===4){var rr=eHP/f.max,nd=eSlam<1&&rr<=.5?1:eSlam<2&&rr<=.25?(eSlam?2:1):0;if(nd){eSlam=nd;al().forEach(function(x){x.hp=Math.max(0,x.hp-f.hit*(FP>0?.9:1)*(1-x.red)*(x.SH>0?P.SHM:1)*(pva&&x.id===25?.8:1)*P.SLAMK)});var vv=al();if(vv.length)vv[Math.floor(Math.random()*vv.length)].STN=P.STUN;busy=3;continue}} // Caída del cielo + aturdido

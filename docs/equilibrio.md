@@ -22,3 +22,5 @@ Detalle movido desde CLAUDE.md (2026-11-29). Léelo al cambiar números de equil
 - 2026-12-01: copiada a `core.js` la habilidad Provocar de Lyra (Nv 10; 2 turnos enemigos, daño x0,8). NO se ha vuelto a simular.
 - 2026-12-01: en `core.js` Lyra usa la Bendición salvo `opt.lyraAuto="prov"` (como el botón AUTO del juego). Sin simular.
 - 2026-12-01: `core.js` vuelve a usar el automático «Inteligente» para Lyra (las prioridades propias no se simulan). Sin simular.
+
+- SIMULADOR AL DÍA CON LAS PASIVAS DE MASCOTA (2026-12-01, orden del usuario: no ejecutarlo, pero meter ahí cada cambio nuevo): `prog.js` (`PETS` con `p` códigos y `w` pesos, `petRecalc`) y `core.js` (`st()` aplica defensa, velocidad y crítico de la pasiva; el daño de sangrado/veneno se multiplica por `petB.t`) copian ya las pasivas distintas del juego. NO ejecutado todavía: al correrlo, los resultados con mascota pueden moverse un poco (la elección automática de mascota del jugador simulado sigue prefiriendo las de ataque). Sigue pendiente que el simulador pueda equiparse otra mascota a propósito.
