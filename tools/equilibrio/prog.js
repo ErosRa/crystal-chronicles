@@ -22,6 +22,9 @@ var F30=[["arma",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["c
 EQ.peto_jabali_alfa=["peto",3,36];EQ.yelmo_jabali_alfa=["casco",3,36];EQ.grebas_clan=["piernas",2,32];EQ.botas_clan=["botas",2,32];EQ.guantes_clan=["guantes",2,32];
 RCP.push(["peto_jabali_alfa",{colmillo_jabali_alfa:2,cuero_jabali:10,ore:30,acero_clan:20,sello_clan:1}],["yelmo_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:6,ore:20,acero_clan:15,sello_clan:1}],["grebas_clan",{ore:16,cuero_jabali:6,seda_arana:3,acero_clan:10}],["botas_clan",{ore:12,piel_lobo:6,escama_serpiente:3,acero_clan:10}],["guantes_clan",{ore:12,cuero_jabali:5,polvora:3,acero_clan:10}]);
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[0],1,30];RCP.push(["f30_"+f[0],f[1]])});
+/* madera en las recetas (2026-12-01, igual que WOODC del juego; sin ejecutar el simulador) */
+var WOODC={f30_arma:12,f30_casco:6,f30_peto:6,f30_piernas:6,f30_botas:6,f30_guantes:6,katana_colmillo:15,katana_alfa:25,filo_bestia:40,peto_jabali_alfa:10,yelmo_jabali_alfa:10,grebas_clan:10,botas_clan:10,guantes_clan:10};
+RCP.forEach(function(r){if(WOODC[r[0]])r[1].wood=WOODC[r[0]]});
 /* Nivel máximo por rareza (copia de game.js): lo fabricado nace en el mínimo; lo demás se queda dentro del rango. */
 var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
 RCP.forEach(function(r){CRAFTED[r[0]]=1});
