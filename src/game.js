@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){trMigrate();Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k];else delete S.own[k].rad}); /* Radiante eliminado (2026-12-01): se borra de las partidas guardadas */S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
 var HDEF="Kuro",HMAX=14;
@@ -505,6 +505,11 @@ function travel(n){if(INC){log("En una incursión no se puede viajar.");return}n
   if(back){BF={};HT={};SHL={};FOT={};ICE=0;team().forEach(function(id){delete CQ[id]})}
   spawn();log("Viajas a la etapa "+n+(back?": tu equipo se recupera por completo.":"."))}render()}
 var SHOPB={potion:50,antidote:80,panacea:160,ultra:220,phoenix:1500,elixir:600} /* 2026-11-29: precio según lo raro que es el botín (pluma 1 % → 1500, antes 300) */,SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
+/* LÍMITES DIARIOS DE OBJETOS (2026-12-01, pedido del usuario): de cada objeto de combate se pueden CONSEGUIR como botín `ITLIM[k][0]` al día y COMPRAR a Daren `ITLIM[k][1]` al día (a Daren «se le acaban» las existencias). Se renuevan a medianoche (mismo reloj anti-trampa que las incursiones, `incDay`). Estado: `S.itd={d:día,g:{k:botín de hoy},b:{k:compras de hoy}}`. Los objetos no caen en el AFK ni en incursiones. */
+var ITLIM={potion:[15,10],antidote:[8,6],panacea:[5,4],ultra:[5,3],elixir:[3,2],phoenix:[2,1]};
+function itDay(){var d=incDay(),o=S.itd;if(!o||o.d!==d)o=S.itd={d:d,g:{},b:{}};return o}
+function itDropLeft(k){return Math.max(0,ITLIM[k][0]-(itDay().g[k]||0))}
+function itBuyLeft(k){return Math.max(0,ITLIM[k][1]-(itDay().b[k]||0))}
 function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,Math.max(S.stage,S.best)-1))} /* por la etapa más lejana: viajar a la etapa 1 ya no abarata */
 function buildShop(){
  var u=$("shopl");u.innerHTML="";
@@ -517,16 +522,17 @@ function buildShop(){
  u.addEventListener("click",function(e){
   var b=e.target.closest("button[data-buy]");if(!b||b.disabled)return;
   var k=b.dataset.buy,q=+b.dataset.q,c=price(k)*q;
-  if(S.gil>=c&&(S.items[k]||0)+q<=99){S.gil-=c;S.items[k]=(S.items[k]||0)+q;dirty=true;log("Compras "+ITEMS[k].n+" ×"+q+" por "+fmt(c)+" oro.");render()}
+  if(itBuyLeft(k)<q){log("A Daren se le han acabado las existencias de "+ITEMS[k].n+" por hoy. Vuelve mañana.");render();return}
+  if(S.gil>=c&&(S.items[k]||0)+q<=99){S.gil-=c;S.items[k]=(S.items[k]||0)+q;var itb=itDay();itb.b[k]=(itb.b[k]||0)+q;dirty=true;log("Compras "+ITEMS[k].n+" ×"+q+" por "+fmt(c)+" oro.");render()}
  });
 }
 function updShop(){
  $("shopgil").textContent=fmt(S.gil);updSell();
- [].forEach.call($("shopl").querySelectorAll("[data-own]"),function(x){x.textContent="(tienes "+(S.items[x.dataset.own]||0)+")"});
+ [].forEach.call($("shopl").querySelectorAll("[data-own]"),function(x){x.textContent="(tienes "+(S.items[x.dataset.own]||0)+" · "+(itBuyLeft(x.dataset.own)?"hoy quedan "+itBuyLeft(x.dataset.own):"AGOTADO hoy")+")"});
  [].forEach.call($("shopl").querySelectorAll("button[data-buy]"),function(b){
   var k=b.dataset.buy,q=+b.dataset.q,c=price(k)*q;
   b.textContent="Comprar ×"+q+" · "+fmt(c)+" oro";
-  b.disabled=S.gil<c||(S.items[k]||0)+q>99;
+  b.disabled=S.gil<c||(S.items[k]||0)+q>99||itBuyLeft(k)<q;
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
@@ -1092,7 +1098,7 @@ var ITEMS={
 };
 (function(){var em={potion:"🧪",ultra:"⚗️",panacea:"🌿",elixir:"🍷",antidote:"💧",phoenix:"🪶"};Object.keys(em).forEach(function(k){ITEMS[k].i=ic(k)||em[k]})})();
 var DROPS=[["potion",.1],["antidote",.05],["panacea",.025],["ultra",.025],["elixir",.014],["phoenix",.01]]; /* 2026-11-29: un 65 % menos (antes se acumulaban 200-350 pociones) */
-function itemDropTxt(k){var d=DROPS.filter(function(x){return x[0]===k})[0];if(!d)return"";function p(v){return String(Math.round(v*1000)/10).replace(".",",")+" %"}return '<div class="dim">🎲 Botín al ganar un combate: <b>'+p(d[1])+'</b> en enemigos normales y <b>'+p(d[1]*3)+'</b> en jefes.'+(k==="ultra"?" Si un jefe no suelta ningún objeto, te da una segura.":"")+' No cae en el AFK ni en las incursiones.</div>'}
+function itemDropTxt(k){var d=DROPS.filter(function(x){return x[0]===k})[0];if(!d)return"";function p(v){return String(Math.round(v*1000)/10).replace(".",",")+" %"}return '<div class="dim">🎲 Botín al ganar un combate: <b>'+p(d[1])+'</b> en enemigos normales y <b>'+p(d[1]*3)+'</b> en jefes.'+(k==="ultra"?" Si un jefe no suelta ningún objeto, te da una segura.":"")+' No cae en el AFK ni en las incursiones. Límite de botín: <b>'+ITLIM[k][0]+' al día</b> (hoy quedan '+itDropLeft(k)+').</div>'}
 function mhp(id){return st(id).hp}
 function alive(id){return (AH[id]||0)>0}
 function allyEls(){return [].slice.call($("allies").children)}
@@ -1107,10 +1113,11 @@ function dropFx(){
  if(hdn()||!LD.length)return;var f=$("foe"),n=LD.length,p=C(f),w=$("arena").clientWidth;
  LD.forEach(function(ic,i){ST(function(){var x=Math.min(Math.max(p.x+(i-(n-1)/2)*56,30),w-30);mk("drp",ic+" +1",{x:x,y:Math.max(70,p.y-30)},null,1600)},200+i*260)});
 }
+function itGot(k,r){S.items[k]=(S.items[k]||0)+1;r.push(k);var o=itDay();o.g[k]=(o.g[k]||0)+1;if(o.g[k]>=ITLIM[k][0])log("Has llegado al límite diario de botín de "+ITEMS[k].n+" ("+ITLIM[k][0]+"). Se renueva a medianoche.")}
 function dropItems(first){
  var r=[],b=boss(),nm=[];LD=[];
- DROPS.forEach(function(d){if(Math.random()<d[1]*(b?3:1)){S.items[d[0]]=(S.items[d[0]]||0)+1;r.push(d[0])}});
- if(b&&!r.length){S.items.ultra=(S.items.ultra||0)+1;r.push("ultra")}
+ DROPS.forEach(function(d){if(Math.random()<d[1]*(b?3:1)&&itDropLeft(d[0])>0)itGot(d[0],r)});
+ if(b&&!r.length&&itDropLeft("ultra")>0)itGot("ultra",r)
  r.forEach(function(k){nm.push(ITEMS[k].n);LD.push(ITEMS[k].i)});
  matDrops(foeOf(S.stage)).forEach(function(d){if((first&&d[0]==="piedra_mejora")||Math.random()<d[1]){S.mats[d[0]]=(S.mats[d[0]]||0)+1;nm.push(MAT[d[0]][1]+" "+MAT[d[0]][0]);LD.push(MAT[d[0]][1])}});
  if(nm.length&&!S.unl.bag){S.unl.bag=1;S.tutBag=2;dirty=true;guide("bag")}
