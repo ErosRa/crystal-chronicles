@@ -133,8 +133,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .mn.boss .mnum{color:#ff6a6a}.mn.boss .mnm::after{content:" ♛";color:#ff6a6a}
 .mn.vboss .mnum{color:#b49aff}.mn.vboss .mnm{color:#b49aff}
 /* Marcas del mapa (2026-12-01): la primera etapa sin superar y las que aún no se han alcanzado */
-.mn.new{opacity:1;background:#ff8a3a2e;box-shadow:inset 0 0 0 2px #ff9a4a;border-radius:6px}.mn.new.cpt{box-shadow:inset 0 0 0 2px #ff9a4a,inset 0 -5px 0 #ffd86b66}
-.mn{padding-bottom:17px}.mn.new::after{content:"NUEVA";position:absolute;left:50%;bottom:3px;translate:-50% 0;z-index:3;font-size:13px;line-height:1;padding:1px 4px;border-radius:4px;background:#d2481c;color:#fff;border:1px solid #ffd0a0;pointer-events:none}
+.mn.new{opacity:1;background:radial-gradient(ellipse 48% 10px at 50% 59px,rgba(255,160,60,.9),rgba(255,120,30,.4) 55%,transparent 100%)}.mn.new .mnum{color:#ffb066;font-weight:bold;text-shadow:0 0 6px #ff7a1a}.mn.new .mnum::before{content:"\2694\FE0E  "}.mn.new .mnm{color:#ffb066}.mn.new .mic{animation:mnew 1.4s ease-in-out infinite alternate}@keyframes mnew{from{filter:drop-shadow(0 0 1px #ff9a3a)}to{filter:drop-shadow(0 0 7px #ffb04a)}}
 .mn.lock{opacity:.6}.mn.lock .mic{filter:grayscale(1) brightness(.45)}
 .mn.lock::after{content:"🔒";position:absolute;left:50%;top:36px;translate:-50% -50%;z-index:3;font-size:17px;text-shadow:0 0 4px #000;pointer-events:none}
 .vict{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;pointer-events:none;text-align:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 72%);animation:vfade 1.8s forwards}
