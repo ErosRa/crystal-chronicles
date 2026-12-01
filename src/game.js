@@ -1718,11 +1718,11 @@ function renderPets(){
   var pr=nx?Math.min(100,(o.n-pv)/(nx-pv)*100):100,lv=o.lv||1,xn=xpNeed(lv),xr=lv>=LVMAX?100:Math.min(100,(o.xp||0)/xn*100),nl=lv<10?10:lv<20?20:lv<30?30:0;
   /* Dos recuadros causa → efecto: VICTORIAS suben ★ y mejoran la PASIVA; el NIVEL (experiencia) da SUBESTADÍSTICAS (debajo de la pasiva) */
   var bs='<div class="pbx pbs"><div class="pbh"><span class="pst">'+st+'</span> suben con <b>victorias</b></div><div class="dim">⚔️ Victorias: '+fmt(o.n)+(nx?" / "+nx+" para ★"+(s+1):" (máximo de estrellas)")+'</div><div class="bar thin"><i style="width:'+pr+'%"></i></div>'
-   +'<div class="pps">'+(un?'Pasiva (solo equipada): <b>'+petTxt(k,s)+'</b> al equipo'+(nx?' <span class="dim">(con ★'+(s+1)+': '+petTxt(k,s+1,1)+')</span>':''):'Pasiva al conseguirla: '+petTxt(k,1)+' al equipo')+'</div></div>';
+   +'<div class="pps">'+(un?'Pasiva (solo equipada): <b>'+petTxt(k,s)+'</b> al equipo'+(nx?' <span class="dim">(con ★'+(s+1)+': '+petTxt(k,s+1,1)+')</span>':''):'Pasiva: <b>???</b> <span class="dim">(por descubrir)</span>')+'</div></div>';
   var bl='<div class="pbx pbl"><div class="pbh">'+(un?'<b>Nivel '+lv+'</b> sube con <b>experiencia</b>':'<b>Nivel</b>')+'</div>'
    +(un?'<div class="dim">'+(lv>=LVMAX?"Nivel máximo":"✨ Experiencia: "+Math.floor(o.xp||0)+" / "+xn+" (solo equipada)")+'</div><div class="bar thin"><i style="width:'+xr+'%"></i></div>'
     +'<div class="psb">Subestadísticas (siempre activas): <b>'+petSubTxt(k)+'</b> · '+petN(o)+'/4'+(nl?' <span class="dim">(otra al nivel '+nl+')</span>':'')+'</div>'
-    :'<div class="psb">Subestadística al conseguirla: '+(P.g[0]==="a"?"+"+P.u+" ataque":"+"+P.uh+" vida")+'</div>')+'</div>';
+    :'<div class="psb">Subestadísticas: <b>???</b> <span class="dim">(por descubrir)</span></div>')+'</div>';
   return '<div class="pet'+(un?"":" lock")+(eq===k?" eqd":"")+'"><div class="pimg"><img src="'+sp.i[0]+'" alt=""'+(sp.m?' style="transform:scale('+sp.m+');transform-origin:50% 100%"':'')+'></div><div class="pinf"><b>'+(un?P.n:"???")+'</b>'+(un?'':' <span class="dim">Sin descubrir</span>')+(eq===k?' <span class="peq">EQUIPADA</span>':'')
   +bs+bl+(un?petStatTxt(k)+petDropTxt(k):'')
   +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
