@@ -1306,19 +1306,23 @@ function gemWin(m){
  o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});document.body.appendChild(o)}
 function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.length<2)a.push(0);if(gemOwner(u)!==null)return;var i=a.indexOf(0);if(i<0){log("No quedan huecos libres: quita una gema primero.");return}a[i]=u;S.gs[id]=a;gemTutEnd();dirty=true;skKey="";mgKey="";save();render()}
 function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";mgKey="";save();render()}
-/* GESTO AL LANZAR UNA MAGIA (2026-12-01): antes de que salga el efecto, el que lanza CARGA unos 550 ms en su sitio: aura, anillos que se cierran en los pies y motas de luz del color de la magia. Kuro además levanta la espada (misma pose que al cargar sus habilidades, `LN.atk[2]`). Valerius y Lyra no tienen pose de lanzar: solo aura y motas. Luego un destello y sale el efecto de siempre (`castMagicFx`). Sin gesto si la pestaña está oculta (modo rápido). */
+/* GESTO AL LANZAR UNA MAGIA (2026-12-01): antes de que salga el efecto, el que lanza CARGA unos 550 ms en su sitio: aura, anillos que se cierran en los pies y motas de luz del color de la magia, y su DIBUJO de lanzar (`MGP[id]`, de Gemini: [0] concentrándose, [1] soltando; Kuro con sellos de manos, Lyra con el bastón y la palma abierta, Valerius con la espada clavada). El dibujo se coloca encima del de reposo (que se oculta) igualando alto del personaje y posición de la cabeza (`MGI`). Luego un destello y sale el efecto de siempre (`castMagicFx`). Sin gesto si la pestaña está oculta (modo rápido). Antes: Kuro levantaba la espada (`LN.atk[2]`, parecía un ataque) y Valerius y Lyra solo tenían aura. */
 var MGCOL={escudo:"#ffe58a",relampago:"#cfe6ff",hielo:"#8fd8ff",foco:"#ffc83a",prisa:"#fff05a",reflejos:"#5aa8ff"},MGPRE=550;
 function castMagic(id,m,done){
  var el=elOf(id);if(hdn()||!el){castMagicFx(id,m,done);return}
- var col=MGCOL[m]||"#ffe58a",z=zf(el),c=C(el),fy=c.y+el.offsetHeight/2-3,vp=el.querySelector(".vp"),im=null;
- if(id===26&&vp&&LN.atk){var zs=z*140/118.3,f=LN.atk[2],off=(LN.iax/100-.5)*LN.iw*zs;im=document.createElement("img");im.className="vx";im.alt="";im.style.imageRendering="auto";im.src=f.u;im.style.height=f.h*zs+"px";im.style.bottom=(-f.bo*zs)+"px";im.style.left="calc(50% + "+(off+LN.atx[2]*zs)+"px)";im.style.transform="translateX(-"+f.ax+"%)";el.appendChild(im);vp.style.visibility="hidden";
-  A(im,[{filter:"drop-shadow(0 0 2px "+col+")"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.35)"}],MGPRE,{fill:"forwards",easing:"ease-in"})}
+ var col=MGCOL[m]||"#ffe58a",z=zf(el),c=C(el),fy=c.y+el.offsetHeight/2-3,vp=el.querySelector(".vp"),P=MGP[id],I=MGI[id],im=null;
+ if(P&&I&&vp){var R=vp.getBoundingClientRect(),E=el.getBoundingClientRect(),hpx=R.height*I.cf;
+  im=document.createElement("img");im.className="vx";im.alt="";im.style.imageRendering="auto";
+  var pose=function(k){var f=P[k],w=f.w/f.h*hpx;im.src=f.u;im.style.height=hpx+"px";im.style.width=w+"px";im.style.left=(R.left+I.hx*R.width-E.left-f.ax/100*w)+"px";im.style.bottom=(E.bottom-R.bottom)+"px"};
+  pose(0);el.appendChild(im);vp.style.visibility="hidden";
+  A(im,[{filter:"drop-shadow(0 0 2px "+col+")"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.3)"}],MGPRE,{fill:"forwards",easing:"ease-in"});
+  ST(function(){if(im.isConnected)pose(1)},MGPRE*.55)}
  else A(el,[{filter:"none"},{filter:"drop-shadow(0 0 12px "+col+") brightness(1.3)"}],MGPRE,{easing:"ease-in"});
  skAura(c.x,c.y,120*z,170*z,col,MGPRE+160,.75);
  [0,.35].forEach(function(f){ST(function(){skRing(c.x,fy,z*1.2,col,MGPRE*.7,true)},MGPRE*f)});
  skDrops(c.x,fy,col,Math.round(MGPRE/60),"ember",z);
  ST(function(){skRing(c.x,fy,z*1.6,col,520,false);sparks(c.x,fy-20*z,10,col);buzz(12);castMagicFx(id,m,done)},MGPRE);
- ST(function(){if(im){im.remove();if(vp)vp.style.visibility=""}},MGPRE+350)}
+ ST(function(){if(im){im.remove();if(vp)vp.style.visibility=""}},MGPRE+450)}
 function castMagicFx(id,m,done){
  var el=elOf(id);
  if(m==="reflejos"){
