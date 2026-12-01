@@ -2231,13 +2231,33 @@ function skNodes(id){
  return N;
 }
 /* ===== RED DE HABILIDADES DE KURO (interfaz) ===== el mapa se desplaza con el dedo; los nodos pegados a uno desbloqueado brillan si te llegan los puntos */
-var trSL=null,trST=0;
+var trSL=null,trST=0,trZ=.75,TRZMIN=.25,TRZMAX=1.5,trP={},trDrag=null,trPinch=null,trMoved=false;
+try{var z0=parseFloat(localStorage.getItem("cc-trz"));if(z0>=TRZMIN&&z0<=TRZMAX)trZ=z0}catch(e){}
+/* ZOOM DEL MAPA (2026-12-01, pedido del usuario): barra con − / + / «Ver todo», rueda del ratón y pellizco con dos dedos; se arrastra con el dedo o el ratón. `.trw` mide W×zoom (para que el scroll cuadre) y `.trc` se escala con transform. El zoom se recuerda en localStorage. */
+function trApply(z){
+ z=Math.max(TRZMIN,Math.min(TRZMAX,z));trZ=z;var W=2*TRCX,w=$("trw"),c=w&&w.firstChild,r=$("trzr");
+ if(w){w.style.width=W*z+"px";w.style.height=W*z+"px";c.style.transform="scale("+z+")"}if(r)r.value=Math.round(z*100);
+ var l=$("trzl");if(l)l.textContent=Math.round(z*100)+" %";try{localStorage.setItem("cc-trz",z)}catch(e){}}
+function trZoomAt(z,cx,cy){
+ var v=$("trv");if(!v)return;z=Math.max(TRZMIN,Math.min(TRZMAX,z));var rc=v.getBoundingClientRect(),px=cx-rc.left+v.scrollLeft,py=cy-rc.top+v.scrollTop,k=z/trZ;
+ trApply(z);v.scrollLeft=px*k-(cx-rc.left);v.scrollTop=py*k-(cy-rc.top);trSL=v.scrollLeft;trST=v.scrollTop}
+function trZoomC(z){var v=$("trv");if(!v)return;var rc=v.getBoundingClientRect();trZoomAt(z,rc.left+rc.width/2,rc.top+rc.height/2)}
+function trFit(){var v=$("trv");if(!v)return;trApply(Math.min(v.clientWidth,v.clientHeight)/(2*TRCX));v.scrollLeft=0;v.scrollTop=0;trSL=0;trST=0}
+function trDown(e){var v=e.target.closest&&e.target.closest("#trv");if(!v)return;trP[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(trP);
+ if(ids.length===1){trDrag={sl:v.scrollLeft,st:v.scrollTop,x:e.clientX,y:e.clientY};trMoved=false}
+ else if(ids.length===2){var a=trP[ids[0]],b=trP[ids[1]];trPinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:trZ};trDrag=null;trMoved=true}}
+function trMove(e){if(!trP[e.pointerId])return;trP[e.pointerId]={x:e.clientX,y:e.clientY};var v=$("trv");if(!v)return;var ids=Object.keys(trP);
+ if(ids.length>=2&&trPinch){var a=trP[ids[0]],b=trP[ids[1]];trZoomAt(trPinch.z*(Math.hypot(a.x-b.x,a.y-b.y)||1)/trPinch.d,(a.x+b.x)/2,(a.y+b.y)/2)}
+ else if(trDrag){var dx=e.clientX-trDrag.x,dy=e.clientY-trDrag.y;if(Math.abs(dx)+Math.abs(dy)>6)trMoved=true;if(trMoved){v.scrollLeft=trDrag.sl-dx;v.scrollTop=trDrag.st-dy;trSL=v.scrollLeft;trST=v.scrollTop}}}
+function trUp(e){if(!trP[e.pointerId])return;delete trP[e.pointerId];var ids=Object.keys(trP),v=$("trv");
+ if(ids.length<2)trPinch=null;if(!ids.length)trDrag=null;else if(ids.length===1&&v){var p=trP[ids[0]];trDrag={sl:v.scrollLeft,st:v.scrollTop,x:p.x,y:p.y}}}
+function trWheel(e){if(!e.target.closest("#trv"))return;e.preventDefault();trZoomAt(trZ*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY)}
 function treeHtml(){
  var id=26,W=2*TRCX,pts=trPts(id),h='<div class="trp"><span>⭐ Puntos: <b>'+pts+'</b> <span class="dim">(1 por nivel · gastados '+trSpent(id)+')</span></span><button class="btn" data-a="treset"'+(trL(id).length?"":" disabled")+'>↺ Restablecer</button></div>';
- h+='<div class="dim" style="font-size:15px">Desplaza el mapa con el dedo. Toca un nodo para ver qué da y desbloquearlo.</div><div class="trv" id="trv"><div class="trc" style="width:'+W+'px;height:'+W+'px"><svg viewBox="0 0 '+W+' '+W+'">'+TRE.map(function(e){var A1=TRN[e[0]],B1=TRN[e[1]],on=(e[0]==="c"||trHas(id,e[0]))&&(e[1]==="c"||trHas(id,e[1]));return '<line class="'+(on?"on":"")+'" x1="'+A1.x+'" y1="'+A1.y+'" x2="'+B1.x+'" y2="'+B1.y+'"/>'}).join("")+'</svg>';
+ h+='<div class="trz"><button class="btn" data-a="tzm" aria-label="Alejar">−</button><input type="range" id="trzr" min="25" max="150" value="'+Math.round(trZ*100)+'" aria-label="Zoom"><button class="btn" data-a="tzp" aria-label="Acercar">+</button><span class="dim" id="trzl">'+Math.round(trZ*100)+' %</span><button class="btn" data-a="tzf">Ver todo</button></div><div class="dim" style="font-size:15px">Arrastra para moverte; pellizca, usa la rueda del ratón o la barra para acercar y alejar. Toca un nodo para ver qué da.</div><div class="trv" id="trv"><div class="trw" id="trw" style="width:'+W*trZ+'px;height:'+W*trZ+'px"><div class="trc" style="width:'+W+'px;height:'+W+'px;transform:scale('+trZ+')"><svg viewBox="0 0 '+W+' '+W+'">'+TRE.map(function(e){var A1=TRN[e[0]],B1=TRN[e[1]],on=(e[0]==="c"||trHas(id,e[0]))&&(e[1]==="c"||trHas(id,e[1]));return '<line class="'+(on?"on":"")+'" x1="'+A1.x+'" y1="'+A1.y+'" x2="'+B1.x+'" y2="'+B1.y+'"/>'}).join("")+'</svg>';
  Object.keys(TRN).forEach(function(k){var N=TRN[k],on=k==="c"||trHas(id,k),can=trCan(id,k),near=!on&&trAvail(id,k)&&!can,sk=N.kind==="k",ic=sk?HSK[N.sk].ic:N.ic;
   h+='<button class="tn2 '+N.kind+(on?" on":can?" can":near?" near":"")+(k===skNode?" sel":"")+'" style="left:'+N.x+'px;top:'+N.y+'px" data-n="'+k+'" aria-label="'+(sk?HSK[N.sk].n:N.t)+'"><span>'+ic+'</span>'+(N.cost>1?'<small>'+N.cost+'</small>':'')+'</button>'});
- h+='</div></div>';
+ h+='</div></div></div>';
  var N=TRN[skNode]||TRN.c,on=N.id==="c"||trHas(id,N.id),sk=N.kind==="k",hk=sk?HSK[N.sk]:null;
  h+='<div class="skc'+(on?" on":"")+'"><div class="skt"><span class="ski"'+(hk?' style="border-color:'+hk.col+'"':"")+'>'+(hk?hk.ic:N.ic)+'</span><b>'+(hk?hk.n:N.t)+'</b></div><div class="dim">'+(hk?hk.d:N.d)+'</div><div class="sko">'+(N.id==="c"?"":sk?"Habilidad · cuesta "+N.cost+" puntos":N.kind==="b"?"Cuesta "+N.cost+" puntos":"")+'</div>';
  if(N.id!=="c"){if(on)h+='<div class="sko">✔ Desbloqueado</div>';else if(trCan(id,N.id))h+='<button class="btn" data-a="tunl" data-k="'+N.id+'">Desbloquear ('+N.cost+' '+(N.cost>1?"puntos":"punto")+')</button>';else if(trAvail(id,N.id))h+='<div class="sko">Te faltan '+(N.cost-pts)+' punto'+(N.cost-pts>1?"s":"")+'.</div>';else h+='<div class="sko">Bloqueado: desbloquea antes un nodo pegado a este.</div>'}
@@ -2271,7 +2291,7 @@ function renderSk(){
   h+='<div class="skc'+(nd.st==="on"?" on":"")+'"><div class="skt"><span class="ski"'+(nd.col?' style="border-color:'+nd.col+'"':"")+'>'+nd.ic+'</span><b>'+nd.t+'</b></div>'+(nd.d?'<div class="dim">'+nd.d+'</div>':"")+'<div class="sko">'+(nd.st==="soon"&&nd.lv===1?"":stt)+'</div></div>'}
  h+=autoBlock(id);
  $("skbody").innerHTML=h;
- if(id===26){var t2=$("trv");if(t2){if(trSL===null){t2.scrollLeft=TRCX-t2.clientWidth/2;t2.scrollTop=TRCX-t2.clientHeight/2}else{t2.scrollLeft=trSL;t2.scrollTop=trST}}}
+ if(id===26){var t2=$("trv");if(t2){if(trSL===null){t2.scrollLeft=TRCX*trZ-t2.clientWidth/2;t2.scrollTop=TRCX*trZ-t2.clientHeight/2}else{t2.scrollLeft=trSL;t2.scrollTop=trST}}}
 }
 /* PESTAÑA «MAGIAS» (2026-12-01, pedido del usuario): las gemas de magia tienen su propia pestaña en Personajes (antes eran un apartado al final de Habilidades, difícil de encontrar). Mismo selector ◀ ▶ de personaje; `gemBlock(id)` pinta huecos y gemas. Más adelante: fusionar gemas para subir de nivel, etc. */
 function renderMg(){
@@ -2291,6 +2311,9 @@ function skClick(e){
  var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var a=b.dataset.a,ids=skIds(),i=ids.indexOf(skSel);
  if(a==="prev"){skSel=ids[(i+ids.length-1)%ids.length];skNode="c";trSL=null}
  else if(a==="next"){skSel=ids[(i+1)%ids.length];skNode="c";trSL=null}
+ else if(a==="tzm"){trZoomC(trZ/1.25);return}
+ else if(a==="tzp"){trZoomC(trZ*1.25);return}
+ else if(a==="tzf"){trFit();return}
  else if(a==="tunl"){trUnlock(26,b.dataset.k);return}
  else if(a==="treset"){askConfirm("¿Restablecer el árbol?","Se quitan TODOS los nodos desbloqueados y recuperas todos los puntos para repartirlos otra vez. Es gratis.","Sí, restablecer",function(){trReset(26)});return}
  skKey="";mgKey="";render();
@@ -2610,7 +2633,7 @@ function init(){
  initHP();spawn();fightRestore();
  afk(away);
  $("gtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;var g=GROUPS.filter(function(x){return x[0]===b.dataset.g})[0],vs=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden}),p=lastIn[g[0]],un=vs.filter(function(x){return !tabEl(x).classList.contains("lk")});if(un.length)vs=un;if(vs.indexOf(p)<0)p=vs[0];var gc=gcur();if(gc&&vs.indexOf(gc[0])>-1)p=gc[0];if(p)goPanel(p)});$("subtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(b)goPanel(b.dataset.p)});
- $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick);$("p-mg").addEventListener("click",mgClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]"),gf=e.target.closest("button[data-go]");if(gf){goPanel(gf.dataset.go)}else if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
+ $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick,false);$("p-sk").addEventListener("click",function(e){if(trMoved&&e.target.closest("#trv")){e.stopPropagation();e.preventDefault();trMoved=false}},true);$("p-sk").addEventListener("input",function(e){if(e.target.id==="trzr"){var v=$("trv");if(v){var rc=v.getBoundingClientRect();trZoomAt(e.target.value/100,rc.left+rc.width/2,rc.top+rc.height/2)}}});$("p-sk").addEventListener("pointerdown",trDown);window.addEventListener("pointermove",trMove);window.addEventListener("pointerup",trUp);window.addEventListener("pointercancel",trUp);$("p-sk").addEventListener("wheel",trWheel,{passive:false});$("p-mg").addEventListener("click",mgClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]"),gf=e.target.closest("button[data-go]");if(gf){goPanel(gf.dataset.go)}else if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
