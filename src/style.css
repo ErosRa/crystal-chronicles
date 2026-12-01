@@ -498,3 +498,9 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .sb img.ic{width:18px;height:18px;vertical-align:middle}
 .tab .ti img.ic,.crsub img.ic{filter:drop-shadow(0 0 1px #dfe8ff) drop-shadow(0 0 2px #6f8fff)}
 .hdr img.ic,.top img.ic{width:1.3em;height:1.3em}
+/* Red de Kuro v2: habilidades equipadas y nodos «Próximamente» (2026-12-01) */
+.tre{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0;font-size:17px}.tre>span:first-child{grid-column:1/-1}
+.tqs{min-width:0;border:2px dashed #3b4bb8;border-radius:10px;background:#0a1250aa;color:#fff;padding:3px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit;cursor:pointer}
+.tqs.on{border-style:solid;background:#1a1a4a}.tqs span{font-size:22px;line-height:1.1}.tqs .ic{width:30px;height:30px}.tqs small{font-size:13px;line-height:1.1;text-align:center}.tqs:disabled{opacity:.5;cursor:default}
+.tn2.z{width:58px;height:58px;border-radius:14px;border-color:#667;font-size:26px;filter:grayscale(1);opacity:.55}.tn2.z.near{border-style:solid}
+.tn2.k.eqd::after{content:"★";position:absolute;left:-6px;top:-8px;color:#ffd75a;font-size:18px;text-shadow:0 0 4px #000}
