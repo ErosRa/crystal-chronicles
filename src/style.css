@@ -95,7 +95,6 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .card .s{color:var(--gold);font-size:16px;min-height:16px}
 .card.off{opacity:.45;cursor:default;border-color:#334}
 .card.on{box-shadow:0 0 0 3px var(--gold)}
-.card.rad{background:linear-gradient(135deg,#0b1470,#5b4a00 60%,#0b1470);border-style:double}
 .tag{position:absolute;top:2px;right:4px;font-size:15px;color:var(--gold)}
 .sumrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}

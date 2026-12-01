@@ -37,11 +37,11 @@ function foeStats(n){var f=foeOf(n);
  f.poison=(!f.b&&(f.k===1||f.k===4||f.k===7||f.k===8))||(f.b&&(f.k===2||f.k===4));
  return f}
 function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*L))}
-// G = estado de progreso: own{id:{lv,rad}}, eq bonus, pets
+// G = estado de progreso: own{id:{lv}}, eq bonus, pets
 function eqZero(){return{a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0}}
-function st(G,id){var o=G.own[id],c=CH[id],m=lvM(o.lv),r=o.rad?2:1,f=RF[c[2]],b=RB[c[1]];
+function st(G,id){var o=G.own[id],c=CH[id],m=lvM(o.lv),f=RF[c[2]],b=RB[c[1]];
  var q=id===26?G.eqb:eqZero(),fh=c[2]==="H"?P.hHp:f[1],pb=Object.assign({a:0,h:0,d:0,v:0,c:0,t:0},G.petB||{}),ps=G.petSub||{a:0,h:0};
- return{atk:(b[0]*f[0]*(id===24?P.valA:1)*m*r*(1+q.a)+ps.a+q.fa)*(1+pb.a),hp:(b[1]*fh*(id===24?P.valH:1)*m*r*(1+q.h)+ps.h+q.fh)*(1+pb.h),
+ return{atk:(b[0]*f[0]*(id===24?P.valA:1)*m*(1+q.a)+ps.a+q.fa)*(1+pb.a),hp:(b[1]*fh*(id===24?P.valH:1)*m*(1+q.h)+ps.h+q.fh)*(1+pb.h),
   def:(RDEF[c[2]]+c[1]*1.5+(o.lv-1)*.1+q.d)*(1+pb.d),vel:Math.max(VMIN,Math.min(VMAX,(RVEL[c[2]]+q.v)*(1+pb.v))),cd:CD0+q.c,cr:Math.min(100,PC0+q.pc+pb.c*100)}}
 
 /* ---------- COMBATE ----------

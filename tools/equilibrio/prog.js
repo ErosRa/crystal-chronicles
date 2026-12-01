@@ -53,7 +53,7 @@ function petStars(k,n){var s=0;P.petS[k].forEach(function(v){if(n>=v)s++});retur
 function petPct(s,k){return s>0?(k?P.PB[k]:P.PBASE)+P.PSTEP*(s-1):0}
 function petN(o){var l=o.lv;return 1+(l>=10)+(l>=20)+(l>=30)}
 
-function newGame(o){o=o||{};return{own:{26:{lv:1,xp:0,rad:false}},team:[26],eqb:C.eqZero(),petB:{a:0,h:0},petSub:{a:0,h:0},
+function newGame(o){o=o||{};return{own:{26:{lv:1,xp:0}},team:[26],eqb:C.eqZero(),petB:{a:0,h:0},petSub:{a:0,h:0},
  stage:1,best:0,items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},gil:350,cry:3,mats:{wood:0,ore:0},bag:[],eq:{},
  pets:{},petEq:"",farm:{lv:{wood:1,ore:1},xp:{wood:0,ore:0},job:null,store:0,acc:0},gems:[],q:{},met:false,skill:null,skillPref:o.skill||'bleed',
  clock:0,active:0,log:[],stageInfo:{},kills:0,wipes:0,npc:false,eqq:[]}}
@@ -111,8 +111,8 @@ function crafting(G){var did=true,n=0;while(did&&n<20){did=false;n++;var w=wantR
  if(G.q.tut1&&G.q.tut1.st===2){G.q.tut1.st=3;G.gil+=1000;G.cry+=3;G.bag.push(rollPiece(Math.random()<.5?"anillo_plata":"pend_jade"));equipBest(G)}}
 function oreNeed(G){var n=0,w=0;wantRecipes(G).forEach(function(rc){if(EQ[rc[0]][2]>30&&C.zoneIx(G.best+1)<1)return;n+=rc[1].ore||0;w+=rc[1].wood||0});return{ore:Math.max(0,n-G.mats.ore),wood:Math.max(0,w-G.mats.wood)}}
 /* ---------- INVOCAR ---------- */
-function summon(G){while(G.cry>=3){G.cry-=3;var mis=[24,25].filter(function(x){return !G.own[x]}),id=(P.pity&&mis.length)?mis[Math.floor(Math.random()*mis.length)]:(Math.random()<.5?24:25),rad=Math.random()<1/16,o=G.own[id];
- if(!o){G.own[id]={lv:Math.max(1,G.own[26].lv-2),xp:0,rad:false};G.team.push(id);note(G,"invoca "+C.CH[id][0])}if(rad&&!G.own[id].rad){G.own[id].rad=true;note(G,C.CH[id][0]+" RADIANTE")}}}
+function summon(G){while(G.cry>=3){G.cry-=3;var mis=[24,25].filter(function(x){return !G.own[x]}),id=(P.pity&&mis.length)?mis[Math.floor(Math.random()*mis.length)]:(Math.random()<.5?24:25),o=G.own[id];
+ if(!o){G.own[id]={lv:Math.max(1,G.own[26].lv-2),xp:0};G.team.push(id);note(G,"invoca "+C.CH[id][0])}}}
 /* ---------- FARMEO ---------- */
 var JB={wood:1/12,ore:1/14};
 function fNeed(l){return Math.round(20*Math.pow(1.25,l-1))}
