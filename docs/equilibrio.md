@@ -21,3 +21,4 @@ Detalle movido desde CLAUDE.md (2026-11-29). Léelo al cambiar números de equil
 
 - 2026-12-01: copiada a `core.js` la habilidad Provocar de Lyra (Nv 10; 2 turnos enemigos, daño x0,8). NO se ha vuelto a simular.
 - 2026-12-01: en `core.js` Lyra usa la Bendición salvo `opt.lyraAuto="prov"` (como el botón AUTO del juego). Sin simular.
+- 2026-12-01: `core.js` vuelve a usar el automático «Inteligente» para Lyra (las prioridades propias no se simulan). Sin simular.

@@ -104,9 +104,9 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,askill:{},tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k]});S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();setHero()}
 var HDEF="Kuro",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
@@ -942,9 +942,6 @@ var SKL={24:{n:"Ataque final",d:"golpe devastador al enemigo"},25:{n:"Bendición
 var PRLV=10,PRT=2,PRRED=.8,PROV=0,PVA=false,PRSK={n:"Provocar",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 20 % menos de daño."};
 function provOk(id){return id===25&&!!S.own[25]&&(S.own[25].lv||1)>=PRLV}
 function skName(id,k){return k==="prov"?PRSK.n:skl(id).n}
-/* AUTO: cada personaje guarda en S.askill[id] qué habilidad lanza el modo automático ("" = la primera, "prov" = Provocar) */
-function autoPick(id){return S.askill&&S.askill[id]==="prov"&&provOk(id)?"prov":""}
-function skRow(id,k,btn){var on=autoPick(id)===k;return '<div class="skrow">'+btn+'<button class="btn abt'+(on?" on":"")+'" data-a="auto" data-s="'+k+'" aria-pressed="'+on+'">'+(on?"✔ ":"")+'AUTO<small>'+(on?"La usa solo":"Elegir")+'</small></button></div>'}
 function provoke(id,done){
  PROV=PRT;log(CH[id][0]+" usa Provocar: el enemigo irá a por ella en sus "+PRT+" siguientes turnos.");
  var el=elOf(id);if(hdn()||!el){done();return}
@@ -1182,8 +1179,7 @@ function allyTurn(id){
  if(S.auto&&!S.tutAuto&&!autoOk()&&sk&&(YB[id]||0)>=1&&!document.querySelector(".ovl")){S.tutAuto=1;dirty=true;autoLockPop()} /* aviso una sola vez a quien jugaba en automático */
  var q=CQ[id],act="atk",pk="";
  if(q&&qReady(id,q)){delete CQ[id];act=q.t;pk=q.s||""}
- else if(S.auto&&autoOk()&&(YB[id]||0)>=1&&autoPick(id)==="prov"){if(PROV<=0&&!lyraSolo()){act="skill";pk="prov"}} /* elegida Provocar: la relanza cuando se acaba */
- else if(S.auto&&autoOk()&&sk&&(YB[id]||0)>=1&&!(id===26&&sk.k==="venom"&&FP>1)&&!(id===25&&(lyraSolo()||team().every(function(i){return !alive(i)||BF[i]>1}))))act="skill";
+ else if(S.auto&&autoOk()&&(YB[id]||0)>=1){var ap=auPick(id);if(ap!==null){act="skill";pk=ap}} /* modo automático (Inteligente o Mis prioridades) */
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
  if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
@@ -2093,6 +2089,41 @@ function renderStats(){
 function stClick(e){var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var ids=skIds(),i=ids.indexOf(stSel);stSel=ids[(i+(b.dataset.a==="prev"?ids.length-1:1))%ids.length];stKey="";render()}
 /* ---- Pestaña Habilidades ---- */
 var skSel=26,skKey="",skAsked=false;
+/* MODO AUTOMÁTICO POR PERSONAJE (2026-12-01, pedido del usuario): S.au[id]={m:"smart"|"mine",r:[{c:condición,s:habilidad}]}. "smart" = el juego decide; "mine" = se miran las reglas de arriba abajo y manda la primera que se cumpla y se pueda usar; si ninguna, se guarda la barra. s: "" = la primera habilidad, "prov" = Provocar, "hold" = guardar la barra. */
+var AUMAX=3,AUC={always:"Siempre",ally25:"Un compañero con menos del 25 % de vida",ally50:"Un compañero con menos del 50 % de vida",ally75:"Un compañero con menos del 75 % de vida",melt:"Él mismo con menos del 50 % de vida",megt:"Él mismo con más del 50 % de vida",flt25:"Enemigo con menos del 25 % de vida",flt50:"Enemigo con menos del 50 % de vida",flt75:"Enemigo con menos del 75 % de vida",fgt25:"Enemigo con más del 25 % de vida",fgt50:"Enemigo con más del 50 % de vida",fgt75:"Enemigo con más del 75 % de vida",boss:"El enemigo es un jefe"};
+function auCfg(id){var a=S.au&&S.au[id];return a&&Array.isArray(a.r)?a:{m:"smart",r:id===25?[{c:"ally50",s:"prov"},{c:"always",s:""}]:[{c:"always",s:""}]}}
+function auEdit(id){S.au=S.au||{};return S.au[id]=JSON.parse(JSON.stringify(auCfg(id)))}
+function allyUnder(id,p){return team().some(function(i){return i!==id&&alive(i)&&AH[i]<mhp(i)*p})}
+function auCond(id,c){var me=AH[id]/mhp(id),f=eHP/eMax(),F=curFoe(),n=+c.replace(/\D/g,"")/100;
+ if(c==="always")return true;if(c==="boss")return!!(F.b||F.v);if(c==="melt")return me<.5;if(c==="megt")return me>.5;
+ if(c.indexOf("ally")===0)return allyUnder(id,n);if(c.indexOf("flt")===0)return f<n;if(c.indexOf("fgt")===0)return f>n;return false}
+function auCan(id,s){if(s==="prov")return provOk(id)&&PROV<=0&&!lyraSolo();var sk=skl(id);if(!sk)return false;
+ if(id===25)return!lyraSolo()&&!team().every(function(i){return !alive(i)||BF[i]>1});return!(id===26&&sk.k==="venom"&&FP>1)}
+/* qué lanza el automático en este turno: "" / "prov", o null = nada */
+function auPick(id){var a=auCfg(id),i,r;
+ if(a.m!=="mine"){if(auCan(id,"prov")&&AH[id]>mhp(id)*.5&&allyUnder(id,.5))return"prov";return auCan(id,"")?"":null}
+ for(i=0;i<a.r.length;i++){r=a.r[i];if(!auCond(id,r.c))continue;if(r.s==="hold")return null;if(auCan(id,r.s))return r.s}
+ return null}
+function auName(id,s){return s==="hold"?"Guardar la barra":skName(id,s)}
+/* Apartado «Automático» de Personajes → Habilidades */
+function autoBlock(id){
+ var h='<h3 class="skl">🤖 Automático</h3><div class="stx aub">';
+ if(!skl(id))return h+'<div class="dim">Se podrá configurar cuando tenga una habilidad.</div></div>';
+ var a=auCfg(id),mine=a.m==="mine";
+ h+='<div class="aum"><button class="btn'+(mine?"":" on")+'" data-au="smart">Inteligente</button><button class="btn'+(mine?" on":"")+'" data-au="mine">Mis prioridades</button></div>';
+ if(!mine)h+='<div class="dim">'+(id===25?(provOk(id)?"Lyra provoca si un compañero baja de media vida y ella está por encima; si no, lanza la Bendición cuando se acaba.":"Lanza la Bendición cuando se acaba."):"Lanza su habilidad en cuanto la barra amarilla está llena.")+'</div>';
+ else{h+='<div class="dim">Se miran de arriba abajo: se lanza la primera que se cumpla.</div>';
+  var sks=[""].concat(provOk(id)?["prov"]:[],["hold"]);
+  a.r.forEach(function(r,i){h+='<div class="aur"><div class="aurh"><b>'+(i+1)+'.º</b><button class="btn" data-au="up" data-i="'+i+'" aria-label="Subir"'+(i?"":" disabled")+'>▲</button><button class="btn" data-au="down" data-i="'+i+'" aria-label="Bajar"'+(i<a.r.length-1?"":" disabled")+'>▼</button><button class="btn" data-au="del" data-i="'+i+'" aria-label="Quitar">✕</button></div>'+
+   '<label>Si…<select data-ausel="c" data-i="'+i+'">'+Object.keys(AUC).map(function(c){return '<option value="'+c+'"'+(c===r.c?" selected":"")+'>'+AUC[c]+'</option>'}).join("")+'</select></label>'+
+   '<label>Lanza<select data-ausel="s" data-i="'+i+'">'+sks.map(function(s){return '<option value="'+s+'"'+(s===r.s?" selected":"")+'>'+auName(id,s)+'</option>'}).join("")+'</select></label></div>'});
+  h+=(a.r.length<AUMAX?'<button class="btn" data-au="add">+ Añadir regla</button>':"")+'<div class="dim">Si no se cumple ninguna, guarda la barra.</div>'}
+ return h+'<div class="dim">El automático solo funciona en etapas e incursiones ya superadas.</div></div>'}
+function auClick(b){var id=skSel,k=b.dataset.au,i=+b.dataset.i,a=auEdit(id),t;
+ if(k==="smart"||k==="mine")a.m=k;else if(k==="add"&&a.r.length<AUMAX)a.r.push({c:"always",s:""});else if(k==="del")a.r.splice(i,1);
+ else{var j=k==="up"?i-1:i+1;if(a.r[i]&&a.r[j]){t=a.r[i];a.r[i]=a.r[j];a.r[j]=t}}
+ dirty=true;save();skKey="";render()}
+function auChange(e){var s=e.target.closest("select[data-ausel]");if(!s)return;var a=auEdit(skSel),r=a.r[+s.dataset.i];if(!r)return;r[s.dataset.ausel]=s.value;dirty=true;save();skKey="";render()}
 function skPending(){return !!S.own[26]&&(S.own[26].lv||1)>=5&&!skPick(26,5)}
 function skIds(){return Object.keys(S.own).map(Number).sort(function(a,b){return a===26?-1:b===26?1:a-b})}
 /* Árbol: nodos con posición (x en %, y en px) y líneas entre ellos. Estados: on = aprendida, avail = se puede elegir, lvl = falta nivel, off = rama no elegida, soon = aún sin diseñar (próximamente). */
@@ -2123,7 +2154,7 @@ function gemBlock(id){
 function renderSk(){
  if($("p-sk").hidden)return;
  var ids=skIds();if(!ids.length)return;if(ids.indexOf(skSel)<0){skSel=ids[0];skNode="r"}
- var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.gems,S.gs,S.mats.esquirla||0,S.tutGem||0]);if(key===skKey)return;skKey=key;
+ var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.sk)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.gems,S.gs,S.mats.esquirla||0,S.tutGem||0,S.au]);if(key===skKey)return;skKey=key;
  var N=skNodes(id),nd=N[skNode]||N.r,hero=!!SKT[id];
  var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+lv+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
  h+='<div class="tree"><svg viewBox="0 0 100 580" preserveAspectRatio="none">'+SKE.map(function(e){var A1=N[e[0]],B1=N[e[1]],m=(A1.y+B1.y)/2,on=A1.st==="on"&&B1.st==="on",off=A1.st==="off"||B1.st==="off";
@@ -2133,10 +2164,12 @@ function renderSk(){
  var stt={on:"✔ Aprendida",avail:"¡Disponible! Elige una de las dos del nivel 5.",lvl:"Se desbloquea al llegar al nivel "+nd.lv+" (ahora Nv "+lv+").",off:"Rama no elegida. Restablece las habilidades para cambiar.",soon:"Próximamente: se desbloqueará en una actualización futura (nivel "+nd.lv+")."}[nd.st];
  h+='<div class="skc'+(nd.st==="on"?" on":"")+'"><div class="skt"><span class="ski"'+(nd.col?' style="border-color:'+nd.col+'"':"")+'>'+nd.ic+'</span><b>'+nd.t+'</b></div>'+(nd.d?'<div class="dim">'+nd.d+'</div>':"")+'<div class="sko">'+(nd.st==="soon"&&nd.lv===1?"":stt)+'</div>'+(nd.st==="avail"?'<button class="btn" data-a="pick" data-k="'+nd.k+'">Elegir esta habilidad</button>':"")+'</div>';
  h+='<div class="sumrow" style="margin-top:12px"><button class="btn" data-a="reset"'+(S.sk[id]&&Object.keys(S.sk[id]).length?"":" disabled")+'>↺ Restablecer habilidades (gratis)</button></div>';
+ h+=autoBlock(id);
  h+=gemBlock(id);
  $("skbody").innerHTML=h;
 }
 function skClick(e){
+ var au=e.target.closest("button[data-au]");if(au){if(!au.disabled)auClick(au);return}
  var gb=e.target.closest("button[data-gs]"),ge=e.target.closest("button[data-ge]");if(gb){gemUnequip(skSel,+gb.dataset.gs);return}if(ge){gemEquip(skSel,+ge.dataset.ge);return}
  var nb=e.target.closest("button[data-n]");if(nb){skNode=nb.dataset.n;skKey="";render();return}
  var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var a=b.dataset.a,ids=skIds(),i=ids.indexOf(skSel);
@@ -2267,11 +2300,11 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skills">'+segTag(2)+'✦ Habilidades<small>'+(sk?sk.n+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skills">'+segTag(2)+'✦ Habilidades<small>'+(sk?sk.n+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">🤖 Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
-  h+=sk?skRow(id,"",'<button class="btn" data-a="skill">'+segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small></button>"):id===26&&(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás elegirla en Personajes → Habilidades."):id===26?lk("Elige tu habilidad","En Personajes → Habilidades."):lk("Próximamente","Habilidad por descubrir.");
-  h+=provOk(id)?skRow(id,"prov",'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+"🛡️ "+PRSK.n+"<small>"+PRSK.d+"</small></button>"):id===25?lk(PRSK.n+" · Nivel "+PRLV,PRSK.d):lk("Próximamente","Habilidad por descubrir.");
+  h+=sk?'<button class="btn" data-a="skill">'+segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small></button>":id===26&&(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás elegirla en Personajes → Habilidades."):id===26?lk("Elige tu habilidad","En Personajes → Habilidades."):lk("Próximamente","Habilidad por descubrir.");
+  h+=provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+"🛡️ "+PRSK.n+"<small>"+PRSK.d+"</small></button>":id===25?lk(PRSK.n+" · Nivel "+PRLV,PRSK.d):lk("Próximamente","Habilidad por descubrir.");
   h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
@@ -2307,7 +2340,7 @@ function cmdClick(e){
  if(a==="x")closeCmd();
  else if(a==="skill"){CQ[cmdFor]={t:"skill",s:b.dataset.s||""};log(CH[cmdFor][0]+" usará "+skName(cmdFor,b.dataset.s)+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
- else if(a==="auto"){S.askill=S.askill||{};S.askill[cmdFor]=b.dataset.s||"";dirty=true;save();log(CH[cmdFor][0]+": en automático lanzará "+skName(cmdFor,b.dataset.s)+".");renderCmd()}
+ else if(a==="aucfg"){var cid=cmdFor;closeCmd();skSel=cid;skNode="r";skKey="";goPanel("sk")}
  else if(a==="skills"){cmdStep=4;renderCmd()}
  else if(a==="magic"){cmdStep=3;renderCmd()}
  else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=mgBar(b.dataset.m)?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
@@ -2452,7 +2485,7 @@ function init(){
  initHP();spawn();fightRestore();
  afk(away);
  $("gtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;var g=GROUPS.filter(function(x){return x[0]===b.dataset.g})[0],vs=g[3].filter(function(p){var t=tabEl(p);return t&&!t.hidden}),p=lastIn[g[0]],un=vs.filter(function(x){return !tabEl(x).classList.contains("lk")});if(un.length)vs=un;if(vs.indexOf(p)<0)p=vs[0];var gc=gcur();if(gc&&vs.indexOf(gc[0])>-1)p=gc[0];if(p)goPanel(p)});$("subtabs").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(b)goPanel(b.dataset.p)});
- $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]");if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
+ $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]");if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
