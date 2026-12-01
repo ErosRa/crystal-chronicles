@@ -95,7 +95,7 @@ function fight(G,n,opt){
    else{
     if(a.id===26){if(opt.skill&&!(opt.skill==='venom'&&FP>1))act='skill'}
     else if(a.id===24)act='skill';
-    else if(a.id===25){if(G.own[25].lv>=10&&PV<=0&&a.hp/a.s.hp>.5&&al().some(function(x){return x.id!==25&&x.hp/x.s.hp<.5}))act='prov';else if(al().length>1&&!al().every(function(x){return x.BF>1}))act='skill'}
+    else if(a.id===25){if(opt.lyraAuto==='prov'&&G.own[25].lv>=10){if(PV<=0&&al().length>1)act='prov'}else if(al().length>1&&!al().every(function(x){return x.BF>1}))act='skill'}
    }
   }
   var dur=0;

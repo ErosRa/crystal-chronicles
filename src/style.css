@@ -52,6 +52,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .cmd .cg{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}.cmd .cg .btn{margin:0;padding:5px 6px;font-size:16px}.cmd button small{display:block;font-size:13px;color:#aab6ff;line-height:1.1;margin-top:2px}.cmd .cg small{display:block;font-size:12px;color:#aab6ff;line-height:1.1;margin-top:2px}
 .cmd .ct{color:var(--gold,#ffd86b);margin-bottom:6px}
 .cmd button{display:block;width:100%;margin:4px 0;text-align:left}
+.cmd .skrow{display:flex;gap:6px;align-items:stretch}.cmd .skrow>.btn:first-child{flex:1;min-width:0}.cmd .skrow>.abt{width:78px;flex:none;text-align:center;border-color:#5a6af0;opacity:.75}.cmd .skrow>.abt.on{border-color:#7be0a0;color:#7be0a0;opacity:1;box-shadow:0 0 8px #7be0a088}.cmd .skrow>.abt small{font-size:12px}
 .bar.thin{height:6px;margin-top:2px}.bar.thin i{background:#ff8a6a}
 .aw.slowmo .arena{filter:saturate(.65) brightness(.88) hue-rotate(-12deg)}
 .aw.slowmo::after{content:"⏳ TIEMPO RALENTIZADO";position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:12;padding:3px 12px;border-radius:12px;background:rgba(10,15,70,.85);border:2px solid #ffe14a;color:#ffe14a;font-size:15px;pointer-events:none}

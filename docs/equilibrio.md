@@ -20,3 +20,4 @@ Detalle movido desde CLAUDE.md (2026-11-29). Léelo al cambiar números de equil
 - 2026-12-01: copiado a `core.js` que las barras de turno siguen llenándose mientras otro actúa (NO se ha vuelto a simular). El jugador simulado usa habilidades a mano en etapas nuevas (como si jugara atento); el bloqueo del automático no le afecta. PENDIENTE al simular: revisar la dificultad con este cambio.
 
 - 2026-12-01: copiada a `core.js` la habilidad Provocar de Lyra (Nv 10; 2 turnos enemigos, daño x0,8). NO se ha vuelto a simular.
+- 2026-12-01: en `core.js` Lyra usa la Bendición salvo `opt.lyraAuto="prov"` (como el botón AUTO del juego). Sin simular.
