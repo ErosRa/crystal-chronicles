@@ -501,3 +501,5 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 
 /* Venta de materiales en la tienda de Daren (2026-12-01) */
 .sl{flex-direction:column;align-items:stretch;gap:6px}.sl .sq{flex-wrap:wrap;gap:4px;justify-content:flex-start}.sl .sq .btn{padding:4px 10px;min-width:44px}.sl .sq input{width:78px;font:inherit;font-size:20px;text-align:center;background:#0a1250;color:#fff;border:2px solid #3b4bb8;border-radius:6px;padding:4px}.sl .sb{width:100%}
+
+.rum.lim{white-space:normal;max-width:90%;border-color:#c9a23a;color:#ffe9a8;background:#2a2108d0}

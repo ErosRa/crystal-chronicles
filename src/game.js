@@ -1113,7 +1113,11 @@ function dropFx(){
  if(hdn()||!LD.length)return;var f=$("foe"),n=LD.length,p=C(f),w=$("arena").clientWidth;
  LD.forEach(function(ic,i){ST(function(){var x=Math.min(Math.max(p.x+(i-(n-1)/2)*56,30),w-30);mk("drp",ic+" +1",{x:x,y:Math.max(70,p.y-30)},null,1600)},200+i*260)});
 }
-function itGot(k,r){S.items[k]=(S.items[k]||0)+1;r.push(k);var o=itDay();o.g[k]=(o.g[k]||0)+1;if(o.g[k]>=ITLIM[k][0])log("Has llegado al límite diario de botín de "+ITEMS[k].n+" ("+ITLIM[k][0]+"). Se renueva a medianoche.")}
+/* AVISO DISCRETO EN LA ARENA (2026-12-01, pedido del usuario): cartelito arriba, como el de «se oyen ruidos más atrás» de Orin (`.rum`), que sale unos 5 s y se va solo; si hay varios, salen uno detrás de otro. No sale con el combate oculto (AFK). */
+var NOTEQ=[],noteBusy=false;
+function arenaNote(txt,cls){if(hdn())return;NOTEQ.push([txt,cls]);if(!noteBusy)noteNext()}
+function noteNext(){var n=NOTEQ.shift(),a=$("arena");if(!n||!a||hdn()){NOTEQ=[];noteBusy=false;return}noteBusy=true;var e=document.createElement("div");e.className="rum "+(n[1]||"");e.textContent=n[0];a.appendChild(e);setTimeout(function(){e.remove();noteNext()},5300)}
+function itGot(k,r){S.items[k]=(S.items[k]||0)+1;r.push(k);var o=itDay();o.g[k]=(o.g[k]||0)+1;if(o.g[k]>=ITLIM[k][0]){log("Has llegado al límite diario de botín de "+ITEMS[k].n+" ("+ITLIM[k][0]+"). Se renueva a medianoche.");arenaNote("Límite diario de «"+ITEMS[k].n+"» alcanzado: no caerá más hasta medianoche.","lim")}}
 function dropItems(first){
  var r=[],b=boss(),nm=[];LD=[];
  DROPS.forEach(function(d){if(Math.random()<d[1]*(b?3:1)&&itDropLeft(d[0])>0)itGot(d[0],r)});
