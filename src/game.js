@@ -1948,12 +1948,6 @@ function fbg(j){
  return fbgc[j]=cv.toDataURL();
 }
 function rng(seed){return function(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
-function drawRock(cv){
- var W=44,H=40;cv.width=W;cv.height=H;var c=cv.getContext("2d"),r=rng(7);
- for(var y=0;y<H;y++)for(var x=0;x<W;x++){var dx=(x-W/2)/(W/2),dy=(y-H*.62)/(H*.42);
-  if(dx*dx+dy*dy<1+(r()-.5)*.35&&y>4){var sh=Math.floor((1-y/H)*40+r()*18);c.fillStyle="rgb("+(95+sh)+","+(88+sh)+","+(100+sh)+")";c.fillRect(x,y,1,1)}}
- for(var i=0;i<9;i++){var ox=10+Math.floor(r()*24),oy=14+Math.floor(r()*18);c.fillStyle="#7fe8ff";c.fillRect(ox,oy,2,2);c.fillStyle="#d8fbff";c.fillRect(ox,oy,1,1)}
-}
 function drawCrate(cv){ /* almacén del farmeo (2026-12-01): cajón de tablas dibujado por código */
  var W=40,H=34;cv.width=W;cv.height=H;var c=cv.getContext("2d"),r=rng(3),x,y;
  for(y=0;y<H;y++)for(x=0;x<W;x++){var edge=x<2||x>=W-2||y<2||y>=H-2,pl=y%9===8,sh=Math.floor(r()*14);c.fillStyle=edge?"#3a2410":pl?"#4a2e14":"rgb("+(140+sh)+","+(96+sh)+","+(52+sh/2)+")";c.fillRect(x,y,1,1)}
@@ -1964,12 +1958,12 @@ function buildFarm(){
  JOBK.forEach(function(j){
   var d=document.createElement("div");d.className="fcard";d.dataset.j=j;
   d.innerHTML='<h3>'+JOBS[j].tool+' '+JOBS[j].n+' · '+JOBS[j].mat+'</h3>'+
-   '<div class="fscene" id="fs-'+j+'" style="background-image:url('+fbg(j)+')"><img class="ftr" alt="" hidden><canvas class="frock" hidden></canvas><div class="fch" hidden></div><img class="fsp" alt="" hidden>'+
+   '<div class="fscene" id="fs-'+j+'" style="background-image:url('+fbg(j)+')"><img class="ftr" alt="" hidden><div class="fch" hidden></div><img class="fsp" alt="" hidden>'+
    '<button class="fbox" aria-label="Recoger '+JOBS[j].mat.toLowerCase()+'"><canvas class="fcr"></canvas><span class="fbl"></span><span class="fbb"><i></i></span></button>'+
    '<div class="fempty">👆 Toca para '+JOBS[j].n.toLowerCase()+'</div><div class="fask" hidden>¿Dejar de '+JOBS[j].n.toLowerCase()+'? <button class="btn" data-fa="yes">✔</button><button class="btn" data-fa="no">✖</button></div></div>'+
    '<div class="finfo"><div class="fwho"></div><div class="xbar"><i class="fxi"></i></div><div class="fst"></div></div>';
   L.appendChild(d);
-  drawRock(d.querySelector(".frock"));drawCrate(d.querySelector(".fcr"));
+  drawCrate(d.querySelector(".fcr"));
  });
  L.addEventListener("click",function(e){
   var card=e.target.closest(".fcard");if(!card)return;var j=card.dataset.j,F=S.farm[j],ask=card.querySelector(".fask");
@@ -1988,8 +1982,8 @@ function fScene(j){
  var q=function(s){return sc.querySelector(s)};
  q(".fempty").hidden=mode!=="empty";q(".fsp").hidden=mode!=="anim";q(".fask").hidden=true;
  var idle=mode==="idle",showT=mode==="empty"||idle; /* en vacío se ve el árbol/la mina para poder tocarlos */
- q(".ftr").hidden=!(showT&&j==="wood");q(".frock").hidden=!(showT&&j==="ore");q(".fch").hidden=!idle;
- q(".ftr").src=FW.tree;if(idle){q(".fch").innerHTML=art(id);var im=q(".fch img");if(im)A(im,[{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],1400,{iterations:Infinity})}
+ q(".ftr").hidden=!showT;q(".fch").hidden=!idle;
+ q(".ftr").src=j==="wood"?FW.tree:FW.rock; /* el mineral es el mismo dibujo que sale al minar (farm_13 = montón de farm_09 recortado, mismo lienzo 340x340) */if(idle){q(".fch").innerHTML=art(id);var im=q(".fch img");if(im)A(im,[{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],1400,{iterations:Infinity})}
  if(mode==="anim"){q(".fsp").src=FW[FA[j].k][0];fIdx[j]=-1}
 }
 function fpop(j,n,box){
