@@ -504,3 +504,5 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .tqs.on{border-style:solid;background:#1a1a4a}.tqs span{font-size:22px;line-height:1.1}.tqs .ic{width:30px;height:30px}.tqs small{font-size:13px;line-height:1.1;text-align:center}.tqs:disabled{opacity:.5;cursor:default}
 .tn2.z{width:58px;height:58px;border-radius:14px;border-color:#667;font-size:26px;filter:grayscale(1);opacity:.55}.tn2.z.near{border-style:solid}
 .tn2.k.eqd::after{content:"★";position:absolute;left:-6px;top:-8px;color:#ffd75a;font-size:18px;text-shadow:0 0 4px #000}
+/* Golpe quebrantador: los dos cortes violeta en X (2026-12-01) */
+.fx span.xcut{position:absolute;width:200px;height:9px;margin:-4px 0 0 -100px;border-radius:5px;background:linear-gradient(90deg,transparent,#fff 20%,#c0aaff 55%,transparent);box-shadow:0 0 12px #9a7bff,0 0 26px #7a5bff;pointer-events:none}

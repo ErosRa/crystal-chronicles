@@ -134,7 +134,7 @@ function dBase(id){var o=S.own[id],c=CH[id];return RDEF[c[3]]+c[2]*1.5+((o.lv||1
 function vBase(id){return RVEL[CH[id][3]]}
 function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*L))}
 function allyRed(id){return dred(st(id).def,curFoe().lv)}
-function foeRed(id){return dred(foeDef(),S.own[id].lv||1)}
+function foeRed(id){var r=dred(foeDef(),S.own[id].lv||1);return BRK>0?1-(1-r)*BRKM:r} /* BRK>0 = defensa rota por el Golpe quebrantador: x1,25 de daño recibido */
 /* Enemigos: coef. de defensa y de velocidad por tipo (k de foeOf; jefes aparte). Valores propios de cada bicho para darles personalidad. */
 var FDEF_N=[.4,.3,.5,.3,.6,.5,1.2,.6,.8,1.5],FDEF_B=[1.3,2,1,1,1.3,1.3],FVEL_N=[.9,1.15,1.12,.9,1.1,1.12,.88,1.05,1,.85],FVEL_B=[1,.85,1,1.15,1,.92];
 function foeDefAt(f,lv){return(f.v?1.2:f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+lv)}
@@ -161,7 +161,7 @@ function eAtk(){return eAtkOf(curFoe())*(FP>0?.9:1)}
 var EARLY={2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1};
 function eAtkOf(f){return EHIT*lvM(f.lv)*(f.xa?1:EARLY[f.lv]||1)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*lateK(f,MIDA,LATEA)*(f.xa||1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;PROV=0;PVA=false;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
+function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;PROV=0;BRK=0;PVA=false;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -998,7 +998,7 @@ var SKL={24:{n:"Ataque final",d:"golpe devastador al enemigo"},25:{n:"Bendición
 /* PROVOCAR (Lyra, Nv PRLV; 2026-12-01): durante PRT turnos del enemigo sus ataques van contra Lyra y ella recibe x PRRED de daño. PROV = turnos que quedan; PVA = true mientras dura un turno enemigo provocado. */
 var PRLV=10,PRT=2,PRRED=.8,PROV=0,PVA=false,PRSK={n:"Provocar",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 20 % menos de daño."};
 function provOk(id){return id===25&&!!S.own[25]&&(S.own[25].lv||1)>=PRLV}
-function skName(id,k){return k==="prov"?PRSK.n:id===26?(HSK[kKey(k)]||{n:"Habilidad"}).n:skl(id).n}
+function skName(id,k){return k==="prov"?PRSK.n:k==="cross"?XRSK.n:id===26?(HSK[kKey(k)]||{n:"Habilidad"}).n:skl(id).n}
 function provoke(id,done){
  PROV=PRT;log(CH[id][0]+" usa Provocar: el enemigo irá a por ella en sus "+PRT+" siguientes turnos.");
  var el=elOf(id);if(hdn()||!el){done();return}
@@ -1009,6 +1009,28 @@ function provoke(id,done){
   A($("arena"),[{translate:"0 0"},{translate:"-5px 3px"},{translate:"5px -3px"},{translate:"-3px 1px"},{translate:"0 0"}],300);buzz([30,30,50])},400);
  ST(function(){var f=C($("foe"));mk("ring","",f,"#ff5a4a",560);mk("fxp","❗",{x:f.x,y:Math.max(50,f.y-80)},"#ff5a4a",800);A($("foe"),[{filter:"none"},{filter:"drop-shadow(0 0 14px #ff3a2a) brightness(1.25)"},{filter:"none"}],600)},620);
  ST(function(){if(cur)cur.remove();vp.style.visibility="";lyEnd(el,vp);if(done)done()},1150)}
+/* GOLPE QUEBRANTADOR (Valerius, Nv XRLV; 2026-12-01, elegido por el usuario entre 4 ideas; usa el icono y la animación de «Tajo en cruz»): dos cortes violeta en X que hacen XRM veces el daño de su ataque normal y ROMPEN la defensa del enemigo: durante BRT turnos del enemigo (BRK = los que quedan) TODO el equipo le hace un 25 % más de daño (BRKM; solo daño directo, no sangrado ni veneno). Gasta la barra amarilla entera. */
+var XRLV=10,XRM=1.5,BRT=3,BRKM=1.25,BRK=0,XRCOL="#a58bff",XRSK={n:"Golpe quebrantador",d:"Dos cortes en cruz (1,5 veces el daño de su ataque normal) que rompen la defensa del enemigo: durante 3 turnos suyos todo el equipo le hace un 25 % más de daño."};
+function crossOk(id){return id===24&&!!S.own[24]&&(S.own[24].lv||1)>=XRLV}
+function xCut(x,y,ang){var e=fxEl("xcut",x,y);A(e,[{transform:"rotate("+ang+"deg) scaleX(0)",opacity:1},{transform:"rotate("+ang+"deg) scaleX(1)",opacity:1,offset:.35},{transform:"rotate("+ang+"deg) scaleX(1.08)",opacity:0}],420,{fill:"forwards"});ST(function(){e.remove()},460)}
+function crossCut(id,done){
+ var el=elOf(id),raw=st(id).atk*3*bm(id),d=raw*XRM*(1-foeRed(id));
+ function brk(){BRK=BRT;log("¡Defensa rota! El enemigo recibe un 25 % más de daño durante "+BRT+" turnos suyos.")}
+ log(CH[id][0]+" usa "+XRSK.n+".");
+ if(hdn()||!el){dealFoe(d);brk();done();return}
+ var from=C(el),to=C($("foe")),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp"),col=XRCOL,N0={transform:"none"},cx=to.x-20,cy=to.y;
+ actFx(el,1150);mk("skill",XRSK.n,{x:Math.max(110,from.x+40),y:from.y-85},col,1300);
+ dust(el,5);trail(el,0,260,col);[60,120,190].forEach(function(t){ST(function(){dust(el,2)},t)});
+ A(el,[N0,{transform:"translateX("+dx+"px)",offset:.3},{transform:"translateX("+dx+"px)",offset:.82},N0],1000);
+ ST(function(){vp.src=VIMG.atk;A(vp,[{transform:"rotate(0)"},{transform:"rotate(-16deg)",offset:.5},{transform:"rotate(0)"}],300,{easing:"ease-in-out"});
+  xCut(cx,cy,38);mk("ring","",{x:cx,y:cy},col,380);hitFoe(d*.5,"lunge",col,"✦");foeKnock(10);buzz(30)},330);
+ ST(function(){vp.src=VIMG.atk2;A(vp,[{transform:"rotate(0)"},{transform:"rotate(14deg)",offset:.5},{transform:"rotate(0)"}],300,{easing:"ease-in-out"});
+  xCut(cx,cy,-38);var gl=fxEl("hglow",cx,cy,"width:"+150*zf(el)+"px;height:"+110*zf(el)+"px");A(gl,[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)",offset:.3},{opacity:0,transform:"scale(1.3)"}],520,{fill:"forwards"});ST(function(){gl.remove()},560);
+  mk("ring","",{x:cx,y:cy},"#ffffff",420);ST(function(){mk("ring","",{x:cx,y:cy},col,520)},80);sparks(cx,cy,20,"#b99aff");
+  A($("arena"),[{translate:"0 0"},{translate:"-6px 3px"},{translate:"6px -3px"},{translate:"-4px 2px"},{translate:"0 0"}],300);buzz([40,30,60]);
+  hitFoe(d*.5,"dash",col,"✦");foeKnock(18);if(eHP>0){brk();mk("fxp","💢 ¡Defensa rota!",{x:to.x,y:Math.max(50,to.y-85)},col,1000)}},580);
+ ST(function(){vp.src=VIMG.idle},920);
+ ST(done,1050)}
 var ITEMS={
  potion:{n:"Poción",d:"restaura el 35% de PV"},
  ultra:{n:"Ultra poción",d:"restaura el 80% de PV"},
@@ -1066,14 +1088,14 @@ function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
 function fightSave(force){
  var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
  try{if(INC||vict||lose||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
-  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,sn:STN,eh:eHP,bt:BF,fb:FB,fp:FP,pv:PROV}))}catch(e){}
+  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,sn:STN,eh:eHP,bt:BF,fb:FB,fp:FP,pv:PROV,bk:BRK}))}catch(e){}
 }
 function fightRestore(){
  try{var r=localStorage.getItem(FK);if(!r)return;var d=JSON.parse(r);
   if(!d||d.st!==S.stage||S.stage<=cp()||d.tm!==team().join(","))return;
   var ids=team();if(!ids.some(function(i){return (d.ah[i]||0)>0}))return;
   ids.forEach(function(i){AH[i]=Math.max(0,Math.min(mhp(i),+d.ah[i]||0));if(d.yb&&d.yb[i]!==undefined)YB[i]=Math.min(ybMax(i),+d.yb[i]||0);if(d.ps&&d.ps[i])PSN[i]=true;if(d.sn&&d.sn[i]>0)STN[i]=Math.min(9,+d.sn[i]||0)});
-  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));PROV=Math.max(0,Math.min(PRT,+d.pv||0));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
+  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));PROV=Math.max(0,Math.min(PRT,+d.pv||0));BRK=Math.max(0,Math.min(BRT,+d.bk||0));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
  }catch(e){}
 }
 /* DERROTA (2026-11-30): al caer los tres, el combate se queda quieto `LOSE_MS` con el cartel (`defShow`) y los personajes arrodillados; la etapa nueva se fija en el acto (así recargar no sirve para esquivar la caída) pero la curación y el nuevo enemigo llegan al acabar el cartel. */
@@ -1241,7 +1263,7 @@ function allyTurn(id){
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
  if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
- if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-1);if(pk==="prov"&&provOk(id))provoke(id,done);else useSkill(id,done,pk);return}
+ if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-1);if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
@@ -1506,7 +1528,7 @@ function howlFx(foe,esp,g){var wi=foe.firstChild,ms=esp.howl,i;wi.dataset.atk=1;
  ST(function(){if(g!==gen)return;var c=C(foe);skAura(c.x,c.y,230,150,esp.howlc||"#b27aff",ms-100,.7);A($("arena"),[{translate:"0 0"},{translate:"-3px 1px"},{translate:"3px -1px"},{translate:"-3px 0"},{translate:"2px 1px"},{translate:"0 0"}],560,{easing:"linear"});buzz([25,25,25])},100)}
 function enemyTurn(){
  TGE=0;if(foeDots())return;
- PVA=PROV>0&&alive(25)&&team().indexOf(25)>-1;if(PVA){PROV--;if(!hdn()){var pf=C($("foe"));mk("fxp","❗ ¡Provocado!",{x:pf.x,y:Math.max(55,pf.y-85)},"#ff5a4a",900)}} /* Provocar: este turno va contra Lyra */
+ if(BRK>0)BRK--;PVA=PROV>0&&alive(25)&&team().indexOf(25)>-1;if(PVA){PROV--;if(!hdn()){var pf=C($("foe"));mk("fxp","❗ ¡Provocado!",{x:pf.x,y:Math.max(55,pf.y-85)},"#ff5a4a",900)}} /* Provocar: este turno va contra Lyra */
  var al=allyEls().filter(function(x){return alive(+x.dataset.id)});
  if(!al.length){wipe();return}
  busy=true;ACTOR="e";var g=gen,foe=$("foe");
@@ -2169,7 +2191,7 @@ updBadges();
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
 function stOf(id){var l=[];if(id===25&&(PROV>0||PVA))l.push([ic("st_taunt"),"g pv",PROV+(PVA?1:0),"Provocar: los próximos ataques del enemigo van contra ella y recibe un 20 % menos de daño"]);if(HT[id]>0)l.push([ic("haste"),"g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push([ic("bless"),"g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push([ic("st_shield"),"g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOT[id]>0&&(id===24||id===26))l.push([ic("focus"),"g",FOT[id],"Foco: "+FOC_P+"% de crítico y +"+FOC_CD+"% de daño crítico durante "+FOT[id]+" turnos de este personaje"]);if(PSN[id])l.push([ic("st_poison"),"d","","Veneno"]);if(STN[id]>0)l.push([ic("st_stun"),"d",STN[id],"Aturdido: no puede atacar durante "+STN[id]+" turno"+(STN[id]>1?"s":"")+" suyo"+(STN[id]>1?"s":"")+" (sus barras siguen cargando). La Panacea lo cura"]);return l}
-function foeSt(){var l=FB.map(function(b){return [ic("st_bleed"),"d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push([ic("st_poison"),"d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(ICE>0)l.push([ic("ice"),"d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
+function foeSt(){var l=FB.map(function(b){return [ic("st_bleed"),"d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push([ic("st_poison"),"d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(BRK>0)l.push(["💢","d",BRK,"Defensa rota: el enemigo recibe un 25 % más de daño"]);if(ICE>0)l.push([ic("ice"),"d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
@@ -2230,7 +2252,7 @@ function auCond(id,c){var me=AH[id]/mhp(id),f=eHP/eMax(),F=curFoe(),n=+c.replace
  if(c.indexOf("ally")===0)return allyUnder(id,n);if(c.indexOf("flt")===0)return f<n;if(c.indexOf("fgt")===0)return f>n;return false}
 /* Kuro: kKey(s) = habilidad que se lanzaría con la orden `s` ("" = la elige el juego: jefe → veneno, Sombras, sangrado; enemigo normal → sangrado, Sombras, veneno; salta la que no sirve ahora, p. ej. veneno ya puesto) */
 function kKey(s){var l=kuroSk();if(s&&l.indexOf(s)>-1)return s;var f=curFoe(),o=(f.b||f.v)?["venom","shadow","bleed"]:["bleed","shadow","venom"],i;o=o.filter(function(k){return l.indexOf(k)>-1});for(i=0;i<o.length;i++)if(!(o[i]==="venom"&&FP>1))return o[i];return o[0]||null}
-function auCan(id,s){if(s==="prov")return provOk(id)&&PROV<=0&&!lyraSolo();var sk=skl(id);if(!sk)return false;
+function auCan(id,s){if(s==="prov")return provOk(id)&&PROV<=0&&!lyraSolo();if(s==="cross")return crossOk(id)&&BRK<=0;var sk=skl(id);if(!sk)return false;
  if(id===25)return!lyraSolo()&&!team().every(function(i){return !alive(i)||BF[i]>1});if(id===26){var k=kKey(s);return k!==null&&!(k==="venom"&&FP>1)}return true}
 /* qué lanza el automático en este turno: "" / "prov", o null = nada */
 function auPick(id){var a=auCfg(id),i,r;
@@ -2246,7 +2268,7 @@ function autoBlock(id){
  h+='<div class="aum"><button class="btn'+(mine?"":" on")+'" data-au="smart">Inteligente</button><button class="btn'+(mine?" on":"")+'" data-au="mine">Mis prioridades</button></div>';
  if(!mine)h+='<div class="dim">'+(id===25?(provOk(id)?"Lyra provoca si un compañero baja de media vida y ella está por encima; si no, lanza la Bendición cuando se acaba.":"Lanza la Bendición cuando se acaba."):"Lanza su habilidad en cuanto la barra amarilla está llena.")+'</div>';
  else{h+='<div class="dim">Se miran de arriba abajo: se lanza la primera que se cumpla.</div>';
-  var sks=[""].concat(id===26?kuroSk():[],provOk(id)?["prov"]:[],["hold"]);
+  var sks=[""].concat(id===26?kuroSk():[],provOk(id)?["prov"]:[],crossOk(id)?["cross"]:[],["hold"]);
   a.r.forEach(function(r,i){h+='<div class="aur"><div class="aurh"><b>'+(i+1)+'.º</b><button class="btn" data-au="up" data-i="'+i+'" aria-label="Subir"'+(i?"":" disabled")+'>▲</button><button class="btn" data-au="down" data-i="'+i+'" aria-label="Bajar"'+(i<a.r.length-1?"":" disabled")+'>▼</button><button class="btn" data-au="del" data-i="'+i+'" aria-label="Quitar">✕</button></div>'+
    '<label>Si…<select data-ausel="c" data-i="'+i+'">'+Object.keys(AUC).map(function(c){return '<option value="'+c+'"'+(c===r.c?" selected":"")+'>'+AUC[c]+'</option>'}).join("")+'</select></label>'+
    '<label>Lanza<select data-ausel="s" data-i="'+i+'">'+sks.map(function(s){return '<option value="'+s+'"'+(s===r.s?" selected":"")+'>'+auName(id,s)+'</option>'}).join("")+'</select></label></div>'});
@@ -2268,6 +2290,7 @@ function skNodes(id){
   if(q[2]===0&&base)N[q[0]]={x:q[1],y:170,ic:id===25?ic("bless"):ic("ultimate"),lb:base.n,t:base.n,d:base.d,st:"on",lv:1};
   else N[q[0]]={x:q[1],y:170,ic:"🔒",lb:"Nv 5 · Pronto",lv:5,t:"Habilidad por descubrir",d:"",st:"soon"}});
  [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
+ if(id===24)N.a10={x:25,y:290,ic:ic("cross"),lb:XRSK.n,col:XRCOL,lv:XRLV,t:XRSK.n,d:XRSK.d,st:lv>=XRLV?"on":"lvl"};
  if(id===25)N.a10={x:25,y:290,ic:ic("taunt"),lb:PRSK.n,col:"#ffc840",lv:PRLV,t:PRSK.n,d:PRSK.d,st:lv>=PRLV?"on":"lvl"};
  return N;
 }
@@ -2488,12 +2511,12 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skills">'+segTag(2)+ic('skills')+' Habilidades<small>'+(sk?(id===26?kuroSk().map(function(k){return HSK[k].n}).join(" · "):sk.n)+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+ic('bag')+' Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+ic('magic')+' Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">'+ic('auto')+' Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skills">'+segTag(2)+ic('skills')+' Habilidades<small>'+(sk?(id===26?kuroSk().map(function(k){return HSK[k].n}).join(" · "):sk.n)+(provOk(id)?" · "+PRSK.n:"")+(crossOk(id)?" · "+XRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+ic('bag')+' Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+ic('magic')+' Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">'+ic('auto')+' Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
   if(id===26)h+=sk?kuroSk().map(function(k){var q2=HSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+"✦ "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás desbloquearla en Personajes → Habilidades."):kuroLearned().length?lk("Equipa una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades."):lk("Desbloquea una habilidad","Gasta tus puntos en Personajes → Habilidades.");
   else h+=sk?'<button class="btn" data-a="skill">'+segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small></button>":lk("Próximamente","Habilidad por descubrir.");
-  if(id!==26)h+=provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+ic("taunt")+" "+PRSK.n+"<small>"+PRSK.d+"</small></button>":id===25?lk(PRSK.n+" · Nivel "+PRLV,PRSK.d):lk("Próximamente","Habilidad por descubrir.");
+  if(id!==26)h+=provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+ic("taunt")+" "+PRSK.n+"<small>"+PRSK.d+"</small></button>":id===25?lk(PRSK.n+" · Nivel "+PRLV,PRSK.d):crossOk(id)?'<button class="btn" data-a="skill" data-s="cross">'+segTag(2)+ic("cross")+" "+XRSK.n+"<small>"+XRSK.d+"</small></button>":id===24?lk(XRSK.n+" · Nivel "+XRLV,XRSK.d):lk("Próximamente","Habilidad por descubrir.");
   h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
@@ -2648,7 +2671,7 @@ function askConfirm(title,msg,yes,cb){
 }
 function resetAll(){
  STC(victT);vHide();vict=0;
- S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};STN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;PROV=0;PVA=false;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
+ S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};STN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;PROV=0;BRK=0;PVA=false;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();
