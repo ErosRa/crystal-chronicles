@@ -1492,7 +1492,10 @@ function enemyTurn(){
   else{A(foe,[{transform:"none"},{transform:"none",offset:Math.max(0,esp.hit-300)/dur},{transform:dxs,offset:H},{transform:dxs,offset:Math.min(.95,(esp.hit+150)/dur)},{transform:"none"}],dur);
    if(esp.dust0)ST(function(){var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1;dustAt((fr.left-ar.left+fr.width*.6)/kk,(fr.bottom-ar.top)/kk-14,Math.round(6*esp.dust0),1.1*Math.sqrt(esp.dust0))},Math.max(0,esp.hit-300)); /* polvo al arrancar la embestida */
    if(esp.trl)ST(function(){trail(foe,0,300,esp.trl,12)},Math.max(0,esp.hit-300))}}
- else A(foe,[{transform:"none"},{transform:"translateX(-"+(esp&&DXF)+"px) scale(1.1)",offset:.4},{transform:"none"}],dur);
+ else{ /* ENEMIGOS SIN DIBUJOS DE ATAQUE (limo, llamarada, fantasma, jefes provisionales; 2026-12-01, pedido del usuario): embestida sencilla — se echa un poco atrás, se lanza HASTA el aliado atacado, golpea con un giro y vuelve — para que se vea quién ataca. Antes: `translateX(-nullpx)` (no se movía nada, porque `DXF` solo existe con dibujos de ataque). */
+  var gp0=C(foe),gp1=C(vic),gdx=Math.max(50,Math.min(300,gp0.x-gp1.x-40)),gl="translate(-"+gdx+"px,0) scale(1.1) rotate(-5deg)",gk="translate(10px,0) scale(1.06,.9)";
+  A(foe,[{transform:"none"},{transform:gk,offset:.2},{transform:gl,offset:.5,easing:"cubic-bezier(.2,.9,.3,1)"},{transform:"translate(-"+gdx+"px,0) scale(1.05) rotate(3deg)",offset:.62},{transform:"none"}],dur);
+  ST(function(){if(g!==gen)return;var fr=foe.getBoundingClientRect(),ar=$("arena").getBoundingClientRect(),kk=(ar.width/$("arena").offsetWidth)||1,cc=C(foe);dustAt(cc.x,(fr.bottom-ar.top)/kk-14,5,1)},180)}
  if(isV){var fi=foe.firstChild;fi.src=VIMG.atk;ST(function(){fi.src=VIMG.atk2},180);ST(function(){fi.src=VIMG.idle},560);valSlash(foe,fi,true)}
  ST(function(){if(dg&&DG.win&&DG.win.ok){dodgeFx(vic)}else{dealAlly(vid,d);maybePoison(vid);if(esp&&esp.pow){var pw=C(vic),pk=esp.pow,pc=esp.powc||"#ff5a5a",ps=function(a,b){return(a*pk).toFixed(1)+"px "+(b*pk).toFixed(1)+"px"};
    A($("arena"),[{translate:"0 0"},{translate:ps(-9,5)},{translate:ps(9,-5)},{translate:ps(-7,3)},{translate:ps(5,-2)},{translate:ps(-2,1)},{translate:"0 0"}],380);mk("ring","",{x:pw.x,y:pw.y+10},pc,520);mk("burst","✦",pw,esp.powc||"#ff7a5a",620);buzz(pk>=1?[70,30,100]:[30,20,40]);
