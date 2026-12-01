@@ -884,9 +884,9 @@ function skDrops(x,y,col,n,kind,z){z=z||1;for(var i=0;i<n;i++)(function(i){ST(fu
 function skGash(x,y,ang,len,col,delay,th){ST(function(){var e=fxEl("skx",x,y,"width:"+len+"px;height:"+(th||5)+"px;background:linear-gradient(90deg,"+col+"00,"+col+" 25%,#fff 50%,"+col+" 75%,"+col+"00);box-shadow:0 0 10px "+col+";rotate:"+ang+"deg");
  fxGo(e,[{transform:"scaleX(.1)",opacity:1},{transform:"scaleX(1)",opacity:1,offset:.3},{transform:"scaleX(1.05) scaleY(.5)",opacity:0}],420)},delay)}
 /* Carga antes del golpe: el aura crece, anillos de energía se cierran sobre los pies y suben motas */
-function skCharge(el,z,col,k,ms){
+function skCharge(el,z,col,k,ms,nm){
  var c=C(el),fy=c.y+el.offsetHeight/2-3,bub=k==="venom";
- mk("skill",bub?"Estocada venenosa":"Tajo sangrante",{x:Math.max(70,c.x),y:c.y-el.offsetHeight/2-14},col,Math.min(1500,ms+500));
+ mk("skill",nm||(bub?"Estocada venenosa":"Tajo sangrante"),{x:Math.max(70,c.x),y:c.y-el.offsetHeight/2-14},col,Math.min(1500,ms+500));
  skAura(c.x,c.y,120*z,170*z,col,ms+160,.75);
  [0,.35].forEach(function(f){ST(function(){skRing(c.x,fy,z*1.2,col,ms*.7,true)},ms*f)});
  skDrops(c.x,fy,col,Math.round(ms/60),bub?"bub":"ember",z);
@@ -933,11 +933,12 @@ function bless(){team().forEach(function(i){if(alive(i))BF[i]=BUFT+(i===25?1:0)}
 var AH={},YB={},TGA={},PSN={},STN={},CQ={},TGE=0,busy=false,ACTOR=null,gen=0,BF={},BUFT=3,cmdFor=null,cmdStep=0,cmdIt=null,partyKey="";
 var CMDT={24:28,25:24,26:20},IBAR=.5; /* los objetos gastan media barra amarilla (antes la entera: usar pociones hacía perder el ataque final y la Bendición) */
 function mgBar(m){return MG[m]&&MG[m].r?1:IBAR} /* magia común = media barra amarilla (1 segmento); rara = la barra entera (2) */
-function qReady(id,q){return (YB[id]||0)>=(q&&q.t==="item"?IBAR:q&&q.t==="magic"?mgBar(q.m):1)}
+function skCost(id,s){return id===24&&vKey(s)==="cross"?IBAR:1} /* barra amarilla que gasta una habilidad: el Golpe quebrantador solo 1 segmento (media barra), el resto la barra entera */
+function qReady(id,q){return (YB[id]||0)>=(q&&q.t==="item"?IBAR:q&&q.t==="magic"?mgBar(q.m):q&&q.t==="skill"?skCost(id,q.s):1)}
 /* Habilidades del protagonista (26): se desbloquean en su red de habilidades (ver «ÁRBOL DE HABILIDADES DE KURO» más abajo). */
 var HSK={bleed:{k:"bleed",n:"Tajo sangrante",ic:ic("bleed"),col:"#e0314b",par:"🩸",d:"Tu golpe hace sangrar al enemigo: 3 turnos de daño según tu ataque. Se acumula (hasta 4 a la vez). Ideal contra enemigos normales."},venom:{k:"venom",n:"Estocada venenosa",ic:ic("venom"),col:"#5be06a",par:"☠",d:"Tu golpe envenena al enemigo: 5 turnos de daño del 3% de su vida máxima (la mitad en jefes) y su ataque baja un 10%. No se acumula, se renueva. Ideal contra jefes."},shadow:{k:"shadow",n:"Sombras",ic:ic("shadow"),col:"#9a7bff",par:"🌑",d:"Kuro se esfuma entre las sombras y reaparece junto al enemigo con un tajo de ×1,8 de daño que ignora su defensa. Ideal contra enemigos con mucha defensa."}};
 /* Habilidades de Valerius (24) en su red: `ult` (Ataque final, ver `ult()`) y `cross` (Golpe quebrantador, ver `crossCut()`). */
-var VSK={ult:{k:"ult",n:"Ataque final",ic:ic("ultimate"),col:"#9a8aff",d:"Valerius se eleva y se lanza contra el enemigo con el Filo del Olvido: dos golpes que, juntos, hacen 5 veces el daño de su ataque normal."},cross:{k:"cross",n:"Golpe quebrantador",ic:ic("cross"),col:"#a58bff",d:"Dos cortes en cruz (1,5 veces el daño de su ataque normal) que le bajan la defensa al enemigo un 75 % durante 3 turnos suyos: todo el equipo le hace más daño."}};
+var VSK={ult:{k:"ult",n:"Ataque final",ic:ic("ultimate"),col:"#9a8aff",d:"Valerius se eleva y se lanza contra el enemigo con el Filo del Olvido: dos golpes que, juntos, hacen 5 veces el daño de su ataque normal."},cross:{k:"cross",n:"Golpe quebrantador",ic:ic("cross"),col:"#a58bff",d:"Dos cortes en cruz (1,5 veces el daño de su ataque normal) que le bajan la defensa al enemigo un 75 % durante 3 turnos suyos: todo el equipo le hace más daño. Gasta solo 1 segmento de la barra amarilla."}};
 /* Habilidades de Lyra (25) en su red: `bless` (Bendición celestial, ver `lyraBuff()`) y `prov` (Provocar, ver `provoke()`). */
 var LSK={bless:{k:"bless",n:"Bendición celestial",ic:ic("bless"),col:"#ffd36a",d:"Lyra bendice al equipo: +30 % de ataque durante 3 turnos de cada uno."},prov:{k:"prov",n:"Provocar",ic:ic("taunt"),col:"#ffc840",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 20 % menos de daño."}};
 function skl(id){if(id===26){var k=kuroSk()[0];return k?HSK[k]:null}if(id===24){var k2=vSk()[0];return k2?VSK[k2]:null}if(id===25){var k3=lSk()[0];return k3?LSK[k3]:null}return null}
@@ -1056,19 +1057,22 @@ function crossCut(id,done){
  function brk(){BRK=BRT;log("¡Defensa rota! La defensa del enemigo baja un 75 % durante "+BRT+" turnos suyos.")}
  log(CH[id][0]+" usa "+XRSK.n+".");
  if(hdn()||!el){dealFoe(d);brk();done();return}
- var from=C(el),to=C($("foe")),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp"),col=XRCOL,N0={transform:"none"},cx=to.x-20,cy=to.y;
- actFx(el,1150);mk("skill",XRSK.n,{x:Math.max(110,from.x+40),y:from.y-85},col,1300);
- dust(el,5);trail(el,0,260,col);[60,120,190].forEach(function(t){ST(function(){dust(el,2)},t)});
- A(el,[N0,{transform:"translateX("+dx+"px)",offset:.3},{transform:"translateX("+dx+"px)",offset:.82},N0],1000);
+ var from=C(el),to=C($("foe")),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp"),col=XRCOL,N0={transform:"none"},cx=to.x-20,cy=to.y,z=zf(el),P=560; /* P = carga antes de salir (como las habilidades de Kuro) */
+ actFx(el,1150+P);
+ skCharge(el,z,col,"cross",P,XRSK.n);
+ vp.style.filter="drop-shadow(0 0 3px "+col+")";A(vp,[{filter:"drop-shadow(0 0 2px "+col+")"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.35)"}],P,{fill:"forwards",easing:"ease-in"});
+ A(el,[{transform:"translate(0,0)"},{transform:"translate(-1.5px,1px)",offset:.2},{transform:"translate(1.5px,1px)",offset:.4},{transform:"translate(-2px,2px)",offset:.6},{transform:"translate(2px,2px)",offset:.8},{transform:"translate(0,2px)"}],P);
+ ST(function(){vp.getAnimations().forEach(function(x){x.cancel()});vp.style.filter="";dust(el,5);trail(el,0,260,col);[60,120,190].forEach(function(t){ST(function(){dust(el,2)},t)});
+  A(el,[N0,{transform:"translateX("+dx+"px)",offset:.3},{transform:"translateX("+dx+"px)",offset:.82},N0],1000)},P);
  ST(function(){vp.src=VIMG.atk;A(vp,[{transform:"rotate(0)"},{transform:"rotate(-16deg)",offset:.5},{transform:"rotate(0)"}],300,{easing:"ease-in-out"});
-  xCut(cx,cy,38);mk("ring","",{x:cx,y:cy},col,380);hitFoe(d*.5,"lunge",col,"✦");foeKnock(10);buzz(30)},330);
+  xCut(cx,cy,38);mk("ring","",{x:cx,y:cy},col,380);hitFoe(d*.5,"lunge",col,"✦");foeKnock(10);buzz(30)},P+330);
  ST(function(){vp.src=VIMG.atk2;A(vp,[{transform:"rotate(0)"},{transform:"rotate(14deg)",offset:.5},{transform:"rotate(0)"}],300,{easing:"ease-in-out"});
-  xCut(cx,cy,-38);var gl=fxEl("hglow",cx,cy,"width:"+150*zf(el)+"px;height:"+110*zf(el)+"px");A(gl,[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)",offset:.3},{opacity:0,transform:"scale(1.3)"}],520,{fill:"forwards"});ST(function(){gl.remove()},560);
+  xCut(cx,cy,-38);var gl=fxEl("hglow",cx,cy,"width:"+150*z+"px;height:"+110*z+"px");A(gl,[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)",offset:.3},{opacity:0,transform:"scale(1.3)"}],520,{fill:"forwards"});ST(function(){gl.remove()},560);
   mk("ring","",{x:cx,y:cy},"#ffffff",420);ST(function(){mk("ring","",{x:cx,y:cy},col,520)},80);sparks(cx,cy,20,"#b99aff");
   A($("arena"),[{translate:"0 0"},{translate:"-6px 3px"},{translate:"6px -3px"},{translate:"-4px 2px"},{translate:"0 0"}],300);buzz([40,30,60]);
-  hitFoe(d*.5,"dash",col,"✦");foeKnock(18);if(eHP>0){brk();mk("fxp","💢 ¡Defensa rota!",{x:to.x,y:Math.max(50,to.y-85)},col,1000)}},580);
- ST(function(){vp.src=VIMG.idle},920);
- ST(done,1050)}
+  hitFoe(d*.5,"dash",col,"✦");foeKnock(18);if(eHP>0){brk();mk("fxp","💢 ¡Defensa rota!",{x:to.x,y:Math.max(50,to.y-85)},col,1000)}},P+580);
+ ST(function(){vp.src=VIMG.idle},P+920);
+ ST(done,P+1050)}
 var ITEMS={
  potion:{n:"Poción",d:"restaura el 35% de PV"},
  ultra:{n:"Ultra poción",d:"restaura el 80% de PV"},
@@ -1297,11 +1301,11 @@ function allyTurn(id){
  if(S.auto&&!S.tutAuto&&!autoOk()&&sk&&(YB[id]||0)>=1&&!document.querySelector(".ovl")){S.tutAuto=1;dirty=true;autoLockPop()} /* aviso una sola vez a quien jugaba en automático */
  var q=CQ[id],act="atk",pk="";
  if(q&&qReady(id,q)){delete CQ[id];act=q.t;pk=q.s||""}
- else if(S.auto&&autoOk()&&(YB[id]||0)>=1){var ap=auPick(id);if(ap!==null){act="skill";pk=ap}} /* modo automático (Inteligente o Mis prioridades) */
+ else if(S.auto&&autoOk()&&(YB[id]||0)>=IBAR){var ap=auPick(id);if(ap!==null&&(YB[id]||0)>=skCost(id,ap)){act="skill";pk=ap}} /* modo automático (Inteligente o Mis prioridades) */
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
  if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
- if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-1);if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
+ if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-skCost(id,pk));if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
@@ -2533,7 +2537,7 @@ function renderCmd(){
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
   if(id===26)h+=sk?kuroSk().map(function(k){var q2=HSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+"✦ "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás desbloquearla en Personajes → Habilidades."):kuroLearned().length?lk("Equipa una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades."):lk("Desbloquea una habilidad","Gasta tus puntos en Personajes → Habilidades.");
-  else h+=sk?eqSk(id).map(function(k){var q2=skInfo(id,k);return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+q2.ic+" "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):lk(trLearned(id).length?"Equipa una habilidad":"Desbloquea una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades.");
+  else h+=sk?eqSk(id).map(function(k){var q2=skInfo(id,k);return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(skCost(id,k))+q2.ic+" "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):lk(trLearned(id).length?"Equipa una habilidad":"Desbloquea una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades.");
   h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
@@ -2574,7 +2578,7 @@ function partyClick(e){
 function cmdClick(e){
  var b=e.target.closest("button");if(!b||b.disabled)return;var a=b.dataset.a;
  if(a==="x")closeCmd();
- else if(a==="skill"){CQ[cmdFor]={t:"skill",s:b.dataset.s||""};log(CH[cmdFor][0]+" usará "+skName(cmdFor,b.dataset.s)+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
+ else if(a==="skill"){CQ[cmdFor]={t:"skill",s:b.dataset.s||""};log(CH[cmdFor][0]+" usará "+skName(cmdFor,b.dataset.s)+((YB[cmdFor]||0)>=skCost(cmdFor,b.dataset.s)?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
  else if(a==="aucfg"){var cid=cmdFor;closeCmd();skSel=cid;skNode="c";skKey="";mgKey="";goPanel("sk")}
  else if(a==="skills"){cmdStep=4;renderCmd()}
