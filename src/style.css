@@ -498,3 +498,6 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .tn2.k.eqd::after{content:"★";position:absolute;left:-6px;top:-8px;color:#ffd75a;font-size:18px;text-shadow:0 0 4px #000}
 /* Golpe quebrantador: los dos cortes violeta en X (2026-12-01) */
 .fx span.xcut{position:absolute;width:200px;height:9px;margin:-4px 0 0 -100px;border-radius:5px;background:linear-gradient(90deg,transparent,#fff 20%,#c0aaff 55%,transparent);box-shadow:0 0 12px #9a7bff,0 0 26px #7a5bff;pointer-events:none}
+
+/* Venta de materiales en la tienda de Daren (2026-12-01) */
+.sl{flex-direction:column;align-items:stretch;gap:6px}.sl .sq{flex-wrap:wrap;gap:4px;justify-content:flex-start}.sl .sq .btn{padding:4px 10px;min-width:44px}.sl .sq input{width:78px;font:inherit;font-size:20px;text-align:center;background:#0a1250;color:#fff;border:2px solid #3b4bb8;border-radius:6px;padding:4px}.sl .sb{width:100%}

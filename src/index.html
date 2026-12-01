@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=308">
+<link rel="stylesheet" href="style.css?v=309">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
@@ -121,6 +121,9 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
     <p class="dim">Compra objetos con el oro que sueltan los enemigos. Después úsalos en combate: toca la carta de un personaje cuando su barra amarilla esté llena y elige Objeto. Los precios suben a medida que avanzas de etapa.</p>
     <div class="dim">Oro disponible: <b id="shopgil" style="color:var(--gold)"></b></div>
     <div id="shopl"></div>
+    <h3 class="skl">💰 Vender materiales</h3>
+    <div class="dim">Daren te compra los materiales que te sobren. Elige cuántos con − y + (o escribe la cantidad) y pulsa Vender.</div>
+    <div id="shops"></div>
    </div>
    <div id="npcquest" hidden></div>
   </div>
@@ -214,7 +217,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  </div>
  <div class="log" id="log"></div>
 </div>
-<script src="sprites.js?v=308"></script>
-<script src="game.js?v=308"></script>
+<script src="sprites.js?v=309"></script>
+<script src="game.js?v=309"></script>
 </body>
 </html>
