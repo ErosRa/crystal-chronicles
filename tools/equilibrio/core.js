@@ -49,7 +49,7 @@ function st(G,id){var o=G.own[id],c=CH[id],m=lvM(o.lv),r=o.rad?2:1,f=RF[c[2]],b=
   hp:{id:fracción inicial}, yb:{id}, spd:1|2, potAt: umbral para usar poción}
  Devuelve {win, t (s reales), hp:{id:frac}, yb, used:{}} */
 function fight(G,n,opt){
- var f=foeStats(n),team=G.team.slice(),A={},t=0,TGE=0,ICE=0,FB=[],FP=0,eHP=f.max,used={},busy=0,eSlam=0,spd=opt.spd||1,ev=0,limit=900;
+ var f=foeStats(n),team=G.team.slice(),A={},t=0,TGE=0,ICE=0,FB=[],FP=0,eHP=f.max,used={},busy=0,ACT=null,eSlam=0,spd=opt.spd||1,ev=0,limit=900;
  team.forEach(function(id){var s=st(G,id);A[id]={id:id,s:s,hp:s.hp*((opt.hp&&opt.hp[id]!==undefined)?opt.hp[id]:1),TGA:Math.random()*.35,YB:(opt.yb&&opt.yb[id]!==undefined)?opt.yb[id]:.35,BF:0,HT:0,PSN:false,RFL:0,red:dred(s.def,f.lv),fred:dred(f.def,G.own[id].lv)}});
  var items=opt.items||{};
  function alive(a){return a.hp>0}
@@ -62,12 +62,13 @@ function fight(G,n,opt){
   // carga barra amarilla siempre (también durante animaciones)
   al().forEach(function(a){a.YB=Math.min(1,a.YB+dt/(P.CMDT[a.id]||24)*(a.HT>0?P.HASTE:1));if(a.HT>0)a.HT=Math.max(0,a.HT-dt);if(a.SH>0)a.SH=Math.max(0,a.SH-dt)});if(ICE>0)ICE=Math.max(0,ICE-dt);
   t+=dt/spd;
-  if(busy>0){busy-=dt;continue}
+  if(busy>0){busy-=dt; // 2026-12-01: las barras siguen llenándose mientras otro actúa (como en el juego); no sube la de quien actúa (ACT)
+   al().forEach(function(a){if(ACT!==a.id)a.TGA+=dt/(300/a.s.vel)});if(ACT!=='e')TGE+=dt/(300/f.vel)*(ICE>0?P.ICEM:1);continue}
   var bi=null,bv=.9999;
   al().forEach(function(a){a.TGA+=dt/(300/a.s.vel);if(a.TGA>bv){bv=a.TGA;bi=a}});
   TGE+=dt/(300/f.vel)*(ICE>0?P.ICEM:1);
   if(TGE>bv){ // turno enemigo
-   TGE=0;
+   TGE=0;ACT='e';
    var tot=0;FB.forEach(function(b){tot+=b.d;b.t--});FB=FB.filter(function(b){return b.t>0});
    if(FP>0){tot+=f.max*.03*(f.b?.5:1);FP--}
    eHP-=tot;if(eHP<=0)break;
@@ -78,7 +79,7 @@ function fight(G,n,opt){
    team.forEach(function(i){if(A[i].RFL>0)A[i].RFL--});
    busy=.56+(dg?.7:0);continue}
   if(!bi)continue;
-  var a=bi;a.TGA=0;
+  var a=bi;a.TGA=0;ACT=a.id;
   var stunned=a.STN>0;
   if(a.PSN){a.hp=Math.max(1,a.hp-Math.floor(a.s.hp*.07))}
   if(stunned){a.STN--;if(a.STN>0&&items.panacea>0&&a.YB>=P.itemBar){items.panacea--;used.panacea=(used.panacea||0)+1;a.YB-=P.itemBar;a.STN=0}busy=.42;continue}
