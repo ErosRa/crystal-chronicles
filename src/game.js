@@ -744,12 +744,15 @@ function ult(done){
 /* Escala de un aliado respecto al tamaño con el que se dibujaron sus animaciones (protagonista 140, Lyra 114, Valerius 130): así las poses de correr, golpear y curar miden lo mismo que el personaje quieto en su sitio */
 function zf(el){var v=el&&el.querySelector&&el.querySelector(".vp");if(!v||!v.offsetHeight)return 1;return v.offsetHeight/(v.classList.contains("ln")?140:v.classList.contains("ly")?114:130)}
 function valSlash(el,vi,flip){
- var im=document.createElement("img"),z=zf(el);im.className="vx";im.alt="";
- function pose(k){var p=VX[k];im.src=p.u;im.style.height=p.h*(flip?1.6:.86)*z+"px";im.style.transform=flip?"translateX(-"+(100-p.ax)+"%) scaleX(-1)":"translateX(-"+p.ax+"%)"}
- ST(function(){if(!el.isConnected)return;im.style.visibility="hidden";pose("a");el.appendChild(im);var sh=function(){if(el.isConnected&&im.isConnected){im.style.visibility="";vi.style.visibility="hidden"}};if(im.complete&&im.naturalWidth)sh();else im.onload=sh},195);
- ST(function(){pose("b")},325);
- ST(function(){pose("c")},480);
- ST(function(){im.remove();vi.style.visibility=""},700);
+ var z=zf(el),done=false,ks=["a","b","c"],ims=null;
+ /* los 3 dibujos se decodifican ANTES de esconder el de reposo y se cambian mostrando/ocultando (2026-12-01: antes cambiaba `src` y Valerius «desaparecía» un instante al atacar) */
+ imgSet(ks.map(function(k){return VX[k].u}),function(l){if(!done)ims=l});
+ function place(k){var p=VX[ks[k]],im=ims[k];im.style.imageRendering="";im.style.height=p.h*(flip?1.6:.86)*z+"px";im.style.transform=flip?"translateX(-"+(100-p.ax)+"%) scaleX(-1)":"translateX(-"+p.ax+"%)"}
+ function show(k){if(!ims||!el.isConnected)return;ims.forEach(function(im,i){im.style.visibility=i===k?"":"hidden"})}
+ ST(function(){if(!el.isConnected||!ims)return;ims.forEach(function(im,k){place(k);el.appendChild(im)});show(0);vi.style.visibility="hidden"},195);
+ ST(function(){show(1)},325);
+ ST(function(){show(2)},480);
+ ST(function(){done=true;if(ims)ims.forEach(function(im){im.remove()});vi.style.visibility=""},700);
 }
 function eUltGo(cb){
  var foe=$("foe"),al=$("allies").children;if(!al.length||!foe.dataset.v)return;
@@ -1312,22 +1315,28 @@ function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&C
 var MGCOL={escudo:"#ffe58a",relampago:"#cfe6ff",hielo:"#8fd8ff",foco:"#ffc83a",prisa:"#fff05a",reflejos:"#5aa8ff"},MGPRE=550;
 function castMagic(id,m,done){gesture(id,MGCOL[m]||"#ffe58a",MGPRE,function(){castMagicFx(id,m,done)})}
 /* gesture(id,col,ms,go): el personaje hace su gesto (aura + dibujo de lanzar) durante `ms` ms y luego llama a `go`. Lo usan las magias (MGPRE) y los objetos (más corto). El dibujo de lanzar solo se muestra cuando YA ha cargado (si no, el personaje se quedaba invisible un instante: arreglado el 2026-12-01; las poses también se precargan en `MGIM`). */
+/* imgSet(urls,cb): una <img class="vx"> por dibujo (ocultas); llama a cb(lista) cuando TODAS están decodificadas. Así el personaje solo esconde su dibujo de reposo cuando las poses nuevas se pueden pintar al instante y cambiar de pose es solo mostrar/ocultar (nunca cambiar `src`, que dejaba un hueco en blanco y el personaje «desaparecía» un instante: arreglado el 2026-12-01, 2.ª vez). Si no cargan en 600 ms, no se llama a cb y el personaje se queda en reposo. */
+function imgSet(urls,cb){
+ var n=0,fin=false,list=urls.map(function(u){var i=document.createElement("img");i.className="vx";i.alt="";i.style.imageRendering="auto";i.style.visibility="hidden";i.src=u;return i});
+ function ok(){if(++n===list.length&&!fin){fin=true;cb(list)}}
+ list.forEach(function(i){if(i.decode)i.decode().then(ok,ok);else if(i.complete)ok();else{i.onload=i.onerror=ok}});
+ return list}
 function gesture(id,col,ms,go){
  var el=elOf(id);if(hdn()||!el){go();return}
- var z=zf(el),c=C(el),fy=c.y+el.offsetHeight/2-3,vp=el.querySelector(".vp"),P=MGP[id],I=MGI[id],im=null,gone=false;
+ var z=zf(el),c=C(el),fy=c.y+el.offsetHeight/2-3,vp=el.querySelector(".vp"),P=MGP[id],I=MGI[id],ims=null,gone=false,cur=0;
  if(P&&I&&vp){var R=vp.getBoundingClientRect(),E=el.getBoundingClientRect(),hpx=R.height*I.cf;
-  im=document.createElement("img");im.className="vx";im.alt="";im.style.imageRendering="auto";im.style.visibility="hidden";
-  var pose=function(k){var f=P[k],w=f.w/f.h*hpx;im.src=f.u;im.style.height=hpx+"px";im.style.width=w+"px";im.style.left=(R.left+I.hx*R.width-E.left-f.ax/100*w)+"px";im.style.bottom=(E.bottom-R.bottom)+"px"};
-  var show=function(){if(gone||!im.isConnected)return;im.style.visibility="";vp.style.visibility="hidden"};
-  pose(0);el.appendChild(im);if(im.complete&&im.naturalWidth)show();else{im.onload=show;im.onerror=function(){gone=true}}
-  A(im,[{filter:"drop-shadow(0 0 2px "+col+")"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.3)"}],ms,{fill:"forwards",easing:"ease-in"});
-  ST(function(){if(im.isConnected)pose(1)},ms*.55)}
+  ims=imgSet(P.map(function(f){return f.u}),function(l){
+   if(gone||!el.isConnected||!vp.isConnected)return;
+   l.forEach(function(im,k){var f=P[k],w=f.w/f.h*hpx;im.style.height=hpx+"px";im.style.width=w+"px";im.style.left=(R.left+I.hx*R.width-E.left-f.ax/100*w)+"px";im.style.bottom=(E.bottom-R.bottom)+"px";el.appendChild(im)});
+   l[cur].style.visibility="";vp.style.visibility="hidden";
+   l.forEach(function(im){A(im,[{filter:"drop-shadow(0 0 2px "+col+")"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.3)"}],ms,{fill:"forwards",easing:"ease-in"})})});
+  ST(function(){cur=1;if(ims&&ims[0].isConnected&&ims[1].isConnected){ims[0].style.visibility="hidden";ims[1].style.visibility=""}},ms*.55)}
  else A(el,[{filter:"none"},{filter:"drop-shadow(0 0 12px "+col+") brightness(1.3)"}],ms,{easing:"ease-in"});
  skAura(c.x,c.y,120*z,170*z,col,ms+160,.75);
  [0,.35].forEach(function(f){ST(function(){skRing(c.x,fy,z*1.2,col,ms*.7,true)},ms*f)});
  skDrops(c.x,fy,col,Math.round(ms/60),"ember",z);
  ST(function(){skRing(c.x,fy,z*1.6,col,520,false);sparks(c.x,fy-20*z,10,col);buzz(12);go()},ms);
- ST(function(){gone=true;if(im){im.remove();if(vp)vp.style.visibility=""}},ms+450)}
+ ST(function(){gone=true;if(ims)ims.forEach(function(im){im.remove()});if(vp)vp.style.visibility=""},ms+450)}
 function castMagicFx(id,m,done){
  var el=elOf(id);
  if(m==="reflejos"){
