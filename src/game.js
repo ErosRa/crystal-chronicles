@@ -746,7 +746,7 @@ function zf(el){var v=el&&el.querySelector&&el.querySelector(".vp");if(!v||!v.of
 function valSlash(el,vi,flip){
  var im=document.createElement("img"),z=zf(el);im.className="vx";im.alt="";
  function pose(k){var p=VX[k];im.src=p.u;im.style.height=p.h*(flip?1.6:.86)*z+"px";im.style.transform=flip?"translateX(-"+(100-p.ax)+"%) scaleX(-1)":"translateX(-"+p.ax+"%)"}
- ST(function(){if(!el.isConnected)return;pose("a");el.appendChild(im);vi.style.visibility="hidden"},195);
+ ST(function(){if(!el.isConnected)return;im.style.visibility="hidden";pose("a");el.appendChild(im);var sh=function(){if(el.isConnected&&im.isConnected){im.style.visibility="";vi.style.visibility="hidden"}};if(im.complete&&im.naturalWidth)sh();else im.onload=sh},195);
  ST(function(){pose("b")},325);
  ST(function(){pose("c")},480);
  ST(function(){im.remove();vi.style.visibility=""},700);
@@ -1269,19 +1269,21 @@ function useItem(id,q,done){
  log(CH[id][0]+" usa "+ITEMS[k].n+" en "+CH[t][0]+".");
  if(hdn()||!el||!tel){done();return}
  var from=C(el),tp=C(tel),col=k==="phoenix"?"#ff9a4a":k==="antidote"||k==="panacea"?"#c070ff":"#7be0a0";
- actFx(el,1000);
  mk("skill",ITEMS[k].n,{x:Math.max(70,from.x),y:from.y-70},"#ffe08a",1100);
- A(el,[{transform:"none"},{transform:"translateY(-14px)"},{transform:"none"}],450);
- ST(function(){
-  if(gain>0.5)mk("dmg g","+"+fmt(gain),{x:tp.x,y:tp.y-40},null,900);
-  if(k==="antidote"||k==="panacea")mk("fxp","✔ Curado",{x:tp.x,y:tp.y-60},col,900);
-  if(k==="elixir")mk("fxp","✦ Barra recargada",{x:tp.x,y:tp.y-70},"#ffe14a",1000);
-  if(k==="phoenix")mk("fxp","🔥 ¡Revive!",{x:tp.x,y:tp.y-60},col,1000);
-  if(k==="potion"||k==="ultra"||k==="elixir")plusFx(tp.x,tp.y-30,24);
-  A(tel,[{filter:"none"},{filter:"drop-shadow(0 0 12px "+col+") brightness(1.4)"},{filter:"none"}],700);
-  render();
- },420);
- ST(done,1000);
+ /* gesto con el mismo dibujo de las magias (más corto) y el objeto vuela hasta el objetivo (2026-12-01) */
+ gesture(id,col,330,function(){
+  var fl=fxEl("fico",from.x,from.y-30,"position:absolute;font-size:28px;line-height:1;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 0 6px "+col+")");fl.textContent=ITEMS[k].i;
+  fxGo(fl,[{transform:"translate(0,0) scale(.7)",opacity:0},{transform:"translate("+(tp.x-from.x)*.5+"px,"+(tp.y-from.y-70)+"px) scale(1.15)",opacity:1,offset:.5},{transform:"translate("+(tp.x-from.x)+"px,"+(tp.y-from.y-30)+"px) scale(.9)",opacity:0}],420);
+  ST(function(){
+   if(gain>0.5)mk("dmg g","+"+fmt(gain),{x:tp.x,y:tp.y-40},null,900);
+   if(k==="antidote"||k==="panacea")mk("fxp","✔ Curado",{x:tp.x,y:tp.y-60},col,900);
+   if(k==="elixir")mk("fxp","✦ Barra recargada",{x:tp.x,y:tp.y-70},"#ffe14a",1000);
+   if(k==="phoenix")mk("fxp","🔥 ¡Revive!",{x:tp.x,y:tp.y-60},col,1000);
+   if(k==="potion"||k==="ultra"||k==="elixir")plusFx(tp.x,tp.y-30,24);
+   A(tel,[{filter:"none"},{filter:"drop-shadow(0 0 12px "+col+") brightness(1.4)"},{filter:"none"}],700);
+   render();
+  },400);
+  ST(done,820)});
 }
 /* ===== MAGIAS Y GEMAS (2026-11-29) =====
  Al picar mineral hay una probabilidad (FRP) de sacar una «esquirla arcana»; con GEMN esquirlas se forma sola una GEMA DE MAGIA al azar (S.gems = [{u,m}], m = clave de MG). Cada personaje tiene 2 huecos de gema (S.gs[id] = [u,u]); se equipan en la pestaña Magias. Las magias de las gemas equipadas salen en el menú de combate («✨ Magia») y se usan como una habilidad (cola CQ, gastan la barra amarilla).
@@ -1308,21 +1310,24 @@ function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.leng
 function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";mgKey="";save();render()}
 /* GESTO AL LANZAR UNA MAGIA (2026-12-01): antes de que salga el efecto, el que lanza CARGA unos 550 ms en su sitio: aura, anillos que se cierran en los pies y motas de luz del color de la magia, y su DIBUJO de lanzar (`MGP[id]`, de Gemini: [0] concentrándose, [1] soltando; Kuro con sellos de manos, Lyra con el bastón y la palma abierta, Valerius con la espada clavada). El dibujo se coloca encima del de reposo (que se oculta) igualando alto del personaje y posición de la cabeza (`MGI`). Luego un destello y sale el efecto de siempre (`castMagicFx`). Sin gesto si la pestaña está oculta (modo rápido). Antes: Kuro levantaba la espada (`LN.atk[2]`, parecía un ataque) y Valerius y Lyra solo tenían aura. */
 var MGCOL={escudo:"#ffe58a",relampago:"#cfe6ff",hielo:"#8fd8ff",foco:"#ffc83a",prisa:"#fff05a",reflejos:"#5aa8ff"},MGPRE=550;
-function castMagic(id,m,done){
- var el=elOf(id);if(hdn()||!el){castMagicFx(id,m,done);return}
- var col=MGCOL[m]||"#ffe58a",z=zf(el),c=C(el),fy=c.y+el.offsetHeight/2-3,vp=el.querySelector(".vp"),P=MGP[id],I=MGI[id],im=null;
+function castMagic(id,m,done){gesture(id,MGCOL[m]||"#ffe58a",MGPRE,function(){castMagicFx(id,m,done)})}
+/* gesture(id,col,ms,go): el personaje hace su gesto (aura + dibujo de lanzar) durante `ms` ms y luego llama a `go`. Lo usan las magias (MGPRE) y los objetos (más corto). El dibujo de lanzar solo se muestra cuando YA ha cargado (si no, el personaje se quedaba invisible un instante: arreglado el 2026-12-01; las poses también se precargan en `MGIM`). */
+function gesture(id,col,ms,go){
+ var el=elOf(id);if(hdn()||!el){go();return}
+ var z=zf(el),c=C(el),fy=c.y+el.offsetHeight/2-3,vp=el.querySelector(".vp"),P=MGP[id],I=MGI[id],im=null,gone=false;
  if(P&&I&&vp){var R=vp.getBoundingClientRect(),E=el.getBoundingClientRect(),hpx=R.height*I.cf;
-  im=document.createElement("img");im.className="vx";im.alt="";im.style.imageRendering="auto";
+  im=document.createElement("img");im.className="vx";im.alt="";im.style.imageRendering="auto";im.style.visibility="hidden";
   var pose=function(k){var f=P[k],w=f.w/f.h*hpx;im.src=f.u;im.style.height=hpx+"px";im.style.width=w+"px";im.style.left=(R.left+I.hx*R.width-E.left-f.ax/100*w)+"px";im.style.bottom=(E.bottom-R.bottom)+"px"};
-  pose(0);el.appendChild(im);vp.style.visibility="hidden";
-  A(im,[{filter:"drop-shadow(0 0 2px "+col+")"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.3)"}],MGPRE,{fill:"forwards",easing:"ease-in"});
-  ST(function(){if(im.isConnected)pose(1)},MGPRE*.55)}
- else A(el,[{filter:"none"},{filter:"drop-shadow(0 0 12px "+col+") brightness(1.3)"}],MGPRE,{easing:"ease-in"});
- skAura(c.x,c.y,120*z,170*z,col,MGPRE+160,.75);
- [0,.35].forEach(function(f){ST(function(){skRing(c.x,fy,z*1.2,col,MGPRE*.7,true)},MGPRE*f)});
- skDrops(c.x,fy,col,Math.round(MGPRE/60),"ember",z);
- ST(function(){skRing(c.x,fy,z*1.6,col,520,false);sparks(c.x,fy-20*z,10,col);buzz(12);castMagicFx(id,m,done)},MGPRE);
- ST(function(){if(im){im.remove();if(vp)vp.style.visibility=""}},MGPRE+450)}
+  var show=function(){if(gone||!im.isConnected)return;im.style.visibility="";vp.style.visibility="hidden"};
+  pose(0);el.appendChild(im);if(im.complete&&im.naturalWidth)show();else{im.onload=show;im.onerror=function(){gone=true}}
+  A(im,[{filter:"drop-shadow(0 0 2px "+col+")"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.3)"}],ms,{fill:"forwards",easing:"ease-in"});
+  ST(function(){if(im.isConnected)pose(1)},ms*.55)}
+ else A(el,[{filter:"none"},{filter:"drop-shadow(0 0 12px "+col+") brightness(1.3)"}],ms,{easing:"ease-in"});
+ skAura(c.x,c.y,120*z,170*z,col,ms+160,.75);
+ [0,.35].forEach(function(f){ST(function(){skRing(c.x,fy,z*1.2,col,ms*.7,true)},ms*f)});
+ skDrops(c.x,fy,col,Math.round(ms/60),"ember",z);
+ ST(function(){skRing(c.x,fy,z*1.6,col,520,false);sparks(c.x,fy-20*z,10,col);buzz(12);go()},ms);
+ ST(function(){gone=true;if(im){im.remove();if(vp)vp.style.visibility=""}},ms+450)}
 function castMagicFx(id,m,done){
  var el=elOf(id);
  if(m==="reflejos"){
@@ -1593,6 +1598,7 @@ function partyUp(e){
  render();
 }
 /* ===== Inventario y equipo del protagonista ===== */
+var MGIM=[].concat.apply([],Object.keys(MGP).map(function(k){return MGP[k].map(function(f){var i=new Image();i.src=f.u;return i})})),VXIM=Object.keys(VX).map(function(k){var i=new Image();i.src=VX[k].u;return i}),VMIM=Object.keys(VIMG).map(function(k){var i=new Image();i.src=VIMG[k];return i}),LNIM=LN.run.concat(LN.atk.map(function(f){return f.u})).map(function(u){var i=new Image();i.src=u;return i}); /* precarga: si la imagen no ha cargado cuando el personaje oculta su dibujo de reposo, desaparece un instante (2026-12-01) */
 var HEI=HE.idle.concat(HE.combat).map(function(u){var i=new Image();i.src=u;return i}),HSEQ=[0,1,2,3,2,1];
 function hcbIdx(e){return HSEQ[Math.floor(clk(e)/230)%HSEQ.length]}
 var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo1","Anillo","💍"],["anillo2","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"],["arma","Arma","🗡️"]],
