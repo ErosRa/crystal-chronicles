@@ -28,3 +28,5 @@ Detalle técnico movido desde CLAUDE.md (2026-11-29). Léelo al tocar piezas de 
 - PROBABILIDAD DE LOS OBJETOS (2026-11-30, pedido del usuario): al tocar un objeto en la Mochila sale su % de botín (enemigos normales y jefes ×3), calculado desde `DROPS` (`itemDropTxt`); antes no se veía en ningún sitio.
 
 - (2026-12-01) Las gemas de magia se equipan ahora en Personajes → **Magias** (pestaña propia; antes al final de Habilidades). Ver `docs/interfaz.md`.
+
+- REPARACIÓN DE STATS AL AZAR (2026-12-01, el usuario vio piezas AZULES equipadas sin subestadística): `eqMigrate().fix` (se ejecuta al cargar la partida) ahora comprueba `NST[rareza]-1-p.s.length` y, si faltan stats al azar, las sortea (`pickStats`+`rollStat`, con la rareza y el nivel de la pieza). Causa: piezas guardadas cuando su plantilla era VERDE (1 stat, solo la fija) y que después pasaron a AZUL (los escalones de Orin de Nv 25 y 30 cambiaron de verde a azul el 2026-11-30) conservaban `s:[]`. Las piezas nuevas siempre salían bien (`rollPiece`). Las stats añadidas son al azar, como las de cualquier pieza de esa rareza.

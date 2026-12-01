@@ -1798,6 +1798,8 @@ function eqMigrate(){
  function fix(p){if(!p||typeof p!=="object"||!EQ[p.t]||!Array.isArray(p.s))return null;if(p.l===undefined){p.l=EQ[p.t][4];p.s=p.s.slice(1)}
   var rg=RLV[EQ[p.t][3]],nl=Math.min(rg[1],Math.max(rg[0],p.l)); /* nivel fuera del rango de su rareza (2026-11-30): se lleva al rango y las stats planas se reescalan */
   if(nl!==p.l){var kf=lvF(nl)/lvF(p.l);p.s=p.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x});p.l=nl}
+  var need=NST[EQ[p.t][3]]-1-p.s.length; /* REPARACIÓN (2026-12-01): una pieza guardada cuando su plantilla era de menor rareza (p. ej. los escalones de Orin, que pasaron de verde a azul) se queda sin las stats al azar que le tocan: se le sortean ahora (con su rareza y nivel) */
+  if(need>0){pickStats(EQ[p.t][1],need).forEach(function(k){p.s.push([k,rollStat(k,EQ[p.t][3],p.l)])});p.s.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])})}
   return p}
  if(Array.isArray(old))old.forEach(function(p){p=fix(p);if(p)nb.push(p)});
  else if(old&&typeof old==="object")Object.keys(old).forEach(function(id){var n=+old[id]||0,i;if(EQ[id])for(i=0;i<n;i++)nb.push(rollPiece(id))});
