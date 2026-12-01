@@ -530,6 +530,18 @@ function syncNav(){
   if(vs.length>1)sub=vs.map(function(p){var t=tabEl(p);return '<button class="crsub'+(p===cur?" on":"")+(t.classList.contains("glow")?" glow":"")+(t.classList.contains("lk")?" lk":"")+(gcur()&&gcur()[0]===p?" gd":"")+'" data-p="'+p+'">'+t.querySelector(".ti").textContent+' '+t.querySelector(".tl").textContent+'</button>'}).join("")}
  var st=$("subtabs");if(st.dataset.h!==sub){st.dataset.h=sub;st.innerHTML=sub}st.hidden=!sub;tapHint();
 }
+/* BRUMA DE INCURSIÓN (2026-12-01): jirones de niebla dibujados con ruido en un canvas (sin imágenes), que se repiten sin costura en horizontal. `--fogb` = bruma densa a ras de suelo; `--fogt` = jirones altos. Se crean una sola vez. */
+var fogOk=0;
+function fogInit(ar){if(fogOk)return;fogOk=1;
+ function tex(seed,gx,gy,env,col,col2){var w=280,h=150,c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d"),im=g.createImageData(w,h),d=im.data,x,y,o;
+  function rnd(i,j){var s=Math.sin(i*127.1+j*311.7+seed*74.7)*43758.5453;return s-Math.floor(s)}
+  function vn(u,v,p){var i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;a=a*a*(3-2*a);b=b*b*(3-2*b);var i0=i%p,i1=(i+1)%p,t=rnd(i0,j)+(rnd(i1,j)-rnd(i0,j))*a,l=rnd(i0,j+1)+(rnd(i1,j+1)-rnd(i0,j+1))*a;return t+(l-t)*b}
+  for(y=0;y<h;y++)for(x=0;x<w;x++){var n=0,am=.55,f=1;for(o=0;o<4;o++){n+=am*vn(x/w*gx*f,y/h*gy*f,gx*f);am*=.5;f*=2}
+   var k=Math.max(0,Math.min(1,(n/1.03-.34)/.34));k=k*k*(3-2*k);var q=(y*w+x)*4,m=k*k;
+   d[q]=col[0]+(col2[0]-col[0])*m;d[q+1]=col[1]+(col2[1]-col[1])*m;d[q+2]=col[2]+(col2[2]-col[2])*m;d[q+3]=255*env(y/h,k)}
+  g.putImageData(im,0,0);return "url("+c.toDataURL()+")"}
+ ar.style.setProperty("--fogb",tex(3,4,5,function(v,k){var e=Math.max(0,Math.min(1,(v-.48)/.4));return e*(.3+.7*k)},[170,20,36],[255,150,140]));
+ ar.style.setProperty("--fogt",tex(11,3,6,function(v,k){return k*(.45+.55*Math.sin(v*3.1416))},[190,28,44],[255,130,125]))}
 var prevCry;/* S.sumNew: la pestaña Invocar brilla al pasar de <3 a ≥3 cristales, hasta entrar en ella */
 function render(){spdUpd();unlCheck();syncNav();
  fitArena();
@@ -542,9 +554,9 @@ function render(){spdUpd();unlCheck();syncNav();
  var t=tstats(),z=ZN[zoneIx(S.stage)].n;
  $("zone").textContent=z;
  var zi=INC?INC.zone:zoneIx(S.stage),ar=$("arena"),zb=ZN[zi].bg;
- var zk=zi+(INC?"i":"");ar.classList.toggle("incd",!!INC); /* en una incursión: fondo teñido de rojo + bruma que se mueve (CSS .arena.incd, provisional hasta tener un fondo propio) */
- if(ar.dataset.z!==zk){ar.dataset.z=zk;
-  if(zb){ar.style.backgroundImage=(INC?'linear-gradient(rgba(150,25,35,.42),rgba(70,0,25,.52)),':'')+'url("'+zb+'")';ar.style.backgroundSize="cover";ar.style.backgroundPosition="center bottom";ar.style.backgroundRepeat="no-repeat"}
+ ar.classList.toggle("incd",!!INC);if(INC)fogInit(ar); /* en una incursión: tono rojo y bruma por encima de todo (capas .hz, CSS .arena.incd) */
+ if(ar.dataset.z!==""+zi){ar.dataset.z=zi;
+  if(zb){ar.style.backgroundImage='url("'+zb+'")';ar.style.backgroundSize="cover";ar.style.backgroundPosition="center bottom";ar.style.backgroundRepeat="no-repeat"}
   else{ar.style.backgroundImage=ar.style.backgroundSize=ar.style.backgroundPosition=ar.style.backgroundRepeat=""}}$("stage").textContent=(val()?"Rival · ":boss()?"Guardián · ":"")+"Etapa "+S.stage+" · "+S.kills+" victorias · Ataque "+fmt(t.atk)+(S.stage>cp()?" · 🚩 etapa "+(cp()+1):"");
  setFoe();buildMap();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
