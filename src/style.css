@@ -66,12 +66,18 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .fscene .fch{position:absolute;left:14%;bottom:6px;display:flex;align-items:flex-end}
 .fscene .fch .vp{height:150px}.fscene .fch .px{width:90px;height:90px}
 .fscene .frock{position:absolute;right:34px;bottom:12px;width:176px;height:160px;image-rendering:pixelated}
-.fempty,.fsoon{position:absolute;left:0;right:0;text-align:center;padding:6px;background:rgba(0,0,10,.6);color:#ffe08a}
-.fempty{top:50%;transform:translateY(-50%)}.fsoon{top:8px;font-size:14px}
+.fempty{position:absolute;left:0;right:0;text-align:center;padding:6px;background:rgba(0,0,10,.6);color:#ffe08a}
+.fempty{bottom:10px;pointer-events:none;animation:fpulse 1.4s ease-in-out infinite alternate}@keyframes fpulse{from{opacity:.55}to{opacity:1}}
+.fscene{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fbox{position:absolute;left:8px;top:8px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;border-radius:8px;background:rgba(10,15,70,.75);border:2px solid #6a5a30;color:#fff;font:inherit;cursor:pointer;opacity:.6}
+.fbox .fcr{width:44px;height:38px;image-rendering:pixelated}.fbl{font-size:14px;color:#ffe08a;white-space:nowrap}
+.fbb{display:block;width:100%;height:5px;background:#10143a;border-radius:3px;overflow:hidden}.fbb i{display:block;height:100%;background:#7be0a0}
+.fbox.has{opacity:1;border-color:var(--gold)}.fbox.full{animation:fboxp .8s ease-in-out infinite alternate}@keyframes fboxp{from{box-shadow:0 0 4px #ffd86b}to{box-shadow:0 0 14px #ffd86b;transform:scale(1.06)}}
+.fask{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(10,15,70,.92);border:2px solid var(--gold);color:#ffe08a;font-size:16px;white-space:nowrap}.fask[hidden]{display:none}.fask .btn{padding:2px 12px}
+.fpop.fpb{left:14px;top:84px}
 .fpop{position:absolute;left:62%;top:42%;font-size:22px;color:#ffe08a;text-shadow:0 2px 0 #000;pointer-events:none;z-index:5}
 .finfo{max-width:380px;margin:4px auto}.fwho,.fst{font-size:15px;text-align:center}
 .fbar i{background:#7be0a0!important}
-.fpick{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .pc{touch-action:none;-webkit-user-select:none;user-select:none}
 .pc.drag{z-index:20;opacity:.9;box-shadow:0 8px 20px #000a;transition:none;cursor:grabbing}
 .pc.droptgt{outline:3px dashed #7be0a0}

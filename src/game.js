@@ -1954,38 +1954,47 @@ function drawRock(cv){
   if(dx*dx+dy*dy<1+(r()-.5)*.35&&y>4){var sh=Math.floor((1-y/H)*40+r()*18);c.fillStyle="rgb("+(95+sh)+","+(88+sh)+","+(100+sh)+")";c.fillRect(x,y,1,1)}}
  for(var i=0;i<9;i++){var ox=10+Math.floor(r()*24),oy=14+Math.floor(r()*18);c.fillStyle="#7fe8ff";c.fillRect(ox,oy,2,2);c.fillStyle="#d8fbff";c.fillRect(ox,oy,1,1)}
 }
+function drawCrate(cv){ /* almacén del farmeo (2026-12-01): cajón de tablas dibujado por código */
+ var W=40,H=34;cv.width=W;cv.height=H;var c=cv.getContext("2d"),r=rng(3),x,y;
+ for(y=0;y<H;y++)for(x=0;x<W;x++){var edge=x<2||x>=W-2||y<2||y>=H-2,pl=y%9===8,sh=Math.floor(r()*14);c.fillStyle=edge?"#3a2410":pl?"#4a2e14":"rgb("+(140+sh)+","+(96+sh)+","+(52+sh/2)+")";c.fillRect(x,y,1,1)}
+ for(x=2;x<H-2;x++){c.fillStyle="#5a3a1a";c.fillRect(x+1,x,2,2);c.fillRect(W-x-3,x,2,2)}
+}
 function buildFarm(){
  var L=$("farml");L.innerHTML="";
  JOBK.forEach(function(j){
   var d=document.createElement("div");d.className="fcard";d.dataset.j=j;
   d.innerHTML='<h3>'+JOBS[j].tool+' '+JOBS[j].n+' · '+JOBS[j].mat+'</h3>'+
-   '<div class="fscene" id="fs-'+j+'" style="background-image:url('+fbg(j)+')"><img class="ftr" alt="" hidden><canvas class="frock" hidden></canvas><div class="fch" hidden></div><img class="fsp" alt="" hidden><div class="fempty">Elige un personaje para '+JOBS[j].n.toLowerCase()+'</div><div class="fsoon" hidden>Animación de minería: próximamente</div></div>'+
-   '<div class="finfo"><div class="fwho"></div><div class="xbar"><i class="fxi"></i></div><div class="fst"></div><div class="bar thin fbar"><i class="fsi"></i></div></div>'+
-   '<div class="sumrow" style="justify-content:center"><button class="btn" data-fa="collect">Recoger</button><button class="btn" data-fa="free">Quitar personaje</button></div>'+
-   '<div class="dim" style="margin-top:6px">Asignar personaje:</div><div class="fpick"></div>';
+   '<div class="fscene" id="fs-'+j+'" style="background-image:url('+fbg(j)+')"><img class="ftr" alt="" hidden><canvas class="frock" hidden></canvas><div class="fch" hidden></div><img class="fsp" alt="" hidden>'+
+   '<button class="fbox" aria-label="Recoger '+JOBS[j].mat.toLowerCase()+'"><canvas class="fcr"></canvas><span class="fbl"></span><span class="fbb"><i></i></span></button>'+
+   '<div class="fempty">👆 Toca para '+JOBS[j].n.toLowerCase()+'</div><div class="fask" hidden>¿Dejar de '+JOBS[j].n.toLowerCase()+'? <button class="btn" data-fa="yes">✔</button><button class="btn" data-fa="no">✖</button></div></div>'+
+   '<div class="finfo"><div class="fwho"></div><div class="xbar"><i class="fxi"></i></div><div class="fst"></div></div>';
   L.appendChild(d);
-  drawRock(d.querySelector(".frock"));
+  drawRock(d.querySelector(".frock"));drawCrate(d.querySelector(".fcr"));
  });
  L.addEventListener("click",function(e){
-  var b=e.target.closest("button");if(!b||b.disabled)return;var j=b.closest(".fcard").dataset.j;
-  if(b.dataset.fa==="collect")farmCollect(j);
-  else if(b.dataset.fa==="free")farmUnassign(j);
-  else if(b.dataset.fc)farmAssign(j,+b.dataset.fc);
+  var card=e.target.closest(".fcard");if(!card)return;var j=card.dataset.j,F=S.farm[j],ask=card.querySelector(".fask");
+  var b=e.target.closest("button");
+  if(b&&b.classList.contains("fbox")){if(F.store){var n=F.store;farmCollect(j);fpop(j,n,1)}return}
+  if(b&&b.dataset.fa==="yes"){ask.hidden=true;farmUnassign(j);return}
+  if(b&&b.dataset.fa==="no"){ask.hidden=true;return}
+  if(!e.target.closest(".fscene"))return;
+  if(F.id===null){if(S.own[26])farmAssign(j,26)}
+  else{ask.hidden=false;clearTimeout(ask._t);ask._t=setTimeout(function(){ask.hidden=true},4000)}
  });
 }
 function fScene(j){
  var F=S.farm[j],sc=$("fs-"+j),id=F.id,mode=id===null?"empty":(id===26?"anim":"idle"),key=mode+"|"+id;
  if(fsKey[j]===key)return;fsKey[j]=key;
  var q=function(s){return sc.querySelector(s)};
- q(".fempty").hidden=mode!=="empty";q(".fsp").hidden=mode!=="anim";
- var idle=mode==="idle";
- q(".ftr").hidden=!(idle&&j==="wood");q(".frock").hidden=!(idle&&j==="ore");q(".fch").hidden=!idle;q(".fsoon").hidden=true;
- if(idle){q(".ftr").src=FW.tree;q(".fch").innerHTML=art(id);var im=q(".fch img");if(im)A(im,[{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],1400,{iterations:Infinity})}
+ q(".fempty").hidden=mode!=="empty";q(".fsp").hidden=mode!=="anim";q(".fask").hidden=true;
+ var idle=mode==="idle",showT=mode==="empty"||idle; /* en vacío se ve el árbol/la mina para poder tocarlos */
+ q(".ftr").hidden=!(showT&&j==="wood");q(".frock").hidden=!(showT&&j==="ore");q(".fch").hidden=!idle;
+ q(".ftr").src=FW.tree;if(idle){q(".fch").innerHTML=art(id);var im=q(".fch img");if(im)A(im,[{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],1400,{iterations:Infinity})}
  if(mode==="anim"){q(".fsp").src=FW[FA[j].k][0];fIdx[j]=-1}
 }
-function fpop(j,n){
+function fpop(j,n,box){
  if($("p-farm").hidden)return;var sc=$("fs-"+j);if(!sc)return;
- var p=document.createElement("div");p.className="fpop";p.textContent="+"+n+" "+JOBS[j].ic;sc.appendChild(p);
+ var p=document.createElement("div");p.className="fpop"+(box?" fpb":"");p.textContent="+"+n+" "+JOBS[j].ic;sc.appendChild(p);
  A(p,[{transform:"translateY(0)",opacity:1},{transform:"translateY(-60px)",opacity:0}],1100);ST(function(){p.remove()},1100);
 }
 var fIdx={};
@@ -2005,19 +2014,10 @@ function updFarm(){
   var id=F.id,o=id!==null?fLv(id,j):null,rt=fRate(j)*60;
   d.querySelector(".fwho").textContent=id===null?"Sin personaje asignado":CH[id][0]+" · Nv de oficio "+o.lv+(o.lv>=FLMAX?" (máx)":" ("+o.xp+"/"+fNeed(o.lv)+")");
   d.querySelector(".fxi").style.width=(o?(o.lv>=FLMAX?100:o.xp/fNeed(o.lv)*100):0)+"%";
-  d.querySelector(".fst").textContent=(id===null?"Producción: —":"Producción: "+rt.toFixed(1)+"/min")+" · Almacén: "+F.store+" / "+FCAP+(F.store>=FCAP?" (¡lleno!)":"");
-  d.querySelector(".fsi").style.width=(F.store/FCAP*100)+"%";
-  d.querySelector('[data-fa="collect"]').disabled=!F.store;d.querySelector('[data-fa="collect"]').textContent="Recoger "+F.store+" "+JOBS[j].mat;
-  d.querySelector('[data-fa="free"]').disabled=id===null;
+  d.querySelector(".fst").textContent=id===null?"Producción: —":"Producción: "+rt.toFixed(1)+"/min";
+  var bx=d.querySelector(".fbox");bx.querySelector(".fbl").textContent=JOBS[j].ic+" "+F.store+"/"+FCAP;bx.querySelector(".fbb i").style.width=(F.store/FCAP*100)+"%";
+  bx.classList.toggle("has",F.store>0);bx.classList.toggle("full",F.store>=FCAP);
  });
- var key=Object.keys(S.own).join(",")+"|"+S.team.join(",")+"|"+JOBK.map(function(j){return S.farm[j].id}).join(",");
- if(key!==fkey){fkey=key;
-  JOBK.forEach(function(j){
-   var h="";Object.keys(S.own).filter(function(k){return +k===26}).forEach(function(k){var id=+k,fj=farmOf(id),cur=S.farm[j].id===id;
-    h+='<button class="btn'+(cur?" on":"")+'" data-fc="'+id+'"'+(cur?" disabled":"")+'>'+CH[id][0]+(cur?" ✔":fj?" ("+JOBS[fj].n.toLowerCase()+")":S.team.indexOf(id)>-1?" (en equipo)":"")+'</button>'});
-   $("farml").querySelector('.fcard[data-j="'+j+'"] .fpick').innerHTML=h||'<span class="dim">Aún no tienes al protagonista.</span>';
-  });
- }
  $("mats").textContent=JOBK.map(function(j){return JOBS[j].ic+" "+JOBS[j].mat+": "+(S.mats[j]||0)}).join("   ");
 }
 /* Carta de personaje (también la usa el tutorial `cardTut`). */
@@ -2274,7 +2274,7 @@ function tapHint(){
  if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
  var r=b.getBoundingClientRect(),below=r.bottom+46<window.innerHeight; /* por debajo del botón con el dedo hacia arriba (👆); si abajo no cabe (barra del móvil), por encima con el dedo hacia abajo (👇) */
  h.hidden=false;h.textContent=below?"👆 Toca aquí":"👇 Toca aquí";h.style.left=(r.left+r.width/2)+"px";h.style.top=(below?r.bottom+6:Math.max(4,r.top-36))+"px"}
-function farmShow(){popup('<h2>⛏️ ¡Farmeo!</h2><p>Aquí el protagonista puede <b>talar madera</b> o <b>picar mineral</b>:</p><ul><li>Elige «Talar» o «Minar» y pulsa en el protagonista para ponerlo a trabajar.</li><li>Mientras trabaja <b>no lucha</b>: pelean solo tus acompañantes. Por eso no lo pongas si estás solo.</li><li>Sigue trabajando <b>aunque cierres el juego</b>, hasta llenar el almacén. Luego entras y pulsas «Recoger».</li><li>Con la práctica sube de nivel y va más rápido.</li></ul><p class="dim">Madera y mineral sirven para fabricar y se pueden vender. Más adelante conocerás a alguien que te enseñará a fabricar equipo.</p>')}
+function farmShow(){popup('<h2>⛏️ ¡Farmeo!</h2><p>Aquí el protagonista puede <b>talar madera</b> o <b>picar mineral</b>:</p><ul><li>Toca el dibujo (el árbol o la mina) para poner al protagonista a trabajar. Para quitarlo, tócalo a él y confirma con ✔.</li><li>Mientras trabaja <b>no lucha</b>: pelean solo tus acompañantes. Por eso no lo pongas si estás solo.</li><li>Sigue trabajando <b>aunque cierres el juego</b>, hasta llenar el almacén. Luego entras y tocas el <b>cajón</b> de la esquina para recoger lo que se ha guardado.</li><li>Con la práctica sube de nivel y va más rápido.</li></ul><p class="dim">Madera y mineral sirven para fabricar y se pueden vender. Más adelante conocerás a alguien que te enseñará a fabricar equipo.</p>')}
 function skShow(){popup('<h2>🌟 ¡Nueva habilidad!</h2><p>'+CH[26][0]+' ha llegado al nivel 5 y puede aprender una habilidad. Toca el nodo del <b>nivel 5</b> y elige una:</p><ul><li><b>🩸 Tajo sangrante</b>: hace sangrar al enemigo.</li><li><b>🧪 Estocada venenosa</b>: lo envenena.</li></ul><p class="dim">Se usa desde el menú de combate (toca la carta del personaje → ✦ Habilidad). Si te arrepientes, puedes restablecerla gratis.</p>')}
 function orinShow(){popup('<h2>🧙 NPCs</h2><p>Esta pestaña reúne a los <b>personajes que vas conociendo</b> por el mundo. De cada uno verás su ficha: <b>dónde encontrarlo</b>, qué te ofrece y tus misiones con él.</p><p>Ya has conocido al primero, <b>Orin, el Errante</b>. Pulsa «Ver info» en su ficha:</p><ul><li>Verás en qué etapas de la Selva puede aparecer y tu progreso en sus misiones.</li><li>A los NPC escondidos como él <b>no se les habla desde aquí</b>: hay que encontrarlos <b>en combate</b>. Asoman por un lateral («Tss…»): tócalos.</li></ul><p class="dim">A medida que descubras a más NPC, sus fichas irán apareciendo en esta pestaña.</p>')}
 function darenShow(){popup('<div class="npcface" style="margin:0 auto 8px">'+npcImg()+'</div><h2>🏘️ ¡Has llegado al Clan Musaäshi!</h2><p>Aquí vive <b>Daren padre</b>. Pulsa «Hablar» para visitarlo:</p><ul><li><b>🛍️ Tienda:</b> vende pociones y otros objetos de uso para el combate.</li><li><b>📜 Misión:</b> te enseña a <b>fabricar equipo</b>. Con ella se abre el <b>Taller</b> (Fabricar → Taller).</li><li><b>💬 Charlar:</b> a veces suelta pistas útiles.</li></ul>')}
@@ -2524,6 +2524,7 @@ function init(){
  $("ti").onclick=function(){Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});log("+5 de cada objeto (prueba).");render()};
  $("tcard").onclick=function(){cardTut(true)};$("ty").onclick=function(){team().forEach(function(id){if(alive(id))YB[id]=1});log("Barras amarillas llenas (prueba).");render()};
  $("tp").onclick=function(){team().forEach(function(id){if(alive(id))PSN[id]=true});log("Equipo envenenado (prueba).");render()};
+ $("farmi").onclick=farmShow;
  $("tpe").onclick=function(){PKEYS.forEach(function(k){var o=S.pets[k]||(S.pets[k]={n:0,lv:1,xp:0});if(o.n<PETS[k].s[0])o.n=PETS[k].s[0]});if(!petEqd())S.petEq=PKEYS[0];S.petNew=1;initHP();log("🐾 Todas las mascotas desbloqueadas (prueba).");render()};
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
  $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag.push(rollPiece(k))});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
