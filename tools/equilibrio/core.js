@@ -49,7 +49,7 @@ function st(G,id){var o=G.own[id],c=CH[id],m=lvM(o.lv),r=o.rad?2:1,f=RF[c[2]],b=
   hp:{id:fracción inicial}, yb:{id}, spd:1|2, potAt: umbral para usar poción}
  Devuelve {win, t (s reales), hp:{id:frac}, yb, used:{}} */
 function fight(G,n,opt){
- var f=foeStats(n),team=G.team.slice(),A={},t=0,TGE=0,ICE=0,FB=[],FP=0,eHP=f.max,used={},busy=0,ACT=null,eSlam=0,spd=opt.spd||1,ev=0,limit=900;
+ var f=foeStats(n),team=G.team.slice(),A={},t=0,TGE=0,ICE=0,FB=[],FP=0,eHP=f.max,used={},busy=0,ACT=null,PV=0,eSlam=0,spd=opt.spd||1,ev=0,limit=900;
  team.forEach(function(id){var s=st(G,id);A[id]={id:id,s:s,hp:s.hp*((opt.hp&&opt.hp[id]!==undefined)?opt.hp[id]:1),TGA:Math.random()*.35,YB:(opt.yb&&opt.yb[id]!==undefined)?opt.yb[id]:.35,BF:0,HT:0,PSN:false,RFL:0,red:dred(s.def,f.lv),fred:dred(f.def,G.own[id].lv)}});
  var items=opt.items||{};
  function alive(a){return a.hp>0}
@@ -72,9 +72,10 @@ function fight(G,n,opt){
    var tot=0;FB.forEach(function(b){tot+=b.d;b.t--});FB=FB.filter(function(b){return b.t>0});
    if(FP>0){tot+=f.max*.03*(f.b?.5:1);FP--}
    eHP-=tot;if(eHP<=0)break;
-   if(f.b&&f.k===4){var rr=eHP/f.max,nd=eSlam<1&&rr<=.5?1:eSlam<2&&rr<=.25?(eSlam?2:1):0;if(nd){eSlam=nd;al().forEach(function(x){x.hp=Math.max(0,x.hp-f.hit*(FP>0?.9:1)*(1-x.red)*(x.SH>0?P.SHM:1)*P.SLAMK)});var vv=al();if(vv.length)vv[Math.floor(Math.random()*vv.length)].STN=P.STUN;busy=3;continue}} // Caída del cielo + aturdido
-   var L=al();var v=L[Math.floor(Math.random()*L.length)];
-   var d=f.hit*(FP>0?.9:1)*(1-v.red)*(v.SH>0?P.SHM:1),dg=v.RFL>0;
+   var pva=PV>0&&A[25]&&alive(A[25]);if(pva)PV--; // Provocar (Lyra Nv 10): el enemigo va a por ella y recibe un 20 % menos
+   if(f.b&&f.k===4){var rr=eHP/f.max,nd=eSlam<1&&rr<=.5?1:eSlam<2&&rr<=.25?(eSlam?2:1):0;if(nd){eSlam=nd;al().forEach(function(x){x.hp=Math.max(0,x.hp-f.hit*(FP>0?.9:1)*(1-x.red)*(x.SH>0?P.SHM:1)*(pva&&x.id===25?.8:1)*P.SLAMK)});var vv=al();if(vv.length)vv[Math.floor(Math.random()*vv.length)].STN=P.STUN;busy=3;continue}} // Caída del cielo + aturdido
+   var L=al();var v=pva?A[25]:L[Math.floor(Math.random()*L.length)];
+   var d=f.hit*(FP>0?.9:1)*(1-v.red)*(v.SH>0?P.SHM:1)*(pva&&v.id===25?.8:1),dg=v.RFL>0;
    if(dg&&Math.random()<(opt.pd||0)){}else{v.hp=Math.max(0,v.hp-d);if(v.hp>0&&f.poison&&!v.PSN&&Math.random()<.4)v.PSN=true;if(v.hp<=0)v.PSN=false}
    team.forEach(function(i){if(A[i].RFL>0)A[i].RFL--});
    busy=.56+(dg?.7:0);continue}
@@ -94,7 +95,7 @@ function fight(G,n,opt){
    else{
     if(a.id===26){if(opt.skill&&!(opt.skill==='venom'&&FP>1))act='skill'}
     else if(a.id===24)act='skill';
-    else if(a.id===25){if(al().length>1&&!al().every(function(x){return x.BF>1}))act='skill'}
+    else if(a.id===25){if(G.own[25].lv>=10&&PV<=0&&a.hp/a.s.hp>.5&&al().some(function(x){return x.id!==25&&x.hp/x.s.hp<.5}))act='prov';else if(al().length>1&&!al().every(function(x){return x.BF>1}))act='skill'}
    }
   }
   var dur=0;
@@ -112,6 +113,7 @@ function fight(G,n,opt){
    if(m==='reflejos')al().forEach(function(x){x.RFL=P.reflN});
    if(m==='prisa')opt._mused=1; // Prisa: una vez por combate (luego las barras van a habilidades)
    dur=1}
+  else if(act==='prov'){a.YB=0;PV=2;dur=1.15}
   else if(act==='skill'){a.YB=0;
    if(a.id===26){var raw=a.s.atk*3*bm(a),base=raw*(1-a.fred);eHP-=base;
     if(opt.skill==='bleed'){if(FB.length>=4)FB.shift();FB.push({t:3,d:raw*.5})}else FP=5;dur=1.95}

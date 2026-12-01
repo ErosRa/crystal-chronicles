@@ -18,3 +18,5 @@ Detalle movido desde CLAUDE.md (2026-11-29). Léelo al cambiar números de equil
 - ATAQUE FINAL DE VALERIUS (2026-11-30): `ULTM` 22 → 15 (−32 %) porque casi mataba de un golpe a un enemigo de su nivel (en la etapa 12 quitaba ~60 %, ~78 % con Bendición; ahora ~41 % / ~53 %). Con 15 y SIN compensar el juego queda algo más duro (no simulado exactamente así). Si el Clan o el jefe 40 se atascan: simulado ULTM 15 con `lateA`/`lateH` 1.45/1.2 y `BHPN` 20:1.3 30:0.62 40:1.05 50:1.2 (9,8 días, 1 de 40 atascado).
 
 - 2026-12-01: copiado a `core.js` que las barras de turno siguen llenándose mientras otro actúa (NO se ha vuelto a simular). El jugador simulado usa habilidades a mano en etapas nuevas (como si jugara atento); el bloqueo del automático no le afecta. PENDIENTE al simular: revisar la dificultad con este cambio.
+
+- 2026-12-01: copiada a `core.js` la habilidad Provocar de Lyra (Nv 10; 2 turnos enemigos, daño x0,8). NO se ha vuelto a simular.

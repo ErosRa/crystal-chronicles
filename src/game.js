@@ -161,7 +161,7 @@ function eAtk(){return eAtkOf(curFoe())*(FP>0?.9:1)}
 var EARLY={2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1};
 function eAtkOf(f){return EHIT*lvM(f.lv)*(f.xa?1:EARLY[f.lv]||1)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*lateK(f,MIDA,LATEA)*(f.xa||1)}
 function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
-function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
+function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;PROV=0;PVA=false;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -384,7 +384,7 @@ function buildTut(open){
  v.innerHTML='<div class="sumrow"><button class="btn" data-t="-1">◀ Volver a los tutoriales</button></div>'+t.h;
 }
 /* ACERCA DEL JUEGO (2026-11-30): versión, notas de la versión y derechos de autor. Al hacer una VERSIÓN NUEVA (cuando el usuario lo diga): subir `VER` en el script de la pantalla de inicio de index.html (de ahí sale `VERSION`) y añadir arriba de VERNOTES un bloque con sus cambios. */
-var VERSION=window.CCVER||"Alfa 0.2",VERNOTES=[{"v": "Alfa 0.2", "d": "30 de noviembre de 2026", "n": [{"h": "🏰 Incursiones"}, "Primera incursión: el Cubil de Nika, la guarida del Lobo alfa. Son 5 combates seguidos, con 2 entradas al día y 3 dificultades. Tiene su propio tutorial.", "La velocidad x2 se desbloquea en una incursión cuando la superas entera una vez.", {"h": "🛡️ Equipo"}, "Nueva Piedra de Ascensión: la sueltan todos los monstruos y, junto con oro, sirve para subir de nivel las piezas que llevas puestas.", "Cada rareza de equipo tiene ahora su propio nivel máximo.", "Nuevas armaduras del Clan y del Jabalí alfa en el Taller. La katana legendaria pasa a llamarse «Rompecráneos».", "Las dos últimas recompensas de equipo de Orin (niveles 25 y 30) ahora son azules.", "La moneda del juego pasa a llamarse «oro».", {"h": "👤 Protagonista"}, "El nombre que se propone para el protagonista en las partidas nuevas es ahora «Kuro» (se puede cambiar). Si ya tenías partida, tu nombre no cambia.", {"h": "🔧 Arreglos"}, "Si Lyra se queda sola, ya no cura con su ataque básico (así el combate no se atasca), pero sigue pudiendo usar objetos, como pociones o la Pluma de fénix para revivir a un compañero.", "El tutorial del golpe crítico para el combate y espera a que toques: ya no se puede perder."]},{"v": "Alfa 0.1","d": "30 de noviembre de 2026", "n": [{"h": "⚔️ Combate y enemigos"}, "Nuevo estado «Aturdido»: el personaje pierde 3 turnos (💫 sobre la cabeza). La Panacea lo cura.", "La Bestia invocada (etapa 30) es ahora un jefe animado, enorme, con aura. Se carga temblando antes de atacar, golpea con fuerza y ruge al empezar el combate. Tiene un segundo ataque en área, «Caída del cielo»: sale volando, deja una sombra sobre el equipo y cae con una onda de choque (al 50 % y al 25 % de su vida).", "Orin sale en una escena especial la primera vez que vas a enfrentarte a la Bestia (también para quien ya la había pasado).", "Monstruos nuevos con dibujo y animación propios: murciélago, serpiente, araña y oso. La Llamarada (monstruo de fuego volador) sustituye a la Bomba.", "Ataques nuevos con efectos para el lobo (zarpazo con arrancada), el jabalí (embestida con cabezazo), el murciélago (picado con ondas sonoras) y la serpiente (se enrosca y muerde). Cada monstruo ataca a su manera, con polvo, estelas y golpes con peso.", "Lobo alfa: aúlla con ondas antes de atacar, su aura late y salta con más fuerza.", "Nuevo jefe: el Jabalí alfa (etapa 20), con su ataque «Carga devastadora», su mascota y el Colmillo del Jabalí alfa.", "Los enemigos que saltan o embisten ya no se pasan del aliado ni se salen de la arena.", "El aro azul de la esquiva perfecta se cierra justo en el momento del golpe de cada enemigo, y el aro del golpe crítico sale en el cuerpo del enemigo.", {"h": "👥 Personajes y mascotas"}, "Valerius y el protagonista ya no cambian de tamaño al atacar: se ven igual que cuando están parados.", "Cuando un personaje cae, Valerius queda más pequeño y solo celebran la victoria los aliados que siguen vivos.", "Si caen los tres, sale un cartel triste con el mensaje del punto de control y una pausa antes de reaparecer.", "Nuevas mascotas: Murciélago, Serpiente, Araña, Oso, Bestia invocada y Jabalí alfa. Cada enemigo nuevo con buen dibujo se puede coleccionar.", {"h": "🔮 Magias y gemas"}, "Magias comunes (Escudo de luz, Relámpago, Hielo y Foco) y raras (Prisa y Reflejos). Las comunes gastan media barra amarilla y las raras la barra entera.", "La fusión de esquirlas da una gema al azar: casi siempre una común y, con algo de suerte, una rara.", "Foco dura 3 turnos de cada personaje, con 80 % de crítico y mucho más daño crítico.", "El apartado de gemas sale en gris y bloqueado hasta que consigues tu primera gema.", {"h": "🗺️ Progreso y menús"}, "En las etapas ya superadas, tras cada victoria el equipo se cura por completo.", "El resumen al volver de estar fuera muestra las misiones completadas, el avance de las que siguen en marcha y la barra de experiencia de cada personaje.", "La experiencia se ve en la carta del personaje y en Estadísticas, y hay un tutorial de la carta (también se puede ver desde Pruebas).", "Mochila: las piezas nuevas que mejoran tu equipo salen marcadas como «NUEVO».", "Orin: la charla nueva del secreto brilla hasta que se lea.", "El botón de ir atrás en un tramo sin superar te lleva a la primera etapa del tramo, no al punto de control.", {"h": "🎬 Pantalla de inicio y juego"}, "El juego pasa a llamarse «Sombra de Ángel: Réquiem», con logo, icono propio y logo al compartir el enlace.", "Pantalla de inicio con música, fundido al entrar y menú: Continuar / Comenzar, Nueva partida (con aviso), Cargar partida y Opciones de música.", "Aviso de versión de prueba (Alfa 0.1) en la pantalla de inicio.", "Nueva pestaña «Acerca de» con la versión, estas notas y los derechos de autor."]}];
+var VERSION=window.CCVER||"Alfa 0.2",VERNOTES=[{"v": "Alfa 0.2", "d": "30 de noviembre de 2026", "n": [{"h": "🏰 Incursiones"}, "Primera incursión: el Cubil de Nika, la guarida del Lobo alfa. Son 5 combates seguidos, con 2 entradas al día y 3 dificultades. Tiene su propio tutorial.", "La velocidad x2 se desbloquea en una incursión cuando la superas entera una vez.", {"h": "🛡️ Equipo"}, "Nueva Piedra de Ascensión: la sueltan todos los monstruos y, junto con oro, sirve para subir de nivel las piezas que llevas puestas.", "Cada rareza de equipo tiene ahora su propio nivel máximo.", "Nuevas armaduras del Clan y del Jabalí alfa en el Taller. La katana legendaria pasa a llamarse «Rompecráneos».", "Las dos últimas recompensas de equipo de Orin (niveles 25 y 30) ahora son azules.", "La moneda del juego pasa a llamarse «oro».", {"h": "👤 Protagonista"}, "El nombre que se propone para el protagonista en las partidas nuevas es ahora «Kuro» (se puede cambiar). Si ya tenías partida, tu nombre no cambia.", {"h": "🔧 Arreglos"}, "Si Lyra se queda sola, ya no cura con su ataque básico (así el combate no se atasca), pero sigue pudiendo usar objetos, como pociones o la Pluma de fénix para revivir a un compañero.", "El tutorial del golpe crítico para el combate y espera a que toques: ya no se puede perder."]},{"v": "Alfa 0.1","d": "30 de noviembre de 2026", "n": [{"h": "⚔️ Combate y enemigos"}, "Nuevo estado «Aturdido»: el personaje pierde 3 turnos (💫 sobre la cabeza). La Panacea lo cura.", "La Bestia invocada (etapa 30) es ahora un jefe animado, enorme, con aura. Se carga temblando antes de atacar, golpea con fuerza y ruge al empezar el combate. Tiene un segundo ataque en área, «Caída del cielo»: sale volando, deja una sombra sobre el equipo y cae con una onda de choque (al 50 % y al 25 % de su vida).", "Orin sale en una escena especial la primera vez que vas a enfrentarte a la Bestia (también para quien ya la había pasado).", "Monstruos nuevos con dibujo y animación propios: murciélago, serpiente, araña y oso. La Llamarada (monstruo de fuego volador) sustituye a la Bomba.", "Ataques nuevos con efectos para el lobo (zarpazo con arrancada), el jabalí (embestida con cabezazo), el murciélago (picado con ondas sonoras) y la serpiente (se enrosca y muerde). Cada monstruo ataca a su manera, con polvo, estelas y golpes con peso.", "Lobo alfa: aúlla con ondas antes de atacar, su aura late y salta con más fuerza.", "Nuevo jefe: el Jabalí alfa (etapa 20), con su ataque «Carga devastadora», su mascota y el Colmillo del Jabalí alfa.", "Los enemigos que saltan o embisten ya no se pasan del aliado ni se salen de la arena.", "El aro azul de la esquiva perfecta se cierra justo en el momento del golpe de cada enemigo, y el aro del golpe crítico sale en el cuerpo del enemigo.", {"h": "👥 Personajes y mascotas"}, "Valerius y el protagonista ya no cambian de tamaño al atacar: se ven igual que cuando están parados.", "Cuando un personaje cae, Valerius queda más pequeño y solo celebran la victoria los aliados que siguen vivos.", "Si caen los tres, sale un cartel triste con el mensaje del punto de control y una pausa antes de reaparecer.", "Nuevas mascotas: Murciélago, Serpiente, Araña, Oso, Bestia invocada y Jabalí alfa. Cada enemigo nuevo con buen dibujo se puede coleccionar.", {"h": "🔮 Magias y gemas"}, "Magias comunes (Escudo de luz, Relámpago, Hielo y Foco) y raras (Prisa y Reflejos). Las comunes gastan media barra amarilla y las raras la barra entera.", "La fusión de esquirlas da una gema al azar: casi siempre una común y, con algo de suerte, una rara.", "Foco dura 3 turnos de cada personaje, con 80 % de crítico y mucho más daño crítico.", "El apartado de gemas sale en gris y bloqueado hasta que consigues tu primera gema.", {"h": "🗺️ Progreso y menús"}, "En las etapas ya superadas, tras cada victoria el equipo se cura por completo.", "El resumen al volver de estar fuera muestra las misiones completadas, el avance de las que siguen en marcha y la barra de experiencia de cada personaje.", "La experiencia se ve en la carta del personaje y en Estadísticas, y hay un tutorial de la carta (también se puede ver desde Pruebas).", "Mochila: las piezas nuevas que mejoran tu equipo salen marcadas como «NUEVO».", "Orin: la charla nueva del secreto brilla hasta que se lea.", "El botón de ir atrás en un tramo sin superar te lleva a la primera etapa del tramo, no al punto de control.", {"h": "🎬 Pantalla de inicio y juego"}, "El juego pasa a llamarse «Sombra de Ángel: Réquiem», con logo, icono propio y logo al compartir el enlace.", "Pantalla de inicio con música, fundido al entrar y menú: Continuar / Comenzar, Nueva partida (con aviso), Cargar partida y Opciones de música.", "Aviso de versión de prueba (Alfa 0.1) en la pantalla de inicio.", "Nueva pestaña «Novedades» con la versión, estas notas y los derechos de autor."]}];
 function aboutInit(){var e=$("aboutv");if(!e)return;
  e.innerHTML='<h3>Sombra de Ángel: Réquiem</h3><p class="dim">Versión '+VERSION+'</p><h3>Notas de la versión</h3>'+VERNOTES.map(function(x){return'<p><b>Versión '+x.v+'</b> · <span class="dim">'+x.d+'</span></p><ul class="vn">'+x.n.map(function(t){return typeof t==='string'?'<li>'+t+'</li>':'</ul><h4>'+t.h+'</h4><ul>'}).join("")+'</ul>'}).join("")+'<h3>Derechos de autor</h3><p>© 2026 ErosRa. Todos los derechos reservados.</p><p class="dim">Sombra de Ángel: Réquiem, su historia, personajes, textos, imágenes y música son obra de su autor, que es titular de los derechos de autor. No se permite copiarlo, distribuirlo, modificarlo ni utilizarlo con fines comerciales (venderlo o ganar dinero con él) sin permiso expreso y por escrito del autor.</p>'}
 function initTut(){buildTut(-1);$("p-tut").addEventListener("click",function(e){var pb=e.target.closest("button[data-pop]");if(pb){POPS[+pb.dataset.pop][3]();return}var b=e.target.closest("button[data-t]");if(!b)return;buildTut(+b.dataset.t)})}
@@ -938,6 +938,21 @@ function skPick(id,lv){return S.sk&&S.sk[id]&&S.sk[id][lv]}
 function skl(id){if(id===26){var k=skPick(26,5);return k?HSK[k]:null}return SKL[id]}
 var FB=[],FP=0;
 var SKL={24:{n:"Ataque final",d:"golpe devastador al enemigo"},25:{n:"Bendición celestial",d:"+30% de ataque al equipo durante 3 turnos de cada uno"}};
+/* PROVOCAR (Lyra, Nv PRLV; 2026-12-01): durante PRT turnos del enemigo sus ataques van contra Lyra y ella recibe x PRRED de daño. PROV = turnos que quedan; PVA = true mientras dura un turno enemigo provocado. */
+var PRLV=10,PRT=2,PRRED=.8,PROV=0,PVA=false,PRSK={n:"Provocar",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 20 % menos de daño."};
+function provOk(id){return id===25&&!!S.own[25]&&(S.own[25].lv||1)>=PRLV}
+function skName(id,k){return k==="prov"?PRSK.n:skl(id).n}
+function wantProv(){return provOk(25)&&PROV<=0&&AH[25]>mhp(25)*.5&&team().some(function(i){return i!==25&&alive(i)&&AH[i]<mhp(i)*.5})} /* automático: provoca si un compañero está por debajo de la mitad y Lyra por encima */
+function provoke(id,done){
+ PROV=PRT;log(CH[id][0]+" usa Provocar: el enemigo irá a por ella en sus "+PRT+" siguientes turnos.");
+ var el=elOf(id);if(hdn()||!el){done();return}
+ var vp=el.querySelector(".vp"),z=zf(el),from=C(el),fy=from.y+el.offsetHeight/2-4,col="#ffc840",cur;el._ly=true;actFx(el,1200);
+ mk("skill","🛡️ Provocar",{x:Math.max(70,from.x),y:from.y-85},col,1300);
+ A(vp,[{transform:"none"},{transform:"translateY(-24px)",offset:.55},{transform:"translateY(0) scale(1.06,.9)",offset:.8},{transform:"none"}],420);
+ ST(function(){if(!el.isConnected)return;cur=lyPose(el,vp,LY.buff);dustAt(from.x,fy,9,z*1.2);lyRing(from.x,fy,z*1.8,1);lyGlow(from.x,fy-55*z,110*z,160*z,700,.25,1);skRing(from.x,fy,2.2,col,600);
+  A($("arena"),[{translate:"0 0"},{translate:"-5px 3px"},{translate:"5px -3px"},{translate:"-3px 1px"},{translate:"0 0"}],300);buzz([30,30,50])},400);
+ ST(function(){var f=C($("foe"));mk("ring","",f,"#ff5a4a",560);mk("fxp","❗",{x:f.x,y:Math.max(50,f.y-80)},"#ff5a4a",800);A($("foe"),[{filter:"none"},{filter:"drop-shadow(0 0 14px #ff3a2a) brightness(1.25)"},{filter:"none"}],600)},620);
+ ST(function(){if(cur)cur.remove();vp.style.visibility="";lyEnd(el,vp);if(done)done()},1150)}
 var ITEMS={
  potion:{n:"Poción",d:"restaura el 35% de PV"},
  ultra:{n:"Ultra poción",d:"restaura el 80% de PV"},
@@ -995,14 +1010,14 @@ function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
 function fightSave(force){
  var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
  try{if(INC||vict||lose||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
-  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,sn:STN,eh:eHP,bt:BF,fb:FB,fp:FP}))}catch(e){}
+  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,sn:STN,eh:eHP,bt:BF,fb:FB,fp:FP,pv:PROV}))}catch(e){}
 }
 function fightRestore(){
  try{var r=localStorage.getItem(FK);if(!r)return;var d=JSON.parse(r);
   if(!d||d.st!==S.stage||S.stage<=cp()||d.tm!==team().join(","))return;
   var ids=team();if(!ids.some(function(i){return (d.ah[i]||0)>0}))return;
   ids.forEach(function(i){AH[i]=Math.max(0,Math.min(mhp(i),+d.ah[i]||0));if(d.yb&&d.yb[i]!==undefined)YB[i]=Math.min(1,+d.yb[i]||0);if(d.ps&&d.ps[i])PSN[i]=true;if(d.sn&&d.sn[i]>0)STN[i]=Math.min(9,+d.sn[i]||0)});
-  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
+  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));PROV=Math.max(0,Math.min(PRT,+d.pv||0));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
  }catch(e){}
 }
 /* DERROTA (2026-11-30): al caer los tres, el combate se queda quieto `LOSE_MS` con el cartel (`defShow`) y los personajes arrodillados; la etapa nueva se fija en el acto (así recargar no sirve para esquivar la caída) pero la curación y el nuevo enemigo llegan al acabar el cartel. */
@@ -1117,10 +1132,10 @@ function hitFoe(d,kind,col,par,main){
  if(eHP<=0&&!vict)win();render();
 }
 function dealAlly(id,d,hid){
- if(!alive(id))return;if(SHL[id]>0)d=d*SHM;AH[id]=Math.max(0,AH[id]-d);
+ if(!alive(id))return;if(SHL[id]>0)d=d*SHM;if(id===25&&PVA)d*=PRRED;AH[id]=Math.max(0,AH[id]-d);
  var el=elOf(id);
  if(!hid&&el){hurtAlly(el);var p=C(el);mk("dmg r","-"+fmt(d),{x:p.x,y:p.y-40},null,800)}
- if(AH[id]<=0){delete CQ[id];delete PSN[id];delete STN[id];log(CH[id][0]+" ha caído.");if(!team().some(alive))wipe()}
+ if(AH[id]<=0){if(id===25){PROV=0;PVA=false}delete CQ[id];delete PSN[id];delete STN[id];log(CH[id][0]+" ha caído.");if(!team().some(alive))wipe()}
  render();
 }
 function healNow(id,h){var b=AH[id]||0;AH[id]=Math.min(mhp(id),b+h);return AH[id]-b}
@@ -1163,13 +1178,14 @@ function allyTurn(id){
   if(se&&!hdn()){var sp=C(se);mk("fxp","💫 Aturdido",{x:sp.x,y:sp.y-70},"#ffe27a",900);A(se,[{translate:"0 0"},{translate:"-4px 0"},{translate:"4px 0"},{translate:"-3px 0"},{translate:"0 0"}],420)}
   ST(function(){if(g===gen)busy=false;render()},420);return}
  if(S.auto&&!S.tutAuto&&!autoOk()&&sk&&(YB[id]||0)>=1&&!document.querySelector(".ovl")){S.tutAuto=1;dirty=true;autoLockPop()} /* aviso una sola vez a quien jugaba en automático */
- var q=CQ[id],act="atk";
- if(q&&qReady(id,q)){delete CQ[id];act=q.t}
+ var q=CQ[id],act="atk",pk="";
+ if(q&&qReady(id,q)){delete CQ[id];act=q.t;pk=q.s||""}
+ else if(S.auto&&autoOk()&&(YB[id]||0)>=1&&id===25&&wantProv()){act="skill";pk="prov"}
  else if(S.auto&&autoOk()&&sk&&(YB[id]||0)>=1&&!(id===26&&sk.k==="venom"&&FP>1)&&!(id===25&&(lyraSolo()||team().every(function(i){return !alive(i)||BF[i]>1}))))act="skill";
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
  if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
- if(act==="skill"&&sk){YB[id]=0;useSkill(id,done);return}
+ if(act==="skill"&&sk){YB[id]=0;if(pk==="prov"&&provOk(id))provoke(id,done);else useSkill(id,done);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
@@ -1393,11 +1409,12 @@ function howlFx(foe,esp,g){var wi=foe.firstChild,ms=esp.howl,i;wi.dataset.atk=1;
  ST(function(){if(g!==gen)return;var c=C(foe);skAura(c.x,c.y,230,150,esp.howlc||"#b27aff",ms-100,.7);A($("arena"),[{translate:"0 0"},{translate:"-3px 1px"},{translate:"3px -1px"},{translate:"-3px 0"},{translate:"2px 1px"},{translate:"0 0"}],560,{easing:"linear"});buzz([25,25,25])},100)}
 function enemyTurn(){
  TGE=0;if(foeDots())return;
+ PVA=PROV>0&&alive(25)&&team().indexOf(25)>-1;if(PVA){PROV--;if(!hdn()){var pf=C($("foe"));mk("fxp","❗ ¡Provocado!",{x:pf.x,y:Math.max(55,pf.y-85)},"#ff5a4a",900)}} /* Provocar: este turno va contra Lyra */
  var al=allyEls().filter(function(x){return alive(+x.dataset.id)});
  if(!al.length){wipe();return}
  busy=true;ACTOR="e";var g=gen,foe=$("foe");
- function done(){if(g===gen)busy=false}
- var vic=al[Math.floor(Math.random()*al.length)],vid=+vic.dataset.id,d=eAtk()*3*(1-allyRed(vid));
+ function done(){if(g===gen){busy=false;PVA=false}}
+ var vic=(PVA&&al.filter(function(x){return +x.dataset.id===25})[0])||al[Math.floor(Math.random()*al.length)],vid=+vic.dataset.id,d=eAtk()*3*(1-allyRed(vid));
  if(hdn()){dealAlly(vid,d,true);maybePoison(vid);rflDown();done();return}
  if(foe.dataset.v&&!eUlt&&eHP/eMax()<=.3){eUltGo(done);return}
  var bw=foe.firstChild&&foe.firstChild.dataset&&foe.firstChild.dataset.sp==="bestia"&&!foe.dataset.v;
@@ -2007,7 +2024,7 @@ function updParty(){
   c.querySelector(".ybar i").style.width=(y*100)+"%";
   c.querySelector(".tbar i").style.width=Math.min(100,(TGA[id]||0)*100)+"%";
   var o=S.own[id],lv=o.lv||1,mx=lvMax(o);c.querySelector(".plv").textContent=lv>=mx?(mx>=LVMAX?"Nv MAX":"Nv "+lv+" (tope)"):"Nv "+lv;c.querySelector(".xbar i").style.width=(lv>=mx?100:Math.min(100,(o.xp||0)/xpNeed(lv)*100))+"%";var pxe=c.querySelector(".pxt");if(pxe)pxe.textContent=lv>=mx?(mx>=LVMAX?"EXP al máximo":"EXP en el tope"):"EXP "+fmt(Math.floor(o.xp||0))+" / "+fmt(xpNeed(lv));
-  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?skl(id).n:q.t==="magic"?MG[q.m].n:ITEMS[q.i].n)+(qReady(id,q)?"":" (al cargar)")):(STN[id]>0?"💫 Aturdido ("+STN[id]+")":PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":"Toca para preparar"));
+  c.querySelector(".pst").textContent=hp<=0?"Caído":q?("En espera: "+(q.t==="skill"?skName(id,q.s):q.t==="magic"?MG[q.m].n:ITEMS[q.i].n)+(qReady(id,q)?"":" (al cargar)")):(STN[id]>0?"💫 Aturdido ("+STN[id]+")":PSN[id]?"☠ Veneno":(y>=1?"¡Listo! Toca para actuar":"Toca para preparar"));
  });
  allyEls().forEach(function(x){var k=!alive(+x.dataset.id),was=x._k;x._k=k;x.classList.toggle("ko",k);if(k&&was===false)koFall(x)});
  if(cmdFor!==null&&(!alive(cmdFor)||CQ[cmdFor]))closeCmd();
@@ -2023,7 +2040,7 @@ updBadges();
  $("thpt").textContent=team().length?(bl+(bl&&ps?" · ":"")+(ps?"Envenenado: "+ps:"")):"Sin equipo: invoca personajes";
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
-function stOf(id){var l=[];if(HT[id]>0)l.push(["⚡","g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push(["🛡️","g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOT[id]>0&&(id===24||id===26))l.push(["🎯","g",FOT[id],"Foco: "+FOC_P+"% de crítico y +"+FOC_CD+"% de daño crítico durante "+FOT[id]+" turnos de este personaje"]);if(PSN[id])l.push(["☠","d","","Veneno"]);if(STN[id]>0)l.push(["💫","d",STN[id],"Aturdido: no puede atacar durante "+STN[id]+" turno"+(STN[id]>1?"s":"")+" suyo"+(STN[id]>1?"s":"")+" (sus barras siguen cargando). La Panacea lo cura"]);return l}
+function stOf(id){var l=[];if(id===25&&(PROV>0||PVA))l.push(["🛡️","g pv",PROV+(PVA?1:0),"Provocar: los próximos ataques del enemigo van contra ella y recibe un 20 % menos de daño"]);if(HT[id]>0)l.push(["⚡","g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push(["✨","g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push(["🛡️","g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOT[id]>0&&(id===24||id===26))l.push(["🎯","g",FOT[id],"Foco: "+FOC_P+"% de crítico y +"+FOC_CD+"% de daño crítico durante "+FOT[id]+" turnos de este personaje"]);if(PSN[id])l.push(["☠","d","","Veneno"]);if(STN[id]>0)l.push(["💫","d",STN[id],"Aturdido: no puede atacar durante "+STN[id]+" turno"+(STN[id]>1?"s":"")+" suyo"+(STN[id]>1?"s":"")+" (sus barras siguen cargando). La Panacea lo cura"]);return l}
 function foeSt(){var l=FB.map(function(b){return ["🩸","d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push(["☠","d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(ICE>0)l.push(["❄️","d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
@@ -2086,6 +2103,7 @@ function skNodes(id){
   else if(q[2]===0&&base)N[q[0]]={x:q[1],y:170,ic:id===25?"✨":"🌙",lb:base.n,t:base.n,d:base.d,st:"on",lv:1};
   else N[q[0]]={x:q[1],y:170,ic:"🔒",lb:"Nv 5 · Pronto",lv:5,t:"Habilidad por descubrir",d:"",st:"soon"}});
  [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
+ if(id===25)N.a10={x:25,y:290,ic:"🛡️",lb:PRSK.n,col:"#ffc840",lv:PRLV,t:PRSK.n,d:PRSK.d,st:lv>=PRLV?"on":"lvl"};
  return N;
 }
 /* El apartado de gemas está en gris y bloqueado hasta tener la primera gema (2026-11-30): esquirlas → fusionarlas → tutorial → gema → tutorial de magias. Sin pistas de dónde salen las esquirlas (es un secreto). */
@@ -2247,7 +2265,7 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button>'+(provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+"🛡️ "+PRSK.n+"<small>"+PRSK.d+"</small></button>":"")+'<button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===1){
@@ -2280,7 +2298,7 @@ function partyClick(e){
 function cmdClick(e){
  var b=e.target.closest("button");if(!b||b.disabled)return;var a=b.dataset.a;
  if(a==="x")closeCmd();
- else if(a==="skill"){CQ[cmdFor]={t:"skill"};log(CH[cmdFor][0]+" usará "+skl(cmdFor).n+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
+ else if(a==="skill"){CQ[cmdFor]={t:"skill",s:b.dataset.s||""};log(CH[cmdFor][0]+" usará "+skName(cmdFor,b.dataset.s)+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
  else if(a==="magic"){cmdStep=3;renderCmd()}
  else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=mgBar(b.dataset.m)?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
@@ -2392,7 +2410,7 @@ function askConfirm(title,msg,yes,cb){
 }
 function resetAll(){
  STC(victT);vHide();vict=0;
- S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};STN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
+ S=fresh();fkey="";fsKey={};AH={};YB={};TGA={};PSN={};STN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;PROV=0;PVA=false;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();
