@@ -142,8 +142,8 @@ function foeVelOf(f){var b=f.v?1.1:f.b?(FVEL_B[f.k]||1)*1.14:FVEL_N[f.k]||1;retu
 function foeDef(){var f=curFoe();return foeDefAt(f,f.lv)}
 function foeVel(){return foeVelOf(curFoe())}
 function comps(){return S.team.filter(function(i){return i!==26&&CH[i]&&S.own[i]})}
-function fixTeam(){trInit24();S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(comps().slice(0,2))}
-function addComp(id){trInit24();var c=comps().filter(function(i){return i!==id});if(c.length>=2)c.length=1;c.push(id);S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(c)}
+function fixTeam(){trInit24();trInit25();S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(comps().slice(0,2))}
+function addComp(id){trInit24();trInit25();var c=comps().filter(function(i){return i!==id});if(c.length>=2)c.length=1;c.push(id);S.team=(S.own[26]&&!farmOf(26)?[26]:[]).concat(c)}
 function team(){return S.team.filter(function(i){return S.own[i]})}
 function tstats(){var a=0,h=0,rg=0;team().forEach(function(i){var s=st(i);a+=s.atk*bm(i);h+=s.hp;if(s.heal)rg+=s.hp*.02});return{atk:a,hp:h,rg:rg}}
 var VAL_ON=false; /* Valerius como enemigo/rival: desactivado (se reactivará más adelante como jefe final) */
@@ -938,7 +938,9 @@ function qReady(id,q){return (YB[id]||0)>=(q&&q.t==="item"?IBAR:q&&q.t==="magic"
 var HSK={bleed:{k:"bleed",n:"Tajo sangrante",ic:ic("bleed"),col:"#e0314b",par:"🩸",d:"Tu golpe hace sangrar al enemigo: 3 turnos de daño según tu ataque. Se acumula (hasta 4 a la vez). Ideal contra enemigos normales."},venom:{k:"venom",n:"Estocada venenosa",ic:ic("venom"),col:"#5be06a",par:"☠",d:"Tu golpe envenena al enemigo: 5 turnos de daño del 3% de su vida máxima (la mitad en jefes) y su ataque baja un 10%. No se acumula, se renueva. Ideal contra jefes."},shadow:{k:"shadow",n:"Sombras",ic:ic("shadow"),col:"#9a7bff",par:"🌑",d:"Kuro se esfuma entre las sombras y reaparece junto al enemigo con un tajo de ×1,8 de daño que ignora su defensa. Ideal contra enemigos con mucha defensa."}};
 /* Habilidades de Valerius (24) en su red: `ult` (Ataque final, ver `ult()`) y `cross` (Golpe quebrantador, ver `crossCut()`). */
 var VSK={ult:{k:"ult",n:"Ataque final",ic:ic("ultimate"),col:"#9a8aff",d:"Valerius se eleva y se lanza contra el enemigo con el Filo del Olvido: dos golpes que, juntos, hacen 5 veces el daño de su ataque normal."},cross:{k:"cross",n:"Golpe quebrantador",ic:ic("cross"),col:"#a58bff",d:"Dos cortes en cruz (1,5 veces el daño de su ataque normal) que le bajan la defensa al enemigo un 75 % durante 3 turnos suyos: todo el equipo le hace más daño."}};
-function skl(id){if(id===26){var k=kuroSk()[0];return k?HSK[k]:null}if(id===24){var k2=vSk()[0];return k2?VSK[k2]:null}return SKL[id]}
+/* Habilidades de Lyra (25) en su red: `bless` (Bendición celestial, ver `lyraBuff()`) y `prov` (Provocar, ver `provoke()`). */
+var LSK={bless:{k:"bless",n:"Bendición celestial",ic:ic("bless"),col:"#ffd36a",d:"Lyra bendice al equipo: +30 % de ataque durante 3 turnos de cada uno."},prov:{k:"prov",n:"Provocar",ic:ic("taunt"),col:"#ffc840",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 20 % menos de daño."}};
+function skl(id){if(id===26){var k=kuroSk()[0];return k?HSK[k]:null}if(id===24){var k2=vSk()[0];return k2?VSK[k2]:null}if(id===25){var k3=lSk()[0];return k3?LSK[k3]:null}return null}
 /* ===== ÁRBOL DE HABILIDADES DE KURO (2026-12-01, pedido del usuario) =====
  Versión 1 (2026-12-01): red de 8 brazos × 5 anillos (41 nodos), 1 punto por nivel, 3 habilidades, antes árbol de 2 ramas (S.sk[26][5], SKT). Versión 2 (2026-12-01, pedido del usuario: más grande y laberíntica): 12 brazos × 7 anillos = 84 nodos + centro, 2 PUNTOS POR NIVEL, nodos pequeños con la mitad de valor, «paredes» (`TRWALL`) y enlaces entre brazos solo en algunos sitios (hay que rodear), cada brazo con su estilo (`TRARM`). 7 habilidades repartidas por brazos distintos: 3 reales (Tajo sangrante, Estocada venenosa, Sombras; 6 puntos) y 4 «Próximamente» en gris (`soon1..4`, aún sin diseñar, no se pueden desbloquear). 2 nodos de barra amarilla (10 puntos, en el anillo exterior). Solo se puede desbloquear un nodo pegado a uno ya desbloqueado (o al centro). Se pueden DESBLOQUEAR todas las habilidades pero solo llevar EQUIPADAS 4 a la vez (`TREQ`, `S.tq[26]`). Restablecer es gratis. S.tr[id] = nodos desbloqueados (solo Kuro por ahora). Coste total ≈ 133 puntos > 80 de nivel 40: hay que elegir. */
 /* ICONOS PROPIOS (2026-12-01): `ic(id)` = <img class="ic"> del icono `IC[id]` (sprites.js, hojas de Gemini); sin icono devuelve "" y se usa el emoji provisional (ver docs/arte.md). Los emojis de datos (MAT, ITEMS, MG, HSK, EQ, JOBS) se sustituyen por la imagen en un bloque tras `WOODC`; los textos de LOG no llevan icono (log usa textContent). */
@@ -953,12 +955,15 @@ var TRSTAT={a:["Ataque",ic("atk"),2.5],h:["Vida",ic("hp"),15],d:["Defensa",ic("d
    wall:["0_3","2_2","3_5","4_3","6_4","7_2","9_4","10_3","11_5","1_5","5_2","8_6"]}, /* «paredes»: trozos de brazo SIN camino entre el anillo r y r+1 */
   24:{mode:"maze",na:8,nr:10,cx:720,r0:110,rs:62,
    arm:[["d","h"],["a","d"],["h","a"],["d","pc"],["a","c"],["h","d"],["v","d"],["a","h"]],
-   sk:{"3_1":"ult","6_4":"cross","1_5":"soon1","4_6":"soon2","7_8":"soon3","2_9":"soon4","5_10":"soon5"},bar:{"0_10":"bar1","4_10":"bar2"},cost:{ult:2}}},
+   sk:{"3_1":"ult","6_4":"cross","1_5":"soon1","4_6":"soon2","7_8":"soon3","2_9":"soon4","5_10":"soon5"},bar:{"0_10":"bar1","4_10":"bar2"},cost:{ult:2}},
+  25:{mode:"spiral",na:10,nr:8,cx:780,r0:100,rs:8,entry:[0,3,6,8],brk:[8,17,26,33,41,49,58,66,74], /* ESPIRAL (Lyra): un solo camino largo que gira alrededor del centro (10 nodos por vuelta, 8 vueltas) con 9 cortes en el camino y atajos entre vueltas vecinas; al centro se entra por 4 sitios */
+   arm:[["h","d"],["v","h"],["d","v"],["h","pc"],["v","d"],["h","v"],["d","h"],["pc","v"],["h","c"],["v","a"]],
+   sk:{"3_1":"bless","7_5":"prov","8_2":"soon1","3_4":"soon2","1_5":"soon3","6_7":"soon4","4_8":"soon5"},bar:{"9_8":"bar1","0_8":"bar2"},cost:{bless:2}}},
  TRG={},TR0={a:0,h:0,d:0,v:0,c:0,pc:0,seg:0};
 function trN(v){return String(v).replace(".",",")}
 function trBuild(id){
  var c=TRCFG[id],na=c.na,nr=c.nr,N={},E=[],A={},d,r;
- function pos(d,r){var a=d*2*Math.PI/na,R=c.r0+(r-1)*c.rs;return{x:Math.round(c.cx+R*Math.sin(a)),y:Math.round(c.cx-R*Math.cos(a))}}
+ function pos(d,r){var a=d*2*Math.PI/na,R=c.mode==="spiral"?c.r0+((r-1)*na+d)*c.rs:c.r0+(r-1)*c.rs;return{x:Math.round(c.cx+R*Math.sin(a)),y:Math.round(c.cx-R*Math.cos(a))}}
  function kid(d,r){d=(d%na+na)%na;var k=d+"_"+r;return c.sk[k]||c.bar[k]||"n"+k}
  N.c={id:"c",x:c.cx,y:c.cx,ic:ic("treecenter"),t:"Inicio",d:"El centro del árbol. Desde aquí se abren todas las ramas: solo puedes desbloquear un nodo si está pegado a uno que ya tengas.",cost:0,kind:"c"};
  for(d=0;d<na;d++)for(r=1;r<=nr;r++){
@@ -970,13 +975,14 @@ function trBuild(id){
   N[i2].key=key;N[i2].dir=d;N[i2].ring=r}
  Object.keys(N).forEach(function(k){A[k]=[]});
  function add(a,b){E.push([a,b]);A[a].push(b);A[b].push(a)}
- for(d=0;d<na;d++){add("c",kid(d,1));for(r=1;r<=nr;r++){
-  if(c.mode==="web"){if(r<nr&&c.wall.indexOf(d+"_"+r)<0)add(kid(d,r),kid(d,r+1));if((d*5+r*3)%7<3)add(kid(d,r),kid(d+1,r))}
+ for(d=0;d<na;d++){if(!c.entry||c.entry.indexOf(d)>-1)add("c",kid(d,1));for(r=1;r<=nr;r++){
+  if(c.mode==="spiral"){var ix=(r-1)*na+d;if(c.brk.indexOf(ix)<0){if(d<na-1)add(kid(d,r),kid(d+1,r));else if(r<nr)add(kid(d,r),kid(0,r+1))}if(r<nr&&[1,6].indexOf((d*7+r*3)%10)>-1)add(kid(d,r),kid(d,r+1))}
+  else if(c.mode==="web"){if(r<nr&&c.wall.indexOf(d+"_"+r)<0)add(kid(d,r),kid(d,r+1));if((d*5+r*3)%7<3)add(kid(d,r),kid(d+1,r))}
   else{if(!((d+r*3)%na===0||(d+r*5)%na===na/2))add(kid(d,r),kid(d+1,r)); /* muro del anillo: 2 huecos por anillo */
    var m=(d*3+r*2+r*r)%na;if(r<nr&&(m===3||m===4||m===7))add(kid(d,r),kid(d,r+1))}}} /* puertas entre anillos */
- function reach(){var D={c:0},q=["c"],x;while(q.length){x=q.shift();A[x].forEach(function(y){if(!(y in D)){D[y]=1;q.push(y)}})}return D}
- var D=reach(),un;while((un=Object.keys(N).filter(function(k){return !(k in D)}).sort())[0]){ /* seguridad: si algún nodo queda aislado se abre una puerta hasta uno ya alcanzado */
-  var n0=N[un[0]],cand=[kid(n0.dir,n0.ring-1),kid(n0.dir,n0.ring+1),kid(n0.dir-1,n0.ring),kid(n0.dir+1,n0.ring)].filter(function(k){return N[k]&&(k in D)});
+ function reach(){var D={c:0},q=["c"],x;while(q.length){x=q.shift();if(N[x].kind==="z")continue;A[x].forEach(function(y){if(!(y in D)){D[y]=1;q.push(y)}})}return D}
+ var D=reach(),un;while((un=Object.keys(N).filter(function(k){return !(k in D)}).sort())[0]){ /* seguridad: las habilidades «Próximamente» (grises) no se pueden atravesar; si algún nodo queda aislado detrás de una o sin camino, se abre una puerta hasta uno ya alcanzado */
+  var n0=N[un[0]],cand=[kid(n0.dir,n0.ring-1),kid(n0.dir,n0.ring+1),kid(n0.dir-1,n0.ring),kid(n0.dir+1,n0.ring)].filter(function(k){return N[k]&&N[k].kind!=="z"&&(k in D)&&!(c.mode==="spiral"&&Math.abs(N[k].dir-n0.dir)>1)});
   if(!cand.length)break;add(un[0],cand[0]);D=reach()}
  TRG[id]={N:N,E:E,A:A,cx:c.cx}}
 Object.keys(TRCFG).forEach(function(k){trBuild(+k)});
@@ -992,12 +998,13 @@ function trBonus(id){
  var v={a:0,h:0,d:0,v:0,c:0,pc:0,seg:0},N=TRG[id].N;l.forEach(function(n){var x=N[n];if(!x)return;if(x.kind==="s")v[x.st]+=TRSTAT[x.st][2];else if(x.kind==="b")v.seg++});
  trCache[id]={k:k,v:v};return v}
 function ybMax(id){return 1+.5*trBonus(id).seg} /* barra amarilla: 1 = 2 segmentos; cada nodo de barra suma medio (1 segmento) */
-function skInfo(id,k){return id===26?HSK[k]:id===24?VSK[k]:null} /* ficha de una habilidad de la red (nombre n, icono ic, color col, texto d) */
-function trLearned(id){var t=id===26?HSK:VSK;return Object.keys(t).filter(function(k){return trHas(id,k)})} /* desbloqueadas en el árbol */
+function skInfo(id,k){return id===26?HSK[k]:id===24?VSK[k]:id===25?LSK[k]:null} /* ficha de una habilidad de la red (nombre n, icono ic, color col, texto d) */
+function trLearned(id){var t=id===26?HSK:id===24?VSK:LSK;return Object.keys(t).filter(function(k){return trHas(id,k)})} /* desbloqueadas en el árbol */
 function eqSk(id){return((S.tq&&S.tq[id])||[]).filter(function(k){return trHas(id,k)}).slice(0,TREQ)} /* EQUIPADAS (máx. TREQ): las que salen en combate */
 function kuroLearned(){return trLearned(26)}
 function kuroSk(){return eqSk(26)}
 function vSk(){return eqSk(24)}
+function lSk(){return eqSk(25)}
 function trEquip(id,k){var l=eqSk(id);if(!trHas(id,k)||l.indexOf(k)>-1||l.length>=TREQ)return;S.tq[id]=l.concat([k]);dirty=true;skKey="";save();render()}
 function trUnequip(id,k){S.tq[id]=eqSk(id).filter(function(x){return x!==k});if(CQ[id]&&CQ[id].t==="skill"&&CQ[id].s===k)delete CQ[id];dirty=true;skKey="";save();render()}
 function trUnlock(id,n){
@@ -1006,26 +1013,29 @@ function trUnlock(id,n){
 function trReset(id){S.tr[id]=[];S.tq[id]=[];if(CQ[id]&&CQ[id].t==="skill")delete CQ[id];dirty=true;skKey="";mgKey="";initHP();log("Árbol de "+CH[id][0]+" restablecido: recuperas todos los puntos.");save();render()}
 function trPath(id,k){ /* camino más corto del centro a la habilidad k pasando solo por nodos pequeños; devuelve los nodos que faltan por desbloquear (o null) */
  var G=TRG[id],prev={c:null},q=["c"],path=[],m,x;
- while(q.length){x=q.shift();if(x===k)break;G.A[x].forEach(function(y){if(!(y in prev)&&(G.N[y].kind==="s"||y===k)){prev[y]=x;q.push(y)}})}
+ while(q.length){x=q.shift();if(x===k)break;G.A[x].forEach(function(y){if(!(y in prev)&&(G.N[y].kind==="s"||y===k||trHas(id,y))){prev[y]=x;q.push(y)}})}
  if(!(k in prev))return null;for(m=k;m&&m!=="c";m=prev[m])if(!trHas(id,m))path.unshift(m);return path}
 function trBuy(id,ks){ks.forEach(function(k){var p=trPath(id,k),cost=0;if(!p)return;p.forEach(function(n){cost+=TRG[id].N[n].cost});if(trPts(id)<cost)return;p.forEach(function(n){S.tr[id].push(n)});if(eqSk(id).length<TREQ)S.tq[id]=eqSk(id).concat([k])})} /* desbloquea, si llegan los puntos, el camino y la habilidad */
 function trMigrate(){ /* Kuro: red nueva de 12 brazos (2026-12-01, `trV`=2): se devuelven todos los puntos y se vuelven a desbloquear, si llegan, el camino y las habilidades que ya tenías (también la elegida con el árbol viejo, S.sk[26][5]) */
  if(!S.tr||typeof S.tr!=="object"||Array.isArray(S.tr))S.tr={};if(!S.tq||typeof S.tq!=="object"||Array.isArray(S.tq))S.tq={};
- trInit24();
+ trInit24();trInit25();
  if(S.trV===2)return;S.trV=2;
  var old=(S.tr[26]||[]).filter(function(n){return HSK[n]}),ch=S.sk&&S.sk[26]&&S.sk[26][5],had=!!(S.tr[26]&&S.tr[26].length);
  if(!old.length&&HSK[ch]&&S.own[26]){old=[ch];had=true}
  S.tr[26]=[];S.tq[26]=[];if(!S.own[26])return;
  trBuy(26,old);if(had)S.trNew=1}
+function trInit25(){ /* Lyra (2026-12-01): igual que Valerius: se le desbloquea la Bendición (2 puntos) y, si ya tenía Nv ≥ 10, también Provocar si llegan los puntos */
+ if(!S.own[25]||S.trV25)return;S.trV25=1;if(!S.tr)S.tr={};if(!S.tq)S.tq={};S.tr[25]=[];S.tq[25]=[];
+ trBuy(25,(S.own[25].lv||1)>=10?["bless","prov"]:["bless"])}
 function trInit24(){ /* Valerius (2026-12-01): al tener red propia, sus habilidades dejan de venir «gratis»; la primera vez se le desbloquea el Ataque final (cuesta 2 puntos, pegado al centro) y, si ya tenía nivel 10, también el Golpe quebrantador si llegan los puntos */
  if(!S.own[24]||S.trVal)return;S.trVal=1;if(!S.tr)S.tr={};if(!S.tq)S.tq={};S.tr[24]=[];S.tq[24]=[];
  trBuy(24,(S.own[24].lv||1)>=10?["ult","cross"]:["ult"])}
 var FB=[],FP=0;
-var SKL={24:{n:"Ataque final",d:"golpe devastador al enemigo"},25:{n:"Bendición celestial",d:"+30% de ataque al equipo durante 3 turnos de cada uno"}};
 /* PROVOCAR (Lyra, Nv PRLV; 2026-12-01): durante PRT turnos del enemigo sus ataques van contra Lyra y ella recibe x PRRED de daño. PROV = turnos que quedan; PVA = true mientras dura un turno enemigo provocado. */
-var PRLV=10,PRT=2,PRRED=.8,PROV=0,PVA=false,PRSK={n:"Provocar",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 20 % menos de daño."};
-function provOk(id){return id===25&&!!S.own[25]&&(S.own[25].lv||1)>=PRLV}
-function skName(id,k){return k==="prov"?PRSK.n:id===24?(VSK[vKey(k)]||{n:"Habilidad"}).n:id===26?(HSK[kKey(k)]||{n:"Habilidad"}).n:skl(id).n}
+var PRT=2,PRRED=.8,PROV=0,PVA=false,PRSK={n:LSK.prov.n,d:LSK.prov.d};
+function provOk(id){return id===25&&!!S.own[25]&&lSk().indexOf("prov")>-1}
+function lKey(s){var l=lSk();if(s&&l.indexOf(s)>-1)return s;return l.indexOf("bless")>-1?"bless":l[0]||null} /* Lyra: habilidad que se lanzaría con la orden `s` ("" = la Bendición si la lleva, si no la primera equipada) */
+function skName(id,k){return id===25?(LSK[lKey(k)]||{n:"Habilidad"}).n:id===24?(VSK[vKey(k)]||{n:"Habilidad"}).n:id===26?(HSK[kKey(k)]||{n:"Habilidad"}).n:skl(id).n}
 function provoke(id,done){
  PROV=PRT;log(CH[id][0]+" usa Provocar: el enemigo irá a por ella en sus "+PRT+" siguientes turnos.");
  var el=elOf(id);if(hdn()||!el){done();return}
@@ -1291,7 +1301,7 @@ function allyTurn(id){
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
  if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
- if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-1);if(id===24)pk=vKey(pk);if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
+ if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-1);if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
@@ -2280,14 +2290,14 @@ function auCond(id,c){var me=AH[id]/mhp(id),f=eHP/eMax(),F=curFoe(),n=+c.replace
  if(c.indexOf("ally")===0)return allyUnder(id,n);if(c.indexOf("flt")===0)return f<n;if(c.indexOf("fgt")===0)return f>n;return false}
 /* Kuro: kKey(s) = habilidad que se lanzaría con la orden `s` ("" = la elige el juego: jefe → veneno, Sombras, sangrado; enemigo normal → sangrado, Sombras, veneno; salta la que no sirve ahora, p. ej. veneno ya puesto) */
 function kKey(s){var l=kuroSk();if(s&&l.indexOf(s)>-1)return s;var f=curFoe(),o=(f.b||f.v)?["venom","shadow","bleed"]:["bleed","shadow","venom"],i;o=o.filter(function(k){return l.indexOf(k)>-1});for(i=0;i<o.length;i++)if(!(o[i]==="venom"&&FP>1))return o[i];return o[0]||null}
-function auCan(id,s){if(s==="prov")return provOk(id)&&PROV<=0&&!lyraSolo();if(id===24){var vk=vKey(s);return vk!==null&&!(vk==="cross"&&BRK>0)}var sk=skl(id);if(!sk)return false;
+function auCan(id,s){if(id===25)s=lKey(s)||s;if(s==="prov")return provOk(id)&&PROV<=0&&!lyraSolo();if(id===24){var vk=vKey(s);return vk!==null&&!(vk==="cross"&&BRK>0)}var sk=skl(id);if(!sk)return false;
  if(id===25)return!lyraSolo()&&!team().every(function(i){return !alive(i)||BF[i]>1});if(id===26){var k=kKey(s);return k!==null&&!(k==="venom"&&FP>1)}return true}
 /* qué lanza el automático en este turno: "" / "prov", o null = nada */
 function auPick(id){var a=auCfg(id),i,r;
- if(a.m!=="mine"){if(auCan(id,"prov")&&AH[id]>mhp(id)*.5&&allyUnder(id,.5))return"prov";return auCan(id,"")?(id===26?kKey(""):""):null}
+ if(a.m!=="mine"){if(auCan(id,"prov")&&AH[id]>mhp(id)*.5&&allyUnder(id,.5))return"prov";if(id===25)return lSk().indexOf("bless")>-1&&auCan(id,"bless")?"bless":null;return auCan(id,"")?(id===26?kKey(""):""):null}
  for(i=0;i<a.r.length;i++){r=a.r[i];if(!auCond(id,r.c))continue;if(r.s==="hold")return null;if(auCan(id,r.s))return r.s}
  return null}
-function auName(id,s){return s==="hold"?"Guardar la barra":((id===26||id===24)&&!s)?"La que elija el juego":skName(id,s)}
+function auName(id,s){return s==="hold"?"Guardar la barra":(!s)?"La que elija el juego":skName(id,s)}
 /* Apartado «Automático» de Personajes → Habilidades */
 function autoBlock(id){
  var h='<h3 class="skl">🤖 Automático</h3><div class="stx aub">';
@@ -2296,7 +2306,7 @@ function autoBlock(id){
  h+='<div class="aum"><button class="btn'+(mine?"":" on")+'" data-au="smart">Inteligente</button><button class="btn'+(mine?" on":"")+'" data-au="mine">Mis prioridades</button></div>';
  if(!mine)h+='<div class="dim">'+(id===25?(provOk(id)?"Lyra provoca si un compañero baja de media vida y ella está por encima; si no, lanza la Bendición cuando se acaba.":"Lanza la Bendición cuando se acaba."):"Lanza su habilidad en cuanto la barra amarilla está llena.")+'</div>';
  else{h+='<div class="dim">Se miran de arriba abajo: se lanza la primera que se cumpla.</div>';
-  var sks=[""].concat(id===26||id===24?eqSk(id):[],provOk(id)?["prov"]:[],["hold"]);
+  var sks=[""].concat(eqSk(id),["hold"]);
   a.r.forEach(function(r,i){h+='<div class="aur"><div class="aurh"><b>'+(i+1)+'.º</b><button class="btn" data-au="up" data-i="'+i+'" aria-label="Subir"'+(i?"":" disabled")+'>▲</button><button class="btn" data-au="down" data-i="'+i+'" aria-label="Bajar"'+(i<a.r.length-1?"":" disabled")+'>▼</button><button class="btn" data-au="del" data-i="'+i+'" aria-label="Quitar">✕</button></div>'+
    '<label>Si…<select data-ausel="c" data-i="'+i+'">'+Object.keys(AUC).map(function(c){return '<option value="'+c+'"'+(c===r.c?" selected":"")+'>'+AUC[c]+'</option>'}).join("")+'</select></label>'+
    '<label>Lanza<select data-ausel="s" data-i="'+i+'">'+sks.map(function(s){return '<option value="'+s+'"'+(s===r.s?" selected":"")+'>'+auName(id,s)+'</option>'}).join("")+'</select></label></div>'});
@@ -2309,18 +2319,7 @@ function auClick(b){var id=skSel,k=b.dataset.au,i=+b.dataset.i,a=auEdit(id),t;
 function auChange(e){var s=e.target.closest("select[data-ausel]");if(!s)return;var a=auEdit(skSel),r=a.r[+s.dataset.i];if(!r)return;r[s.dataset.ausel]=s.value;dirty=true;save();skKey="";mgKey="";render()}
 function skPending(){return !!S.own[26]&&(S.own[26].lv||1)>=5&&!kuroLearned().length}
 function skIds(){return Object.keys(S.own).map(Number).sort(function(a,b){return a===26?-1:b===26?1:a-b})}
-/* Árbol de Lyra y Valerius (todavía el sencillo de 2 ramas; Kuro ya usa la red de arriba): nodos con posición (x en %, y en px) y líneas entre ellos. Estados: on = aprendida, avail = se puede elegir, lvl = falta nivel, off = rama no elegida, soon = aún sin diseñar (próximamente). */
-var SKE=[["r","a5"],["r","b5"],["a5","a10"],["b5","b10"],["a10","a20"],["b10","b20"],["a20","cap"],["b20","cap"]],skNode="c";
-function skNodes(id){
- var lv=S.own[id].lv||1,base=SKL[id],N={};
- N.r={x:50,y:46,ic:ic("atk"),lb:"Ataque",st:"on",lv:1,t:"Ataque básico",d:id===25?"El ataque normal de "+CH[id][0]+": cura un poco a los aliados heridos.":"El ataque normal de "+CH[id][0]+"."};
- [["a5",25,0],["b5",75,1]].forEach(function(q){
-  if(q[2]===0&&base)N[q[0]]={x:q[1],y:170,ic:id===25?ic("bless"):ic("ultimate"),lb:base.n,t:base.n,d:base.d,st:"on",lv:1};
-  else N[q[0]]={x:q[1],y:170,ic:"🔒",lb:"Nv 5 · Pronto",lv:5,t:"Habilidad por descubrir",d:"",st:"soon"}});
- [["a10",25,290,10],["b10",75,290,10],["a20",25,410,20],["b20",75,410,20],["cap",50,530,40]].forEach(function(q){N[q[0]]={x:q[1],y:q[2],ic:"🔒",lb:"Nv "+q[3]+" · Pronto",lv:q[3],t:q[0]==="cap"?"Habilidad final":"Habilidad por descubrir",d:"",st:"soon"}});
- if(id===25)N.a10={x:25,y:290,ic:ic("taunt"),lb:PRSK.n,col:"#ffc840",lv:PRLV,t:PRSK.n,d:PRSK.d,st:lv>=PRLV?"on":"lvl"};
- return N;
-}
+var skNode="c"; /* nodo seleccionado de la red (ver `treeHtml`) */
 /* ===== RED DE HABILIDADES DE KURO (interfaz) ===== el mapa se desplaza con el dedo; los nodos pegados a uno desbloqueado brillan si te llegan los puntos */
 var trW=1280,trSL=null,trST=0,trZ=.75,TRZMIN=.2,TRZMAX=1.5,trP={},trDrag=null,trPinch=null,trMoved=false;
 try{var z0=parseFloat(localStorage.getItem("cc-trz"));if(z0>=TRZMIN&&z0<=TRZMAX)trZ=z0}catch(e){}
@@ -2375,15 +2374,7 @@ function renderSk(){
  var id=skSel,lv=S.own[id].lv||1,key=id+"|"+lv+"|"+JSON.stringify(S.tr)+"|"+ids.join(",")+"|"+CH[26][0]+"|"+skNode+"|"+JSON.stringify([S.au,S.tq,S.trNew]);if(key===skKey)return;skKey=key;
  var tv=$("trv");if(tv){trSL=tv.scrollLeft;trST=tv.scrollTop}
  var h='<div class="sumrow skhd"><button class="btn" data-a="prev"'+(ids.length<2?" disabled":"")+'>◀</button><div class="skn">'+CH[id][0]+'<small> · Nv '+lv+'</small></div><button class="btn" data-a="next"'+(ids.length<2?" disabled":"")+'>▶</button></div>';
- if(TRG[id])h+=treeHtml(id);
- else{
-  var N=skNodes(id),nd=N[skNode]||N.r;
-  h+='<div class="tree"><svg viewBox="0 0 100 580" preserveAspectRatio="none">'+SKE.map(function(e){var A1=N[e[0]],B1=N[e[1]],m=(A1.y+B1.y)/2,on=A1.st==="on"&&B1.st==="on";
-   return '<path class="'+(on?"on":"")+'" d="M'+A1.x+' '+A1.y+' C'+A1.x+' '+m+','+B1.x+' '+m+','+B1.x+' '+B1.y+'" vector-effect="non-scaling-stroke"/>'}).join("")+'</svg>';
-  Object.keys(N).forEach(function(k){var n=N[k];h+='<button class="tn '+n.st+(k===skNode?" sel":"")+'" style="left:'+n.x+'%;top:'+n.y+'px" data-n="'+k+'"><span class="sni"'+(n.col?' style="border-color:'+n.col+'"':"")+'>'+n.ic+'</span><span class="snl">'+n.lb+'</span></button>'});
-  h+='</div>';
-  var stt={on:"✔ Aprendida",lvl:"Se desbloquea al llegar al nivel "+nd.lv+" (ahora Nv "+lv+").",soon:"Próximamente: se desbloqueará en una actualización futura (nivel "+nd.lv+")."}[nd.st];
-  h+='<div class="skc'+(nd.st==="on"?" on":"")+'"><div class="skt"><span class="ski"'+(nd.col?' style="border-color:'+nd.col+'"':"")+'>'+nd.ic+'</span><b>'+nd.t+'</b></div>'+(nd.d?'<div class="dim">'+nd.d+'</div>':"")+'<div class="sko">'+(nd.st==="soon"&&nd.lv===1?"":stt)+'</div></div>'}
+ h+=treeHtml(id);
  h+=autoBlock(id);
  $("skbody").innerHTML=h;
  if(TRG[id]){var t2=$("trv");if(t2){if(trSL===null){t2.scrollLeft=trW/2*trZ-t2.clientWidth/2;t2.scrollTop=trW/2*trZ-t2.clientHeight/2}else{t2.scrollLeft=trSL;t2.scrollTop=trST}}}
@@ -2538,13 +2529,11 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skills">'+segTag(2)+ic('skills')+' Habilidades<small>'+(sk?(id===26||id===24?eqSk(id).map(function(k){return skInfo(id,k).n}).join(" · "):sk.n)+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+ic('bag')+' Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+ic('magic')+' Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">'+ic('auto')+' Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skills">'+segTag(2)+ic('skills')+' Habilidades<small>'+(sk?eqSk(id).map(function(k){return skInfo(id,k).n}).join(" · "):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+ic('bag')+' Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+ic('magic')+' Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Magias)</small>')+'</button>'+(ul("sk")&&sk?'<button class="btn" data-a="aucfg">'+ic('auto')+' Automático: '+(auCfg(id).m==="mine"?"Mis prioridades":"Inteligente")+' ⚙️</button>':"")+'<button class="btn" data-a="x">Cancelar</button>';
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
   if(id===26)h+=sk?kuroSk().map(function(k){var q2=HSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+"✦ "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás desbloquearla en Personajes → Habilidades."):kuroLearned().length?lk("Equipa una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades."):lk("Desbloquea una habilidad","Gasta tus puntos en Personajes → Habilidades.");
-  else if(id===24)h+=sk?vSk().map(function(k){var q2=VSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+q2.ic+" "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):lk(trLearned(24).length?"Equipa una habilidad":"Desbloquea una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades.");
-  else h+=sk?'<button class="btn" data-a="skill">'+segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small></button>":lk("Próximamente","Habilidad por descubrir.");
-  if(id===25)h+=provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+ic("taunt")+" "+PRSK.n+"<small>"+PRSK.d+"</small></button>":lk(PRSK.n+" · Nivel "+PRLV,PRSK.d);
+  else h+=sk?eqSk(id).map(function(k){var q2=skInfo(id,k);return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(2)+q2.ic+" "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):lk(trLearned(id).length?"Equipa una habilidad":"Desbloquea una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades.");
   h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
