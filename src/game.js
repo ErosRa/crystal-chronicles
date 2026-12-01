@@ -492,7 +492,7 @@ function canLoop(){return S.stage<=cp()}
 /* AUTO HABILIDADES BLOQUEADO LA PRIMERA VEZ (2026-12-01, idea del usuario): solo funciona en etapas ya superadas alguna vez (aunque no llegues al punto de control) y en incursiones ya superadas enteras. No se borra la preferencia `S.auto`. */
 function autoOk(){return INC?fastOk():S.stage<=S.best}
 function autoLockTxt(){return INC?"La primera vez que haces una incursión, las habilidades se lanzan <b>a mano</b>. El modo automático se abre cuando la superas entera.":"La primera vez que juegas una etapa, las habilidades se lanzan <b>a mano</b>. El modo automático se abre en las etapas que ya has superado."}
-function autoLockPop(){popup('<h2>🔒 Habilidades a mano</h2><p>'+autoLockTxt()+'</p><p>Toca la carta de un personaje y elige su habilidad. Puedes hacerlo antes de que se llene la barra amarilla: se usará sola en cuanto esté lista.</p>')}
+function autoLockPop(){popup('<h2>🔒 Habilidades a mano</h2><p>'+autoLockTxt()+'</p><p>Toca la carta de un personaje, entra en <b>«Habilidades»</b> y elige una. Puedes hacerlo antes de que se llene la barra amarilla: se usará sola en cuanto esté lista.</p>')}
 function travel(n){if(INC){log("En una incursión no se puede viajar.");return}n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el punto de control de la etapa "+nxc()+".");render();return}var back=n<S.stage;S.stage=n;
   /* Hacia atrás: combate nuevo con todos vivos y a tope. Hacia delante: se mantiene la vida y los caídos reviven con el 30 %. */
   team().forEach(function(id){var m=mhp(id);if(back){AH[id]=m;delete PSN[id];delete STN[id]}else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3)});
@@ -1150,7 +1150,7 @@ var CARDT=[
  {s:".tbar",t:"⏱️ Turno (barra azul fina)",d:"Se llena sola. Cuando se llena, el personaje <b>actúa</b>: ataca al enemigo."},
  {s:".ybar",t:"⚡ Barra amarilla",d:"También se llena sola, más despacio. Es la energía para lo especial: con <b>media barra</b> (la rayita del medio) puedes usar un <b>objeto</b>, como una poción, y con la <b>barra entera</b>, tu <b>habilidad</b>."},
  {s:".xbar",t:"⭐ Experiencia (barra morada)",d:"Se llena con cada victoria. El número dice cuánta lleva y cuánta necesita. Al completarse, el personaje <b>sube de nivel</b> (Nv) y se hace más fuerte."},
- {s:"",t:"👆 Cómo dar órdenes",d:"Toca la carta en combate y elige qué hacer: <b>habilidad</b>, <b>objeto</b>… Mientras eliges, el tiempo va <b>muy lento</b> para que no te agobies. La orden se hace sola en cuanto la barra esté lista."}];
+ {s:"",t:"👆 Cómo dar órdenes",d:"Toca la carta en combate y elige qué hacer: <b>habilidades</b>, <b>objeto</b>… Mientras eliges, el tiempo va <b>muy lento</b> para que no te agobies. La orden se hace sola en cuanto la barra esté lista."}];
 function cardTut(force){
  if(!force&&(S.tutCard||!S.own[26]||!S.hero))return;
  if(document.querySelector(".ovl")){ST0(function(){cardTut(force)},1500);return}
@@ -2265,7 +2265,12 @@ function renderCmd(){
  if(cmdFor===null){c.hidden=true;c.innerHTML="";return}
  c.hidden=false;var id=cmdFor,sk=skl(id),h='<div class="ct">'+CH[id][0]+((YB[id]||0)>=1?' · barra amarilla cargada':' · se usará al cargar la barra')+'</div>'+(cmdStep===2?'':cmdStrip(false));
  if(cmdStep===0){
-  h+='<button class="btn" data-a="skill"'+(sk?"":" disabled")+'>'+(sk?segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small>":(id===26?"✦ Habilidad (se desbloquea en el nivel 5)":"✦ Habilidad (próximamente)"))+'</button>'+(provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+"🛡️ "+PRSK.n+"<small>"+PRSK.d+"</small></button>":"")+'<button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
+  h+='<button class="btn" data-a="skills">'+segTag(2)+'✦ Habilidades<small>'+(sk?sk.n+(provOk(id)?" · "+PRSK.n:""):"Todavía ninguna")+'</small></button><button class="btn" data-a="items">'+segTag(1)+'🎒 Objeto<small>Gasta 1 segmento</small></button><button class="btn" data-a="magic"'+(magics(id).length?"":" disabled")+'>'+segTag(2)+'✨ Magia'+(magics(id).length?'':'<small>Sin gemas equipadas (Habilidades)</small>')+'</button><button class="btn" data-a="x">Cancelar</button>';
+ }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
+  var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
+  h+=sk?'<button class="btn" data-a="skill">'+segTag(2)+"✦ "+sk.n+"<small>"+sk.d+"</small></button>":id===26&&(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás elegirla en Personajes → Habilidades."):id===26?lk("Elige tu habilidad","En Personajes → Habilidades."):lk("Próximamente","Habilidad por descubrir.");
+  h+=provOk(id)?'<button class="btn" data-a="skill" data-s="prov">'+segTag(2)+"🛡️ "+PRSK.n+"<small>"+PRSK.d+"</small></button>":id===25?lk(PRSK.n+" · Nivel "+PRLV,PRSK.d):lk("Próximamente","Habilidad por descubrir.");
+  h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===1){
@@ -2300,6 +2305,7 @@ function cmdClick(e){
  if(a==="x")closeCmd();
  else if(a==="skill"){CQ[cmdFor]={t:"skill",s:b.dataset.s||""};log(CH[cmdFor][0]+" usará "+skName(cmdFor,b.dataset.s)+((YB[cmdFor]||0)>=1?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="items"){cmdStep=1;renderCmd()}
+ else if(a==="skills"){cmdStep=4;renderCmd()}
  else if(a==="magic"){cmdStep=3;renderCmd()}
  else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=mgBar(b.dataset.m)?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="it"){cmdIt=b.dataset.k;cmdStep=2;renderCmd()}
