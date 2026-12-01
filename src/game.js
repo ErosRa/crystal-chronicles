@@ -134,7 +134,7 @@ function dBase(id){var o=S.own[id],c=CH[id];return RDEF[c[3]]+c[2]*1.5+((o.lv||1
 function vBase(id){return RVEL[CH[id][3]]}
 function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*L))}
 function allyRed(id){return dred(st(id).def,curFoe().lv)}
-function foeRed(id){var r=dred(foeDef(),S.own[id].lv||1);return BRK>0?1-(1-r)*BRKM:r} /* BRK>0 = defensa rota por el Golpe quebrantador: x1,25 de daño recibido */
+function foeRed(id){var r=dred(foeDef(),S.own[id].lv||1);return BRK>0?Math.max(0,r-BRKD):r} /* BRK>0 = defensa rota por el Golpe quebrantador: -10 puntos de la reducción de daño del enemigo (su defensa real) */
 /* Enemigos: coef. de defensa y de velocidad por tipo (k de foeOf; jefes aparte). Valores propios de cada bicho para darles personalidad. */
 var FDEF_N=[.4,.3,.5,.3,.6,.5,1.2,.6,.8,1.5],FDEF_B=[1.3,2,1,1,1.3,1.3],FVEL_N=[.9,1.15,1.12,.9,1.1,1.12,.88,1.05,1,.85],FVEL_B=[1,.85,1,1.15,1,.92];
 function foeDefAt(f,lv){return(f.v?1.2:f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+lv)}
@@ -1009,13 +1009,13 @@ function provoke(id,done){
   A($("arena"),[{translate:"0 0"},{translate:"-5px 3px"},{translate:"5px -3px"},{translate:"-3px 1px"},{translate:"0 0"}],300);buzz([30,30,50])},400);
  ST(function(){var f=C($("foe"));mk("ring","",f,"#ff5a4a",560);mk("fxp","❗",{x:f.x,y:Math.max(50,f.y-80)},"#ff5a4a",800);A($("foe"),[{filter:"none"},{filter:"drop-shadow(0 0 14px #ff3a2a) brightness(1.25)"},{filter:"none"}],600)},620);
  ST(function(){if(cur)cur.remove();vp.style.visibility="";lyEnd(el,vp);if(done)done()},1150)}
-/* GOLPE QUEBRANTADOR (Valerius, Nv XRLV; 2026-12-01, elegido por el usuario entre 4 ideas; usa el icono y la animación de «Tajo en cruz»): dos cortes violeta en X que hacen XRM veces el daño de su ataque normal y ROMPEN la defensa del enemigo: durante BRT turnos del enemigo (BRK = los que quedan) TODO el equipo le hace un 25 % más de daño (BRKM; solo daño directo, no sangrado ni veneno). Gasta la barra amarilla entera. */
-var XRLV=10,XRM=1.5,BRT=3,BRKM=1.25,BRK=0,XRCOL="#a58bff",XRSK={n:"Golpe quebrantador",d:"Dos cortes en cruz (1,5 veces el daño de su ataque normal) que rompen la defensa del enemigo: durante 3 turnos suyos todo el equipo le hace un 25 % más de daño."};
+/* GOLPE QUEBRANTADOR (Valerius, Nv XRLV; 2026-12-01, elegido por el usuario entre 4 ideas; usa el icono y la animación de «Tajo en cruz»): dos cortes violeta en X que hacen XRM veces el daño de su ataque normal y ROMPEN la defensa del enemigo: durante BRT turnos del enemigo (BRK = los que quedan) su defensa BAJA BRKD (10 puntos de reducción de daño, sin pasar de 0) y TODO el equipo le hace más daño directo (no afecta a sangrado ni veneno). Gasta la barra amarilla entera. */
+var XRLV=10,XRM=1.5,BRT=3,BRKD=.1,BRK=0,XRCOL="#a58bff",XRSK={n:"Golpe quebrantador",d:"Dos cortes en cruz (1,5 veces el daño de su ataque normal) que le bajan la defensa un 10 % durante 3 turnos suyos: todo el equipo le hace más daño."};
 function crossOk(id){return id===24&&!!S.own[24]&&(S.own[24].lv||1)>=XRLV}
 function xCut(x,y,ang){var e=fxEl("xcut",x,y);A(e,[{transform:"rotate("+ang+"deg) scaleX(0)",opacity:1},{transform:"rotate("+ang+"deg) scaleX(1)",opacity:1,offset:.35},{transform:"rotate("+ang+"deg) scaleX(1.08)",opacity:0}],420,{fill:"forwards"});ST(function(){e.remove()},460)}
 function crossCut(id,done){
  var el=elOf(id),raw=st(id).atk*3*bm(id),d=raw*XRM*(1-foeRed(id));
- function brk(){BRK=BRT;log("¡Defensa rota! El enemigo recibe un 25 % más de daño durante "+BRT+" turnos suyos.")}
+ function brk(){BRK=BRT;log("¡Defensa rota! La defensa del enemigo baja un 10 % durante "+BRT+" turnos suyos.")}
  log(CH[id][0]+" usa "+XRSK.n+".");
  if(hdn()||!el){dealFoe(d);brk();done();return}
  var from=C(el),to=C($("foe")),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp"),col=XRCOL,N0={transform:"none"},cx=to.x-20,cy=to.y;
@@ -2191,7 +2191,7 @@ updBadges();
 }
 /* Iconos de estado (buffs/debuffs) sobre la cabeza: [icono, clase g=ventaja d=desventaja, turnos o "" si no tiene límite, texto]. Para añadir un estado nuevo, una línea en stOf (aliados) o foeSt (enemigos). */
 function stOf(id){var l=[];if(id===25&&(PROV>0||PVA))l.push([ic("st_taunt"),"g pv",PROV+(PVA?1:0),"Provocar: los próximos ataques del enemigo van contra ella y recibe un 20 % menos de daño"]);if(HT[id]>0)l.push([ic("haste"),"g",Math.ceil(HT[id]),"Prisa: la barra amarilla carga el doble de rápido"]);if(RFL[id])l.push(["🔵","g",RFL[id],"Reflejos: puedes esquivar los próximos ataques del enemigo"]);if(BF[id]>0)l.push([ic("bless"),"g",BF[id],"Bendición celestial: +30% de ataque"]);if(SHL[id]>0)l.push([ic("st_shield"),"g",Math.ceil(SHL[id]),"Escudo de luz: recibes un 30% menos de daño"]);if(FOT[id]>0&&(id===24||id===26))l.push([ic("focus"),"g",FOT[id],"Foco: "+FOC_P+"% de crítico y +"+FOC_CD+"% de daño crítico durante "+FOT[id]+" turnos de este personaje"]);if(PSN[id])l.push([ic("st_poison"),"d","","Veneno"]);if(STN[id]>0)l.push([ic("st_stun"),"d",STN[id],"Aturdido: no puede atacar durante "+STN[id]+" turno"+(STN[id]>1?"s":"")+" suyo"+(STN[id]>1?"s":"")+" (sus barras siguen cargando). La Panacea lo cura"]);return l}
-function foeSt(){var l=FB.map(function(b){return [ic("st_bleed"),"d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push([ic("st_poison"),"d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(BRK>0)l.push(["💢","d",BRK,"Defensa rota: el enemigo recibe un 25 % más de daño"]);if(ICE>0)l.push([ic("ice"),"d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
+function foeSt(){var l=FB.map(function(b){return [ic("st_bleed"),"d",b.t,"Sangrado: "+fmt(b.d)+" de daño por turno"]});if(FP>0)l.push([ic("st_poison"),"d",FP,"Veneno: 3% de la vida máxima por turno y -10% de ataque"]);if(BRK>0)l.push(["💢","d",BRK,"Defensa rota: la defensa del enemigo baja un 10 %"]);if(ICE>0)l.push([ic("ice"),"d",Math.ceil(ICE),"Hielo: el enemigo ataca el doble de lento"]);return l}
 function putBadges(el,l){
  var h=l.map(function(b){return '<span class="sb '+b[1]+'" title="'+b[3]+'">'+b[0]+(b[2]!==""?'<i>'+b[2]+'</i>':"")+'</span>'}).join(""),c=el.querySelector(":scope>.sbs");
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
