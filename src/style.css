@@ -567,3 +567,5 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 #p-eq .invd.pop .btn[data-a="eq"],#p-eq .invd.pop .btn[data-a="up"]{background:#2a3aa8;border-color:#ffd870;color:#fff}
 #p-eq .invd.pop .btn[disabled]{opacity:.5}
 #p-eq .invd.pop .icl{width:30px;height:30px;font-size:16px;right:6px;top:6px}
+
+#p-test .tstat{position:sticky;top:0;z-index:5;background:#0b1a3a;border:2px solid #7fb2ff;border-radius:6px;padding:6px 8px;margin:6px 0;font-size:19px}

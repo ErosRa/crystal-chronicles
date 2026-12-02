@@ -2905,7 +2905,7 @@ function init(){
  $("auto").onclick=function(){if(!autoOk()){autoLockPop();return}S.auto=!S.auto;render()};
  $("svx").onclick=svExport;$("svi").onclick=svImport;
  $("ti").onclick=function(){Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});log("+5 de cada objeto (prueba).");render()};
- $("tcard").onclick=function(){cardTut(true)};$("ty").onclick=function(){team().forEach(function(id){if(alive(id))YB[id]=1});log("Barras amarillas llenas (prueba).");render()};
+ $("ty").onclick=function(){team().forEach(function(id){if(alive(id))YB[id]=1});log("Barras amarillas llenas (prueba).");render()};
  $("tp").onclick=function(){team().forEach(function(id){if(alive(id))PSN[id]=true});log("Equipo envenenado (prueba).");render()};
  $("farmi").onclick=farmShow;
  $("tpe").onclick=function(){PKEYS.forEach(function(k){var o=S.pets[k]||(S.pets[k]={n:0,lv:1,xp:0});if(o.n<PETS[k].s[0])o.n=PETS[k].s[0]});if(!petEqd())S.petEq=PKEYS[0];S.petNew=1;initHP();log("🐾 Todas las mascotas desbloqueadas (prueba).");render()};
@@ -2920,8 +2920,8 @@ function init(){
  $("tpp").innerHTML=[0,1,2,3,4].map(function(r){return'<optgroup label="'+TRN[r]+'">'+Object.keys(EQ).filter(function(k){return EQ[k][3]===r}).map(function(k){return'<option value="'+k+'">'+EQ[k][2]+" "+EQ[k][0]+' (Nv '+EQ[k][4]+')</option>'}).join("")+'</optgroup>'}).join("");
  $("tpg").onclick=function(){var k=$("tpp").value,r=EQ[k][3],mx=$("tpl").value==="1",l=RLV[r][mx?1:0];S.bag.push(rollPiece(k,l));log("🛡️ "+EQ[k][0]+" Nv "+l+" en la Mochila (prueba).");invKey="";save();render()};
  $("tpc").onclick=function(){S.bag=[];Object.keys(S.eq).forEach(function(s){delete S.eq[s]});Object.keys(S.eqc||{}).forEach(function(c){S.eqc[c]={}});log("🗑️ Mochila y equipo vaciados (prueba).");invKey="";initHP();save();render()};
- [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";mgKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba): "+tlvTxt()+".");$("tlv").textContent=tlvTxt();render()}});
- $("tlv").textContent=tlvTxt();
+ [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";mgKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba): "+tlvTxt()+".");render()}});
+ 
  [].forEach.call(document.querySelectorAll(".gk"),function(b){b.onclick=function(){var k=b.dataset.gk;S.tutGem=S.tutGem===1?2:S.tutGem;if(k==="gem"){S.gs={};if(!S.gems.length)S.gems.push({u:++S.gnu,m:"reflejos"});S.tutGem=1;S.unl.mg=1;gemSeen=gemScr=false;skKey=invKey=mgKey="";log("Tutorial de la primera gema: se quitan las gemas equipadas (prueba).")}S.gq=[k];dirty=true;render()}});
  $("tua").onclick=function(){Object.keys(LKT).forEach(function(p){S.unl[LKT[p][0]]=1});S.tutBag=2;dirty=true;invKey="";log("Todos los menús desbloqueados (prueba).");render()};
  $("tul").onclick=function(){goPanel("battle");S.unl={};S.tutBag=0;bagAsked=false;dirty=true;invKey="";log("Menús bloqueados (prueba).");render()};
@@ -2950,6 +2950,10 @@ $("ln").onclick=function(){
   dirty=true;arenaKey="";fitTeam();render()};
   function goStage(n){S.stage=Math.max(1,n);spawn();tHP=tstats().hp;log("Saltas a la etapa "+S.stage+" (prueba).");render()}
   $("tg").onclick=function(){S.gil+=10000;log("+10.000 oro (prueba).");render()};$("tinr").onclick=function(){S.inc.n=0;S.inc.mx=0;S.inc.d=incDay();log("Entradas de incursión renovadas (prueba).");incKey="";render()};$("tpm").onclick=function(){S.mats.piedra_mejora=(S.mats.piedra_mejora||0)+10;log("+10 piedras de mejora (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
+  function tstat(){if($("p-test").hidden)return;$("tst").innerHTML="📍 Etapa <b>"+S.stage+"</b> (mejor "+S.best+") · 💰 "+S.gil+" · 💎 "+S.cry+" · 🎒 "+S.bag.length+" piezas<br>"+tlvTxt()}
+  setInterval(tstat,400);tstat();
+  $("sm10").onclick=function(){goStage(S.stage-10)};$("sp10").onclick=function(){goStage(S.stage+10)};$("sgo").onclick=function(){var n=parseInt($("sn").value,10);if(n>0)goStage(n)};$("sn").onkeydown=function(e){if(e.key==="Enter")$("sgo").onclick()};$("sbest").onclick=function(){goStage(S.best||1)};
+  [["tlmax",LVMAX],["tl1",1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){S.own[id].lv=b[1];S.own[id].xp=0});dirty=true;initHP();skKey="";mgKey="";save();log("Nivel de todos: "+b[1]+" (prueba).");tstat();render()}});
   $("sm").onclick=function(){goStage(S.stage-1)};$("sp").onclick=function(){goStage(S.stage+1)};$("s1st").onclick=function(){goStage(1)};$("s31").onclick=function(){goStage(31)};
   $("reset").onclick=function(){askConfirm("¿Borrar la partida?","Perderás todos tus personajes, objetos, mejoras, cristales y el progreso de etapas. Empezarás desde cero y no se puede deshacer.","Sí, borrar todo",resetAll)};
  if($("hren"))$("hren").onclick=function(){askName(false)};

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=333">
+<link rel="stylesheet" href="style.css?v=336">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
@@ -195,18 +195,20 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  <div class="win panel" id="p-test" hidden>
   <h2>Menú de pruebas</h2>
   <p class="dim">Herramientas para probar el juego. No forman parte de la progresión normal.</p>
-  <h2 style="font-size:16px;margin-top:8px">Valerius</h2>
-  <div class="sumrow"><button class="btn" id="tv">Ir al combate contra Valerius</button><button class="btn" id="lv">Bloquear a Valerius (prueba)</button></div>
+  <div class="tstat" id="tst"></div>
   <h2 style="font-size:16px;margin-top:8px">Personajes</h2>
   <div class="sumrow"><button class="btn" id="ly">Desbloquear a Lyra (prueba)</button><button class="btn" id="ln">Desbloquear al protagonista (prueba)</button></div>
+  <div class="sumrow"><button class="btn" id="tv">Ir al combate contra Valerius</button><button class="btn" id="lv">Bloquear a Valerius (prueba)</button></div>
   <div class="sumrow"><button class="btn" id="tlu">+1 nivel a cada personaje (prueba)</button><button class="btn" id="tld">−1 nivel a cada personaje (prueba)</button></div>
-  <p class="dim" id="tlv"></p>
+  
+  <div class="sumrow"><button class="btn" id="tlmax">Subir a todos al nivel máximo</button><button class="btn" id="tl1">Bajar a todos al nivel 1</button></div>
   <h2 style="font-size:16px;margin-top:8px">Menús</h2>
   <div class="sumrow"><button class="btn" id="tua">Desbloquear todos los menús</button><button class="btn" id="tul">Bloquear todos (ver los candados)</button></div>
   <h2 style="font-size:16px;margin-top:8px">Tutoriales guiados</h2>
   <div class="sumrow"><button class="btn gk" data-gk="bag">🎒 Botín</button><button class="btn gk" data-gk="eqp">🛡️ Equipo</button><button class="btn gk" data-gk="sk">🌟 Habilidad</button><button class="btn gk" data-gk="pet">🐾 Mascota</button><button class="btn gk" data-gk="farm">⛏️ Farmeo</button><button class="btn gk" data-gk="sum">🔮 Invocar</button><button class="btn gk" data-gk="orin">🧙 Orin</button><button class="btn gk" data-gk="daren">🏘️ Daren</button><button class="btn gk" data-gk="gem">💠 Primera gema</button><button class="btn gk" data-gk="map">🗺️ Barra de etapas</button></div>
   <h2 style="font-size:16px;margin-top:8px">Etapas</h2>
   <div class="sumrow"><button class="btn" id="sm">Etapa −1 (prueba)</button><button class="btn" id="sp">Etapa +1 (prueba)</button><button class="btn" id="s1st">Ir a la etapa 1 (prueba)</button><button class="btn" id="s31">Ir a la etapa 31 (prueba)</button></div>
+  <div class="sumrow"><button class="btn" id="sm10">Etapa −10</button><button class="btn" id="sp10">Etapa +10</button><input type="number" id="sn" min="1" placeholder="Etapa nº" style="width:110px;font-size:18px"><button class="btn" id="sgo">Ir a esa etapa</button><button class="btn" id="sbest">Ir a mi mejor etapa</button></div>
   <h2 style="font-size:16px;margin-top:8px">Recursos</h2>
   <div class="sumrow"><button class="btn" id="tg">+10.000 oro</button><button class="btn" id="tc">+10 cristales</button><button class="btn" id="tpm">+10 piedras de mejora</button><button class="btn" id="tinr">Renovar entradas de incursión</button></div>
   <h2 style="font-size:16px;margin-top:8px">Materiales, gemas y objetos</h2>
@@ -219,11 +221,11 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <div class="sumrow"><button class="btn" id="tpc">🗑️ Vaciar Mochila y equipo</button></div>
   <div class="sumrow"><button class="btn" id="tall">🎁 Dame de todo</button></div>
   <h2 style="font-size:16px;margin-top:8px">Combate</h2>
-  <div class="sumrow"><button class="btn" id="tcard">🃏 Ver el tutorial de la carta</button><button class="btn" id="ty">Llenar barras amarillas</button><button class="btn" id="tp">Envenenar al equipo</button><button class="btn" id="tk">Derribar al primer aliado</button><button class="btn" id="tpe">Desbloquear todas las mascotas</button><button class="btn" id="tf">Llenar almacenes de farmeo</button></div>
+  <div class="sumrow"><button class="btn" id="ty">Llenar barras amarillas</button><button class="btn" id="tp">Envenenar al equipo</button><button class="btn" id="tk">Derribar al primer aliado</button><button class="btn" id="tpe">Desbloquear todas las mascotas</button><button class="btn" id="tf">Llenar almacenes de farmeo</button></div>
  </div>
  <div class="log" id="log"></div>
 </div>
 <script src="sprites.js?v=318"></script>
-<script src="game.js?v=344"></script>
+<script src="game.js?v=347"></script>
 </body>
 </html>
