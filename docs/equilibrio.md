@@ -42,3 +42,8 @@ Detalle movido desde CLAUDE.md (2026-11-29). Léelo al cambiar números de equil
   · FALLO DEL JUEGO QUE DESTAPÓ: Sombras hacía ×0,7 en vez de ×1,8 (constante `SHM` repetida con el escudo); arreglado (`SHDM`) en game.js.
   · `escenario.js`: equipo completo de una rareza y nivel para los tres, niveles fijos, árbol gastado: mide cada etapa suelta y tramos seguidos (ver cabecera del archivo).
   · NO modelado todavía (el comprobador no lo mira): reglas de combate lógicas (turnos, daño de las habilidades) se copiaron a mano y se revisaron leyendo el código; el combate manual del jugador (órdenes a mano) no se modela salvo `vCross`; la tienda de Orin y las incursiones.
+
+## PIEDRAS DE MEJORA: CURVA NUEVA (2026-12-02, decisión del usuario)
+- Coste de piedras por nivel `stoneL(l)=round(3+0,2·l+30·(l/50)^6)` (game.js, `tools/equilibrio/prog.js`; antes escalones fijos 6/9/12/15). Una pieza de principio a fin de su franja: verde (10→19) ~59, azul ~84, morada ~134, legendaria (40→49) ~277. Equipo de 30 piezas: verde ~1.800 piedras, azul ~2.500, morado ~4.000, legendario ~8.300. El oro no cambia (`11·l·1,13^l`).
+- Drop de piedras duplicado: normales 12 % (antes 6 %), jefes 20 % (antes 10 %).
+- Ritmo estimado a ojo (sin simulador): verde 3–4 días jugando bastante, legendario 2–3 semanas. PENDIENTE: pasar el simulador (desde móvil/nube, el PC no tiene Node) y ajustar; `comprobar.js` debe decir OK.

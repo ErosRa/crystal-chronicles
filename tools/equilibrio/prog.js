@@ -38,7 +38,7 @@ Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAF
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
  b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]],6:[["ala_murcielago",.6]]}} /* 2026-12-02: jefe 6 = Murciélago alfa (etapa 35); faltaba el Jabalí alfa (jefe 20); sin sus colmillos no se podían fabricar las piezas del Jabalí alfa */,
  ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]};
-for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.06]]);for(var PJ=0;PJ<7;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.1]]);
+for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.12]]);for(var PJ=0;PJ<7;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.2]]);
 /* Subir de nivel las piezas equipadas con piedras y oro (copia de game.js) */
 function upgrade(G){var did=true,n=0; /* 2026-12-02: sube también las piezas de Valerius y Lyra, pero Kuro primero (usa lo que sobra) */
  function maps(){return[G.eq].concat(Object.keys(G.eqs).map(function(i){return G.eqs[i]}))}
@@ -46,7 +46,8 @@ function upgrade(G){var did=true,n=0; /* 2026-12-02: sube también las piezas de
   maps().some(function(m){SLOTS.forEach(function(s){var p=m[s];if(p&&p.l<RLV[p.r][1]&&(!low||p.l<low.l)){low=p;lm=m;ls=s}});return !!low});
   if(!low)break;var uc=upCost(low.l),cs=uc.s,cg=uc.g;if((G.mats.piedra_mejora||0)<cs||G.gil<cg)break;G.mats.piedra_mejora-=cs;G.gil-=cg;var kf=lvF(low.l+1)/lvF(low.l);lm[ls]={t:low.t,ty:low.ty,r:low.r,l:low.l+1,s:low.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})};did=true}
  G.eqb=eqBonusOf(SLOTS.map(function(s){return G.eq[s]}));Object.keys(G.eqs).forEach(function(i){G.eqbs[i]=eqBonusOf(SLOTS.map(function(s){return G.eqs[i][s]}))})}
-function upCost(l){return{s:3*(1+Math.floor(l/10)),g:Math.round(11*l*Math.pow(1.13,l))}} // piedras y oro de subir una pieza del nivel l al l+1 (game.js `upCost`)
+function stoneL(l){return Math.round(3+.2*l+30*Math.pow(l/50,6))}
+function upCost(l){return{s:stoneL(l),g:Math.round(11*l*Math.pow(1.13,l))}} // piedras y oro de subir una pieza del nivel l al l+1 (game.js `upCost`)
 function lvF(l){return l<LREF?l/LREF:Math.pow(1.1,l-LREF)}
 function fixedVal(t,l){var e=EQ[t];return Math.max(1,Math.round(FLAT[SLF[e[0]]][e[1]]*lvF(l)))}
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
@@ -132,7 +133,7 @@ function equipBest(G){ // greedy: por cada hueco, la pieza que más sube la punt
  G.bag=pool.filter(function(p){return taken.indexOf(p)<0});G.eqb=eqBonusOf(SLOTS.map(function(s){return G.eq[s]}))}
 /* DESTRUIR SOBRANTES (2026-12-02, copia de game.js): lo que queda en la bolsa tras repartir el equipo se destruye: DSTONE[rareza] + la mitad de las piedras gastadas en subirla (el simulador no sube piezas que luego sobren, así que casi siempre es solo lo base). */
 var DSTONE=[1,2,4,8,16];
-function destroySpare(G){var t=0;G.bag=G.bag.filter(function(p){if(p.r>=4)return true;var sp=0;for(var l=EQ[p.t][2];l<p.l;l++)sp+=3*(1+Math.floor(l/10));t+=DSTONE[p.r]+Math.floor(sp/2);return false});G.mats.piedra_mejora=(G.mats.piedra_mejora||0)+t}
+function destroySpare(G){var t=0;G.bag=G.bag.filter(function(p){if(p.r>=4)return true;var sp=0;for(var l=EQ[p.t][2];l<p.l;l++)sp+=stoneL(l);t+=DSTONE[p.r]+Math.floor(sp/2);return false});G.mats.piedra_mejora=(G.mats.piedra_mejora||0)+t}
 function canCraft(G,c){return Object.keys(c).every(function(m){return (G.mats[m]||0)>=c[m]})}
 function expPiece(t){var e=EQ[t];return{t:t,ty:e[0],r:e[1],l:e[2],s:[[SLF[e[0]],fixedVal(t,e[2])]]}}
 function wantRecipes(G){ // recetas que mejorarían su hueco (estimadas solo con la stat fija)

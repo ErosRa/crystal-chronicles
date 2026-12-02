@@ -1861,7 +1861,7 @@ var MAT={wood:["Madera","🪵",20,0,"Se consigue talando con el protagonista (Fa
   ["peto_jabali_alfa",{colmillo_jabali_alfa:2,cuero_jabali:10,ore:30,acero_clan:20,sello_clan:1}],["yelmo_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:6,ore:20,acero_clan:15,sello_clan:1}],
   ["grebas_clan",{ore:16,cuero_jabali:6,seda_arana:3,acero_clan:10}],["botas_clan",{ore:12,piel_lobo:6,escama_serpiente:3,acero_clan:10}],["guantes_clan",{ore:12,cuero_jabali:5,polvora:3,acero_clan:10}]];
 /* PIEDRA DE MEJORA (2026-11-30): la sueltan TODOS los monstruos, poca cantidad: normales PDM_N por victoria, jefes PDM_B (10 %) y 1 segura SOLO la primera vez que vences a cada jefe (ver dropItems); antes siempre 1 y se farmeaba sin fin repitiendo un jefe. */
-var PDM_N=.06,PDM_B=.1,PDM_I;for(PDM_I=0;PDM_I<10;PDM_I++)MD.n[PDM_I]=(MD.n[PDM_I]||[]).concat([["piedra_mejora",PDM_N]]);for(PDM_I=0;PDM_I<7;PDM_I++)MD.b[PDM_I]=(MD.b[PDM_I]||[]).concat([["piedra_mejora",PDM_B]]);
+var PDM_N=.12,PDM_B=.2,PDM_I; /* x2 el 2026-12-02 (antes 6 % y 10 %): con la curva nueva de piedras subir equipo era larguísimo */for(PDM_I=0;PDM_I<10;PDM_I++)MD.n[PDM_I]=(MD.n[PDM_I]||[]).concat([["piedra_mejora",PDM_N]]);for(PDM_I=0;PDM_I<7;PDM_I++)MD.b[PDM_I]=(MD.b[PDM_I]||[]).concat([["piedra_mejora",PDM_B]]);
 /* Equipo de crafteo de NIVEL 30 (verde) con materiales de la Selva (todo antes del Clan): para completar un set de nivel 30 con lo que no te dio Orin. Las azules, moradas y legendarias (nivel > 30) piden materiales del Clan. */
 var F30=[["arma","Katana de la Selva","🗡️",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco","Casco de la Selva","🪖",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto","Peto de la Selva","🥋",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas","Grebas de la Selva","🦿",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas","Botas de la Selva","👢",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes","Guantes de la Selva","🧤",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo","Anillo de la Selva","💍",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante","Colgante de la Selva","📿",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes","Pendientes de la Selva","✨",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f[0],f[3]])});
@@ -2098,7 +2098,8 @@ function eqBest(){var id=invChar,m=EQM(id),n=0;
   if(bp){var old=m[bs];S.bag.splice(S.bag.indexOf(bp),1);if(old)S.bag.push(old);delete bp.n;m[bs]=bp;n++}});
  invSel=null;dirty=true;initHP();save();log(n?shn(id)+" se equipa lo mejor de la Mochila ("+n+" pieza"+(n>1?"s":"")+").":"Nada de la Mochila mejora el equipo de "+shn(id)+".");renderInv()}
 /* SUBIR DE NIVEL LAS PIEZAS (2026-11-30): solo las EQUIPADAS (toca la pieza en el muñeco → «Subir de nivel»). Sube 1 nivel hasta el máximo de su rareza (`RLV`). Cuesta `upCost`: piedras de mejora + oro. Las stats planas al azar (a/h/d) se reescalan con `lvF`, la fija sale sola de `fixedVal`. */
-function upCost(p){return{s:3*(1+Math.floor(p.l/10)), /* x3 el 2026-11-30: sobraban piedras farmeando */g:Math.round(11*p.l*Math.pow(1.13,p.l))}} /* oro de subir de nivel (2026-12-01): antes 20·l·1,12^l; rebajado para que 30→40 sean ~8 h de farmeo y 40→50 ~17 h con el oro nuevo */
+function stoneL(l){return Math.round(3+.2*l+30*Math.pow(l/50,6))} /* piedras de subir una pieza del nivel l al l+1 (2026-12-02): sube nivel a nivel y se dispara cerca del 50 (5 en el 10, 10 en el 30, 19 en el 40, 39 en el 49); antes 3·(1+floor(l/10)) = escalones fijos de 6/9/12/15 */
+function upCost(p){return{s:stoneL(p.l),g:Math.round(11*p.l*Math.pow(1.13,p.l))}} /* oro de subir de nivel (2026-12-01): antes 20·l·1,12^l; rebajado para que 30→40 sean ~8 h de farmeo y 40→50 ~17 h con el oro nuevo */
 function upPiece(p,nl){var kf=lvF(nl)/lvF(p.l);return{u:p.u,t:p.t,l:nl,s:p.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})}}
 function upBlock(p,sl){var e=EQ[p.t],mx=RLV[e[3]][1],h='<div class="upb">';
  if(p.l>=mx)return h+'<div class="dim">Nivel máximo de su rareza (Nv '+mx+').</div></div>';
@@ -2112,7 +2113,7 @@ function eqTake(s){var m=EQM(invChar),p=m[s];if(!p)return;delete m[s];S.bag.push
  dirty=true;initHP();save();log(shn(invChar)+" se quita: "+EQ[p.t][0]+".");renderInv()}
 /* DESTRUIR EQUIPO SOBRANTE (2026-12-02, idea del usuario): una pieza de la Mochila se destruye y da Piedras de Ascensión = `DSTONE[rareza]` + la MITAD de las piedras que gastaste en subirla de nivel (`spentStones`, se calcula con la fórmula de `upCost` desde el nivel de la plantilla hasta el actual; el oro NO se devuelve). Nunca se destruye lo EQUIPADO. Piezas que piden confirmar Sí/No: azules o mejores, subidas de nivel, o «NUEVO» que mejora a alguien. «Destruir sobrantes» = piezas que no mejoran a ningún personaje (`eqBetter`), por rareza y sin legendarias. */
 var DSTONE=[1,2,4,8,16],invDel=0,invDelOpen=false,invDelR=-1;
-function spentStones(p){var s=0,l;for(l=EQ[p.t][4];l<p.l;l++)s+=3*(1+Math.floor(l/10));return s}
+function spentStones(p){var s=0,l;for(l=EQ[p.t][4];l<p.l;l++)s+=stoneL(l);return s}
 function destroyGain(p){return DSTONE[EQ[p.t][3]]+Math.floor(spentStones(p)/2)}
 function destroyAsk(p){return EQ[p.t][3]>=2||spentStones(p)>0||!!(p.n&&eqBetter(p))}
 function spares(){return S.bag.filter(function(p){return EQ[p.t][3]<4&&!eqBetter(p)})}
