@@ -2345,7 +2345,7 @@ function updFarm(){
  $("mats").innerHTML=JOBK.map(function(j){return JOBS[j].ic+" "+JOBS[j].mat+": "+(S.mats[j]||0)}).join("   ");
 }
 /* Carta de personaje (también la usa el tutorial `cardTut`). */
-function pcardH(id){return '<div class="pc'+(id===26?" hero":" comp")+'" data-id="'+id+'" style="--c:var(--r'+CH[id][2]+')">'+(id===26?'<div class="hbadge">★ Protagonista</div>':'<button class="swp" data-sw="'+id+'" aria-label="Cambiar acompañante" title="Cambiar acompañante">🔄</button>')+'<div class="e">'+art(id)+'</div><div class="plv"></div><div class="pn">'+CH[id][0]+'</div><div class="pbar"><i class="php"></i></div><div class="pt"></div><div class="ybar"><i></i></div><div class="tbar"><i></i></div><div class="xbar"><i></i></div><div class="pxt"></div><div class="pst"></div></div>'}
+function pcardH(id){return '<div class="pc'+(id===26?" hero":" comp")+'" data-id="'+id+'" style="--c:var(--r'+CH[id][2]+')">'+(id===26?'<div class="hbadge">★ Protagonista</div>':'<button class="swp" data-sw="'+id+'" aria-label="Cambiar acompañante" title="Cambiar acompañante">🔄</button>')+'<div class="e">'+art(id)+'</div><div class="plv"></div><div class="pn">'+CH[id][0].split(" ")[0]+'</div><div class="pbar"><i class="php"></i></div><div class="pt"></div><div class="ybar"><i></i></div><div class="tbar"><i></i></div><div class="xbar"><i></i></div><div class="pxt"></div><div class="pst"></div></div>'}
 function buildParty(){
  var ids=team(),away=!!S.own[26]&&ids.indexOf(26)<0,key=ids.join(",")+"|"+(away?1:0);if(key===partyKey)return;partyKey=key;
  var h="",cs=ids.filter(function(i){return i!==26}),i;
