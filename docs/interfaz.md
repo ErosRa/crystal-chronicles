@@ -48,3 +48,7 @@ Recorte del logo (cristal + protagonista, sin letras, que a tamaño pequeño no 
 - AVISO DE VERSIÓN NUEVA (2026-12-01, pedido del usuario): `S.verSeen` guarda la última versión cuyas Novedades abrió el jugador. En `render`, si `S.verSeen!==VERSION` la pestaña `about` lleva la clase `glow` (y el grupo «Más» brilla por herencia, ver `syncNav`); al abrir el panel `p-about` se guarda `S.verSeen=VERSION` y se apaga. Las partidas nuevas empiezan ya con `verSeen=VERSION` (no brillan); las antiguas no tienen el campo, así que brillan la primera vez. Al subir `VER` en index.html vuelve a brillar sin tocar código.
 
 - TUTORIAL DEL ACERO DEL CLAN (2026-12-02, pedido del usuario): guía `acero` (GD → Mochila, `aceroShow`, flag `S.tutAcero`). Salta en `unlCheck` la primera vez que `S.mats.acero_clan>0` (también si cae en AFK o ya lo tenía una partida vieja): ilumina la Mochila y al entrar explica Acero → Sello (50 = 1) y dónde están los botones de fundir (Mochila y Taller).
+
+
+## CARTA CAÍDA (2026-12-02)
+Al caer un personaje, su carta (`.pc.ko`) además de ponerse gris cambia el dibujo de pie (`.vp`, oculto) por el agachado `KOI` (`img.kox`, 54px), con la misma caída animada `koFall` que en la arena (solo al pasar de vivo a caído, vía `c._k` en `updParty`). Antes: solo gris; cambiado porque lo pidió el usuario.

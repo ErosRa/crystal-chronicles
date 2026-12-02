@@ -546,3 +546,7 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 #p-col .card .e:has(.vp)::before,#res .card .e:has(.vp)::before,#p-sum .card .e:has(.vp)::before{content:"";position:absolute;left:50%;bottom:-4px;width:84%;height:24px;translate:-50% 0;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--c,#5a6af0) 70%,#fff) 0,color-mix(in srgb,var(--c,#5a6af0) 38%,transparent) 48%,transparent 72%);border:1px solid color-mix(in srgb,var(--c,#5a6af0) 75%,#fff);box-shadow:0 0 12px var(--c,#5a6af0);animation:pedg 2.2s ease-in-out infinite alternate;pointer-events:none}
 #p-col .card .e>*,#res .card .e>*,#p-sum .card .e>*{position:relative}
 #p-col .card .n,#res .card .n{letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e0a93c);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:16px}
+
+/* Carta caída: se cambia el dibujo de pie por el agachado (igual que en la arena) */
+.pc .kox{display:none;height:54px;width:auto;bottom:0;translate:none;filter:none}
+.pc.ko .vp{display:none}.pc.ko .kox{display:block}
