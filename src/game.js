@@ -2950,6 +2950,8 @@ $("ln").onclick=function(){
   dirty=true;arenaKey="";fitTeam();render()};
   function goStage(n){S.stage=Math.max(1,n);spawn();tHP=tstats().hp;log("Saltas a la etapa "+S.stage+" (prueba).");render()}
   $("tg").onclick=function(){S.gil+=10000;log("+10.000 oro (prueba).");render()};$("tinr").onclick=function(){S.inc.n=0;S.inc.mx=0;S.inc.d=incDay();log("Entradas de incursión renovadas (prueba).");incKey="";render()};$("tpm").onclick=function(){S.mats.piedra_mejora=(S.mats.piedra_mejora||0)+10;log("+10 piedras de mejora (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
+  (function(){var h="";for(var i=1;i<=FLMAX;i++)h+="<option value=\""+i+"\">Nivel de oficio "+i+"</option>";$("tfl").innerHTML=h})();
+  $("tfg").onclick=function(){var j=$("tfj").value,n=+$("tfl").value;var f=fLv(26,j);f.lv=n;f.xp=0;dirty=true;save();log(JOBS[j].n+": nivel de oficio "+n+" para "+CH[26][0]+" (prueba).");render()};
   function tstat(){if($("p-test").hidden)return;$("tst").innerHTML="📍 Etapa <b>"+S.stage+"</b> (mejor "+S.best+") · 💰 "+S.gil+" · 💎 "+S.cry+" · 🎒 "+S.bag.length+" piezas<br>"+tlvTxt()}
   setInterval(tstat,400);tstat();
   $("sm10").onclick=function(){goStage(S.stage-10)};$("sp10").onclick=function(){goStage(S.stage+10)};$("sgo").onclick=function(){var n=parseInt($("sn").value,10);if(n>0)goStage(n)};$("sn").onkeydown=function(e){if(e.key==="Enter")$("sgo").onclick()};$("sbest").onclick=function(){goStage(S.best||1)};
