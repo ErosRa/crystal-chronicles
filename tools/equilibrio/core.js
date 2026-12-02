@@ -5,8 +5,8 @@ function defaults(){return {
  LVMAX:40,HIT_REF:142,EHIT:40,LYK:.55,ULTM:15,SHDM:1.8,XRM:1.5,BRT:3,BRKD:.75,PRT:2,PRRED:.7,FLVMAX:50,AFK_SLOW:.5,
  ehpHits:function(L){return 5+Math.min(L,30)/4},
  eAtkF:function(lv,b){return P.EHIT*lvM(lv)*((P.early&&P.early[lv])||1)*Math.min(1,(lv+P.eRampBase)/P.eRamp)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
- bossHp:2.2,bossLv:2,SLAMK:.6,STUN:3,eRamp:19,eRampBase:4,hHp:1.1,midA:1.2,midH:1.15,lateA:1.5,lateH:1.25,valA:1,valH:1,early:{2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1},bossLvZ:[2,4],bossHpN:{10:.75,20:1.4,30:.65,35:1.1,40:1.2,50:1.3},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,iceT:12,ICEM:.5,focN:3,focP:80,focCD:100, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:30,MGRARE:.15,treePlan:null,
- kLv:function(l){return 4.8+.4*l}, xpWin:function(L){return 10*L},
+ bossHp:2.2,bossLv:2,SLAMK:.6,STUN:3,eRamp:19,eRampBase:4,hHp:1.1,midA:1.2,midH:1.15,lateA:1.5,lateH:1.25,lateRamp:3,valA:1,valH:1,early:{2:1.25,3:1.5,4:1.6,5:1.55,6:1.25,7:1.1,8:1.1},bossLvZ:[2,4],bossHpN:{10:.75,20:1.4,30:.65,35:1.1,40:1.2,50:1.3},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,iceT:12,ICEM:.5,focN:3,focP:80,focCD:100, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:30,MGRARE:.15,treePlan:null,
+ XLC:11.6,UPG:50,UPGB:1.127,CLK:{30:1,31:1.05,35:1.25,39:1.46,40:1.6,45:2.25,49:2.94,50:3.1},CLKB:{35:1.2,40:1.15,50:1.3},kLv:function(l){return 4.8+.4*l+(l>=30?P.XLC*(l-29)*(l-29):0)}, xpWin:function(L){return 10*L},
  petS:{lobo:[30,400,800,1400,2200,3200],jabali:[30,400,800,1400,2200,3200],alfa:[30,400,800,1400,2200,3200]},
  petU:{n:[3,10],b:[6,20]}, PBASE:10,PB:{lobo:6,jabali:6,alfa:10},PSTEP:2,
  FRP:.1,FRLV:8,GEMN:25,FCAP:100,
@@ -30,10 +30,12 @@ function foeOf(n){var b=bossAt(n),z=zoneIx(n),k;
  else{var m=n-31;k=b?(n===35?6:(n/10-1)%3):Math.floor(m/5)%5}
  var lv=Math.min(P.FLVMAX,lvOfStage(n)+(b?(P.bossLvZ?P.bossLvZ[Math.min(z,P.bossLvZ.length-1)]:P.bossLv):0));
  return{b:b,k:k,lv:lv,n:n,name:b?FN_B[k]:FN_N[k]}}
+function clanK(n){var T=P.CLK;if(!T||n<=30)return 1;var ks=Object.keys(T).map(Number).sort(function(a,b){return a-b}),i,k=T[ks[ks.length-1]];for(i=1;i<ks.length;i++)if(n<=ks[i]){var a=ks[i-1],b=ks[i];k=T[a]+(T[b]-T[a])*(n-a)/(b-a);break}return k*(bossAt(n)&&P.CLKB?(P.CLKB[n]||1):1)} // FUERZA DEL CLAN (game.js `clanK`)
 function foeStats(n){var f=foeOf(n);
  f.max=P.HIT_REF*P.ehpHits(f.lv)*lvM(f.lv)*(f.b?P.bossHp*((P.bossHpN&&P.bossHpN[n])||1):P.nHp);
  f.hit=P.eAtkF(f.lv,f.b)*3*(f.b?1:P.nAtk);
- if(n>10&&!f.b){var w=Math.min(1,(n-10)/3),late=n>30;f.hit*=1+((late?P.lateA:P.midA)-1)*w;f.max*=1+((late?P.lateH:P.midH)-1)*w} // dificultad extra a partir de la etapa 11 (ya hay 3 personajes); entra poco a poco
+ if(n>10&&!f.b){var w=Math.min(1,(n-10)/3),late=n>30;if(late&&P.lateRamp){var u=Math.min(1,(n-30)/P.lateRamp);f.hit*=P.midA+(P.lateA-P.midA)*u;f.max*=P.midH+(P.lateH-P.midH)*u}else{f.hit*=1+((late?P.lateA:P.midA)-1)*w;f.max*=1+((late?P.lateH:P.midH)-1)*w}} // dificultad extra a partir de la etapa 11 (ya hay 3 personajes); entra poco a poco
+ var ck=clanK(n);f.max*=ck;f.hit*=ck;
  f.def=(f.b?FDEF_B[f.k]:FDEF_N[f.k])*(6+f.lv);
  f.vel=Math.max(VMIN,Math.min(VMAX,94*(f.b?(FVEL_B[f.k]||1)*1.14:FVEL_N[f.k]||1)));
  f.poison=(!f.b&&(f.k===1||f.k===4||f.k===7||f.k===8))||(f.b&&(f.k===2||f.k===4));
@@ -154,4 +156,4 @@ function fight(G,n,opt){
  return{win:win,t:t,hp:hp,yb:yb,used:used,poisoned:team.filter(function(i){return A[i].PSN})}
 }
 module.exports={P:P,defaults:defaults,setP:function(o){Object.assign(P,o)},resetP:function(){var d=defaults();Object.keys(P).forEach(function(k){delete P[k]});Object.assign(P,d)},
- lvM:lvM,bossAt:bossAt,cpAt:cpAt,lvOfStage:lvOfStage,foeOf:foeOf,foeStats:foeStats,st:st,fight:fight,dred:dred,eqZero:eqZero,zoneIx:zoneIx,CH:CH};
+ lvM:lvM,clanK:clanK,bossAt:bossAt,cpAt:cpAt,lvOfStage:lvOfStage,foeOf:foeOf,foeStats:foeStats,st:st,fight:fight,dred:dred,eqZero:eqZero,zoneIx:zoneIx,CH:CH};

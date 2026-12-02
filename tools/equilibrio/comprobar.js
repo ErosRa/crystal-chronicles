@@ -16,7 +16,7 @@ eq('SHM del juego = Escudo de luz (.7)',G('SHM'),P.SHM);
 eq('Sombras (SHDM del juego; SHM es el del escudo)',G('typeof SHDM==="number"?SHDM:"no existe SHDM"'),P.SHDM);
 eq('prisa: segundos (HASTE_T)',G('HASTE_T'),P.prisaT);
 eq('barra: turnos de ayuda BUFT',G('BUFT'),3);
-eq('kLv(10)',G('kLv(10)'),P.kLv(10));eq('xpWin(20)',G('xpWin(20)'),P.xpWin(20));eq('ehpHits(12)/(40)',[G('ehpHits(12)'),G('ehpHits(40)')],[P.ehpHits(12),P.ehpHits(40)]);
+eq('kLv(10)',G('kLv(10)'),P.kLv(10));eq('kLv(35)',G('kLv(35)'),P.kLv(35));eq('XLC',G('XLC'),P.XLC);eq('CLK',G('CLK'),P.CLK);eq('CLKB',G('CLKB'),P.CLKB);eq('PWREC',G('PWREC'),R.PWREC);eq('PWR',G('PWR'),R.PWR);for(var pn=1;pn<=60;pn++)eq('recPow('+pn+')',G('recPow('+pn+')'),R.recPow(pn));eq('xpWin(20)',G('xpWin(20)'),P.xpWin(20));eq('ehpHits(12)/(40)',[G('ehpHits(12)'),G('ehpHits(40)')],[P.ehpHits(12),P.ehpHits(40)]);
 eq('lvM(20)',G('lvM(20)'),C.lvM(20));
 for(var s=1;s<=70;s++)if(G('lvOfStage('+s+')')!==C.lvOfStage(s))eq('lvOfStage('+s+')',G('lvOfStage('+s+')'),C.lvOfStage(s));
 /* 2. ENEMIGOS: etapas 1-60 (vida, golpe, defensa, velocidad, nivel, veneno) */
