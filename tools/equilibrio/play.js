@@ -2,7 +2,7 @@
 'use strict';
 var C=require('./core.js'),R=require('./prog.js'),P=C.P,EST=require('./afkfn.js');
 function clone(o){return JSON.parse(JSON.stringify(o))}
-var PL={pc:.6,pd:.6,sess:20,hours:[9,14,19,23],potAt:.3,mineDay:true,vCross:false,farm:true,powGate:.8}; // farm/powGate (2026-12-02): farmea a propósito si su poder de equipo no llega al powGate × recomendado de la etapa siguiente (desde la 30)
+var PL={pc:.6,pd:.6,sess:20,hours:[9,14,19,23],potAt:.3,mineDay:true,vCross:false,farm:true,powGate:1}; // farm/powGate (2026-12-02): farmea a propósito si su poder de equipo no llega al powGate × recomendado de la etapa siguiente (desde la 30)
 function magicOf(G){return G.gems.length&&!PL.noMagic?G.mg:null} // gemas equipadas (2 por personaje, ver prog.js `gemEquip`)
 function optFor(G,n,spd){return{vCross:PL.vCross,pc:PL.pc,pd:PL.pd,items:G.items,magic:magicOf(G),hp:G.hp,yb:G.yb,spd:spd||1,potAt:PL.potAt,newcp:n>G.best&&C.cpAt(n)}}
 function mcWin(G,n,N){var w=0,tm=R.fightTeam(G),g=R.gOf(G,tm);for(var i=0;i<N;i++){var o=optFor(G,n);o.items=clone(G.items);o.hp=null;o.yb=null;o.mc=1;if(C.fight(g,n,o).win)w++}return w/N}
