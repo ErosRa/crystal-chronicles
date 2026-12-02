@@ -36,9 +36,9 @@ var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
 RCP.forEach(function(r){CRAFTED[r[0]]=1});
 Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAFTED[k]?r[0]:Math.min(r[1],Math.max(r[0],e[2]))});
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
- b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]]}} /* 2026-12-02: faltaba el Jabalí alfa (jefe 20); sin sus colmillos no se podían fabricar las piezas del Jabalí alfa */,
+ b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]],6:[["ala_murcielago",.6]]}} /* 2026-12-02: jefe 6 = Murciélago alfa (etapa 35); faltaba el Jabalí alfa (jefe 20); sin sus colmillos no se podían fabricar las piezas del Jabalí alfa */,
  ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]};
-for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.06]]);for(var PJ=0;PJ<6;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.1]]);
+for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.06]]);for(var PJ=0;PJ<7;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.1]]);
 /* Subir de nivel las piezas equipadas con piedras y oro (copia de game.js) */
 function upgrade(G){var did=true,n=0; /* 2026-12-02: sube también las piezas de Valerius y Lyra, pero Kuro primero (usa lo que sobra) */
  function maps(){return[G.eq].concat(Object.keys(G.eqs).map(function(i){return G.eqs[i]}))}
@@ -59,8 +59,8 @@ var SLOTS=["arma","casco","peto","piernas","botas","guantes","anillo1","anillo2"
 function slotTy(s){return s.indexOf("anillo")===0?"anillo":s}
 /* ---------- MASCOTAS ---------- */
 var PETS={};/* p = códigos de pasiva (a ataque, h vida, d defensa, v velocidad, c prob. crítico en puntos, t daño de veneno/sangrado); w = pesos (2026-12-01, igual que PETS del juego); g = orden de subestadísticas */
-[['lobo','a',0,'aaha'],['jabali','h',0,'hhah'],['alfa','ac',1,'aaha'],['murcielago','v',0,'aaha'],['serpiente','c',0,'aaha'],['jabali_alfa','hd',1,'hhah'],['arana','t',0,'aaha'],['oso','d',0,'hhah'],['bestia','ah',1,'aaha']].forEach(function(x){PETS[x[0]]={p:x[1],w:x[0]==='bestia'?[.6,.6]:x[1].length>1?[1,.5]:[1],g:x[3],b:x[2]};P.petS[x[0]]=P.petS.lobo;P.PB[x[0]]=x[2]?10:6});
-function enKey(f){var k=f.k;return f.b?(k===3?"alfa":k===4?"bestia":k===5?"jabali_alfa":null):(k===5||k===2)?"lobo":k===6?"jabali":k===1?"murcielago":k===7?"serpiente":k===8?"arana":k===9?"oso":null}
+[['lobo','a',0,'aaha'],['jabali','h',0,'hhah'],['alfa','ac',1,'aaha'],['murcielago','v',0,'aaha'],['serpiente','c',0,'aaha'],['jabali_alfa','hd',1,'hhah'],['arana','t',0,'aaha'],['oso','d',0,'hhah'],['bestia','ah',1,'aaha'],['murcielago_alfa','va',1,'aaha']].forEach(function(x){PETS[x[0]]={p:x[1],w:x[0]==='bestia'?[.6,.6]:x[1].length>1?[1,.5]:[1],g:x[3],b:x[2]};P.petS[x[0]]=P.petS.lobo;P.PB[x[0]]=x[2]?10:6});
+function enKey(f){var k=f.k;return f.b?(k===3?"alfa":k===4?"bestia":k===5?"jabali_alfa":k===6?"murcielago_alfa":null):(k===5||k===2)?"lobo":k===6?"jabali":k===1?"murcielago":k===7?"serpiente":k===8?"arana":k===9?"oso":null}
 function petStars(k,n){var s=0;P.petS[k].forEach(function(v){if(n>=v)s++});return s}
 function petPct(s,k){return s>0?(k?P.PB[k]:P.PBASE)+P.PSTEP*(s-1):0}
 function petN(o){var l=o.lv;return 1+(l>=10)+(l>=20)+(l>=30)}
@@ -69,7 +69,7 @@ function newGame(o){o=o||{};return{own:{26:{lv:1,xp:0}},team:[26],eqb:C.eqZero()
  stage:1,best:0,items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},gil:350,cry:3,mats:{wood:0,ore:0},bag:[],eq:{},
  pets:{},petEq:"",farm:{lv:{wood:1,ore:1},xp:{wood:0,ore:0},job:null,store:0,acc:0},gems:[],mg:{},tr:{26:[],24:[],25:[]},tq:{26:[],24:[],25:[]},trB:{},itd:{d:-1,g:{},b:{}},merD:-1,merC:0,q:{},met:false,skill:null,skillPref:o.skill||'bleed',
  clock:0,active:0,log:[],stageInfo:{},kills:0,wipes:0,npc:false,eqq:[]}}
-function cp(G){return G.best>=10?Math.floor(G.best/10)*10:G.best>=5?5:0}
+function cp(G){return G.best>=35&&G.best<40?35:G.best>=10?Math.floor(G.best/10)*10:G.best>=5?5:0}
 function lvMax(G){return Math.max(1,Math.min(P.LVMAX,C.lvOfStage(G.best)))}
 function xpNeed(l){return Math.round(P.kLv(l)*P.xpWin(l))}
 function xpFor(lv,Le,m){var d=Le-lv;return P.xpWin(Le)*m*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d))}

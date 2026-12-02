@@ -4,7 +4,7 @@ var C=require('./core.js'),R=require('./prog.js'),P=C.P,EST=require('./afkfn.js'
 function clone(o){return JSON.parse(JSON.stringify(o))}
 var PL={pc:.6,pd:.6,sess:20,hours:[9,14,19,23],potAt:.3,mineDay:true,vCross:false};
 function magicOf(G){return G.gems.length?G.mg:null} // gemas equipadas (2 por personaje, ver prog.js `gemEquip`)
-function optFor(G,n,spd){return{vCross:PL.vCross,pc:PL.pc,pd:PL.pd,items:G.items,magic:magicOf(G),hp:G.hp,yb:G.yb,spd:spd||1,potAt:PL.potAt,newcp:n>G.best&&(n===5||n%10===0)}}
+function optFor(G,n,spd){return{vCross:PL.vCross,pc:PL.pc,pd:PL.pd,items:G.items,magic:magicOf(G),hp:G.hp,yb:G.yb,spd:spd||1,potAt:PL.potAt,newcp:n>G.best&&C.cpAt(n)}}
 function mcWin(G,n,N){var w=0,tm=R.fightTeam(G),g=R.gOf(G,tm);for(var i=0;i<N;i++){var o=optFor(G,n);o.items=clone(G.items);o.hp=null;o.yb=null;o.mc=1;if(C.fight(g,n,o).win)w++}return w/N}
 function doFight(G,n,spd){
  R.orinMeet(G,n);
@@ -45,7 +45,7 @@ function act(G,end){
  var n=G.stage,nw=n>G.best,rec=nw?stageRec(G,n):null;
  if(rec&&!rec.gear){var el=R.SLOTS.map(function(s){return G.eq[s]}).filter(Boolean),tm0=R.fightTeam(G),s1=C.st(G,26),s0=C.st({own:G.own,eqb:C.eqZero(),petB:G.petB,petSub:G.petSub,trB:G.trB},26);rec.gear={n:el.length,r:el.map(function(p){return p.r}),l:el.map(function(p){return p.l}),src:el.map(function(p){return p.t.charAt(0)==="q"&&p.t.charAt(2)==="_"?"orin":"taller"}),atk:s1.atk/s0.atk-1,hp:s1.hp/s0.hp-1,pet:(G.petB.a||0)+(G.petB.h||0),team:tm0.length}}
  if(rec&&rec.mc===null){rec.mc=mcWin(G,n,300);rec.lvA=G.own[26].lv;rec.team=R.fightTeam(G).length}
- if(rec&&n%10===0&&PL.bossMc){rec.mcs=rec.mcs||[];rec.mcs.push(mcWin(G,n,150))}
+ if(rec&&C.bossAt(n)&&PL.bossMc){rec.mcs=rec.mcs||[];rec.mcs.push(mcWin(G,n,150))}
  var w=doFight(G,n,1);
  if(rec)rec.tries++;
  if(w){if(rec){rec.clear=G.clock;rec.clearA=G.active;rec.lv1=G.own[26].lv}G.stage=n+1}
