@@ -573,3 +573,5 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .trs{background:#0d2250;border:2px solid #4a78c8;border-radius:6px;padding:6px 8px;margin:6px 0;font-size:19px}
 .trb{display:inline-block;margin:2px 10px 2px 0;white-space:nowrap}
 .trb .ic{height:1.1em;vertical-align:-.15em}
+/* MÓVILES ESTRECHOS (2026-12-02): en pantallas de 360 px o menos (o con letra/zoom grande) las 3 cartas del equipo no cabían (mín. 112 px) y la tercera bajaba a otra fila. Ahora se encogen para caber siempre en una fila. */
+@media (max-width:405px){.team{flex-wrap:nowrap;gap:5px}.team .pc{min-width:0;flex:1 1 0;max-width:150px}}
