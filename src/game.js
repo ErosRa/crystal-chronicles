@@ -2099,16 +2099,18 @@ function bagIx(u){for(var i=0;i<S.bag.length;i++)if(S.bag[i].u===u)return i;retu
 function eqBonus(id){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0,sa:0},m=EQM(id);Object.keys(m).forEach(function(k){pstats(m[k]).forEach(function(x){var q=x[0],v=x[1];
  if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v;else if(q==="pc")o.pc+=v;else if(q==="sa")o.sa+=v})});return o}
 function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% daño crít.":"",b.pc?"+"+b.pc+"% prob. crít.":"",b.sa?"+"+b.sa+"% sanación":""].filter(Boolean).join(" · ")||"ninguna"}
-function eqSlotFor(ty,id){if(ty!=="anillo")return ty;var m=EQM(id);return!m.anillo1?"anillo1":!m.anillo2?"anillo2":"anillo1"}
+function eqSlotFor(ty,id,p){if(ty!=="anillo")return ty;var m=EQM(id);if(!m.anillo1)return"anillo1";if(!m.anillo2)return"anillo2";if(!p)return"anillo1";
+ /* LOS DOS ANILLOS PUESTOS (2026-12-02, pedido del usuario): el nuevo sustituye al PEOR de los dos (el hueco donde, al ponerlo, mejor queda el personaje según `eqScore`). Antes: siempre sustituía al primer anillo aunque el segundo fuera peor. */
+ var bs="anillo1",bv=-1;["anillo1","anillo2"].forEach(function(k){var o=m[k];m[k]=p;var v=eqScore(id);m[k]=o;if(v>bv){bv=v;bs=k}});return bs}
 /* BRILLO DEL NOMBRE EN LA MOCHILA (2026-12-02, pedido del usuario): solo si a ese personaje le falta una pieza en algún hueco Y hay en la Mochila una que pueda usar para ese hueco libre. */
 function eqFill(c){var m=EQM(c);return S.bag.some(function(p){return canUse(c,p)&&!m[eqSlotFor(EQ[p.t][1],c)]})}
 function eqPut(u,quiet){var i=bagIx(u);if(i<0)return;var id=invChar,p=S.bag[i],e=EQ[p.t];if(!canUse(id,p)){log(shn(id)+" no puede usar "+e[0]+": es un arma de otra clase.");return}
- var m=EQM(id),s=eqSlotFor(e[1],id),old=m[s];
+ var m=EQM(id),s=eqSlotFor(e[1],id,p),old=m[s];
  S.bag.splice(i,1);if(old)S.bag.push(old);delete p.n;m[s]=p;if(id===26&&S.tutEq===1){S.tutEq=2;S.tutUp=1;ST0(upShow,400)}invSel=null;
  dirty=true;initHP();save();log(shn(id)+" se equipa: "+e[0]+".");renderInv()}
 /* PASAR UNA PIEZA DE UN PERSONAJE A OTRO (QoL 2026-12-02, un toque desde su ficha): si el otro ya lleva algo en ese hueco, se intercambian (si el de vuelta no le sirve al primero, va a la Mochila). */
 function eqPass(from,s,to){var mf=EQM(from),p=mf[s];if(!p||!S.own[to]||to===from||!canUse(to,p))return;
- var mt=EQM(to),ts=eqSlotFor(EQ[p.t][1],to),q=mt[ts];mt[ts]=p;
+ var mt=EQM(to),ts=eqSlotFor(EQ[p.t][1],to,p),q=mt[ts];mt[ts]=p;
  if(q&&canUse(from,q))mf[s]=q;else{delete mf[s];if(q)S.bag.push(q)}
  invSel=null;dirty=true;initHP();save();log(shn(from)+" pasa "+EQ[p.t][0]+" a "+shn(to)+(q?" (y recibe "+EQ[q.t][0]+")":"")+".");renderInv()}
 /* EQUIPAR LO MEJOR (QoL 2026-12-02): por cada hueco, la pieza de la Mochila que más sube la puntuación del personaje (`eqScore`). No quita nada a los demás personajes. */
@@ -2194,7 +2196,7 @@ function bagHtml(){
 function invDetail(){
  var d='<span class="dim">Toca una pieza, un objeto o un hueco para ver sus datos.</span>';
  if(!invSel)return d;
- if(invSel.k==="bag"&&bagIx(invSel.id)>-1){var p1=S.bag[bagIx(invSel.id)],e1=EQ[p1.t],cur=EQM(invChar)[eqSlotFor(e1[1],invChar)],cu=canUse(invChar,p1);
+ if(invSel.k==="bag"&&bagIx(invSel.id)>-1){var p1=S.bag[bagIx(invSel.id)],e1=EQ[p1.t],cur=EQM(invChar)[eqSlotFor(e1[1],invChar,p1)],cu=canUse(invChar,p1);
   d='<b style="color:var(--r'+e1[3]+')">'+e1[2]+' '+e1[0]+'</b><div class="dim">'+tyName(p1.t)+' · '+RN[e1[3]]+'</div>'+pcHtml(p1)+(cu?"":'<div style="color:#e66;margin-top:4px">🚫 '+shn(invChar)+' no puede usar este tipo de arma ('+WCN[wcl(p1.t)]+').</div>')+(cur?'<div class="dim" style="margin-top:4px">Ahora llevas: <b>'+EQ[cur.t][0]+'</b> (Nv '+cur.l+') · '+eqStat(cur)+'</div>':'<div class="dim" style="margin-top:4px">Ese hueco está vacío.</div>')+(cu&&eqBetter(p1,invChar)?'<div style="color:var(--gold);margin-top:4px">⬆ Mejora el equipo de '+shn(invChar)+'</div>':'')+'<button class="btn" data-a="eq" data-id="'+p1.u+'"'+(cu?'':' disabled')+'>Equipar a '+shn(invChar)+'</button>'+(invDel===p1.u?'<div style="margin-top:6px">¿Destruir <b>'+e1[0]+'</b> y recibir <b>+'+destroyGain(p1)+' '+MAT.piedra_mejora[1]+'</b>?'+(spentStones(p1)?' <span class="dim">(incluye '+Math.floor(spentStones(p1)/2)+' devueltas por lo que la subiste)</span>':'')+'</div><button class="btn" data-a="dok" data-id="'+p1.u+'">Sí, destruir</button> <button class="btn" data-a="dno">No</button>':'<button class="btn" data-a="dest" data-id="'+p1.u+'">🔨 Destruir (+'+destroyGain(p1)+' '+MAT.piedra_mejora[1]+')</button>')}
  else if(invSel.k==="slot"){var p2=EQM(invChar)[invSel.s],e2=p2&&EQ[p2.t];d=e2?'<b style="color:var(--r'+e2[3]+')">'+e2[2]+' '+e2[0]+'</b><div class="dim">'+tyName(p2.t)+' · '+RN[e2[3]]+' · equipada</div>'+pcHtml(p2)+'<div><button class="btn" data-a="un" data-s="'+invSel.s+'">Quitar</button>'+EQC.filter(function(c){return c!==invChar&&S.own[c]&&canUse(c,p2)}).map(function(c){return' <button class="btn" data-a="pass" data-s="'+invSel.s+'" data-to="'+c+'">➡ Pasar a '+shn(c)+'</button>'}).join("")+'</div>'+upBlock(p2,invSel.s):'<span class="dim">Hueco vacío: '+SLOTS.filter(function(x){return x[0]===invSel.s})[0][1]+'. Toca una pieza sin equipar para ponértela.</span>'}
  else if(invSel.k==="mat"&&invSel.id==="esquirla"){var en=S.mats.esquirla||0;d='<b style="color:var(--r2)">🔷 Esquirla arcana</b><div class="dim">'+MAT.esquirla[4]+' Reúne '+GEMN+' y fúndelas para obtener una gema de magia al azar.</div><div class="bar"><i style="width:'+Math.min(100,en/GEMN*100)+'%;background:var(--hp)"></i></div><div class="dim">Tienes '+en+' / '+GEMN+'</div><button class="btn" data-a="fuse"'+(en>=GEMN?"":" disabled")+'>🔮 Fusionar '+GEMN+' esquirlas</button>'}
