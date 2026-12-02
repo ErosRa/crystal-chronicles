@@ -11,7 +11,7 @@ Empezó como un único HTML hecho en el chat de claude.ai (proyecto "Juego") y s
 
 ## Dónde está el detalle (leer SOLO el que toque la tarea)
 Este archivo se lee en cada mensaje: mantenerlo CORTO. El detalle técnico vive en `docs/`:
-- `docs/interfaz.md` – menú de pestañas agrupado, menús bloqueados, tutoriales guiados, pestañas Estadísticas/Partida/Tutorial/Pruebas, iconos de estado.
+- `docs/interfaz.md` (incluye MEDIDAS APROBADAS para tarjetas flotantes: usarlas en cualquier tarjeta nueva) – menú de pestañas agrupado, menús bloqueados, tutoriales guiados, pestañas Estadísticas/Partida/Tutorial/Pruebas, iconos de estado.
 - `docs/combate.md` – combate por turnos, comandos, habilidades y su árbol, animación de habilidades, bendición de Lyra, velocidad x2, etapas y ataque final de Valerius, capas de efectos.
 - `docs/progresion.md` – guardado (`S`), personajes y nombre del protagonista, zonas, NPCs/Daren, puntos de control, viajar, anti-trampa, AFK, invocación, equipo de combate, farmeo, mascotas, niveles, experiencia y dificultad.
 - `docs/equipo.md` – estadísticas y piezas únicas, materiales, drops y Taller, inventario por apartados, magias y gemas.

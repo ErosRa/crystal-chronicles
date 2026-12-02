@@ -378,7 +378,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .gem{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;padding:6px 8px;border:1px solid #5a6af0;border-radius:8px}.gem small{display:block}.gem .btn{flex:none}
 .stx .gblk{display:block}.stx .gslots{display:flex}.stx .gblk b{margin-left:0;text-align:left}.gslot b{margin-left:0!important;text-align:center!important}
 .bgtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}.bgt{flex:1 1 auto;padding:6px 8px;border:2px solid #5a6af0;border-radius:8px;background:#0a1250;color:#cfd6ff;font:inherit;font-size:17px;cursor:pointer;white-space:nowrap}.bgt b{color:#ffd870;margin-left:2px}.bgt.on{background:#2a3aa8;border-color:#ffd870;color:#fff}
-.bgchips{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 8px}.bgc{padding:3px 8px;border:1px solid #5a6af0;border-radius:14px;background:#0a1250;color:#cfd6ff;font:inherit;font-size:16px;cursor:pointer}.bgc.on{background:#2a3aa8;border-color:#ffd870;color:#fff}
+.bgl{align-self:center;color:#ffd870;font-size:17px;margin-right:2px}.bgchips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px;padding:6px;border:1px solid #5a6af0;border-radius:10px;background:#0a1030}.bgc{padding:6px 14px;border:1px solid #5a6af0;border-radius:14px;background:#0a1250;color:#cfd6ff;font:inherit;font-size:16px;cursor:pointer}.bgc.on{background:#2a3aa8;border-color:#ffd870;color:#fff}
 .bgh{margin:10px 0 4px;color:var(--gold);font-size:17px}
 #p-eq .invd{margin-bottom:8px}
 
@@ -550,3 +550,20 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 /* Carta caída: se cambia el dibujo de pie por el agachado (igual que en la arena) */
 .pc .kox{display:none;height:54px;width:auto;bottom:0;translate:none;filter:none}
 .pc.ko .vp{display:none}.pc.ko .kox{display:block}
+
+/* Tarjeta de info de la red de habilidades: flota sobre la red (2026-12-02) */
+.trh{position:relative}.trh>.skc{position:absolute;left:8px;right:8px;top:8px;z-index:5;max-height:62%;overflow:auto;background:#0a1250f5;margin:0;box-shadow:0 4px 14px #000a}.tcl{position:absolute;right:6px;top:6px;z-index:6;width:30px;height:30px;border:1px solid #3b4bb8;border-radius:6px;background:#060c3a;color:#fff;font-size:16px;cursor:pointer}.trh>.skc .skt{padding-right:34px}
+/* TARJETA FLOTANTE DE LA MOCHILA (2026-12-02): al tocar una pieza, sus datos y botones salen encima de la pantalla (arriba si tocaste abajo y al revés) para no bajar a buscarlos. */
+#p-eq .invd.pop{position:fixed;left:50%;transform:translateX(-50%);z-index:60;width:min(94vw,440px);max-height:46vh;overflow:auto;margin:0;border-color:#ffd870;box-shadow:0 4px 24px #000c;padding-right:34px}
+#p-eq .invd.pop.pt{top:8px}#p-eq .invd.pop.pb{bottom:76px}
+.icl{position:absolute;right:6px;top:6px;width:26px;height:26px;border:1px solid #5a6af0;border-radius:50%;background:#0a1250;color:#fff;font:inherit;cursor:pointer;padding:0}
+#p-eq .invd.pop{position:fixed}
+.bgc.gl{border-color:#ffd870;animation:bgcp 1.6s ease-in-out infinite}@keyframes bgcp{50%{box-shadow:0 0 9px #ffd870}}
+/* TARJETA DE PIEZA, TAMAÑO LÓGICO (2026-12-02, pedido del usuario: la primera era pequeña y la segunda gigante; ahora como la tarjeta de las habilidades) */
+#p-eq .invd.pop{width:min(92vw,360px);max-height:50vh;padding:10px 40px 10px 12px;gap:6px;justify-items:stretch;font-size:21px;line-height:1.15;border-width:2px;border-radius:10px;background:linear-gradient(#0e1766,#070d4a)}
+#p-eq .invd.pop>b:first-of-type{font-size:24px;line-height:1.1}
+#p-eq .invd.pop .dim{font-size:19px}
+#p-eq .invd.pop .btn{width:100%;font-size:21px;padding:7px 12px;border-radius:8px;text-align:center}
+#p-eq .invd.pop .btn[data-a="eq"],#p-eq .invd.pop .btn[data-a="up"]{background:#2a3aa8;border-color:#ffd870;color:#fff}
+#p-eq .invd.pop .btn[disabled]{opacity:.5}
+#p-eq .invd.pop .icl{width:30px;height:30px;font-size:16px;right:6px;top:6px}

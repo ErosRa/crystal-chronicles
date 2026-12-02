@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=326">
+<link rel="stylesheet" href="style.css?v=333">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
@@ -200,6 +200,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <h2 style="font-size:16px;margin-top:8px">Personajes</h2>
   <div class="sumrow"><button class="btn" id="ly">Desbloquear a Lyra (prueba)</button><button class="btn" id="ln">Desbloquear al protagonista (prueba)</button></div>
   <div class="sumrow"><button class="btn" id="tlu">+1 nivel a cada personaje (prueba)</button><button class="btn" id="tld">−1 nivel a cada personaje (prueba)</button></div>
+  <p class="dim" id="tlv"></p>
   <h2 style="font-size:16px;margin-top:8px">Menús</h2>
   <div class="sumrow"><button class="btn" id="tua">Desbloquear todos los menús</button><button class="btn" id="tul">Bloquear todos (ver los candados)</button></div>
   <h2 style="font-size:16px;margin-top:8px">Tutoriales guiados</h2>
@@ -211,7 +212,11 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <h2 style="font-size:16px;margin-top:8px">Materiales, gemas y objetos</h2>
   <div class="sumrow"><button class="btn" id="tmf">🌳 +50 madera y mineral</button><button class="btn" id="tm">🦷 +50 materiales de enemigos</button><button class="btn" id="tmr">🌙 +5 materiales raros</button></div>
   <div class="sumrow"><button class="btn" id="tsh">🔷 +50 esquirlas arcanas</button><button class="btn" id="tge">💠 +1 gema de cada magia</button></div>
-  <div class="sumrow"><button class="btn" id="ti">🧪 +5 de cada objeto</button><button class="btn" id="te">🛡️ +1 de cada pieza de equipo</button></div>
+  <div class="sumrow"><button class="btn" id="ti">🧪 +5 de cada objeto</button></div>
+  <h2 style="font-size:16px;margin-top:8px">Equipo</h2>
+  <div id="tsets"></div>
+  <div class="sumrow"><select id="tpp"></select><select id="tpl"><option value="0">Nivel mínimo</option><option value="1">Nivel máximo</option></select><button class="btn" id="tpg">Dar esta pieza</button></div>
+  <div class="sumrow"><button class="btn" id="tpc">🗑️ Vaciar Mochila y equipo</button></div>
   <div class="sumrow"><button class="btn" id="tall">🎁 Dame de todo</button></div>
   <h2 style="font-size:16px;margin-top:8px">Combate</h2>
   <div class="sumrow"><button class="btn" id="tcard">🃏 Ver el tutorial de la carta</button><button class="btn" id="ty">Llenar barras amarillas</button><button class="btn" id="tp">Envenenar al equipo</button><button class="btn" id="tk">Derribar al primer aliado</button><button class="btn" id="tpe">Desbloquear todas las mascotas</button><button class="btn" id="tf">Llenar almacenes de farmeo</button></div>
@@ -219,6 +224,6 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  <div class="log" id="log"></div>
 </div>
 <script src="sprites.js?v=318"></script>
-<script src="game.js?v=335"></script>
+<script src="game.js?v=344"></script>
 </body>
 </html>

@@ -587,7 +587,7 @@ function render(){spdUpd();unlCheck();syncNav();
  $("ehp").style.width=Math.max(0,eHP/eMax()*100)+"%";$("ehp").style.background=boss()?"var(--bad)":"var(--hp)";
  $("ehpt").textContent="PV "+fmt(Math.max(0,eHP))+" / "+fmt(eMax())+" · Premio "+fmt(rew())+" oro";
  buildParty();arena();updParty();updShop();renderSk();renderMg();renderCraft();renderStats();$("tsk").classList.toggle("glow",skPending());
- $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;var sp=sumPending();if(S.cry<3||!$("p-sum").hidden)S.sumNew=0;else if(prevCry!==undefined&&prevCry<3)S.sumNew=1;prevCry=S.cry;tabEl("sum").classList.toggle("glow",sp||!!S.sumNew);$("sc").classList.toggle("glow",sp);tabEl("eq").classList.toggle("glow",S.tutEq===1||(ul("eqp")&&S.bag.some(function(p){return p.n&&eqBetter(p)})));eqCheck(); /* el botón Mochila brilla mientras haya dentro una pieza marcada «NUEVO» (nueva y que mejora), hasta tocarla o equiparla */
+ $("sc").textContent="Invocar · 3 cristales";$("sc").disabled=S.cry<3;var sp=sumPending();if(S.cry<3||!$("p-sum").hidden)S.sumNew=0;else if(prevCry!==undefined&&prevCry<3)S.sumNew=1;prevCry=S.cry;tabEl("sum").classList.toggle("glow",sp||!!S.sumNew);$("sc").classList.toggle("glow",sp);tabEl("eq").classList.toggle("glow",(S.tutEq===1&&S.bag.length>0)||(ul("eqp")&&S.bag.some(function(p){return p.n&&eqBetter(p)})));eqCheck(); /* el botón Mochila brilla mientras haya dentro una pieza marcada «NUEVO» (nueva y que mejora), hasta tocarla o equiparla */
  $("pity").textContent="Invocaciones: "+S.pulls;
  $("res").innerHTML=lastRes.map(function(r){var c=CH[r.id];return '<div class="card" style="--c:var(--r'+c[2]+');cursor:default"><div class="e">'+art(r.id)+'</div><div class="n">'+c[0]+'</div><div class="s '+(r.isNew?"new":"")+'">'+(r.isNew?"¡Nuevo!":"+1 estrella")+'</div></div>'}).join("");
  if(dirty){buildGrid();dirty=false}
@@ -1821,8 +1821,8 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   grebas_clan:["Grebas del Clan","piernas","🦿",2,32],botas_clan:["Botas del Clan","botas","👢",2,32],guantes_clan:["Guantes del Clan","guantes","🧤",2,32],
   /* COMPLETAR AZULES Y MORADAS (2026-12-02, pedido del usuario): TODOS los tipos de pieza tienen una azul y una morada fabricables, para equiparse con lo azul antes de pasar a lo morado. */
   casco_clan:["Casco del Clan","casco","⛑️",2,32],peto_clan:["Peto del Clan","peto","🛡️",2,32],colgante_ambar:["Colgante de ámbar","colgante","📿",2,32],
-  baston_alfa:["Bastón del alfa","arma","⚕️",3,36],grebas_jabali_alfa:["Grebas del Jabalí alfa","piernas","🦿",3,36],botas_lobo_alfa:["Botas del Lobo alfa","botas","👢",3,36],guantes_lobo_alfa:["Guantes del Lobo alfa","guantes","🧤",3,36],anillo_onix:["Anillo de ónix","anillo","💍",3,36],pend_opalo:["Pendientes de ópalo","pendientes","✨",3,36]},
- invSel=null,invKey="";
+  baston_alfa:["Bastón del alfa","arma","⚕️",3,36],baston_bestia:["Cetro de Demon","arma","⚕️",4,40],grebas_jabali_alfa:["Grebas del Jabalí alfa","piernas","🦿",3,36],botas_lobo_alfa:["Botas del Lobo alfa","botas","👢",3,36],guantes_lobo_alfa:["Guantes del Lobo alfa","guantes","🧤",3,36],anillo_onix:["Anillo de ónix","anillo","💍",3,36],pend_opalo:["Pendientes de ópalo","pendientes","✨",3,36]},
+ invSel=null,invKey="",invLast={id:0,t:0},invPop="pt";
 /* Equipo de las misiones de Orin: 6 escalones (nivel de armamento, rareza) × 9 huecos, generado aquí. EQ[id][5]=1 lo marca como pieza de misión (no se fabrica). Los dos últimos escalones (Nv 25 y 30) son AZULES: Orin acaba dando lo más cercano al nivel 30, que es el máximo de las azules (no se pueden subir más). Moradas y legendarias (nivel 31+) solo se fabrican. (Antes: 25 y 30 eran verdes; cambiado el 2026-11-30 porque el máximo verde es 20.) */
 var QT=[[5,0],[10,0],[15,1],[20,1],[25,2],[30,2]],QTY=[["arma","Katana","🗡️"],["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Pantalones","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]];
 QT.forEach(function(t,i){QTY.forEach(function(y){EQ["q"+i+"_"+y[0]]=[y[1]+" del Errante",y[0],y[2],t[1],t[0],1]})});
@@ -1863,10 +1863,10 @@ var F30=[["arma","Katana de la Selva","🗡️",{ore:30,colmillo_lobo:8,colmillo
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f[0],f[3]])});
 /* BASTONES (2026-12-02): armas de Lyra y de futuros personajes con bastón. Mismo hueco «arma», otra clase (`wcl`). */
 RCP.push(["casco_clan",{ore:12,cuero_jabali:5,ala_murcielago:3,acero_clan:10}],["peto_clan",{ore:20,cuero_jabali:8,piel_lobo:6,escama_serpiente:3,acero_clan:12}],["colgante_ambar",{ore:14,ectoplasma:3,garra_oso:3,acero_clan:10}],
- ["baston_alfa",{ore:30,wood:25,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["grebas_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:8,ore:24,acero_clan:15,sello_clan:1}],["botas_lobo_alfa",{colmillo_alfa:1,piel_lobo:8,ore:18,acero_clan:15,sello_clan:1}],["guantes_lobo_alfa",{colmillo_alfa:1,piel_lobo:6,polvora:4,ore:18,acero_clan:15,sello_clan:1}],["anillo_onix",{colmillo_alfa:1,ore:14,ectoplasma:4,seda_arana:3,acero_clan:15,sello_clan:1}],["pend_opalo",{colmillo_jabali_alfa:1,ala_murcielago:6,garra_oso:4,ore:14,acero_clan:15,sello_clan:1}],
- ["baston_roble",{wood:20,ore:8}],["baston_colmillo",{ore:20,wood:15,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["baston_selva",{ore:30,wood:12,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}]);
+ ["baston_alfa",{ore:30,wood:25,ala_murcielago_alfa:1,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["grebas_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:8,ore:24,acero_clan:15,sello_clan:1}],["botas_lobo_alfa",{colmillo_alfa:1,piel_lobo:8,ore:18,acero_clan:15,sello_clan:1}],["guantes_lobo_alfa",{colmillo_alfa:1,piel_lobo:6,polvora:4,ore:18,acero_clan:15,sello_clan:1}],["anillo_onix",{colmillo_alfa:1,ore:14,ectoplasma:4,seda_arana:3,acero_clan:15,sello_clan:1}],["pend_opalo",{colmillo_jabali_alfa:1,ala_murcielago:6,garra_oso:4,ore:14,acero_clan:15,sello_clan:1}],
+ ["baston_roble",{wood:20,ore:8}],["baston_colmillo",{ore:20,wood:15,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["baston_selva",{ore:30,wood:12,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["baston_bestia",{ala_murcielago_alfa:2,nucleo_bestia:2,colmillo_alfa:3,ore:50,garra_oso:6,acero_clan:40,sello_clan:3}]);
 /* MADERA EN LAS RECETAS (2026-12-01, pedido del usuario; antes la madera solo se vendía): mangos de las armas y armazón de la ropa. Las joyas (anillos, colgantes, pendientes) no llevan. */
-var WOODC={f30_arma:12,f30_casco:6,f30_peto:6,f30_piernas:6,f30_botas:6,f30_guantes:6,katana_colmillo:15,katana_alfa:25,filo_bestia:40,peto_jabali_alfa:10,yelmo_jabali_alfa:10,grebas_clan:10,botas_clan:10,guantes_clan:10,casco_clan:10,peto_clan:10,grebas_jabali_alfa:10,botas_lobo_alfa:10,guantes_lobo_alfa:10};
+var WOODC={f30_arma:12,f30_casco:6,f30_peto:6,f30_piernas:6,f30_botas:6,f30_guantes:6,katana_colmillo:15,katana_alfa:25,filo_bestia:40,baston_bestia:40,peto_jabali_alfa:10,yelmo_jabali_alfa:10,grebas_clan:10,botas_clan:10,guantes_clan:10,casco_clan:10,peto_clan:10,grebas_jabali_alfa:10,botas_lobo_alfa:10,guantes_lobo_alfa:10};
 RCP.forEach(function(r){if(WOODC[r[0]])r[1].wood=WOODC[r[0]]});
 /* Sustituir emojis por iconos propios en los datos (solo si hay icono) */
 (function(){
@@ -2021,8 +2021,8 @@ function slotQ(ty){var pool=sPool(ty),q={},tot=0,cs=pool.filter(function(k){retu
  pool.forEach(function(k){if(RP[k]){q[k]=RP[k];tot+=RP[k]}});cs.forEach(function(k){q[k]=(1-tot)/cs.length});return q}
 function pickStats(ty,m){var q=slotQ(ty),ks=Object.keys(q),out=[],i,j,x;
  for(i=0;i<m;i++){x=Math.random();for(j=0;j<ks.length-1;j++){x-=q[ks[j]];if(x<0)break}out.push(ks[j])}return out}
-function rollPiece(t){
- var e=EQ[t],r=e[3],ty=tk(t),l=e[4],st=pickStats(ty,NST[r]-1).map(function(k){return[k,rollStat(k,r,l)]});
+function rollPiece(t,lv){
+ var e=EQ[t],r=e[3],ty=tk(t),l=lv||e[4],st=pickStats(ty,NST[r]-1).map(function(k){return[k,rollStat(k,r,l)]});
  st.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])});
  return{u:++S.nu,t:t,l:l,s:st,n:1}} /* n:1 = pieza NUEVA (sin ver); se quita al tocarla o equiparla */
 function legacyQ(){ /* la misión antigua «Cazador de la selva» (selva1) ya no existe: si estaba completada sin recoger, se paga ahora */
@@ -2058,7 +2058,7 @@ function probTxt(t){var e=EQ[t],r=e[3],ty=tk(t),fx=SLF[ty],n=NST[r]-1,pool=sPool
  return h}
 /* PIEZA NUEVA Y MEJOR (2026-11-30): en la Mochila, una pieza recién conseguida (`p.n`) solo se marca «⬆ NUEVO» si además MEJORA al equipo (puntuación `eqScore` > la actual al ponérsela en su hueco; en anillos, probando los dos). Si es peor, no se marca nada. */
 /* EQUIPO POR PERSONAJE (2026-12-02, idea del usuario): cada personaje tiene sus 10 huecos. Kuro en `S.eq`; Valerius (24) y Lyra (25) en `S.eqc[id]` (antes: solo el protagonista llevaba equipo). Las piezas son COMPARTIDAS: una pieza está en la Mochila o en UN solo personaje, y se pasa de uno a otro sin gastar nada. Solo el arma tiene clase: espada (katanas; Kuro y Valerius) o bastón (Lyra y futuros con bastón), ver `wcl`/`CWC`. */
-var WSTAFF={baston_ent:1,baston_roble:1,baston_selva:1,baston_colmillo:1,baston_alfa:1},CWC={26:"espada",24:"espada",25:"baston"},WCN={espada:"espada",baston:"bastón"},EQC=[26,24,25],invChar=26;
+var WSTAFF={baston_ent:1,baston_roble:1,baston_selva:1,baston_colmillo:1,baston_alfa:1,baston_bestia:1},CWC={26:"espada",24:"espada",25:"baston"},WCN={espada:"espada",baston:"bastón"},EQC=[26,24,25],invChar=26;
 function wcl(t){return WSTAFF[t]?"baston":"espada"}
 function canUse(id,p){return EQ[p.t][1]!=="arma"||wcl(p.t)===(CWC[id]||"espada")}
 function tyName(t){var e=EQ[t];return e[1]==="arma"?"Arma ("+WCN[wcl(t)]+")":TN[e[1]]}
@@ -2075,9 +2075,11 @@ function eqBonus(id){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0,sa:0},m=EQM(id);O
  if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v;else if(q==="pc")o.pc+=v;else if(q==="sa")o.sa+=v})});return o}
 function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% daño crít.":"",b.pc?"+"+b.pc+"% prob. crít.":"",b.sa?"+"+b.sa+"% sanación":""].filter(Boolean).join(" · ")||"ninguna"}
 function eqSlotFor(ty,id){if(ty!=="anillo")return ty;var m=EQM(id);return!m.anillo1?"anillo1":!m.anillo2?"anillo2":"anillo1"}
-function eqPut(u){var i=bagIx(u);if(i<0)return;var id=invChar,p=S.bag[i],e=EQ[p.t];if(!canUse(id,p)){log(shn(id)+" no puede usar "+e[0]+": es un arma de otra clase.");return}
+/* BRILLO DEL NOMBRE EN LA MOCHILA (2026-12-02, pedido del usuario): solo si a ese personaje le falta una pieza en algún hueco Y hay en la Mochila una que pueda usar para ese hueco libre. */
+function eqFill(c){var m=EQM(c);return S.bag.some(function(p){return canUse(c,p)&&!m[eqSlotFor(EQ[p.t][1],c)]})}
+function eqPut(u,quiet){var i=bagIx(u);if(i<0)return;var id=invChar,p=S.bag[i],e=EQ[p.t];if(!canUse(id,p)){log(shn(id)+" no puede usar "+e[0]+": es un arma de otra clase.");return}
  var m=EQM(id),s=eqSlotFor(e[1],id),old=m[s];
- S.bag.splice(i,1);if(old)S.bag.push(old);delete p.n;m[s]=p;if(id===26&&S.tutEq===1){S.tutEq=2;S.tutUp=1;ST0(upShow,400)}invSel={k:"slot",s:s};
+ S.bag.splice(i,1);if(old)S.bag.push(old);delete p.n;m[s]=p;if(id===26&&S.tutEq===1){S.tutEq=2;S.tutUp=1;ST0(upShow,400)}invSel=null;
  dirty=true;initHP();save();log(shn(id)+" se equipa: "+e[0]+".");renderInv()}
 /* PASAR UNA PIEZA DE UN PERSONAJE A OTRO (QoL 2026-12-02, un toque desde su ficha): si el otro ya lleva algo en ese hueco, se intercambian (si el de vuelta no le sirve al primero, va a la Mochila). */
 function eqPass(from,s,to){var mf=EQM(from),p=mf[s];if(!p||!S.own[to]||to===from||!canUse(to,p))return;
@@ -2102,7 +2104,7 @@ function eqUp(sl){var m=EQM(invChar),p=m[sl];if(!p)return;var e=EQ[p.t],c=upCost
  S.mats.piedra_mejora-=c.s;S.gil-=c.g;m[sl]=upPiece(p,p.l+1);if(S.tutUp===1)S.tutUp=2;
  dirty=true;initHP();save();log(e[0]+" sube a Nv "+(p.l+1)+" (−"+c.s+" "+MAT.piedra_mejora[0]+", −"+fmt(c.g)+" oro).");invKey="";renderInv()}
 function upShow(){popup('<h2>⬆️ ¡Sube de nivel tu equipo!</h2><p>Las piezas se pueden <b>mejorar</b>. Cada rareza tiene un nivel máximo: blanca 10, verde 20, azul 30, morada 40 y legendaria 50.</p><p>1. Toca la pieza que llevas puesta (en el muñeco).<br>2. Pulsa <b>«Subir de nivel»</b>.</p><ul><li>Cada subida cuesta <b>🌠 piedras de mejora</b> y <b>oro</b>.</li><li>Las piedras las sueltan <b>todos los monstruos</b>, pero pocas: úsalas con cabeza.</li></ul><p class="dim">Te regalamos unas cuantas piedras para empezar.</p>')}
-function eqTake(s){var m=EQM(invChar),p=m[s];if(!p)return;delete m[s];S.bag.push(p);invSel={k:"bag",id:p.u};
+function eqTake(s){var m=EQM(invChar),p=m[s];if(!p)return;delete m[s];S.bag.push(p);invSel=null;
  dirty=true;initHP();save();log(shn(invChar)+" se quita: "+EQ[p.t][0]+".");renderInv()}
 /* DESTRUIR EQUIPO SOBRANTE (2026-12-02, idea del usuario): una pieza de la Mochila se destruye y da Piedras de Ascensión = `DSTONE[rareza]` + la MITAD de las piedras que gastaste en subirla de nivel (`spentStones`, se calcula con la fórmula de `upCost` desde el nivel de la plantilla hasta el actual; el oro NO se devuelve). Nunca se destruye lo EQUIPADO. Piezas que piden confirmar Sí/No: azules o mejores, subidas de nivel, o «NUEVO» que mejora a alguien. «Destruir sobrantes» = piezas que no mejoran a ningún personaje (`eqBetter`), por rareza y sin legendarias. */
 var DSTONE=[1,2,4,8,16],invDel=0,invDelOpen=false,invDelR=-1;
@@ -2167,13 +2169,13 @@ function renderInv(){
  if(!pe.hidden){
   var b=eqBonus(invChar),mq=EQM(invChar);h='';
   $("invt").textContent="Mochila de "+shn(invChar);
-  var chs=EQC.filter(function(c){return S.own[c]}),ich=$("invch");ich.hidden=chs.length<2;ich.innerHTML=chs.map(function(c){return'<button class="bgc'+(c===invChar?" on":"")+'" data-ic="'+c+'">'+(c===26?CH[26][0]:shn(c))+'</button>'}).join("");
+  var chs=EQC.filter(function(c){return S.own[c]}),ich=$("invch");ich.hidden=chs.length<2;ich.innerHTML='<span class="bgl">👥 Equipar a:</span>'+chs.map(function(c){return'<button class="bgc'+(c===invChar?" on":"")+(eqFill(c)?" gl":"")+'" data-ic="'+c+'">'+(c===26?CH[26][0]:shn(c))+'</button>'}).join("");
   var dg=$("dfig");dg.className="dfig"+(invChar===24?" vai":invChar===25?" ly":"");dg.src=invChar===24?VIDLE[0]:invChar===25?LY.f[0]:HE.idle[0];dg.dataset.f="";
   var sx=stBreak(invChar);$("invb").textContent=lkE?"🔒 El muñeco y el equipo se abren cuando consigas tu primera pieza de equipo.":"Bonificación del equipo: "+eqTxt(b)+"  →  Ataque total "+fmt(sx.a.tot)+" · PV total "+fmt(sx.h.tot);
   SLOTS.forEach(function(sl){var s=sl[0];var d=SLOTS.filter(function(x){return x[0]===s})[0],id=mq[s],e=id&&EQ[id.t];
    h+='<button class="slot sl-'+s+(e?" full":"")+(invSel&&invSel.k==="slot"&&invSel.s===s?" on":"")+'" data-s="'+s+'"'+(e?' style="--c:var(--r'+e[3]+')"':"")+'>'+(e?lvTag(id.l):"")+'<span class="ci">'+(e?e[2]:d[2])+'</span><span class="cn">'+(e?e[0]:d[1])+'</span></button>'});
   $("eqg").innerHTML=h;
-  $("bgq").innerHTML=bagHtml();$("eqd").innerHTML=invDetail();
+  var ip=invSel&&(invSel.k==="bag"||invSel.k==="slot");$("bgq").innerHTML=bagHtml();$("eqd").className="invd"+(ip?" pop "+invPop:"");$("eqd").innerHTML=(ip?'<button class="icl" data-a="iclose" aria-label="Cerrar">✕</button>':"")+invDetail();
  }
 }
 var VIM=VIDLE.map(function(u){var i=new Image();i.src=u;return i});
@@ -2189,6 +2191,7 @@ function initInv(){setInterval(heroAnim,60);
  ["p-eq"].forEach(function(pid){$(pid).addEventListener("click",function(e){
   var bt=e.target.closest("button");if(!bt)return;
   if(bt.dataset.a==="eq")return eqPut(+bt.dataset.id);
+  if(bt.dataset.a==="iclose"){invSel=null;return renderInv()}
   if(bt.dataset.a==="fuse")return gemFuse();
   if(bt.dataset.a==="sealfuse"&&!bt.disabled)return sealFuse(!!bt.dataset.all);
   if(bt.dataset.a==="un")return eqTake(bt.dataset.s);
@@ -2207,7 +2210,11 @@ function initInv(){setInterval(heroAnim,60);
   if(bt.dataset.bc){if(bt.dataset.bc==="eq"&&!ul("eqp"))return lockMsg("stats");invCat=bt.dataset.bc;invSel=null;return renderInv()}
   if(!ul("eqp")&&(bt.dataset.s||bt.dataset.b||bt.dataset.bt!==undefined))return lockMsg("stats");
   if(bt.dataset.bt!==undefined){invTy=bt.dataset.bt;invSel=null;return renderInv()}
-  if(bt.dataset.b){var np=S.bag[bagIx(+bt.dataset.b)];if(np&&np.n){delete np.n;dirty=true}}
+  if(bt.dataset.b){var np=S.bag[bagIx(+bt.dataset.b)];if(np&&np.n){delete np.n;dirty=true}
+   /* DOBLE TOQUE (2026-12-02): dos toques seguidos a la misma pieza la equipan solos si el hueco está libre */
+   var nT=Date.now(),dbl=invLast.id===+bt.dataset.b&&nT-invLast.t<500;invLast={id:+bt.dataset.b,t:nT};
+   if(dbl&&np&&canUse(invChar,np)&&!EQM(invChar)[eqSlotFor(EQ[np.t][1],invChar)]){invDel=0;return eqPut(np.u,1)}}
+  var br=bt.getBoundingClientRect();invPop=br.top+br.height/2>innerHeight/2?"pt":"pb";
   invDel=0;invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:+bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:bt.dataset.sc?{k:"sc",id:bt.dataset.sc}:bt.dataset.gm?{k:"gem",id:+bt.dataset.gm}:null;
   renderInv()})});
 }
@@ -2501,15 +2508,16 @@ function treeHtml(id){
  if(S.trNew&&id===26)h+='<div class="skc"><div class="dim">🔄 <b>El árbol ha cambiado:</b> ahora es más grande, ganas '+TRPL+' puntos por nivel y solo puedes llevar '+TREQ+' habilidades equipadas. Se te han devuelto los puntos; he vuelto a desbloquear lo que tenías si te llegaban.</div><button class="btn" data-a="trok">Entendido</button></div>';
  trW=W;var eqs=eqSk(id),lrn=trLearned(id);
  h+='<div class="tre"><span>🎯 Equipadas <b>'+eqs.length+'/'+TREQ+'</b></span>'+[0,1,2,3].map(function(i){var k=eqs[i];return k?'<button class="tqs on" data-a="tqc" data-k="'+k+'" aria-label="Quitar '+skInfo(id,k).n+'" style="border-color:'+skInfo(id,k).col+'"><span>'+skInfo(id,k).ic+'</span><small>'+skInfo(id,k).n+'</small></button>':(lrn.length>eqs.length?'<button class="tqs free" data-a="tpk" aria-label="Elegir una habilidad"><span>＋</span><small>elegir</small></button>':'<button class="tqs" disabled><span>·</span><small>vacío</small></button>')}).join("")+'</div><div class="dim" style="font-size:15px">Toca un hueco libre (＋) para elegir una de tus habilidades desbloqueadas; toca una equipada para quitarla. Las habilidades que desbloqueas se equipan solas si hay hueco.</div>';
- h+='<div class="trz"><button class="btn" data-a="tzm" aria-label="Alejar">−</button><input type="range" id="trzr" min="25" max="150" value="'+Math.round(trZ*100)+'" aria-label="Zoom"><button class="btn" data-a="tzp" aria-label="Acercar">+</button><span class="dim" id="trzl">'+Math.round(trZ*100)+' %</span><button class="btn" data-a="tzf">Ver todo</button></div><div class="dim" style="font-size:15px">Arrastra para moverte; pellizca, usa la rueda del ratón o la barra para acercar y alejar. Toca un nodo para ver qué da.</div><div class="trv" id="trv"><div class="trw" id="trw" style="width:'+W*trZ+'px;height:'+W*trZ+'px"><div class="trc" style="width:'+W+'px;height:'+W+'px;transform:scale('+trZ+')"><svg viewBox="0 0 '+W+' '+W+'">'+g.E.map(function(e){var A1=g.N[e[0]],B1=g.N[e[1]],on=(e[0]==="c"||trHas(id,e[0]))&&(e[1]==="c"||trHas(id,e[1]));return '<line class="'+(on?"on":"")+'" x1="'+A1.x+'" y1="'+A1.y+'" x2="'+B1.x+'" y2="'+B1.y+'"/>'}).join("")+'</svg>';
+ var cut=h.length;h+='<div class="trz"><button class="btn" data-a="tzm" aria-label="Alejar">−</button><input type="range" id="trzr" min="25" max="150" value="'+Math.round(trZ*100)+'" aria-label="Zoom"><button class="btn" data-a="tzp" aria-label="Acercar">+</button><span class="dim" id="trzl">'+Math.round(trZ*100)+' %</span><button class="btn" data-a="tzf">Ver todo</button></div><div class="dim" style="font-size:15px">Arrastra para moverte; pellizca, usa la rueda del ratón o la barra para acercar y alejar. Toca un nodo para ver qué da.</div><div class="trv" id="trv"><div class="trw" id="trw" style="width:'+W*trZ+'px;height:'+W*trZ+'px"><div class="trc" style="width:'+W+'px;height:'+W+'px;transform:scale('+trZ+')"><svg viewBox="0 0 '+W+' '+W+'">'+g.E.map(function(e){var A1=g.N[e[0]],B1=g.N[e[1]],on=(e[0]==="c"||trHas(id,e[0]))&&(e[1]==="c"||trHas(id,e[1]));return '<line class="'+(on?"on":"")+'" x1="'+A1.x+'" y1="'+A1.y+'" x2="'+B1.x+'" y2="'+B1.y+'"/>'}).join("")+'</svg>';
  Object.keys(g.N).forEach(function(k){var N=g.N[k],on=k==="c"||trHas(id,k),can=trCan(id,k),near=!on&&trAvail(id,k)&&!can,sk=N.kind==="k",ic=sk?skInfo(id,N.sk).ic:N.ic;
   h+='<button class="tn2 '+N.kind+(sk&&eqs.indexOf(N.sk)>-1?" eqd":"")+(on?" on":can?" can":near?" near":"")+(k===skNode?" sel":"")+'" style="left:'+N.x+'px;top:'+N.y+'px" data-n="'+k+'" aria-label="'+(sk?skInfo(id,N.sk).n:N.t)+'"><span>'+ic+'</span>'+(N.cost>1?'<small>'+N.cost+'</small>':'')+'</button>'});
  h+='</div></div></div>';
- var N=g.N[skNode]||g.N.c,on=N.id==="c"||trHas(id,N.id),sk=N.kind==="k",hk=sk?skInfo(id,N.sk):null;
+ var tail=h;h=""; /* la tarjeta de info sale FLOTANDO sobre la red (2026-12-02; antes: debajo de la red, había que bajar) */
+  var N=g.N[skNode]||g.N.c,on=N.id==="c"||trHas(id,N.id),sk=N.kind==="k",hk=sk?skInfo(id,N.sk):null;
  h+='<div class="skc'+(on?" on":"")+'"><div class="skt"><span class="ski"'+(hk?' style="border-color:'+hk.col+'"':"")+'>'+(hk?hk.ic:N.ic)+'</span><b>'+(hk?hk.n:N.t)+'</b></div><div class="dim">'+(hk?hk.d:N.d)+'</div><div class="sko">'+(N.id==="c"?"":N.kind==="z"?"Habilidad · próximamente":sk?"Habilidad · cuesta "+N.cost+" puntos":N.kind==="b"?"Cuesta "+N.cost+" puntos":"")+'</div>';
  if(N.kind==="z")h+='<div class="sko">🔒 Todavía no se puede desbloquear.</div>';
  else if(N.id!=="c"){if(on)h+='<div class="sko">✔ Desbloqueado</div>'+(sk?(eqs.indexOf(N.sk)>-1?'<button class="btn" data-a="tqs" data-k="'+N.sk+'">Quitar de las equipadas</button>':eqs.length<TREQ?'<button class="btn" data-a="tqe" data-k="'+N.sk+'">Equipar ('+eqs.length+'/'+TREQ+')</button>':'<div class="sko">Ya llevas '+TREQ+' equipadas: quita una (toca su hueco de arriba) para equipar esta.</div>'):"");else if(trCan(id,N.id))h+='<button class="btn" data-a="tunl" data-k="'+N.id+'">Desbloquear ('+N.cost+' '+(N.cost>1?"puntos":"punto")+')</button>';else if(trAvail(id,N.id))h+='<div class="sko">Te faltan '+(N.cost-pts)+' punto'+(N.cost-pts>1?"s":"")+'.</div>';else h+='<div class="sko">Bloqueado: desbloquea antes un nodo pegado a este.</div>'}
- return h+'</div>'}
+ return tail.replace('<div class="trv" id="trv">','<div class="trh"><div class="trv" id="trv">')+(skNode!=="c"?h.replace('<div class="skt">','<button class="tcl" data-a="tclose" aria-label="Cerrar">✕</button><div class="skt">')+'</div>':"")+'</div>'}
 /* El apartado de gemas está en gris y bloqueado hasta tener la primera gema (2026-11-30): esquirlas → fusionarlas → tutorial → gema → tutorial de magias. Sin pistas de dónde salen las esquirlas (es un secreto). */
 function gemUnl(){return S.gems.length>0||S.tutGem>=1}
 function gemBlock(id){
@@ -2554,6 +2562,7 @@ function skClick(e){
  else if(a==="tzm"){trZoomC(trZ/1.25);return}
  else if(a==="tzp"){trZoomC(trZ*1.25);return}
  else if(a==="tzf"){trFit();return}
+ else if(a==="tclose"){skNode="c";skKey="";render();return}
  else if(a==="tunl"){trUnlock(skSel,b.dataset.k);return}
  else if(a==="tqe"){trEquip(skSel,b.dataset.k);return}
  else if(a==="tqs"){trUnequip(skSel,b.dataset.k);return}
@@ -2652,7 +2661,7 @@ function petShow(){popup('<h2>🐾 ¡Primera mascota!</h2><p>Has derrotado tanta
 /* TUTORIAL DE EQUIPAR: al recibir la primera pieza de Orin (S.tutEq=1) sale una ventana que lleva a la Mochila; la pestaña brilla hasta equipar algo (S.tutEq=2). */
 var eqAsked=false;
 function eqCheck(){}
-function eqShow(){popup('<h2>🛡️ ¡Tu primera pieza de equipo!</h2><p>Orin te ha dado una pieza. Para que '+CH[26][0]+' la use hay que <b>equiparla</b>:</p><p>1. Toca la pieza en el apartado «⚔️ Equipo».<br>2. Pulsa <b>«Equipar»</b>.</p><p class="dim">Verás que sube su ataque o su vida. Si te cambias de idea, tócala en el muñeco y pulsa «Quitar».</p>')}
+function eqShow(){popup('<h2>🛡️ ¡Tu primera pieza de equipo!</h2><p>Orin te ha dado una pieza. Para que '+CH[26][0]+' la use hay que <b>equiparla</b>:</p><p>1. Toca la pieza en el apartado «⚔️ Equipo».<br>2. Pulsa <b>«Equipar»</b>.</p><p>👥 Cuando tengas más compañeros, arriba del todo en la Mochila aparecerán botones con sus nombres: tócalos para <b>equiparles a ellos</b> también.</p><p class="dim">Verás que sube su ataque o su vida. Si te cambias de idea, tócala en el muñeco y pulsa «Quitar».</p>')}
 function skCheck(){
  if(skAsked||!skPending())return;skAsked=true;guide("sk")
 }
@@ -2901,8 +2910,18 @@ function init(){
  $("farmi").onclick=farmShow;
  $("tpe").onclick=function(){PKEYS.forEach(function(k){var o=S.pets[k]||(S.pets[k]={n:0,lv:1,xp:0});if(o.n<PETS[k].s[0])o.n=PETS[k].s[0]});if(!petEqd())S.petEq=PKEYS[0];S.petNew=1;initHP();log("🐾 Todas las mascotas desbloqueadas (prueba).");render()};
  $("tf").onclick=function(){JOBK.forEach(function(j){S.farm[j].store=FCAP});log("Almacenes de farmeo llenos (prueba).");render()};
- $("te").onclick=function(){Object.keys(EQ).forEach(function(k){S.bag.push(rollPiece(k))});log("+1 de cada pieza de equipo (prueba).");invKey="";render()};
- [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";mgKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba).");render()}});
+ function tlvTxt(){return EQC.filter(function(id){return S.own[id]}).map(function(id){return shn(id)+" Nv "+(S.own[id].lv||1)}).join(" · ")}
+ /* PRUEBAS · EQUIPO (2026-12-02): antes «+1 de cada pieza» llenaba la Mochila con TODO el juego; ahora sets completos por rareza (nivel mín o máx de la rareza, `RLV`) o una pieza suelta elegida. */
+ var TRN=["⬜ Blanco","🟩 Verde","🟦 Azul","🟪 Morado","🟧 Legendario"];
+ function tsetKeys(r){var ks=[];["casco","peto","piernas","botas","guantes","anillo","anillo","colgante","pendientes","arma","arma"].forEach(function(ty,i){var st=i===10,best=null;Object.keys(EQ).forEach(function(k){if(EQ[k][3]!==r||EQ[k][1]!==ty||!!WSTAFF[k]!==st)return;if(!best||EQ[k][4]>EQ[best][4])best=k});if(best)ks.push(best)});return ks}
+ function tsetGive(r,mx){var ks=tsetKeys(r),l=RLV[r][mx?1:0];ks.forEach(function(k){S.bag.push(rollPiece(k,l))});log("🛡️ Set "+TRN[r].slice(3).toLowerCase()+" al nivel "+l+" ("+ks.length+" piezas) en la Mochila (prueba).");invKey="";S.tutEq=S.tutEq||0;save();render()}
+ $("tsets").innerHTML=[1,2,3,4].map(function(r){return'<div class="sumrow"><button class="btn" data-ts="'+r+'" data-mx="0">'+TRN[r]+' · set completo Nv '+RLV[r][0]+'</button><button class="btn" data-ts="'+r+'" data-mx="1">'+TRN[r]+' · set completo Nv '+RLV[r][1]+'</button></div>'}).join("");
+ $("tsets").addEventListener("click",function(e){var b=e.target.closest("button[data-ts]");if(b)tsetGive(+b.dataset.ts,b.dataset.mx==="1")});
+ $("tpp").innerHTML=[0,1,2,3,4].map(function(r){return'<optgroup label="'+TRN[r]+'">'+Object.keys(EQ).filter(function(k){return EQ[k][3]===r}).map(function(k){return'<option value="'+k+'">'+EQ[k][2]+" "+EQ[k][0]+' (Nv '+EQ[k][4]+')</option>'}).join("")+'</optgroup>'}).join("");
+ $("tpg").onclick=function(){var k=$("tpp").value,r=EQ[k][3],mx=$("tpl").value==="1",l=RLV[r][mx?1:0];S.bag.push(rollPiece(k,l));log("🛡️ "+EQ[k][0]+" Nv "+l+" en la Mochila (prueba).");invKey="";save();render()};
+ $("tpc").onclick=function(){S.bag=[];Object.keys(S.eq).forEach(function(s){delete S.eq[s]});Object.keys(S.eqc||{}).forEach(function(c){S.eqc[c]={}});log("🗑️ Mochila y equipo vaciados (prueba).");invKey="";initHP();save();render()};
+ [["tlu",1],["tld",-1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){var o=S.own[id];o.lv=Math.max(1,Math.min(LVMAX,(o.lv||1)+b[1]));o.xp=0});dirty=true;initHP();save();skKey="";mgKey="";log((b[1]>0?"+1":"−1")+" nivel a cada personaje (prueba): "+tlvTxt()+".");$("tlv").textContent=tlvTxt();render()}});
+ $("tlv").textContent=tlvTxt();
  [].forEach.call(document.querySelectorAll(".gk"),function(b){b.onclick=function(){var k=b.dataset.gk;S.tutGem=S.tutGem===1?2:S.tutGem;if(k==="gem"){S.gs={};if(!S.gems.length)S.gems.push({u:++S.gnu,m:"reflejos"});S.tutGem=1;S.unl.mg=1;gemSeen=gemScr=false;skKey=invKey=mgKey="";log("Tutorial de la primera gema: se quitan las gemas equipadas (prueba).")}S.gq=[k];dirty=true;render()}});
  $("tua").onclick=function(){Object.keys(LKT).forEach(function(p){S.unl[LKT[p][0]]=1});S.tutBag=2;dirty=true;invKey="";log("Todos los menús desbloqueados (prueba).");render()};
  $("tul").onclick=function(){goPanel("battle");S.unl={};S.tutBag=0;bagAsked=false;dirty=true;invKey="";log("Menús bloqueados (prueba).");render()};
