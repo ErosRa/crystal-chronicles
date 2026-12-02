@@ -3,11 +3,11 @@
 var C=require('./core.js'),P=C.P;
 /* ---------- EQUIPO (copia de game.js) ---------- */
 var NST=[1,1,2,3,4],LREF=30,
- SLF={arma:"a",baston:"sa",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
- SLP={arma:["pa","c","pc","v","h","d"],baston:["sa","h","d","ph"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","pc","d","h","ph"],anillo:["c","pc","h","d","ph","sa"],colgante:["c","pc","ph","d","a","sa"],pendientes:["c","pc","h","d","ph","sa"]},
- FLAT={sa:[10,16,24,36,52],a:[18,30,45,67,97],h:[105,175,264,397,571],d:[14,22,35,55,86]},
+ SLF={arma:"a",baston:"a",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
+ SLP={arma:["pa","c","pc","v","h","d"],baston:["pa","sa","h","d","ph"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","pc","d","h","ph","sa"],anillo:["c","pc","h","d","ph","sa"],colgante:["c","pc","ph","d","a","sa"],pendientes:["c","pc","h","d","ph","sa"]},
+ FLAT={a:[18,30,45,67,97],h:[105,175,264,397,571],d:[14,22,35,55,86]},
  PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]],sa:[0,0,[4,8],[7,12],[10,18]]},RNDF=.5,
- RP={ph:.15,c:.12,v:.06,pc:.06,pa:.06,sa:.06};
+ RP={ph:.15,c:.12,v:.06,pc:.06,pa:.06,sa:.10};
 var EQ={capucha:["casco",0,5],casco_hierro:["casco",1,10],peto_cuero:["peto",0,5],peto_hierro:["peto",1,10],pant_cuero:["piernas",0,5],pant_hierro:["piernas",1,10],
  botas_cuero:["botas",0,5],botas_hierro:["botas",1,10],guantes_cuero:["guantes",0,5],guantes_hierro:["guantes",1,10],anillo_cobre:["anillo",0,5],anillo_plata:["anillo",2,32],
  colgante_cristal:["colgante",3,36],pend_jade:["pendientes",2,32],katana_ent:["arma",0,5],katana_hierro:["arma",1,10],katana_colmillo:["arma",2,32],katana_alfa:["arma",3,36],filo_bestia:["arma",4,40]};
@@ -44,7 +44,7 @@ function upgrade(G){var did=true,n=0; /* 2026-12-02: sube también las piezas de
   if(!low)break;var cs=3*(1+Math.floor(low.l/10)),cg=Math.round(11*low.l*Math.pow(1.13,low.l));if((G.mats.piedra_mejora||0)<cs||G.gil<cg)break;G.mats.piedra_mejora-=cs;G.gil-=cg;var kf=lvF(low.l+1)/lvF(low.l);lm[ls]={t:low.t,ty:low.ty,r:low.r,l:low.l+1,s:low.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})};did=true}
  G.eqb=eqBonusOf(SLOTS.map(function(s){return G.eq[s]}));Object.keys(G.eqs).forEach(function(i){G.eqbs[i]=eqBonusOf(SLOTS.map(function(s){return G.eqs[i][s]}))})}
 function lvF(l){return l<LREF?l/LREF:Math.pow(1.1,l-LREF)}
-function fixedVal(t,l){var e=EQ[t],k=SLF[e[0]];return Math.max(1,Math.round(FLAT[k][e[1]]*(k==="sa"?Math.min(1,lvF(l)):lvF(l))))}
+function fixedVal(t,l){var e=EQ[t];return Math.max(1,Math.round(FLAT[SLF[e[0]]][e[1]]*lvF(l)))}
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
 function sPool(ty){var f=SLF[ty],a=SLP[ty].slice();if(a.indexOf(f)<0)a.push(f);return a}
 function slotQ(ty){var pool=sPool(ty),q={},tot=0,cs=pool.filter(function(k){return!RP[k]});pool.forEach(function(k){if(RP[k]){q[k]=RP[k];tot+=RP[k]}});cs.forEach(function(k){q[k]=(1-tot)/cs.length});return q}
@@ -107,7 +107,7 @@ function heroScore(G,eqb){var save=G.eqb;G.eqb=eqb;var s=C.st(G,26);G.eqb=save;v
 /* EQUIPO PARA TODOS (2026-12-02, copia de game.js «EQUIPO POR PERSONAJE»): piezas COMPARTIDAS; Kuro elige primero (como antes), luego Valerius (espadas, como Kuro) y Lyra (bastón) con lo que sobra. Valerius puntúa como el héroe; Lyra por vida, defensa, velocidad y sanación (no crítica). Lyra recibe gratis un Bastón de entrenamiento al desbloquearla (`giveStaff`). */
 function slotOk(id,s,p){var ty=slotTy(s);return ty==="arma"?p.ty===(id===25?"baston":"arma"):p.ty===ty}
 function charScore(G,id,eqb){var sv=id===26?G.eqb:G.eqbs[id];if(id===26)G.eqb=eqb;else G.eqbs[id]=eqb;var s=C.st(G,id);if(id===26)G.eqb=sv;else G.eqbs[id]=sv;var L=C.lvOfStage(G.best+1),ehp=s.hp/(1-C.dred(s.def,L));
- return id===25?(1+s.sa/100)*ehp*(s.vel/115):s.atk*(1+s.cr/100*.6*.55*s.cd/100)*(s.vel/115)*ehp}
+ return id===25?s.atk*(1+s.sa/100)*ehp*(s.vel/115):s.atk*(1+s.cr/100*.6*.55*s.cd/100)*(s.vel/115)*ehp}
 function giveStaff(G){if(!G.own[25])return;var has=G.bag.some(function(p){return p.ty==="baston"})||Object.keys(G.eqs).some(function(i){return SLOTS.some(function(s){var p=G.eqs[i][s];return p&&p.ty==="baston"})});if(!has)G.bag.push(rollPiece("baston_ent"))}
 function equipBest(G){ // greedy: por cada hueco, la pieza que más sube la puntuación (primero Kuro, luego Valerius y Lyra con lo que sobra)
  giveStaff(G);

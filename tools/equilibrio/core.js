@@ -2,7 +2,7 @@
 'use strict';
 var P = {}; // parámetros modificables (para probar propuestas)
 function defaults(){return {
- LVMAX:40,HIT_REF:142,EHIT:40,LYH:.06,ULTM:15,FLVMAX:50,AFK_SLOW:.5,
+ LVMAX:40,HIT_REF:142,EHIT:40,LYK:.55,ULTM:15,FLVMAX:50,AFK_SLOW:.5,
  ehpHits:function(L){return 5+Math.min(L,30)/4},
  eAtkF:function(lv,b){return P.EHIT*lvM(lv)*((P.early&&P.early[lv])||1)*Math.min(1,(lv+P.eRampBase)/P.eRamp)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
  bossHp:2.2,bossLv:2,SLAMK:.6,STUN:3,eRamp:19,eRampBase:4,hHp:1.1,midA:1.2,midH:1.15,lateA:1.5,lateH:1.25,valA:1,valH:1,early:{2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1},bossLvZ:[2,4],bossHpN:{10:.75,20:1.4,30:.65,40:1.2,50:1.3},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,iceT:12,ICEM:.5,focN:3,focP:80,focCD:100, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:15,
@@ -120,7 +120,7 @@ function fight(G,n,opt){
    else if(a.id===24){eHP-=a.s.atk*P.ULTM*bm(a)*(1-a.fred);dur=4.45}
    else if(a.id===25){al().forEach(function(x){x.BF=3+(x.id===25?1:0)});dur=2.25}}
   else { // ataque normal
-   var solo=a.id===25&&al().length===1;if(a.id===25){if(solo){dur=0}else if(h.m<.97){al().forEach(function(x){x.hp=Math.min(x.s.hp,x.hp+x.s.hp*P.LYH*(1+(a.s.sa||0)/100))});dur=2.35}else{a.TGA=.55;dur=0}}
+   var solo=a.id===25&&al().length===1;if(a.id===25){if(solo){dur=0}else if(h.m<.97){al().forEach(function(x){x.hp=Math.min(x.s.hp,x.hp+a.s.atk*P.LYK*(1+(a.s.sa||0)/100))});dur=2.35}else{a.TGA=.55;dur=0}}
    else{var raw2=a.s.atk*3*bm(a),b2=raw2*(1-a.fred),pre=0;
     var fo=a.FT>0;if(Math.random()*100<(fo?Math.max(P.focP,a.s.cr):a.s.cr)){pre=.43;if(Math.random()<(opt.pc||0))b2+=b2*.55*((a.s.cd+(fo?P.focCD:0))/100)}
     eHP-=b2;dur=(a.id===26?1.33:.76)+pre}
