@@ -123,6 +123,9 @@ function equipBest(G){ // greedy: por cada hueco, la pieza que más sube la punt
   SLOTS.forEach(function(s){if(eq[s])taken.push(eq[s])});maps[id]=eq});
  G.eq=maps[26]||{};G.eqs={};G.eqbs={};[24,25].forEach(function(id){if(maps[id]){G.eqs[id]=maps[id];G.eqbs[id]=eqBonusOf(SLOTS.map(function(s){return maps[id][s]}))}});
  G.bag=pool.filter(function(p){return taken.indexOf(p)<0});G.eqb=eqBonusOf(SLOTS.map(function(s){return G.eq[s]}))}
+/* DESTRUIR SOBRANTES (2026-12-02, copia de game.js): lo que queda en la bolsa tras repartir el equipo se destruye: DSTONE[rareza] + la mitad de las piedras gastadas en subirla (el simulador no sube piezas que luego sobren, así que casi siempre es solo lo base). */
+var DSTONE=[1,2,4,8,16];
+function destroySpare(G){var t=0;G.bag=G.bag.filter(function(p){if(p.r>=4)return true;var sp=0;for(var l=EQ[p.t][2];l<p.l;l++)sp+=3*(1+Math.floor(l/10));t+=DSTONE[p.r]+Math.floor(sp/2);return false});G.mats.piedra_mejora=(G.mats.piedra_mejora||0)+t}
 function canCraft(G,c){return Object.keys(c).every(function(m){return (G.mats[m]||0)>=c[m]})}
 function expPiece(t){var e=EQ[t];return{t:t,ty:e[0],r:e[1],l:e[2],s:[[SLF[e[0]],fixedVal(t,e[2])]]}}
 function wantRecipes(G){ // recetas que mejorarían su hueco (estimadas solo con la stat fija)
@@ -148,5 +151,5 @@ function collect(G){var F=G.farm;if(F.job&&F.store){addMat(G,F.job,F.store);F.st
 function note(G,t){G.log.push([G.clock,G.active,G.best,t])}
 function setFlat(m){['a','h','d'].forEach(function(k){FLAT[k]=FLAT[k].map(function(v,i){return Math.round(v*m[i])})})}
 module.exports={upgrade:upgrade,setFlat:setFlat,FLAT:FLAT,newGame:newGame,cp:cp,lvMax:lvMax,giveXp:giveXp,petKill:petKill,petRecalc:petRecalc,dropWin:dropWin,matDrops:matDrops,addMat:addMat,binom:binom,
- qCount:qCount,qCur:qCur,orinMeet:orinMeet,equipBest:equipBest,crafting:crafting,oreNeed:oreNeed,summon:summon,farmFor:farmFor,collect:collect,note:note,fightTeam:fightTeam,
+ qCount:qCount,qCur:qCur,orinMeet:orinMeet,equipBest:equipBest,destroySpare:destroySpare,crafting:crafting,oreNeed:oreNeed,summon:summon,farmFor:farmFor,collect:collect,note:note,fightTeam:fightTeam,
  heroScore:heroScore,rollPiece:rollPiece,EQ:EQ,eqBonusOf:eqBonusOf,SLOTS:SLOTS,petStars:petStars,QS:QS};
