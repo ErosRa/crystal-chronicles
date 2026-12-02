@@ -14,7 +14,7 @@
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
-<script>(function(){var e=document.getElementById("splash"),T=document.getElementById("splt"),M=document.getElementById("splm"),m=null,st=0,pend="",KO="cc-opts",O={vol:30,mute:0},VER="Alfa 0.2.5";window.CCVER=VER;
+<script>(function(){var e=document.getElementById("splash"),T=document.getElementById("splt"),M=document.getElementById("splm"),m=null,st=0,pend="",KO="cc-opts",O={vol:30,mute:0},VER="Alfa 0.3";window.CCVER=VER;
 try{if(sessionStorage.getItem("ccSkip")){sessionStorage.removeItem("ccSkip");e.remove();return}}catch(x){}
 try{var o=JSON.parse(localStorage.getItem(KO)||"{}");if(o.v===2&&typeof o.vol==="number")O.vol=Math.max(0,Math.min(100,o.vol));O.v=2;O.mute=o.mute?1:0}catch(x){}
 function sv(){try{localStorage.setItem(KO,JSON.stringify(O))}catch(x){}}
@@ -230,6 +230,6 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  <div class="log" id="log"></div>
 </div>
 <script src="sprites.js?v=319"></script>
-<script src="game.js?v=368"></script>
+<script src="game.js?v=369"></script>
 </body>
 </html>
