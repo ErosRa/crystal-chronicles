@@ -1025,6 +1025,16 @@ function kuroSk(){return eqSk(26)}
 function vSk(){return eqSk(24)}
 function lSk(){return eqSk(25)}
 function trEquip(id,k){var l=eqSk(id);if(!trHas(id,k)||l.indexOf(k)>-1||l.length>=TREQ)return;S.tq[id]=l.concat([k]);dirty=true;skKey="";save();render()}
+/* ELEGIR HABILIDAD DESDE EL HUECO (2026-12-02, pedido del usuario): tocar un hueco libre de «Equipadas» abre la lista de las desbloqueadas sin equipar (antes había que buscar el nodo en el árbol y pulsar «Equipar»); tocar una equipada pide confirmación Sí/No antes de quitarla. */
+function skPick(id){
+ var eqs=eqSk(id),l=trLearned(id).filter(function(k){return eqs.indexOf(k)<0});if(!l.length||eqs.length>=TREQ||document.querySelector(".ovl"))return;
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win long"><h2>🎯 Elegir habilidad</h2><div class="dim">Toca la que quieras equipar ('+eqs.length+'/'+TREQ+'):</div>'+l.map(function(k){var i=skInfo(id,k);return '<button class="btn" data-k="'+k+'" style="display:block;width:100%;text-align:left;margin:4px 0;border-color:'+i.col+'"><b>'+i.ic+' '+i.n+'</b><br><small class="dim">'+i.d+'</small></button>'}).join("")+'<p style="text-align:center"><button class="btn" data-k="">Cancelar</button></p></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.k)trEquip(id,b.dataset.k)});document.body.appendChild(o)}
+function skAskDel(id,k){
+ if(document.querySelector(".ovl"))return;var i=skInfo(id,k),o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>'+i.ic+' '+i.n+'</h2><p>¿Quitar esta habilidad de las equipadas?</p><p class="dim">Sigue desbloqueada: podrás volver a equiparla cuando quieras.</p><p style="text-align:center"><button class="btn" data-y="1">Sí, quitar</button> <button class="btn" data-y="0">No</button></p></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.y==="1")trUnequip(id,k)});document.body.appendChild(o)}
 function trUnequip(id,k){S.tq[id]=eqSk(id).filter(function(x){return x!==k});if(CQ[id]&&CQ[id].t==="skill"&&CQ[id].s===k)delete CQ[id];dirty=true;skKey="";save();render()}
 function trUnlock(id,n){
  var N=TRG[id].N[n];if(!trCan(id,n))return;(S.tr[id]=S.tr[id]||[]).push(n);if(N.kind==="k"&&eqSk(id).length<TREQ)S.tq[id]=eqSk(id).concat([N.sk]);dirty=true;skKey="";mgKey="";initHP();
@@ -2402,7 +2412,7 @@ function treeHtml(id){
  var g=TRG[id],W=2*g.cx,pts=trPts(id),h='<div class="trp"><span>⭐ Puntos: <b>'+pts+'</b> <span class="dim">('+TRPL+' por nivel · gastados '+trSpent(id)+')</span></span><button class="btn" data-a="treset"'+(trL(id).length?"":" disabled")+'>↺ Restablecer</button></div>';
  if(S.trNew&&id===26)h+='<div class="skc"><div class="dim">🔄 <b>El árbol ha cambiado:</b> ahora es más grande, ganas '+TRPL+' puntos por nivel y solo puedes llevar '+TREQ+' habilidades equipadas. Se te han devuelto los puntos; he vuelto a desbloquear lo que tenías si te llegaban.</div><button class="btn" data-a="trok">Entendido</button></div>';
  trW=W;var eqs=eqSk(id),lrn=trLearned(id);
- h+='<div class="tre"><span>🎯 Equipadas <b>'+eqs.length+'/'+TREQ+'</b></span>'+[0,1,2,3].map(function(i){var k=eqs[i];return k?'<button class="tqs on" data-a="tqs" data-k="'+k+'" aria-label="Quitar '+skInfo(id,k).n+'" style="border-color:'+skInfo(id,k).col+'"><span>'+skInfo(id,k).ic+'</span><small>'+skInfo(id,k).n+'</small></button>':'<button class="tqs" disabled><span>·</span><small>'+(lrn.length>eqs.length?"libre":"vacío")+'</small></button>'}).join("")+'</div><div class="dim" style="font-size:15px">Toca una equipada para quitarla. Las habilidades que desbloqueas se equipan solas si hay hueco.</div>';
+ h+='<div class="tre"><span>🎯 Equipadas <b>'+eqs.length+'/'+TREQ+'</b></span>'+[0,1,2,3].map(function(i){var k=eqs[i];return k?'<button class="tqs on" data-a="tqc" data-k="'+k+'" aria-label="Quitar '+skInfo(id,k).n+'" style="border-color:'+skInfo(id,k).col+'"><span>'+skInfo(id,k).ic+'</span><small>'+skInfo(id,k).n+'</small></button>':(lrn.length>eqs.length?'<button class="tqs free" data-a="tpk" aria-label="Elegir una habilidad"><span>＋</span><small>elegir</small></button>':'<button class="tqs" disabled><span>·</span><small>vacío</small></button>')}).join("")+'</div><div class="dim" style="font-size:15px">Toca un hueco libre (＋) para elegir una de tus habilidades desbloqueadas; toca una equipada para quitarla. Las habilidades que desbloqueas se equipan solas si hay hueco.</div>';
  h+='<div class="trz"><button class="btn" data-a="tzm" aria-label="Alejar">−</button><input type="range" id="trzr" min="25" max="150" value="'+Math.round(trZ*100)+'" aria-label="Zoom"><button class="btn" data-a="tzp" aria-label="Acercar">+</button><span class="dim" id="trzl">'+Math.round(trZ*100)+' %</span><button class="btn" data-a="tzf">Ver todo</button></div><div class="dim" style="font-size:15px">Arrastra para moverte; pellizca, usa la rueda del ratón o la barra para acercar y alejar. Toca un nodo para ver qué da.</div><div class="trv" id="trv"><div class="trw" id="trw" style="width:'+W*trZ+'px;height:'+W*trZ+'px"><div class="trc" style="width:'+W+'px;height:'+W+'px;transform:scale('+trZ+')"><svg viewBox="0 0 '+W+' '+W+'">'+g.E.map(function(e){var A1=g.N[e[0]],B1=g.N[e[1]],on=(e[0]==="c"||trHas(id,e[0]))&&(e[1]==="c"||trHas(id,e[1]));return '<line class="'+(on?"on":"")+'" x1="'+A1.x+'" y1="'+A1.y+'" x2="'+B1.x+'" y2="'+B1.y+'"/>'}).join("")+'</svg>';
  Object.keys(g.N).forEach(function(k){var N=g.N[k],on=k==="c"||trHas(id,k),can=trCan(id,k),near=!on&&trAvail(id,k)&&!can,sk=N.kind==="k",ic=sk?skInfo(id,N.sk).ic:N.ic;
   h+='<button class="tn2 '+N.kind+(sk&&eqs.indexOf(N.sk)>-1?" eqd":"")+(on?" on":can?" can":near?" near":"")+(k===skNode?" sel":"")+'" style="left:'+N.x+'px;top:'+N.y+'px" data-n="'+k+'" aria-label="'+(sk?skInfo(id,N.sk).n:N.t)+'"><span>'+ic+'</span>'+(N.cost>1?'<small>'+N.cost+'</small>':'')+'</button>'});
@@ -2459,6 +2469,8 @@ function skClick(e){
  else if(a==="tunl"){trUnlock(skSel,b.dataset.k);return}
  else if(a==="tqe"){trEquip(skSel,b.dataset.k);return}
  else if(a==="tqs"){trUnequip(skSel,b.dataset.k);return}
+ else if(a==="tqc"){skAskDel(skSel,b.dataset.k);return}
+ else if(a==="tpk"){skPick(skSel);return}
  else if(a==="trok"){S.trNew=0;dirty=true;save();skKey=""}
  else if(a==="treset"){askConfirm("¿Restablecer el árbol?","Se quitan TODOS los nodos desbloqueados y recuperas todos los puntos para repartirlos otra vez. Es gratis.","Sí, restablecer",function(){trReset(skSel)});return}
  skKey="";mgKey="";render();
