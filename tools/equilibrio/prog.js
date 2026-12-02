@@ -36,7 +36,7 @@ var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
 RCP.forEach(function(r){CRAFTED[r[0]]=1});
 Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAFTED[k]?r[0]:Math.min(r[1],Math.max(r[0],e[2]))});
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
- b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]],6:[["ala_murcielago",.6]]}} /* 2026-12-02: jefe 6 = Murciélago alfa (etapa 35); faltaba el Jabalí alfa (jefe 20); sin sus colmillos no se podían fabricar las piezas del Jabalí alfa */,
+ b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]],6:[["ala_murcielago_alfa",.05],["ala_murcielago",.6]]}} /* 2026-12-02: jefe 6 = Murciélago alfa (etapa 35); faltaba el Jabalí alfa (jefe 20); sin sus colmillos no se podían fabricar las piezas del Jabalí alfa */,
  ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]};
 for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.12]]);for(var PJ=0;PJ<7;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.2]]);
 /* Subir de nivel las piezas equipadas con piedras y oro (copia de game.js) */
@@ -150,7 +150,7 @@ function craftStaff(G){ // Lyra: fabrica el mejor bastón que pueda pagar y que 
 function oreNeed(G){var n=0,w=0;wantRecipes(G).forEach(function(rc){if(EQ[rc[0]][2]>30&&C.zoneIx(G.best+1)<1)return;n+=rc[1].ore||0;w+=rc[1].wood||0});return{ore:Math.max(0,n-G.mats.ore),wood:Math.max(0,w-G.mats.wood)}}
 /* ---------- VENDER MATERIALES (game.js `MAT[k][2]`, `MER`, `sellMat`; 2026-12-02) ----------
  Precios de venta y oro máximo diario de Daren (se renueva a medianoche). DECISIÓN DEL JUGADOR (no del juego): vende lo que NO necesita para las recetas que le interesan (las que mejoran su equipo y los bastones), lo más caro primero; solo a Daren (Orin aparece al azar, no se cuenta). */
-var MATP={wood:20,ore:24,colmillo_lobo:24,piel_lobo:20,colmillo_jabali:28,cuero_jabali:24,ala_murcielago:24,escama_serpiente:32,seda_arana:32,garra_oso:40,gel_limo:20,polvora:32,ectoplasma:40,colmillo_alfa:500,colmillo_jabali_alfa:500,nucleo_bestia:1200,escama_dragon:600,nucleo_golem:600,tentaculo:600,acero_clan:60,sello_clan:2400},DAREN_MAX=20000;
+var MATP={wood:20,ore:24,colmillo_lobo:24,piel_lobo:20,colmillo_jabali:28,cuero_jabali:24,ala_murcielago:24,escama_serpiente:32,seda_arana:32,garra_oso:40,gel_limo:20,polvora:32,ectoplasma:40,colmillo_alfa:500,colmillo_jabali_alfa:500,ala_murcielago_alfa:500,nucleo_bestia:1200,escama_dragon:600,nucleo_golem:600,tentaculo:600,acero_clan:60,sello_clan:2400},DAREN_MAX=20000;
 function sellSurplus(G){
  if(!G.npc)return;var d=Math.floor(G.clock/86400);if(G.merD!==d){G.merD=d;G.merC=DAREN_MAX}
  var need={};wantRecipes(G).concat(RCP.filter(function(r){return EQ[r[0]][0]==="baston"})).forEach(function(rc){Object.keys(rc[1]).forEach(function(m){need[m]=Math.max(need[m]||0,rc[1][m])})});
