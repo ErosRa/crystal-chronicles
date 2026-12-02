@@ -1999,7 +1999,16 @@ function renderPets(){
  var el=$("petl");if(!el||$("p-pet").hidden)return;
  var key=eq+"|"+PKEYS.map(function(k){var o=S.pets[k]||{};return(o.n||0)+"."+(o.lv||1)+"."+Math.floor((o.xp||0)/5)}).join("|");if(key===petKeyR)return;petKeyR=key;
  var sb=petSub();$("pets").innerHTML="Subestadísticas de todas tus mascotas: <b>+"+sb.a+" ataque</b> · <b>+"+sb.h+" vida</b> (a cada personaje)";
- el.innerHTML=PKEYS.map(function(k){
+ /* LISTA COMPACTA (2026-12-02, idea de un amigo del usuario: «tardo media hora en bajar»): cada mascota es UNA FILA (dibujo, nombre, ★ y lo que da); la equipada va primero. Tocar el DIBUJO equipa/quita; ℹ️ (o tocar el nombre) abre `petInfo` con todo el detalle. Antes: cada mascota mostraba en la lista sus dos recuadros (victorias/pasiva y nivel/subestadísticas), stats y botín. */
+ el.innerHTML=PKEYS.slice().sort(function(a,b){return(b===eq)-(a===eq)}).map(function(k){
+  var P=PETS[k],o=S.pets[k]||{n:0,lv:1,xp:0},s=petStars(k,o.n),un=s>0,sp=EN[k],st="",i;
+  for(i=0;i<P.s.length;i++)st+=i<s?"★":"☆";
+  return '<div class="pet row'+(un?"":" lock")+(eq===k?" eqd":"")+'"><div class="pimg"'+(un?' data-pe="'+k+'" role="button" aria-label="'+(eq===k?"Quitar":"Equipar")+' '+P.n+'"':'')+'><img src="'+sp.i[0]+'" alt=""'+(sp.m?' style="transform:scale('+sp.m+');transform-origin:50% 100%"':'')+'></div>'
+   +'<div class="pinf" data-pi="'+k+'"><b>'+(un?P.n:"???")+'</b>'+(un?' <span class="pst">'+st+'</span>':'')+(eq===k?' <span class="peq">EQUIPADA</span>':'')
+   +'<div class="pps">'+(un?petTxt(k,s,1)+' <span class="dim">· Nv '+(o.lv||1)+' · '+petSubTxt(k)+'</span>':'<span class="dim">⚔️ '+fmt(o.n)+' / '+P.s[0]+' victorias</span>')+'</div></div>'
+   +'<button class="btn pinb" data-pi="'+k+'" aria-label="Detalle">ℹ️</button></div>'}).join("");
+}
+function petInfo(k){var eq=petEqd();
   var P=PETS[k],o=S.pets[k]||{n:0,lv:1,xp:0},s=petStars(k,o.n),un=s>0,nx=P.s[s],pv=s?P.s[s-1]:0,st="",i,sp=EN[k];
   for(i=0;i<P.s.length;i++)st+=i<s?"★":"☆";
   var pr=nx?Math.min(100,(o.n-pv)/(nx-pv)*100):100,lv=o.lv||1,xn=xpNeed(lv),xr=lv>=LVMAX?100:Math.min(100,(o.xp||0)/xn*100),nl=lv<10?10:lv<20?20:lv<30?30:0;
@@ -2010,10 +2019,8 @@ function renderPets(){
    +(un?'<div class="dim">'+(lv>=LVMAX?"Nivel máximo":"✨ Experiencia: "+Math.floor(o.xp||0)+" / "+xn+" (solo equipada)")+'</div><div class="bar thin"><i style="width:'+xr+'%"></i></div>'
     +'<div class="psb">Subestadísticas (siempre activas): <b>'+petSubTxt(k)+'</b> · '+petN(o)+'/4'+(nl?' <span class="dim">(otra al nivel '+nl+')</span>':'')+'</div>'
     :'<div class="psb">Subestadísticas: <b>???</b> <span class="dim">(por descubrir)</span></div>')+'</div>';
-  return '<div class="pet'+(un?"":" lock")+(eq===k?" eqd":"")+'"><div class="pimg"><img src="'+sp.i[0]+'" alt=""'+(sp.m?' style="transform:scale('+sp.m+');transform-origin:50% 100%"':'')+'></div><div class="pinf"><b>'+(un?P.n:"???")+'</b>'+(un?'':' <span class="dim">Sin descubrir</span>')+(eq===k?' <span class="peq">EQUIPADA</span>':'')
-  +bs+bl+(un?petStatTxt(k)+petDropTxt(k):'')
-  +(un?'<button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button>':'')+'</div></div>'}).join("");
-}
+  var P2=PETS[k];popup('<h2>'+(un?'🐾 '+P2.n+' ★'+s:'🐾 ???')+'</h2>'+(eq===k?'<p><span class="peq">EQUIPADA</span></p>':'')+bs+bl+(un?petStatTxt(k)+petDropTxt(k):'')+(un?'<p style="text-align:center"><button class="btn" data-pe="'+k+'">'+(eq===k?"Quitar":"Equipar")+'</button></p>':''))}
+
 /* PIEZAS DE EQUIPO ÚNICAS (2026-11-29). EQ[id]=[nombre,tipo,icono,rareza,nivel de armamento] es solo la plantilla. Cada pieza real es {u:id único,t:plantilla,l:nivel de armamento,s:[[stat,valor],...]}.
    - STAT FIJA (SLF, sin azar): no se guarda, se calcula con fixedVal(p) = FLAT[stat][rareza] × 1,1^(nivel−30). FLAT son los valores a nivel 30; la misma curva ×1,1 por nivel que los personajes, así el set pesa lo mismo (8 %…55 % del personaje según rareza) a cualquier nivel.
    - STATS AL AZAR (p.s): salen de SLP (sin repetir) dentro del rango de la rareza; las planas también escalan con el nivel y valen RNDF (la mitad). Nº de stats por rareza: NST (común y poco común solo la fija).
@@ -2692,7 +2699,7 @@ function darenShow(){popup('<div class="npcface" style="margin:0 auto 8px">'+npc
 function bagShow(){popup('<h2>🎒 ¡Tu primer botín!</h2><p>Los enemigos sueltan <b>materiales</b> y <b>objetos</b> al azar. Todo va a tu <b>Mochila</b>, que ya está abierta.</p><ul><li><b>🧱 Materiales:</b> colmillos, pieles, escamas… Servirán para fabricar equipo más adelante. Si te sobran, se venden a los comerciantes (Daren, Orin).</li><li><b>🧪 Objetos:</b> pociones y antídotos. Se usan en combate: toca la carta de un personaje → «Objeto».</li><li><b>💠 Gemas:</b> aparecerán más adelante.</li></ul><p class="dim">El apartado <b>⚔️ Equipo</b> y el muñeco siguen en gris 🔒: se abren cuando consigas tu primera pieza de equipo.</p>')}
 var bagAsked=false;
 function bagCheck(){}
-function petShow(){popup('<h2>🐾 ¡Primera mascota!</h2><p>Has derrotado tantas veces a este enemigo que se ha unido a ti como <b>mascota</b>.</p><ul><li>Abre <b>Personajes → Mascotas</b> y equípala: solo la mascota equipada gana experiencia y da su pasiva.</li><li>Todas las mascotas desbloqueadas suman sus pequeñas bonificaciones de ataque y vida, aunque no estén equipadas.</li><li>En su ficha verás su botín y sus estadísticas.</li></ul>')}
+function petShow(){popup('<h2>🐾 ¡Primera mascota!</h2><p>Has derrotado tantas veces a este enemigo que se ha unido a ti como <b>mascota</b>.</p><ul><li>Abre <b>Personajes → Mascotas</b> y equípala: solo la mascota equipada gana experiencia y da su pasiva.</li><li>Todas las mascotas desbloqueadas suman sus pequeñas bonificaciones de ataque y vida, aunque no estén equipadas.</li><li>Toca su <b>dibujo</b> para equiparla y el botón <b>ℹ️</b> para ver su ficha (botín, estadísticas, nivel…).</li></ul>')}
 /* TUTORIAL DE EQUIPAR: al recibir la primera pieza de Orin (S.tutEq=1) sale una ventana que lleva a la Mochila; la pestaña brilla hasta equipar algo (S.tutEq=2). */
 var eqAsked=false;
 function eqCheck(){}
@@ -2932,7 +2939,8 @@ function init(){
  $("p-inc").addEventListener("click",function(e){var b=e.target.closest("button[data-inc]");if(b&&!b.disabled)incStart(b.dataset.inc,+b.dataset.d)});$("tinca").onclick=function(){askConfirm("¿Abandonar la incursión?","Se acaba esta incursión y la entrada de hoy se pierde. Te quedas con lo ganado hasta ahora.","Abandonar",function(){if(INC)incEnd(false,true)})};
  $("arena").addEventListener("pointerdown",critTap);
  var tm=$("team");tm.addEventListener("pointerdown",partyDown);tm.addEventListener("pointermove",partyMove);tm.addEventListener("pointerup",partyUp);tm.addEventListener("pointercancel",partyUp);tm.addEventListener("contextmenu",function(e){e.preventDefault()});
- $("petl").addEventListener("click",function(e){var b=e.target.closest("[data-pe]");if(b)petEquip(b.dataset.pe)});
+ $("petl").addEventListener("click",function(e){var b=e.target.closest("[data-pe]");if(b)return petEquip(b.dataset.pe);b=e.target.closest("[data-pi]");if(b)petInfo(b.dataset.pi)});
+ document.addEventListener("click",function(e){var b=e.target.closest(".ovl [data-pe]");if(b)petEquip(b.dataset.pe)}); /* botón Equipar/Quitar de la ventana de detalle (petInfo) */
  /* Pestaña Pruebas secreta: tocar 7 veces seguidas el título la muestra u oculta (S.dev). */
  var tcn=0,tct=0;$("ttl").addEventListener("click",function(){var n=Date.now();tcn=n-tct<1500?tcn+1:1;tct=n;if(tcn>=7){tcn=0;S.dev=S.dev?0:1;if(!S.dev&&!$("p-test").hidden)document.querySelector('.tab[data-p="battle"]').click();log(S.dev?"🧪 Menú de pruebas activado.":"🧪 Menú de pruebas oculto.");save();render()}});
  $("sc").onclick=function(){if(S.cry>=3){S.cry-=3;S.tutSum=1;doPull(1)}};

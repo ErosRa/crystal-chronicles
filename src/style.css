@@ -575,3 +575,9 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .trb .ic{height:1.1em;vertical-align:-.15em}
 /* MÓVILES ESTRECHOS (2026-12-02): en pantallas de 360 px o menos (o con letra/zoom grande) las 3 cartas del equipo no cabían (mín. 112 px) y la tercera bajaba a otra fila. Ahora se encogen para caber siempre en una fila. */
 @media (max-width:405px){.team{flex-wrap:nowrap;gap:5px}.team .pc{min-width:0;flex:1 1 0;max-width:150px}}
+/* MASCOTAS EN FILAS COMPACTAS (2026-12-02): una fila por mascota; tocar el dibujo equipa, ℹ️ o el nombre abre el detalle (popup) */
+.pet.row{flex-direction:row;align-items:center;gap:8px;margin:6px 0;padding:5px 6px}
+.pet.row .pimg{flex:0 0 56px;height:46px;align-self:center;cursor:pointer}.pet.row.lock .pimg{cursor:default}
+.pet.row .pinf{cursor:pointer;line-height:1.15}.pet.row .pps{margin-top:2px;font-size:14px}
+.pinb{flex:0 0 auto;padding:2px 8px;margin:0!important}
+.pbx .bar.thin{max-width:none;margin:3px 0}.pbx .bar.thin i{background:#ffd86b}.pbl .bar.thin i{background:#b49aff}
