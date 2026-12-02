@@ -1985,10 +1985,17 @@ function petXp(f,m,k){
 }
 var petKeyR="",petbR="";
 function petEquip(k){var o=S.pets[k];if(!o||!petStars(k,o.n))return;S.petEq=S.petEq===k?"":k;initHP();log(S.petEq?"🐾 Equipas a "+PETS[k].n+".":"🐾 Quitas a "+PETS[k].n+": ninguna mascota equipada.");render()}
+/* CARTEL DE LA MASCOTA SIN TAPAR NOMBRES (2026-12-02, pedido del usuario: tapaba el nombre de la Bestia invocada): va arriba a la izquierda de la arena; si choca con el nombre de un enemigo (`.ename`) se pasa arriba a la derecha (clase `r`). Se mira cada 0,4 s. */
+var petbT=0;
+function petbSide(pb){if(!pb||pb.hidden)return;var n=performance.now();if(n-petbT<400)return;petbT=n;
+ var ns=[].slice.call(document.querySelectorAll("#arena .ename")).map(function(e){return e.getBoundingClientRect()}).filter(function(r){return r.width>0});
+ function hit(){var b=pb.getBoundingClientRect();return ns.some(function(r){return r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top})}
+ var r0=pb.classList.contains("r");if(!hit())return;pb.classList.toggle("r",!r0);if(hit())pb.classList.toggle("r",r0)}
 function renderPets(){
  var eq=petEqd(),pb=$("petb"),bk=eq+"|"+(eq?petStars(eq,S.pets[eq].n):0);
  if(pb&&bk!==petbR){petbR=bk;
   if(!eq)pb.hidden=true;else{var P=PETS[eq],s=petStars(eq,S.pets[eq].n);pb.hidden=false;pb.innerHTML='<img src="'+EN[eq].i[0]+'" alt=""><span><b>'+P.n+' ★'+s+'</b><small>'+petTxt(eq,s,1)+'</small></span>'}}
+ petbSide(pb);
  var el=$("petl");if(!el||$("p-pet").hidden)return;
  var key=eq+"|"+PKEYS.map(function(k){var o=S.pets[k]||{};return(o.n||0)+"."+(o.lv||1)+"."+Math.floor((o.xp||0)/5)}).join("|");if(key===petKeyR)return;petKeyR=key;
  var sb=petSub();$("pets").innerHTML="Subestadísticas de todas tus mascotas: <b>+"+sb.a+" ataque</b> · <b>+"+sb.h+" vida</b> (a cada personaje)";
