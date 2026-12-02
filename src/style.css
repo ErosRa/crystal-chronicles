@@ -518,3 +518,17 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 @keyframes evo{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
 .fsc{text-align:center;margin-top:4px;font-size:16px}.fsb{color:#ffb86b;margin-right:6px}
 .fsc [hidden]{display:none!important}
+
+/* CARTAS DEL EQUIPO (2026-12-02, elección del usuario: marco dorado + pedestal brillante; ver docs/interfaz.md) */
+.pc{border-color:var(--c,#5a6af0);border-radius:10px;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--c,#5a6af0) 42%,#0b1470) 0,rgba(8,12,60,.95) 72%);box-shadow:inset 0 0 0 3px rgba(5,8,38,.9),inset 0 0 0 4px rgba(255,216,107,.5),0 3px 10px #0009;padding:8px 6px 6px}
+.pc.hero{border-color:#ffd86b;background:radial-gradient(ellipse at 50% 38%,rgba(150,115,25,.6) 0,rgba(8,12,60,.95) 72%);box-shadow:inset 0 0 0 3px rgba(5,8,38,.9),inset 0 0 0 4px rgba(255,216,107,.9),0 0 14px rgba(255,210,74,.55)}
+.pc.empty{box-shadow:none;background:rgba(10,15,70,.4)}
+.pc .e{position:relative}
+.pc .e::before{content:"";position:absolute;left:50%;bottom:-4px;width:90%;height:24px;translate:-50% 0;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--c,#5a6af0) 70%,#fff) 0,color-mix(in srgb,var(--c,#5a6af0) 38%,transparent) 48%,transparent 72%);border:1px solid color-mix(in srgb,var(--c,#5a6af0) 75%,#fff);box-shadow:0 0 12px var(--c,#5a6af0);animation:pedg 2.2s ease-in-out infinite alternate;pointer-events:none}
+.pc.empty .e::before,.pc.away .e::before{content:none}
+.pc .e>*{position:relative}
+@keyframes pedg{from{opacity:.5}to{opacity:1}}
+.pc .pn{font-size:15px;letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e0a93c);-webkit-background-clip:text;background-clip:text;color:transparent;border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,#ffd86b,transparent) 1;margin-top:5px;padding-top:2px;line-height:1.25}
+.pc .plv{position:absolute;top:5px;right:6px;font-size:11px;line-height:1.3;background:rgba(5,8,38,.75);border:1px solid rgba(255,216,107,.6);border-radius:8px;padding:0 6px;color:#ffe9a8;z-index:2}
+.pc.ko .e::before{opacity:.25;animation:none}
+.pc.comp .plv{font-size:10px;padding:0 4px;right:4px}
