@@ -28,6 +28,7 @@ LISTA DE PENDIENTES (actualizada el 2026-11-30 con las notas del usuario; solo l
    - **Musaäshi desaparecido (de las sombras)**: en el libro, los hombres de Mar con poder de sombras eran musaäshi desaparecidos. Shinobi de blanco manchado de oscuridad; idea: se hace sombra un turno (no se le puede golpear) o roba vida. Para el final del Clan (46-50).
    - **Oscuro del Lobo**: shinobis con pelaje de lobo del ejército de Van que se desvanecen, pero son vulnerables a los golpes limpios (en el libro hacían falta dos soldados por cada uno). Idea: esquivan casi todo menos los críticos. Muy bueno como élite o enemigo duro del final del Clan.
    - Ideas de JEFE (solo apuntadas): **Erik**, hijo de Ivar, con armadura pesada, máscara de las ceremonias del dios Hikiïo y lanza de dos puntas; aliado del Lobo y enemigo de Kai: encaja como jefe grande del Clan (etapa 50). **Guardián de las catacumbas** (las catacumbas guardan los tesoros del clan, como la maza del Conquistador): este es INVENTADO, no sale en el libro.
+29. MASCOTAS EN EL PODER (pedido del usuario, 2026-12-02): hoy el poder (equipo + árbol + nivel, `recPow`/`PWREC`, ver `docs/equipo.md`, «PODER DE EQUIPO») NO cuenta las mascotas. Añadir al poder del personaje sus mascotas: la PASIVA y las SUBESTADÍSTICAS. Proponer antes cuánto vale cada cosa; luego ajustar el recomendado (`PWREC`) si hace falta y copiarlo al simulador y al comprobador.
 Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»).
 
 Reglas de mantenimiento: ver `CLAUDE.md` («LISTA DE PENDIENTES»).
