@@ -1808,7 +1808,7 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   colgante_cristal:["Colgante de cristal","colgante","📿",3,36],pend_jade:["Pendientes de jade","pendientes","✨",2,32],
   katana_ent:["Katana de entrenamiento","arma","🗡️",0,5],katana_hierro:["Katana de hierro","arma","🗡️",1,10],katana_colmillo:["Katana de colmillo","arma","🗡️",2,32],
   katana_alfa:["Katana del alfa","arma","⚔️",3,36],filo_bestia:["Rompecráneos","arma","⚔️",4,40],
-  baston_ent:["Bastón de entrenamiento","arma","🪄",0,5],baston_roble:["Bastón de roble","arma","🪄",1,10],baston_selva:["Bastón de la Selva","arma","🪄",1,30],baston_colmillo:["Bastón de colmillo","arma","🪄",2,32],
+  baston_ent:["Bastón de entrenamiento","arma","⚕️",0,5],baston_roble:["Bastón de roble","arma","⚕️",1,10],baston_selva:["Bastón de la Selva","arma","⚕️",1,30],baston_colmillo:["Bastón de colmillo","arma","⚕️",2,32],
   peto_jabali_alfa:["Peto del Jabalí alfa","peto","🥋",3,36],yelmo_jabali_alfa:["Yelmo del Jabalí alfa","casco","🪖",3,36],
   grebas_clan:["Grebas del Clan","piernas","🦿",2,32],botas_clan:["Botas del Clan","botas","👢",2,32],guantes_clan:["Guantes del Clan","guantes","🧤",2,32]},
  invSel=null,invKey="";
@@ -1862,7 +1862,7 @@ RCP.forEach(function(r){if(WOODC[r[0]])r[1].wood=WOODC[r[0]]});
  var G={escudo:"shield",relampago:"lightning",hielo:"ice",foco:"focus",prisa:"haste"}; /* reflejos: sin icono (el de la hoja salió como una bota): se queda el 🔵 provisional */
  Object.keys(G).forEach(function(k){if(MG[k])MG[k].ic=ic(G[k])||MG[k].ic});
  var T={arma:"eq_weapon",casco:"eq_helm",peto:"eq_chest",piernas:"eq_legs",botas:"eq_boots",guantes:"eq_gloves",anillo:"eq_ring",colgante:"eq_pendant",pendientes:"eq_earrings"};
- Object.keys(EQ).forEach(function(k){var i=ic(T[EQ[k][1]]);if(i)EQ[k][2]=i});
+ Object.keys(EQ).forEach(function(k){var i=/^baston_/.test(k)?null:ic(T[EQ[k][1]]);if(i)EQ[k][2]=i}); /* los bastones NO usan el icono de la katana (2026-12-02): se quedan con su emoji provisional */
  SLOTS.forEach(function(d){var i=ic(T[d[0].replace(/\d/,"")]);if(i)d[2]=i});})();
 /* NIVEL MÁXIMO POR RAREZA (orden del usuario, 2026-11-30): RLV[rareza]=[mínimo,máximo]. Blanca 1-10, verde 11-20, azul 21-30, morada 31-40, legendaria 41-50. Las piezas que se fabrican (o vienen de una recompensa fija) nacen en el MÍNIMO de su rareza y luego subirán hasta el máximo (sistema de subida: PENDIENTE). Las demás se quedan dentro del rango. CRAFTED = ids fabricables/de recompensa fija: no salen como botín al azar de las misiones. */
 var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
@@ -1906,8 +1906,8 @@ function sellClick(e){
  if(s)return sellMat(k,sellQty(k,mer),mer);return""}
 function sellInput(e){var i=e.target.closest("input[data-sin]");if(!i)return;var r=i.closest("[data-sm]"),k=i.dataset.sin,v=Math.floor(+i.value);if(v>0)sellQ[k]=Math.min(Math.max(1,sellMax(k,r.dataset.mer)),v);sellRowUpd(r,false)}
 var crKey="",crCat="arma",crSub="arma",crOpen="",crInfo="",
- CRC=[["arma","Armas",ic("eq_weapon")||"🗡️",[["arma","Arma principal"]]],["ropa","Ropa",ic("eq_chest")||"🥋",[["casco","Casco"],["peto","Peto"],["piernas","Piernas"],["botas","Botas"],["guantes","Guantes"]]],["joy","Joyería",ic("eq_ring")||"💍",[["anillo","Anillos"],["colgante","Colgantes"],["pendientes","Pendientes"]]]];
-function crAny(types){return RCP.some(function(rc){return types.indexOf(EQ[rc[0]][1])>-1&&canCraft(rc[1])})}
+ CRC=[["arma","Armas",ic("eq_weapon")||"🗡️",[["arma","Espadas"],["baston","Bastones"]]],["ropa","Ropa",ic("eq_chest")||"🥋",[["casco","Casco"],["peto","Peto"],["piernas","Piernas"],["botas","Botas"],["guantes","Guantes"]]],["joy","Joyería",ic("eq_ring")||"💍",[["anillo","Anillos"],["colgante","Colgantes"],["pendientes","Pendientes"]]]];
+function crAny(types){return RCP.some(function(rc){return types.indexOf(tk(rc[0]))>-1&&canCraft(rc[1])})}
 function renderCraft(){
  var pc=$("p-craft");if(pc.hidden)return;
  var key=JSON.stringify([S.mats,S.bag,S.eq,S.eqc,crCat,crSub,crOpen,crInfo]);if(key===crKey)return;crKey=key;
@@ -1916,7 +1916,7 @@ function renderCraft(){
  h+='<div class="crtabs">'+CRC.map(function(c){var ty=[];c[3].forEach(function(x){ty.push(x[0])});return '<button class="crtab'+(c[0]===cat[0]?" on":"")+'" data-ct="'+c[0]+'"><span class="ci">'+c[2]+'</span><span>'+c[1]+(crAny(ty)?' <b class="crd">●</b>':'')+'</span></button>'}).join("")+'</div>';
  if(cat[3].length>1)h+='<div class="crsubs">'+cat[3].map(function(x){return '<button class="crsub'+(x[0]===crSub?" on":"")+'" data-cs="'+x[0]+'">'+x[1]+(crAny([x[0]])?' <b class="crd">●</b>':'')+'</button>'}).join("")+'</div>';
  var n=0;
- RCP.slice().sort(function(a,b){return EQ[a[0]][4]-EQ[b[0]][4]||EQ[a[0]][3]-EQ[b[0]][3]}).forEach(function(rc){var id=rc[0],e=EQ[id],cost=rc[1];if(e[1]!==crSub)return;n++;var ok=canCraft(cost),have=S.bag.filter(function(p){return p.t===id}).length+Object.keys(S.eq).filter(function(k){return S.eq[k].t===id}).length;
+ RCP.slice().sort(function(a,b){return EQ[a[0]][4]-EQ[b[0]][4]||EQ[a[0]][3]-EQ[b[0]][3]}).forEach(function(rc){var id=rc[0],e=EQ[id],cost=rc[1];if(tk(id)!==crSub)return;n++;var ok=canCraft(cost),have=S.bag.filter(function(p){return p.t===id}).length+Object.keys(S.eq).filter(function(k){return S.eq[k].t===id}).length;
   var op=crOpen===id,inf=crInfo===id;
   h+='<div class="crc'+(op?" open":"")+'" style="--c:var(--r'+e[3]+')"><div class="crt"><button class="crh" data-co="'+id+'"><span class="ci">'+e[2]+'</span><div class="crw"><b style="color:var(--r'+e[3]+')">'+e[0]+'</b> <span class="dim">'+RN[e[3]]+(have?' · tienes ×'+have:'')+'</span><div>'+tplTxt(id)+'</div></div>'+(ok?'<b class="crd">●</b>':'')+'<span class="crcv">'+(op?"▴":"▾")+'</span></button><button class="cri'+(inf?" on":"")+'" data-ci="'+id+'" title="Probabilidades de las stats al azar" aria-label="Probabilidades">ℹ️</button></div>'+
    (inf?'<div class="crp">'+probTxt(id)+'</div>':'')+
