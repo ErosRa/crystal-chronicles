@@ -11,7 +11,7 @@ function defaults(){return {
  petU:{n:[3,10],b:[6,20]}, PBASE:10,PB:{lobo:6,jabali:6,alfa:10},PSTEP:2,
  FRP:.1,FRLV:8,GEMN:25,FCAP:100,
  DROPS:[["potion",.1],["antidote",.05],["panacea",.025],["ultra",.025],["elixir",.014],["phoenix",.01]],
- rew:function(n,b){return Math.ceil(8*Math.pow(1.15,n-1)*(b?8:1))},
+ rew:function(n,b){return Math.ceil(8*Math.pow(1.08,n-1)*(b?8:1))},
  bossCry:function(n){return 2+Math.floor(n/10)},
 }}
 P=defaults();

@@ -160,7 +160,8 @@ function eAtk(){return eAtkOf(curFoe())*(FP>0?.9:1)}
 /* PRINCIPIO MÁS DURO (2026-11-30, estudio de equilibrio): los enemigos de nivel 2 a 8 pegan hasta un 60 % más (EARLY por nivel); no toca las incursiones (llevan `xa`) ni los jefes (nivel 12+). */
 var EARLY={2:1.25,3:1.5,4:1.6,5:1.55,6:1.4,7:1.25,8:1.1};
 function eAtkOf(f){return EHIT*lvM(f.lv)*(f.xa?1:EARLY[f.lv]||1)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1:NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*lateK(f,MIDA,LATEA)*(f.xa||1)}
-function rew(){return Math.ceil(8*Math.pow(1.15,S.stage-1)*(boss()?8:1))}
+/* ORO POR VICTORIA (2026-12-01, pedido del usuario): 8 × 1,08 por etapa; los jefes dan ×8 SOLO la primera vez que se vencen (`S.stage>S.best`); repetidos dan lo normal de su etapa (así no compensa farmear jefes). Antes: 8 × 1,15 por etapa (se duplicaba cada 5 etapas) y ×8 siempre; cambiado porque a partir de la etapa 30 sobraba oro (el jefe de la 30 repetido daba >1 millón por hora) y vender materiales era calderilla. */
+function rew(){return Math.ceil(8*Math.pow(1.08,S.stage-1)*(boss()&&S.stage>S.best?8:1))}
 function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;PROV=0;BRK=0;PVA=false;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
@@ -300,7 +301,7 @@ function wandShow(ex){
 }
 /* TIENDA DE ORIN (2026-11-29): vende materiales de la Selva. Precio = valor de venta × multiplicador por rareza × 1,12^(etapa más lejana−1), parecido a lo que ganarías farmeándolo (los raros, muy caros). No vende materiales del Clan, esquirlas ni objetos. */
 var ORIN_SHOP=["wood","ore","gel_limo","colmillo_lobo","piel_lobo","colmillo_jabali","cuero_jabali","ala_murcielago","escama_serpiente","seda_arana","garra_oso","polvora","ectoplasma","colmillo_alfa","colmillo_jabali_alfa","nucleo_bestia"],ORIN_MULT={0:10,1:12,3:28,4:20},ORLN=0;
-function orinPrice(m){return Math.ceil(MAT[m][2]*ORIN_MULT[MAT[m][3]]*Math.pow(1.12,Math.max(0,S.best-1)))}
+function orinPrice(m){return Math.ceil(MAT[m][2]*ORIN_MULT[MAT[m][3]]*Math.pow(1.08,Math.max(0,S.best-1)))}
 function orinTalkLine(){var L=(S.orinWho?["(Orin se ajusta la capucha, nervioso.) Lo que te conté de mis cuernos… ni una palabra a nadie, ¿eh?","Gracias por guardar mi secreto, viajero. No todos lo habrían hecho.","A veces echo de menos el clan. Pero la selva no pregunta de dónde vienes."]:[]).concat([S.npc?"¿Objetos como pociones? Ya diste con Daren, ¿no? Buen tipo, aunque cobra caro por las plumas de fénix.":"¿Buscas objetos, como pociones y esas cosas? Yo no vendo de eso. Pero sé de un comerciante que los vende más adelante… Si no recuerdo mal, se llama Daren o algo así. Lo encontrarás cuando llegues más lejos.","Yo solo vendo materiales de la selva. Los comunes son baratos; los raros, como el colmillo del lobo alfa, cuestan una fortuna. Cuesta mucho conseguirlos, ¿sabes?","Si prefieres farmearlos tú mismo, repite etapas ya superadas. Cada enemigo suelta lo suyo.","Los árboles hablan, viajero. Dicen que vas por buen camino."]);return L[ORLN++%L.length]}
 function wandTalk(st,ex){
  var first=!S.mt,o=document.createElement("div");tutPause=true; /* P1: el combate se para mientras dura su ventana */ o.className="ovl";o.dataset.st=st;if(ex)o.dataset.ex="1";S.orinT=Date.now();dirty=true;
@@ -510,7 +511,7 @@ var ITLIM={potion:[30,20],antidote:[16,12],panacea:[10,8],ultra:[10,6],elixir:[6
 function itDay(){var d=incDay(),o=S.itd;if(!o||o.d!==d)o=S.itd={d:d,g:{},b:{}};return o}
 function itDropLeft(k){return Math.max(0,ITLIM[k][0]-(itDay().g[k]||0))}
 function itBuyLeft(k){return Math.max(0,ITLIM[k][1]-(itDay().b[k]||0))}
-function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.09,Math.max(S.stage,S.best)-1))} /* por la etapa más lejana: viajar a la etapa 1 ya no abarata */
+function price(k){return Math.ceil(SHOPB[k]*Math.pow(1.08,Math.max(S.stage,S.best)-1))} /* por la etapa más lejana: viajar a la etapa 1 ya no abarata */
 function buildShop(){
  var u=$("shopl");u.innerHTML="";
  SHOPO.forEach(function(k){
@@ -2034,7 +2035,7 @@ function eqPut(u){var i=bagIx(u);if(i<0)return;var p=S.bag[i],e=EQ[p.t],s=eqSlot
  S.bag.splice(i,1);if(old)S.bag.push(old);delete p.n;S.eq[s]=p;if(S.tutEq===1){S.tutEq=2;S.tutUp=1;ST0(upShow,400)}invSel={k:"slot",s:s};
  dirty=true;initHP();save();log(CH[26][0]+" se equipa: "+e[0]+".");renderInv()}
 /* SUBIR DE NIVEL LAS PIEZAS (2026-11-30): solo las EQUIPADAS (toca la pieza en el muñeco → «Subir de nivel»). Sube 1 nivel hasta el máximo de su rareza (`RLV`). Cuesta `upCost`: piedras de mejora + oro. Las stats planas al azar (a/h/d) se reescalan con `lvF`, la fija sale sola de `fixedVal`. */
-function upCost(p){return{s:3*(1+Math.floor(p.l/10)), /* x3 el 2026-11-30: sobraban piedras farmeando */g:Math.round(20*p.l*Math.pow(1.12,p.l))}}
+function upCost(p){return{s:3*(1+Math.floor(p.l/10)), /* x3 el 2026-11-30: sobraban piedras farmeando */g:Math.round(11*p.l*Math.pow(1.13,p.l))}} /* oro de subir de nivel (2026-12-01): antes 20·l·1,12^l; rebajado para que 30→40 sean ~8 h de farmeo y 40→50 ~17 h con el oro nuevo */
 function upPiece(p,nl){var kf=lvF(nl)/lvF(p.l);return{u:p.u,t:p.t,l:nl,s:p.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})}}
 function upBlock(p,sl){var e=EQ[p.t],mx=RLV[e[3]][1],h='<div class="upb">';
  if(p.l>=mx)return h+'<div class="dim">Nivel máximo de su rareza (Nv '+mx+').</div></div>';
