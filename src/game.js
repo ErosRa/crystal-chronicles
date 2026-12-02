@@ -505,6 +505,9 @@ function canLoop(){return S.stage<=cp()}
 function autoOk(){return INC?fastOk():S.stage<=S.best}
 function autoLockTxt(){return INC?"La primera vez que haces una incursión, las habilidades se lanzan <b>a mano</b>. El modo automático se abre cuando la superas entera.":"La primera vez que juegas una etapa, las habilidades se lanzan <b>a mano</b>. El modo automático se abre en las etapas que ya has superado."}
 function autoLockPop(){popup('<h2>🔒 Habilidades a mano</h2><p>'+autoLockTxt()+'</p><p>Toca la carta de un personaje, entra en <b>«Habilidades»</b> y elige una. Puedes hacerlo antes de que se llene la barra amarilla: se usará sola en cuanto esté lista.</p>')}
+var FRW=0; /* aviso al llegar a la etapa sin superar (2026-12-02, pedido del usuario): si el modo automático estaba en SÍ, el combate se PAUSA con una ventana «Continuar» (una vez por llegada: se rearma al estar en una etapa ya superada). Distinto del aviso de `tutAuto`, que no pausa. */
+function frontWarn(){if(INC||!S.auto)return;if(S.stage<=S.best){FRW=0;return}if(FRW)return;FRW=1;frontShow()}
+function frontShow(){if(document.querySelector(".ovl")){ST(frontShow,1500);return}tutPause=true;var o=document.createElement("div");o.className="ovl";o.innerHTML='<div class="win"><h2>⚔ ¡Has llegado a tu etapa '+S.stage+'!</h2><p>Aquí <b>no puedes usar habilidades automáticas</b>: es una etapa que aún no has superado y las habilidades se lanzan <b>a mano</b>.</p><p class="dim">Toca la carta de un personaje → «Habilidades» y elige una cuando su barra amarilla esté llena. El combate está en pausa hasta que continúes.</p><p><button class="btn">Continuar</button></p></div>';o.addEventListener("click",function(e){if(e.target.closest("button")){o.remove();tutPause=false}});document.body.appendChild(o)}
 function travel(n){if(INC){log("En una incursión no se puede viajar.");return}n=Math.max(1,Math.min(S.best+1,n));if(n!==S.stage){if(!canGo(n)){log("No puedes volver a esa etapa hasta superar el punto de control de la etapa "+nxc()+".");render();return}var back=n<S.stage,zc=zoneIx(n)!==zoneIx(S.stage)&&S.best>=zoneStart(1);S.stage=n;
   /* Hacia atrás: combate nuevo con todos vivos y a tope. Hacia delante: se mantiene la vida y los caídos reviven con el 30 %. */
   team().forEach(function(id){var m=mhp(id);if(back){AH[id]=m;delete PSN[id];delete STN[id]}else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3)});
@@ -1157,7 +1160,7 @@ function nextStage(){
  vict=0;var free=canLoop(); /* «Repetir etapa» (2026-12-02, pedido del usuario): SOLO si repites la misma etapa (S.loop en etapa libre) todos se curan al máximo y los caídos reviven llenos; al PASAR a la siguiente etapa (también en las ya superadas) la vida se mantiene: +25 % y los caídos al 30 %. Antes: en cualquier etapa libre se curaba todo al pasar a la siguiente. */
  if(!(S.loop&&free))S.stage++;
  team().forEach(function(id){var m=mhp(id);if(free&&S.loop)AH[id]=m;else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3);else AH[id]=Math.min(m,AH[id]+m*.25);delete PSN[id];delete STN[id]});
- spawn();render();
+ spawn();render();frontWarn();
  var f=$("foe");if(f&&!$("p-battle").hidden)A(f,[{opacity:0,transform:"translateX(40px) scale(.9)"},{opacity:1,transform:"none"}],450);
 }
 /* Combate en curso guardado aparte (cada ~0,4 s y al cerrar): si recargas la página en un tramo sin superar, se recupera la vida de aliados y enemigo en vez de empezar de cero (antes era una forma de saltarse el punto de control). */
