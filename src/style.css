@@ -63,7 +63,7 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 #shopl .up>div:first-child{flex:1 1 0;min-width:0}#shopl .sumrow{flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:62%}#shopl .btn{font-size:15px;padding:4px 8px;white-space:nowrap}
 .fcard{margin:12px 0;padding:8px;border:2px solid #3a4aa0;border-radius:10px;background:rgba(10,15,70,.45)}
 .fcard h3{margin:0 0 6px;font-size:18px;color:var(--gold)}
-.fscene{position:relative;width:min(100%,380px);height:300px;margin:6px auto;border:2px solid var(--edge,#5a6af0);border-radius:10px;overflow:hidden;background-size:100% 100%;image-rendering:pixelated}
+.fscene{position:relative;width:min(100%,380px);height:300px;margin:6px auto;border:2px solid var(--edge,#5a6af0);border-radius:10px;overflow:hidden;background-size:100% 100%}
 .fscene .ftr,.fscene .fsp{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:none;image-rendering:auto}
 .fscene .fch{position:absolute;left:14%;bottom:6px;display:flex;align-items:flex-end}
 .fscene .fch .vp{height:150px}.fscene .fch .px{width:90px;height:90px}

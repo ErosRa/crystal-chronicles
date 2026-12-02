@@ -2208,7 +2208,7 @@ function initInv(){setInterval(heroAnim,60);
   invDel=0;invSel=bt.dataset.s?{k:"slot",s:bt.dataset.s}:bt.dataset.b?{k:"bag",id:+bt.dataset.b}:bt.dataset.m?{k:"mat",id:bt.dataset.m}:bt.dataset.i?{k:"it",id:bt.dataset.i}:bt.dataset.gm?{k:"gem",id:+bt.dataset.gm}:null;
   renderInv()})});
 }
-var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FA={wood:{k:"f",d:[260,280,120,160,160,300],hit:2},ore:{k:"m",d:[260,260,300,140,200,220],hit:3}},fbgc={};
+var JOBS={wood:{n:"Talar",mat:"Madera",ic:"🪵",tool:"🪓",base:1/12},ore:{n:"Minar",mat:"Mineral",ic:"💎",tool:"⛏",base:1/14}},JOBK=["wood","ore"],FCAP=100,FLMAX=15,fkey="",fsKey={},FA={wood:{k:"f",d:[260,280,120,160,160,300],hit:2},ore:{k:"m",d:[260,260,300,140,200,220],hit:3}};
 JOBS.wood.ic=ic("wood")||JOBS.wood.ic;JOBS.ore.ic=ic("ore")||JOBS.ore.ic;JOBS.wood.tool=ic("wood")||JOBS.wood.tool;JOBS.ore.tool=ic("ore")||JOBS.ore.tool;
 FW.imgs=FW.f.concat(FW.m).map(function(u){var i=new Image();i.src=u;return i});
 function fLv(id,j){var f=(S.farmLv[id]=S.farmLv[id]||{});return f[j]=f[j]||{lv:1,xp:0}}
@@ -2246,21 +2246,7 @@ function farmAssign(j,id){
 }
 function farmUnassign(j){var F=S.farm[j];if(F.id===null)return;var id=F.id;F.id=null;log(CH[id][0]+" deja de "+JOBS[j].n.toLowerCase()+".");farmFree(id);dirty=true;save();render()}
 function farmCollect(j){var F=S.farm[j];if(!F.store)return;S.mats[j]=(S.mats[j]||0)+F.store;log("Recoges "+F.store+" de "+JOBS[j].mat+".");F.store=0;if(j==="ore"&&F.frag){S.mats.esquirla=(S.mats.esquirla||0)+F.frag;log("🔷 Entre el mineral hay "+F.frag+" esquirla"+(F.frag>1?"s":"")+" arcana"+(F.frag>1?"s":"")+" ("+S.mats.esquirla+" / "+GEMN+").");F.frag=0}save();render()}
-function fbg(j){
- if(fbgc[j])return fbgc[j];
- var W=110,H=75,cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d"),r=rng(j==="wood"?5:9),x,y,i;
- function px(col,X,Y,w,h){c.fillStyle=col;c.fillRect(X,Y,w||1,h||1)}
- if(j==="wood"){
-  for(y=0;y<H;y++){var t=y/H;px("rgb("+Math.round(24+t*36)+","+Math.round(46+t*62)+","+Math.round(58+t*30)+")",0,y,W,1)}
-  for(i=0;i<9;i++){var tx=Math.floor(r()*W),th=14+Math.floor(r()*12);px("#16301f",tx,52-th,3,th);for(y=0;y<12;y++)px("#1d4026",tx-y/2|0,52-th-y+8,3+y,1)}
-  for(y=52;y<H;y++){var g=(y-52)/(H-52);for(x=0;x<W;x++)px("rgb("+Math.round(44-g*14+r()*8)+","+Math.round(92-g*34+r()*14)+","+Math.round(44-g*14)+")",x,y)}
- }else{
-  for(y=0;y<H;y++){var t2=y/H;px("rgb("+Math.round(22+t2*24)+","+Math.round(18+t2*18)+","+Math.round(36+t2*20)+")",0,y,W,1)}
-  for(i=0;i<14;i++){var sx=Math.floor(r()*W),sl=6+Math.floor(r()*14);for(y=0;y<sl;y++)px("#3a2e4e",sx-(y<sl/2?0:0),y,Math.max(1,3-(y/3|0)),1)}
-  for(y=54;y<H;y++){var g2=(y-54)/(H-54);for(x=0;x<W;x++)px("rgb("+Math.round(70-g2*30+r()*10)+","+Math.round(58-g2*24+r()*8)+","+Math.round(70-g2*26+r()*10)+")",x,y)}
- }
- return fbgc[j]=cv.toDataURL();
-}
+function fbg(j){return j==="wood"?"assets/img/farm_bg_wood.webp":"assets/img/farm_bg_ore.webp"}
 function rng(seed){return function(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
 function drawCrate(cv){ /* almacén del farmeo (2026-12-01): cajón de tablas dibujado por código */
  var W=40,H=34;cv.width=W;cv.height=H;var c=cv.getContext("2d"),r=rng(3),x,y;
