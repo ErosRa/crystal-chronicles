@@ -506,3 +506,15 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 
 .rum.lim{white-space:normal;max-width:90%;border-color:#c9a23a;color:#ffe9a8;background:#2a2108d0}
 .tqs.free{border-color:var(--gold,#ffd24a);cursor:pointer}.tqs.free span{color:var(--gold,#ffd24a)}
+
+/* EVENTO DEL COFRE (2026-12-02): pantalla en negro que aparece con fundido y un cofre; ver docs/progresion.md */
+.evt{position:fixed;inset:0;background:#000;opacity:0;transition:opacity .7s;z-index:60;display:grid;place-items:center;text-align:center;cursor:pointer;padding:16px}
+.evt.on{opacity:1}.evc{max-width:340px}
+.evch{background:none;border:0;font-size:96px;line-height:1;cursor:pointer;filter:drop-shadow(0 0 18px rgba(255,216,107,.55));animation:evb 1.6s ease-in-out infinite}
+.evt.open .evch{animation:evo .5s ease-out 1;filter:drop-shadow(0 0 30px rgba(255,216,107,.9))}
+.evtx{font-size:24px;color:var(--gold);margin:10px 0}.evh{font-size:17px;color:#9fb0ff;margin:10px 0 0}
+.evr{margin:10px 0;padding:8px;border:1px solid rgba(255,216,107,.5);border-radius:8px;background:rgba(14,22,100,.5);font-size:19px}.evr span{font-size:16px;color:#cdd6ff}
+@keyframes evb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes evo{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
+.fsc{text-align:center;margin-top:4px;font-size:16px}.fsb{color:#ffb86b;margin-right:6px}
+.fsc [hidden]{display:none!important}
