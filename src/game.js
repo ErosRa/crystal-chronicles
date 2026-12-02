@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{chT:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){trMigrate();Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k];else delete S.own[k].rad}); /* Radiante eliminado (2026-12-01): se borra de las partidas guardadas */S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
 var HDEF="Kuro",HMAX=14;
@@ -509,7 +509,7 @@ function travel(n){if(INC){log("En una incursión no se puede viajar.");return}n
   /* Hacia atrás: combate nuevo con todos vivos y a tope. Hacia delante: se mantiene la vida y los caídos reviven con el 30 %. */
   team().forEach(function(id){var m=mhp(id);if(back){AH[id]=m;delete PSN[id];delete STN[id]}else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3)});
   if(back){BF={};HT={};SHL={};FOT={};ICE=0;team().forEach(function(id){delete CQ[id]})}
-  spawn();log("Viajas a la etapa "+n+(back?": tu equipo se recupera por completo.":"."));if(zc&&Math.random()<EVP)chestEvent()}render()}
+  spawn();log("Viajas a la etapa "+n+(back?": tu equipo se recupera por completo.":"."));if(zc&&chestOk()&&Math.random()<EVP)chestEvent()}render()}
 var SHOPB={potion:50,antidote:80,panacea:160,ultra:220,phoenix:1500,elixir:600} /* 2026-11-29: precio según lo raro que es el botín (pluma 1 % → 1500, antes 300) */,SHOPO=["potion","ultra","antidote","panacea","elixir","phoenix"];
 /* LÍMITES DIARIOS DE OBJETOS (2026-12-01, pedido del usuario): de cada objeto de combate se pueden CONSEGUIR como botín `ITLIM[k][0]` al día y COMPRAR a Daren `ITLIM[k][1]` al día (a Daren «se le acaban» las existencias). Se renuevan a medianoche (mismo reloj anti-trampa que las incursiones, `incDay`). Estado: `S.itd={d:día,g:{k:botín de hoy},b:{k:compras de hoy}}`. Los objetos no caen en el AFK ni en incursiones. */
 var ITLIM={potion:[30,20],antidote:[16,12],panacea:[10,8],ultra:[10,6],elixir:[6,4],phoenix:[4,2]};
@@ -2225,7 +2225,8 @@ function farmXp(id,j,n){
  if(o.lv>=FLMAX)o.xp=0;
 }
 /* PERGAMINOS DE FARMEO Y EVENTO DEL COFRE (2026-12-02, pedido del usuario): al cruzar de zona con `travel` (Selva <-> Clan) y solo si ya habías llegado al Clan (nunca la primera vez), hay un `EVP` de probabilidad de cofre. Da 1-2 pergaminos al azar (leñador/minero). Cada uno, al usarlo, hace x`SCRM` la producción de ese oficio `SCRT` ms (el tiempo corre aunque estés fuera; usar otro suma tiempo). Estado: `S.scr` (cuántos hay) y `S.bst` (momento en que acaba el efecto). */
-var EVP=.35,SCRM=2,SCRT=30*60000,SCR={wood:{n:"Pergamino del Leñador",ic:"📜",d:"Talas el doble de rápido durante 30 minutos."},ore:{n:"Pergamino del Minero",ic:"📜",d:"Minas el doble de rápido durante 30 minutos."}};
+var EVP=.35,EVCD=30*60000,EVDAY=3,SCRM=2,SCRT=30*60000,SCR={wood:{n:"Pergamino del Leñador",ic:"📜",d:"Talas el doble de rápido durante 30 minutos."},ore:{n:"Pergamino del Minero",ic:"📜",d:"Minas el doble de rápido durante 30 minutos."}};
+function chestOk(){return Date.now()-(S.chT||0)>=EVCD&&(itDay().c||0)<EVDAY} /* anti-trampa: tras un cofre hay que esperar EVCD (30 min reales) y como mucho EVDAY (3) al día (mismo día que los límites de botín, `itDay`); tirar y no salir NO gasta nada */
 function bAct(j){return (S.bst[j]||0)>Date.now()}
 function bLeft(j){var m=Math.max(0,Math.ceil(((S.bst[j]||0)-Date.now())/1000));return Math.floor(m/60)+":"+("0"+m%60).slice(-2)}
 function useScroll(j){
@@ -2235,16 +2236,16 @@ function useScroll(j){
  go()}
 function chestEvent(){
  var o=document.createElement("div");o.className="evt";
- o.innerHTML='<div class="evc"><button class="evch" aria-label="Abrir el cofre">🧰</button><p class="evtx">¡Vaya! Te has encontrado un cofre.</p><p class="evh">👆 Toca el cofre para abrirlo</p></div>';
+ o.innerHTML='<div class="evc"><button class="evch" aria-label="Abrir el cofre">🧰</button><p class="evtx">Entre las sombras del camino asoma el cofre de un guerrero que nunca volvió.</p><p class="evh">👆 Toca el cofre para abrirlo</p></div>';
  document.body.appendChild(o);void o.offsetWidth;o.classList.add("on");
  var open=0;
  o.addEventListener("click",function(){
   if(open){o.remove();return}
-  open=1;o.classList.add("open");
+  open=1;o.classList.add("open");S.chT=Date.now();itDay().c=(itDay().c||0)+1;
   var got={wood:0,ore:0},n=Math.random()<.25?2:1,i,h="";
   for(i=0;i<n;i++){var j=Math.random()<.5?"wood":"ore";got[j]++;S.scr[j]=(S.scr[j]||0)+1}
   JOBK.forEach(function(j){if(got[j]){h+='<div class="evr">'+SCR[j].ic+' <b>'+SCR[j].n+'</b> ×'+got[j]+'<br><span>'+SCR[j].d+'</span></div>';log("🧰 Cofre: "+SCR[j].n+" ×"+got[j]+".")}});
-  o.querySelector(".evtx").textContent="¡El cofre estaba lleno de pergaminos!";
+  o.querySelector(".evtx").textContent="Lo que los caídos dejaron para el camino, ahora es tuyo.";
   var hn=o.querySelector(".evh");hn.insertAdjacentHTML("beforebegin",h);hn.textContent="👆 Toca para seguir · se usan en Farmeo o en la Mochila";
   dirty=true;save();invKey="";render()});
 }
