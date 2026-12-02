@@ -1,18 +1,15 @@
 // Redes de habilidades (copia FIEL de game.js, «ÁRBOL DE HABILIDADES»: TRSTAT, TRCFG, trBuild, trAvail, trPath, trBonus, ybMax).
 // 2026-12-02: antes el simulador NO tenía el árbol. Si cambias la red en game.js (nodos, costes, brazos, habilidades), cámbiala aquí igual.
 'use strict';
-var TRSTAT={a:2.5,h:15,d:1.5,pc:.5,c:1.5,v:.5},TREQ=4,TRPL=2,TRCS=6,TRCB=10,
+var TRSTAT={a:15,h:90,d:4,pc:.5,c:3,v:.5},TREQ=4,TRPL=2,TRCS=6,TRCB=10,
  REAL={26:["bleed","venom","shadow"],24:["ult","cross"],25:["bless","prov"]}, // habilidades REALES de cada red (el resto son «Próximamente», grises y no se pueden desbloquear)
  TRCFG={
-  26:{mode:"web",na:12,nr:7,cx:640,r0:120,rs:75,
-   arm:[["a","c"],["a","pc"],["pc","c"],["c","v"],["v","pc"],["v","d"],["d","h"],["d","a"],["h","d"],["h","a"],["a","h"],["c","a"]],
+  26:{mode:"web",na:12,nr:7,cx:640,r0:120,rs:75,del:["2_7","7_7","11_7"],
    sk:{"1_3":"bleed","5_5":"shadow","8_4":"venom","3_7":"soon1","6_7":"soon2","10_6":"soon3","0_7":"soon4"},bar:{"4_7":"bar1","9_7":"bar2"},
    wall:["0_3","2_2","3_5","4_3","6_4","7_2","9_4","10_3","11_5","1_5","5_2","8_6"]},
-  24:{mode:"maze",na:8,nr:10,cx:720,r0:110,rs:62,
-   arm:[["d","h"],["a","d"],["h","a"],["d","pc"],["a","c"],["h","d"],["v","d"],["a","h"]],
+  24:{mode:"maze",na:8,nr:10,cx:720,r0:110,rs:62,ex:["1_11"],
    sk:{"3_1":"ult","6_4":"cross","1_5":"soon1","4_6":"soon2","7_8":"soon3","2_9":"soon4","5_10":"soon5"},bar:{"0_10":"bar1","4_10":"bar2"},cost:{ult:2}},
-  25:{mode:"spiral",na:10,nr:8,cx:780,r0:100,rs:8,entry:[0,3,6,8],brk:[8,17,26,33,41,49,58,66,74],
-   arm:[["h","d"],["v","h"],["d","v"],["h","pc"],["v","d"],["h","v"],["d","h"],["pc","v"],["h","c"],["v","a"]],
+  25:{mode:"spiral",na:10,nr:8,cx:780,r0:100,rs:8,ex:["1_9"],entry:[0,3,6,8],brk:[8,17,26,33,41,49,58,66,74],
    sk:{"3_1":"bless","7_5":"prov","8_2":"soon1","3_4":"soon2","1_5":"soon3","6_7":"soon4","4_8":"soon5"},bar:{"9_8":"bar1","0_8":"bar2"},cost:{bless:2}}},
  TRG={};
 function skInfo(id,k){return REAL[id].indexOf(k)>-1}
@@ -20,20 +17,23 @@ function trBuild(id){
  var c=TRCFG[id],na=c.na,nr=c.nr,N={},E=[],A={},d,r;
  function kid(d,r){d=(d%na+na)%na;var k=d+"_"+r;return c.sk[k]||c.bar[k]||"n"+k}
  N.c={id:"c",kind:"c",cost:0};
- for(d=0;d<na;d++)for(r=1;r<=nr;r++){
-  var key=d+"_"+r,sk=c.sk[key],br=c.bar[key],st=c.arm[d][r%3===0?1:0],i2=kid(d,r);
+ var CELLS=[],STT={},sm=[];for(d=0;d<na;d++)for(r=1;r<=nr;r++)if(!(c.del&&c.del.indexOf(d+"_"+r)>-1))CELLS.push([d,r]);(c.ex||[]).forEach(function(k){var p=k.split("_");CELLS.push([+p[0],+p[1]])});CELLS.forEach(function(cl){var k=cl[0]+"_"+cl[1];if(!c.sk[k]&&!c.bar[k])sm.push(k)});
+ var sd=id*9301+49297,SQ=["a","h","d","v","c","pc"];sm.sort();for(var i=sm.length-1;i>0;i--){sd=(sd*9301+49297)%233280;var j=Math.floor(sd/233280*(i+1)),tt=sm[i];sm[i]=sm[j];sm[j]=tt}sm.forEach(function(k,i){STT[k]=SQ[i%6]}); /* MISMO NÚMERO DE NODOS DE CADA TIPO EN LAS TRES REDES (2026-12-02): 72 pequeños = 12 de cada estadística, repartidos al azar (siempre igual, por personaje) */
+ CELLS.forEach(function(cl){var d=cl[0],r=cl[1];
+  var key=d+"_"+r,sk=c.sk[key],br=c.bar[key],st=STT[key],i2=kid(d,r);
   if(sk&&skInfo(id,sk))N[i2]={id:i2,kind:"k",sk:sk,cost:(c.cost&&c.cost[sk])||TRCS};
   else if(sk)N[i2]={id:i2,kind:"z",cost:TRCS};
   else if(br)N[i2]={id:i2,kind:"b",cost:TRCB};
   else N[i2]={id:i2,kind:"s",st:st,cost:1};
-  N[i2].key=key;N[i2].dir=d;N[i2].ring=r}
+  N[i2].key=key;N[i2].dir=d;N[i2].ring=r});
  Object.keys(N).forEach(function(k){A[k]=[]});
- function add(a,b){E.push([a,b]);A[a].push(b);A[b].push(a)}
+ function add(a,b){if(!A[a]||!A[b])return;E.push([a,b]);A[a].push(b);A[b].push(a)}
  for(d=0;d<na;d++){if(!c.entry||c.entry.indexOf(d)>-1)add("c",kid(d,1));for(r=1;r<=nr;r++){
   if(c.mode==="spiral"){var ix=(r-1)*na+d;if(c.brk.indexOf(ix)<0){if(d<na-1)add(kid(d,r),kid(d+1,r));else if(r<nr)add(kid(d,r),kid(0,r+1))}if(r<nr&&[1,6].indexOf((d*7+r*3)%10)>-1)add(kid(d,r),kid(d,r+1))}
   else if(c.mode==="web"){if(r<nr&&c.wall.indexOf(d+"_"+r)<0)add(kid(d,r),kid(d,r+1));if((d*5+r*3)%7<3)add(kid(d,r),kid(d+1,r))}
   else{if(!((d+r*3)%na===0||(d+r*5)%na===na/2))add(kid(d,r),kid(d+1,r));
    var m=(d*3+r*2+r*r)%na;if(r<nr&&(m===3||m===4||m===7))add(kid(d,r),kid(d,r+1))}}}
+ (c.ex||[]).forEach(function(k){var p=k.split("_");add(kid(+p[0],+p[1]),kid(+p[0],+p[1]-1))});
  function reach(){var D={c:0},q=["c"],x;while(q.length){x=q.shift();if(N[x].kind==="z")continue;A[x].forEach(function(y){if(!(y in D)){D[y]=1;q.push(y)}})}return D}
  var D=reach(),un;while((un=Object.keys(N).filter(function(k){return !(k in D)}).sort())[0]){
   var n0=N[un[0]],cand=[kid(n0.dir,n0.ring-1),kid(n0.dir,n0.ring+1),kid(n0.dir-1,n0.ring),kid(n0.dir+1,n0.ring)].filter(function(k){return N[k]&&N[k].kind!=="z"&&(k in D)&&!(c.mode==="spiral"&&Math.abs(N[k].dir-n0.dir)>1)});

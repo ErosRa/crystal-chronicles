@@ -967,19 +967,16 @@ function skl(id){if(id===26){var k=kuroSk()[0];return k?HSK[k]:null}if(id===24){
  Versión 1 (2026-12-01): red de 8 brazos × 5 anillos (41 nodos), 1 punto por nivel, 3 habilidades, antes árbol de 2 ramas (S.sk[26][5], SKT). Versión 2 (2026-12-01, pedido del usuario: más grande y laberíntica): 12 brazos × 7 anillos = 84 nodos + centro, 2 PUNTOS POR NIVEL, nodos pequeños con la mitad de valor, «paredes» (`TRWALL`) y enlaces entre brazos solo en algunos sitios (hay que rodear), cada brazo con su estilo (`TRARM`). 7 habilidades repartidas por brazos distintos: 3 reales (Tajo sangrante, Estocada venenosa, Sombras; 6 puntos) y 4 «Próximamente» en gris (`soon1..4`, aún sin diseñar, no se pueden desbloquear). 2 nodos de barra amarilla (10 puntos, en el anillo exterior). Solo se puede desbloquear un nodo pegado a uno ya desbloqueado (o al centro). Se pueden DESBLOQUEAR todas las habilidades pero solo llevar EQUIPADAS 4 a la vez (`TREQ`, `S.tq[26]`). Restablecer es gratis. S.tr[id] = nodos desbloqueados (solo Kuro por ahora). Coste total ≈ 133 puntos > 80 de nivel 40: hay que elegir. */
 /* ICONOS PROPIOS (2026-12-01): `ic(id)` = <img class="ic"> del icono `IC[id]` (sprites.js, hojas de Gemini); sin icono devuelve "" y se usa el emoji provisional (ver docs/arte.md). Los emojis de datos (MAT, ITEMS, MG, HSK, EQ, JOBS) se sustituyen por la imagen en un bloque tras `WOODC`; los textos de LOG no llevan icono (log usa textContent). */
 function ic(id,c){var u=IC[id];return u?'<img class="ic'+(c?" "+c:"")+'" src="'+u+'" alt="">':""}
-var TRSTAT={a:["Ataque",ic("atk"),2.5],h:["Vida",ic("hp"),15],d:["Defensa",ic("def"),1.5],pc:["Prob. de crítico",ic("crit"),.5],c:["Daño crítico",ic("critdmg"),1.5],v:["Velocidad",ic("speed"),.5]},
+var TRSTAT={a:["Ataque",ic("atk"),15],h:["Vida",ic("hp"),90],d:["Defensa",ic("def"),4],pc:["Prob. de crítico",ic("crit"),.5],c:["Daño crítico",ic("critdmg"),3],v:["Velocidad",ic("speed"),.5]},
  TREQ=4,TRPL=2,TRCS=6,TRCB=10, /* máx. de habilidades equipadas; puntos por nivel; coste por defecto de una habilidad y de un nodo de barra */
  /* UNA RED PROPIA POR PERSONAJE (2026-12-01, pedido del usuario: «que el diseño del laberinto sea diferente en cada personaje»). `mode`: "web" = telaraña (Kuro: brazos con enlaces entre brazos sueltos y «paredes» en los brazos); "maze" = laberinto circular (Valerius: cada anillo es un muro con huecos y solo se pasa de un anillo al siguiente por unas pocas «puertas»). `arm[brazo]` = [estadística principal, secundaria] (la secundaria sale en los anillos 3, 6, 9); `sk` = habilidades por «brazo_anillo» (soonN = aún sin diseñar, gris «Próximamente»); `bar` = nodos de barra amarilla; `cost` = coste propio de una habilidad. */
  TRCFG={
-  26:{mode:"web",na:12,nr:7,cx:640,r0:120,rs:75,
-   arm:[["a","c"],["a","pc"],["pc","c"],["c","v"],["v","pc"],["v","d"],["d","h"],["d","a"],["h","d"],["h","a"],["a","h"],["c","a"]],
+  26:{mode:"web",na:12,nr:7,cx:640,r0:120,rs:75,del:["2_7","7_7","11_7"],
    sk:{"1_3":"bleed","5_5":"shadow","8_4":"venom","3_7":"soon1","6_7":"soon2","10_6":"soon3","0_7":"soon4"},bar:{"4_7":"bar1","9_7":"bar2"},
    wall:["0_3","2_2","3_5","4_3","6_4","7_2","9_4","10_3","11_5","1_5","5_2","8_6"]}, /* «paredes»: trozos de brazo SIN camino entre el anillo r y r+1 */
-  24:{mode:"maze",na:8,nr:10,cx:720,r0:110,rs:62,
-   arm:[["d","h"],["a","d"],["h","a"],["d","pc"],["a","c"],["h","d"],["v","d"],["a","h"]],
+  24:{mode:"maze",na:8,nr:10,cx:720,r0:110,rs:62,ex:["1_11"],
    sk:{"3_1":"ult","6_4":"cross","1_5":"soon1","4_6":"soon2","7_8":"soon3","2_9":"soon4","5_10":"soon5"},bar:{"0_10":"bar1","4_10":"bar2"},cost:{ult:2}},
-  25:{mode:"spiral",na:10,nr:8,cx:780,r0:100,rs:8,entry:[0,3,6,8],brk:[8,17,26,33,41,49,58,66,74], /* ESPIRAL (Lyra): un solo camino largo que gira alrededor del centro (10 nodos por vuelta, 8 vueltas) con 9 cortes en el camino y atajos entre vueltas vecinas; al centro se entra por 4 sitios */
-   arm:[["h","d"],["v","h"],["d","v"],["h","pc"],["v","d"],["h","v"],["d","h"],["pc","v"],["h","c"],["v","a"]],
+  25:{mode:"spiral",na:10,nr:8,cx:780,r0:100,rs:8,ex:["1_9"],entry:[0,3,6,8],brk:[8,17,26,33,41,49,58,66,74], /* ESPIRAL (Lyra): un solo camino largo que gira alrededor del centro (10 nodos por vuelta, 8 vueltas) con 9 cortes en el camino y atajos entre vueltas vecinas; al centro se entra por 4 sitios */
    sk:{"3_1":"bless","7_5":"prov","8_2":"soon1","3_4":"soon2","1_5":"soon3","6_7":"soon4","4_8":"soon5"},bar:{"9_8":"bar1","0_8":"bar2"},cost:{bless:2}}},
  TRG={},TR0={a:0,h:0,d:0,v:0,c:0,pc:0,seg:0};
 function trN(v){return String(v).replace(".",",")}
@@ -988,20 +985,23 @@ function trBuild(id){
  function pos(d,r){var a=d*2*Math.PI/na,R=c.mode==="spiral"?c.r0+((r-1)*na+d)*c.rs:c.r0+(r-1)*c.rs;return{x:Math.round(c.cx+R*Math.sin(a)),y:Math.round(c.cx-R*Math.cos(a))}}
  function kid(d,r){d=(d%na+na)%na;var k=d+"_"+r;return c.sk[k]||c.bar[k]||"n"+k}
  N.c={id:"c",x:c.cx,y:c.cx,ic:ic("treecenter"),t:"Inicio",d:"El centro del árbol. Desde aquí se abren todas las ramas: solo puedes desbloquear un nodo si está pegado a uno que ya tengas.",cost:0,kind:"c"};
- for(d=0;d<na;d++)for(r=1;r<=nr;r++){
-  var key=d+"_"+r,p=pos(d,r),sk=c.sk[key],br=c.bar[key],st=c.arm[d][r%3===0?1:0],i2=kid(d,r);
+ var CELLS=[],STT={},sm=[];for(d=0;d<na;d++)for(r=1;r<=nr;r++)if(!(c.del&&c.del.indexOf(d+"_"+r)>-1))CELLS.push([d,r]);(c.ex||[]).forEach(function(k){var p=k.split("_");CELLS.push([+p[0],+p[1]])});CELLS.forEach(function(cl){var k=cl[0]+"_"+cl[1];if(!c.sk[k]&&!c.bar[k])sm.push(k)});
+ var sd=id*9301+49297,SQ=["a","h","d","v","c","pc"];sm.sort();for(var i=sm.length-1;i>0;i--){sd=(sd*9301+49297)%233280;var j=Math.floor(sd/233280*(i+1)),tt=sm[i];sm[i]=sm[j];sm[j]=tt}sm.forEach(function(k,i){STT[k]=SQ[i%6]}); /* MISMO NÚMERO DE NODOS DE CADA TIPO EN LAS TRES REDES (2026-12-02): 72 pequeños = 12 de cada estadística, repartidos al azar (siempre igual, por personaje) */
+ CELLS.forEach(function(cl){var d=cl[0],r=cl[1];
+  var key=d+"_"+r,p=pos(d,r),sk=c.sk[key],br=c.bar[key],st=STT[key],i2=kid(d,r);
   if(sk&&skInfo(id,sk))N[i2]={id:i2,x:p.x,y:p.y,kind:"k",sk:sk,cost:(c.cost&&c.cost[sk])||TRCS};
   else if(sk)N[i2]={id:i2,x:p.x,y:p.y,kind:"z",ic:"🔒",t:"Habilidad por descubrir",d:"Próximamente: aquí irá una habilidad nueva de este personaje. De momento está bloqueada y no se puede desbloquear.",cost:TRCS};
   else if(br)N[i2]={id:i2,x:p.x,y:p.y,kind:"b",ic:ic("barnode"),t:"Segmento de barra amarilla",d:"+1 segmento a la barra amarilla (de 2 a "+(br==="bar1"?3:4)+" en total si los desbloqueas los dos). Más barra = más habilidades, magias y objetos seguidos. Cuesta "+TRCB+" puntos y está muy lejos del centro.",cost:TRCB};
   else N[i2]={id:i2,x:p.x,y:p.y,kind:"s",st:st,ic:TRSTAT[st][1],t:"+"+trN(TRSTAT[st][2])+" "+TRSTAT[st][0],d:"Mejora pequeña y fija. Cuesta 1 punto.",cost:1};
-  N[i2].key=key;N[i2].dir=d;N[i2].ring=r}
+  N[i2].key=key;N[i2].dir=d;N[i2].ring=r});
  Object.keys(N).forEach(function(k){A[k]=[]});
- function add(a,b){E.push([a,b]);A[a].push(b);A[b].push(a)}
+ function add(a,b){if(!A[a]||!A[b])return;E.push([a,b]);A[a].push(b);A[b].push(a)}
  for(d=0;d<na;d++){if(!c.entry||c.entry.indexOf(d)>-1)add("c",kid(d,1));for(r=1;r<=nr;r++){
   if(c.mode==="spiral"){var ix=(r-1)*na+d;if(c.brk.indexOf(ix)<0){if(d<na-1)add(kid(d,r),kid(d+1,r));else if(r<nr)add(kid(d,r),kid(0,r+1))}if(r<nr&&[1,6].indexOf((d*7+r*3)%10)>-1)add(kid(d,r),kid(d,r+1))}
   else if(c.mode==="web"){if(r<nr&&c.wall.indexOf(d+"_"+r)<0)add(kid(d,r),kid(d,r+1));if((d*5+r*3)%7<3)add(kid(d,r),kid(d+1,r))}
   else{if(!((d+r*3)%na===0||(d+r*5)%na===na/2))add(kid(d,r),kid(d+1,r)); /* muro del anillo: 2 huecos por anillo */
    var m=(d*3+r*2+r*r)%na;if(r<nr&&(m===3||m===4||m===7))add(kid(d,r),kid(d,r+1))}}} /* puertas entre anillos */
+ (c.ex||[]).forEach(function(k){var p=k.split("_");add(kid(+p[0],+p[1]),kid(+p[0],+p[1]-1))});
  function reach(){var D={c:0},q=["c"],x;while(q.length){x=q.shift();if(N[x].kind==="z")continue;A[x].forEach(function(y){if(!(y in D)){D[y]=1;q.push(y)}})}return D}
  var D=reach(),un;while((un=Object.keys(N).filter(function(k){return !(k in D)}).sort())[0]){ /* seguridad: las habilidades «Próximamente» (grises) no se pueden atravesar; si algún nodo queda aislado detrás de una o sin camino, se abre una puerta hasta uno ya alcanzado */
   var n0=N[un[0]],cand=[kid(n0.dir,n0.ring-1),kid(n0.dir,n0.ring+1),kid(n0.dir-1,n0.ring),kid(n0.dir+1,n0.ring)].filter(function(k){return N[k]&&N[k].kind!=="z"&&(k in D)&&!(c.mode==="spiral"&&Math.abs(N[k].dir-n0.dir)>1)});
@@ -2507,6 +2507,8 @@ function treeHtml(id){
  var g=TRG[id],W=2*g.cx,pts=trPts(id),h='<div class="trp"><span>⭐ Puntos: <b>'+pts+'</b> <span class="dim">('+TRPL+' por nivel · gastados '+trSpent(id)+')</span></span><button class="btn" data-a="treset"'+(trL(id).length?"":" disabled")+'>↺ Restablecer</button></div>';
  if(S.trNew&&id===26)h+='<div class="skc"><div class="dim">🔄 <b>El árbol ha cambiado:</b> ahora es más grande, ganas '+TRPL+' puntos por nivel y solo puedes llevar '+TREQ+' habilidades equipadas. Se te han devuelto los puntos; he vuelto a desbloquear lo que tenías si te llegaban.</div><button class="btn" data-a="trok">Entendido</button></div>';
  trW=W;var eqs=eqSk(id),lrn=trLearned(id);
+ var bo=trBonus(id),bl=["a","h","d","pc","c","v"].filter(function(s){return bo[s]>0}).map(function(s){return '<span class="trb">'+TRSTAT[s][1]+' +'+trN(Math.round(bo[s]*10)/10)+' '+TRSTAT[s][0]+'</span>'});if(bo.seg)bl.push('<span class="trb">'+ic("barnode")+' +'+bo.seg+' segmento'+(bo.seg>1?"s":"")+' de barra amarilla</span>');
+ h+='<div class="trs"><b>✨ Poder del árbol</b><div>'+(bl.length?bl.join(""):'<span class="dim">Todavía nada: desbloquea nodos pequeños para ganar estadísticas.</span>')+'</div><div class="dim">Habilidades despertadas: '+(lrn.length?lrn.map(function(k){return skInfo(id,k).ic+' '+skInfo(id,k).n}).join(" · "):"ninguna todavía")+'</div></div>';
  h+='<div class="tre"><span>🎯 Equipadas <b>'+eqs.length+'/'+TREQ+'</b></span>'+[0,1,2,3].map(function(i){var k=eqs[i];return k?'<button class="tqs on" data-a="tqc" data-k="'+k+'" aria-label="Quitar '+skInfo(id,k).n+'" style="border-color:'+skInfo(id,k).col+'"><span>'+skInfo(id,k).ic+'</span><small>'+skInfo(id,k).n+'</small></button>':(lrn.length>eqs.length?'<button class="tqs free" data-a="tpk" aria-label="Elegir una habilidad"><span>＋</span><small>elegir</small></button>':'<button class="tqs" disabled><span>·</span><small>vacío</small></button>')}).join("")+'</div><div class="dim" style="font-size:15px">Toca un hueco libre (＋) para elegir una de tus habilidades desbloqueadas; toca una equipada para quitarla. Las habilidades que desbloqueas se equipan solas si hay hueco.</div>';
  var cut=h.length;h+='<div class="trz"><button class="btn" data-a="tzm" aria-label="Alejar">−</button><input type="range" id="trzr" min="25" max="150" value="'+Math.round(trZ*100)+'" aria-label="Zoom"><button class="btn" data-a="tzp" aria-label="Acercar">+</button><span class="dim" id="trzl">'+Math.round(trZ*100)+' %</span><button class="btn" data-a="tzf">Ver todo</button></div><div class="dim" style="font-size:15px">Arrastra para moverte; pellizca, usa la rueda del ratón o la barra para acercar y alejar. Toca un nodo para ver qué da.</div><div class="trv" id="trv"><div class="trw" id="trw" style="width:'+W*trZ+'px;height:'+W*trZ+'px"><div class="trc" style="width:'+W+'px;height:'+W+'px;transform:scale('+trZ+')"><svg viewBox="0 0 '+W+' '+W+'">'+g.E.map(function(e){var A1=g.N[e[0]],B1=g.N[e[1]],on=(e[0]==="c"||trHas(id,e[0]))&&(e[1]==="c"||trHas(id,e[1]));return '<line class="'+(on?"on":"")+'" x1="'+A1.x+'" y1="'+A1.y+'" x2="'+B1.x+'" y2="'+B1.y+'"/>'}).join("")+'</svg>';
  Object.keys(g.N).forEach(function(k){var N=g.N[k],on=k==="c"||trHas(id,k),can=trCan(id,k),near=!on&&trAvail(id,k)&&!can,sk=N.kind==="k",ic=sk?skInfo(id,N.sk).ic:N.ic;
@@ -2952,6 +2954,10 @@ $("ln").onclick=function(){
   $("tg").onclick=function(){S.gil+=10000;log("+10.000 oro (prueba).");render()};$("tinr").onclick=function(){S.inc.n=0;S.inc.mx=0;S.inc.d=incDay();log("Entradas de incursión renovadas (prueba).");incKey="";render()};$("tpm").onclick=function(){S.mats.piedra_mejora=(S.mats.piedra_mejora||0)+10;log("+10 piedras de mejora (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
   (function(){var h="";for(var i=1;i<=FLMAX;i++)h+="<option value=\""+i+"\">Nivel de oficio "+i+"</option>";$("tfl").innerHTML=h})();
   $("tfg").onclick=function(){var j=$("tfj").value,n=+$("tfl").value;var f=fLv(26,j);f.lv=n;f.xp=0;dirty=true;save();log(JOBS[j].n+": nivel de oficio "+n+" para "+CH[26][0]+" (prueba).");render()};
+  var TPRI={26:["a","c","pc","v","h","d"],24:["a","h","d","pc","c","v"],25:["a","h","d","v","pc","c"]}; /* prioridad de estadísticas del botón «Rellenar el árbol» (2026-12-02) */
+  function tAuto(){Object.keys(S.own).forEach(function(k){var id=+k;if(!TRG[id])return;S.tr[id]=[];S.tq[id]=[];var N=TRG[id].N,ks=Object.keys(N).filter(function(n){return N[n].kind==="k"}),ch=1,p,c;while(ch){ch=0;var best=null,bc=1e9;ks.forEach(function(n){if(trHas(id,n))return;p=trPath(id,n);if(!p)return;c=0;p.forEach(function(m){c+=N[m].cost});if(c<=trPts(id)&&c<bc){bc=c;best=n}});if(best){trBuy(id,[best]);ch=1}}
+   var pr=TPRI[id]||["a","h","d","pc","c","v"];ch=1;while(ch&&trPts(id)>0){ch=0;for(var q=0;q<pr.length&&!ch;q++){var bp=null;Object.keys(N).forEach(function(n){if(N[n].kind!=="s"||N[n].st!==pr[q]||trHas(id,n))return;var pp=trPath(id,n);if(pp&&pp.length<=trPts(id)&&(!bp||pp.length<bp.length))bp=pp});if(bp){bp.forEach(function(n){S.tr[id].push(n)});ch=1}}}});dirty=true;skKey="";mgKey="";initHP();save();log("Árbol de habilidades de todos rellenado según el nivel (prueba).");render()}
+  $("tska").onclick=tAuto;
   function tstat(){if($("p-test").hidden)return;$("tst").innerHTML="📍 Etapa <b>"+S.stage+"</b> (mejor "+S.best+") · 💰 "+S.gil+" · 💎 "+S.cry+" · 🎒 "+S.bag.length+" piezas<br>"+tlvTxt()}
   setInterval(tstat,400);tstat();
   $("sm10").onclick=function(){goStage(S.stage-10)};$("sp10").onclick=function(){goStage(S.stage+10)};$("sgo").onclick=function(){var n=parseInt($("sn").value,10);if(n>0)goStage(n)};$("sn").onkeydown=function(e){if(e.key==="Enter")$("sgo").onclick()};$("sbest").onclick=function(){goStage(S.best||1)};
