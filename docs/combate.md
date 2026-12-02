@@ -49,3 +49,4 @@ Detalle técnico movido desde CLAUDE.md (2026-11-29). Léelo al tocar el combate
   6. Copiar la red a `tools/equilibrio/tree.js` y pasar `node tools/equilibrio/comprobar.js` (debe decir OK; hace falta Node: sesión del móvil/nube).
   7. Pruebas: añadir la prioridad de estadísticas del personaje en `TPRI` (botón «Rellenar el árbol»).
   8. Guardado: `S.tr[id]` y `S.tq[id]` con valor por defecto en `fresh()` y fusionados en `load()`.
+- CURACIÓN AL PASAR DE ETAPA (2026-12-02, pedido del usuario): en `nextStage` solo se cura todo al máximo si repites la misma etapa (`S.loop` en etapa libre). Al pasar a la siguiente, aunque ya la hayas superado, la vida se mantiene (+25 % y los caídos al 30 %), igual que en etapas nuevas. Antes: en toda etapa libre (hasta el último punto de control) se curaba todo al pasar a la siguiente. Probar jugando en una etapa superada con «Repetir etapa» en NO.
