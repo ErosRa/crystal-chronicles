@@ -2404,9 +2404,6 @@ function updParty(){
  if(cmdFor!==null&&(!alive(cmdFor)||CQ[cmdFor]))closeCmd();
 if(cmdFor!==null)updStrip();
  $("etg").style.width=Math.min(100,TGE*100)+"%";
- var nw=performance.now(),cr=$("crt");
- if(nw<CR.lock)cr.textContent="⚡ Crítico bloqueado un instante (tocaste fuera de tiempo)";
- else cr.textContent="⚡ Prob. de crítico: "+(team().filter(function(i){return i===24||i===26}).map(function(i){return CH[i][0]+" "+Math.round(st(i).cr)+"%"}).join(" · ")||"—")+" · si sale el aro, toca justo al impactar";
  $("auto").innerHTML=autoOk()?"Auto habilidades: "+(S.auto?"SÍ":"NO"):LKI("Auto habilidades ");
  var bl=team().filter(function(i){return BF[i]>0}).map(function(i){return CH[i][0]+" "+BF[i]}).join(", ");bl=bl?"Bendición celestial +30% ataque (turnos: "+bl+")":"";
  var ps=team().filter(function(i){return PSN[i]}).map(function(i){return CH[i][0]}).join(", ");
