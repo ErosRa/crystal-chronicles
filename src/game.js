@@ -301,7 +301,9 @@ function wandShow(ex){
 }
 /* TIENDA DE ORIN (2026-11-29): vende materiales de la Selva. Precio = valor de venta × multiplicador por rareza × 1,12^(etapa más lejana−1), parecido a lo que ganarías farmeándolo (los raros, muy caros). No vende materiales del Clan, esquirlas ni objetos. */
 var ORIN_SHOP=["wood","ore","gel_limo","colmillo_lobo","piel_lobo","colmillo_jabali","cuero_jabali","ala_murcielago","escama_serpiente","seda_arana","garra_oso","polvora","ectoplasma","colmillo_alfa","colmillo_jabali_alfa","nucleo_bestia"],ORIN_MULT={0:10,1:12,3:28,4:20},ORLN=0;
-function orinPrice(m){return Math.ceil(MAT[m][2]*ORIN_MULT[MAT[m][3]]*Math.pow(1.08,Math.max(0,S.best-1)))}
+/* PRECIOS DE LA TIENDA DE ORIN (2026-12-01): `ORP` = valor de cada material ANTES de subir los precios de venta (se conserva para que la tienda de Orin no se encarezca; antes `orinPrice` usaba el precio de venta, que se multiplicó). */
+var ORP={"wood":2, "ore":3, "colmillo_lobo":6, "piel_lobo":5, "colmillo_jabali":7, "cuero_jabali":6, "ala_murcielago":6, "escama_serpiente":8, "seda_arana":8, "garra_oso":10, "gel_limo":5, "polvora":8, "ectoplasma":10, "colmillo_alfa":120, "colmillo_jabali_alfa":120, "nucleo_bestia":250};
+function orinPrice(m){return Math.ceil(ORP[m]*ORIN_MULT[MAT[m][3]]*Math.pow(1.08,Math.max(0,S.best-1)))}
 function orinTalkLine(){var L=(S.orinWho?["(Orin se ajusta la capucha, nervioso.) Lo que te conté de mis cuernos… ni una palabra a nadie, ¿eh?","Gracias por guardar mi secreto, viajero. No todos lo habrían hecho.","A veces echo de menos el clan. Pero la selva no pregunta de dónde vienes."]:[]).concat([S.npc?"¿Objetos como pociones? Ya diste con Daren, ¿no? Buen tipo, aunque cobra caro por las plumas de fénix.":"¿Buscas objetos, como pociones y esas cosas? Yo no vendo de eso. Pero sé de un comerciante que los vende más adelante… Si no recuerdo mal, se llama Daren o algo así. Lo encontrarás cuando llegues más lejos.","Yo solo vendo materiales de la selva. Los comunes son baratos; los raros, como el colmillo del lobo alfa, cuestan una fortuna. Cuesta mucho conseguirlos, ¿sabes?","Si prefieres farmearlos tú mismo, repite etapas ya superadas. Cada enemigo suelta lo suyo.","Los árboles hablan, viajero. Dicen que vas por buen camino."]);return L[ORLN++%L.length]}
 function wandTalk(st,ex){
  var first=!S.mt,o=document.createElement("div");tutPause=true; /* P1: el combate se para mientras dura su ventana */ o.className="ovl";o.dataset.st=st;if(ex)o.dataset.ex="1";S.orinT=Date.now();dirty=true;
@@ -1802,17 +1804,17 @@ var QT=[[5,0],[10,0],[15,1],[20,1],[25,2],[30,2]],QTY=[["arma","Katana","🗡️
 QT.forEach(function(t,i){QTY.forEach(function(y){EQ["q"+i+"_"+y[0]]=[y[1]+" del Errante",y[0],y[2],t[1],t[0],1]})});
 /* ===== Materiales, drops y crafteo ===== */
 /* MAT[id] = [nombre, icono, precio de venta, rareza 0-4, descripción]. Madera y mineral vienen del farmeo (S.mats.wood/ore); el resto, de los enemigos. */
-var MAT={wood:["Madera","🪵",2,0,"Se consigue talando con el protagonista (Farmeo)."],ore:["Mineral","💎",3,0,"Se consigue minando con el protagonista (Farmeo)."],
- colmillo_lobo:["Colmillo de lobo","🦷",6,0,"Lo sueltan los lobos."],piel_lobo:["Piel de lobo","🟫",5,0,"Lo sueltan los lobos."],
- colmillo_jabali:["Colmillo de jabalí","🐗",7,0,"Lo sueltan los jabalíes."],cuero_jabali:["Cuero de jabalí","🟤",6,0,"Lo sueltan los jabalíes."],
- ala_murcielago:["Ala de murciélago","🦇",6,0,"La sueltan los murciélagos."],escama_serpiente:["Escama de serpiente","🐍",8,1,"La sueltan las serpientes."],
- seda_arana:["Seda de araña","🕸️",8,1,"La sueltan las arañas."],garra_oso:["Garra de oso","🐻",10,1,"La sueltan los osos."],
- gel_limo:["Gel de limo","🟢",5,0,"Lo sueltan los limos."],polvora:["Ceniza ardiente","🔥",8,1,"La sueltan las llamaradas."],ectoplasma:["Ectoplasma","👻",10,1,"Lo sueltan los fantasmas."],
+var MAT={wood:["Madera","🪵",20,0,"Se consigue talando con el protagonista (Farmeo)."],ore:["Mineral","💎",24,0,"Se consigue minando con el protagonista (Farmeo)."],
+ colmillo_lobo:["Colmillo de lobo","🦷",24,0,"Lo sueltan los lobos."],piel_lobo:["Piel de lobo","🟫",20,0,"Lo sueltan los lobos."],
+ colmillo_jabali:["Colmillo de jabalí","🐗",28,0,"Lo sueltan los jabalíes."],cuero_jabali:["Cuero de jabalí","🟤",24,0,"Lo sueltan los jabalíes."],
+ ala_murcielago:["Ala de murciélago","🦇",24,0,"La sueltan los murciélagos."],escama_serpiente:["Escama de serpiente","🐍",32,1,"La sueltan las serpientes."],
+ seda_arana:["Seda de araña","🕸️",32,1,"La sueltan las arañas."],garra_oso:["Garra de oso","🐻",40,1,"La sueltan los osos."],
+ gel_limo:["Gel de limo","🟢",20,0,"Lo sueltan los limos."],polvora:["Ceniza ardiente","🔥",32,1,"La sueltan las llamaradas."],ectoplasma:["Ectoplasma","👻",40,1,"Lo sueltan los fantasmas."],
  piedra_mejora:["Piedra de Ascensión","🌠",0,2,"Piedra de mejora: se utiliza para mejorar el equipo. La sueltan todos los monstruos, pero en poca cantidad."],
  esquirla:["Esquirla arcana","🔷",0,2,"Fragmento de energía cristalizada."],
- colmillo_alfa:["Colmillo del Lobo alfa","🌙",120,3,"Muy raro. Solo lo suelta el Lobo alfa."],colmillo_jabali_alfa:["Colmillo del Jabalí alfa","🐗",120,3,"Muy raro. Solo lo suelta el Jabalí alfa."],nucleo_bestia:["Núcleo de la Bestia","💠",250,4,"Rarísimo. Solo lo suelta la Bestia invocada."],
- escama_dragon:["Escama de dragón","🐉",150,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",150,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",150,3,"Raro. Lo suelta el Kraken."],
- acero_clan:["Acero del Clan","🔩",20,1,"Lo sueltan los enemigos del Clan Musaäshi (a partir de la etapa 31). Con 50 se funde un Sello del Clan."],sello_clan:["Sello del Clan","📜",200,3,"Raro. Lo sueltan los jefes del Clan Musaäshi. También se funde con 50 de Acero del Clan."]},
+ colmillo_alfa:["Colmillo del Lobo alfa","🌙",500,3,"Muy raro. Solo lo suelta el Lobo alfa."],colmillo_jabali_alfa:["Colmillo del Jabalí alfa","🐗",500,3,"Muy raro. Solo lo suelta el Jabalí alfa."],nucleo_bestia:["Núcleo de la Bestia","💠",1200,4,"Rarísimo. Solo lo suelta la Bestia invocada."],
+ escama_dragon:["Escama de dragón","🐉",600,3,"Rara. La suelta el Dragón."],nucleo_golem:["Núcleo de gólem","🗿",600,3,"Raro. Lo suelta el Gólem."],tentaculo:["Tentáculo de kraken","🦑",600,3,"Raro. Lo suelta el Kraken."],
+ acero_clan:["Acero del Clan","🔩",60,1,"Lo sueltan los enemigos del Clan Musaäshi (a partir de la etapa 31). Con 50 se funde un Sello del Clan."],sello_clan:["Sello del Clan","📜",2400,3,"Raro. Lo sueltan los jefes del Clan Musaäshi. También se funde con 50 de Acero del Clan."]},
  MATK=Object.keys(MAT),
  /* Drops por enemigo (clave = k de foeOf): [material, probabilidad por victoria]. n = normales, b = jefes. */
  MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
