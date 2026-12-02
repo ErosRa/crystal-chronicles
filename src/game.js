@@ -1343,8 +1343,8 @@ function allyTurn(id){
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
 function lyraSolo(){return !team().some(function(i){return i!==25&&alive(i)})}
-/* SOMBRAS (Kuro; 2026-12-01): daño ×SHM que IGNORA la defensa del enemigo. Animación solo con código: Kuro se esfuma en humo oscuro, un rastro de sombra cruza hasta el enemigo, dos tajos cruzados y Kuro reaparece en su sitio. */
-var SHM=1.8;
+/* SOMBRAS (Kuro; 2026-12-01): daño ×SHDM que IGNORA la defensa del enemigo (ARREGLO 2026-12-02: antes se llamaba SHM, igual que el Escudo de luz (SHM=.7, más abajo), y como esa línea se ejecuta después, Sombras hacía ×0,7 en vez de ×1,8; se descubrió al comprobar el juego con el simulador). Animación solo con código: Kuro se esfuma en humo oscuro, un rastro de sombra cruza hasta el enemigo, dos tajos cruzados y Kuro reaparece en su sitio. */
+var SHDM=1.8;
 function shadowGo(el,from,to,dmg,col,done){
  actFx(el,1400);dust(el,8);skAura(from.x,from.y,150,190,"#6a4ad0",600,.8);skDrops(from.x,from.y+30,col,10,"ember",1.2);buzz(15);
  el.style.transition="opacity .2s";el.style.opacity="0";
@@ -1361,12 +1361,12 @@ function basicAttack(id,done,skk){
  var solo=id===25&&lyraSolo();
  if(solo){if(el&&!hdn()){var sf=C(el);mk("skill","Sin fuerzas",{x:Math.max(70,sf.x),y:sf.y-85},"#9aa7ff",1400)}done();return}
  if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
- if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,lyHeal())})}else{dealFoe(skk&&skk.k==="shadow"?raw*SHM:base);if(skk&&skk.k!=="shadow")applyFoeSkill(skk.k,raw)}done();return}
+ if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,lyHeal())})}else{dealFoe(skk&&skk.k==="shadow"?raw*SHDM:base);if(skk&&skk.k!=="shadow")applyFoeSkill(skk.k,raw)}done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦";if(skk){col=skk.col;par=skk.par}var from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2350);lyraHeal(el,vp,from,allyEls(),done);return}
  var pre=(id===24||(id===26&&!skk))&&critRoll(id)?430:0;
  if(id===26){
-  if(skk&&skk.k==="shadow"){shadowGo(el,from,to,raw*SHM,skk.col,done);return}
+  if(skk&&skk.k==="shadow"){shadowGo(el,from,to,raw*SHDM,skk.col,done);return}
   if(skk){
    var P=620,sk2=skk.k==="bleed"?"skb":"skv",hue=skk.k==="bleed"?"hue-rotate(135deg) saturate(1.6)":"hue-rotate(-95deg) saturate(1.5)";
    actFx(el,1300+P);el.classList.add("sk-"+skk.k);ST(function(){el.classList.remove("sk-"+skk.k)},1300+P);

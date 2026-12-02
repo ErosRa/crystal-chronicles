@@ -1,6 +1,6 @@
 // Simulación de una partida completa de un jugador "normal" (copia de las reglas de game.js).
 'use strict';
-var C=require('./core.js'),P=C.P;
+var C=require('./core.js'),P=C.P,T=require('./tree.js');
 /* ---------- EQUIPO (copia de game.js) ---------- */
 var NST=[1,1,2,3,4],LREF=30,
  SLF={arma:"a",baston:"a",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
@@ -36,7 +36,7 @@ var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
 RCP.forEach(function(r){CRAFTED[r[0]]=1});
 Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAFTED[k]?r[0]:Math.min(r[1],Math.max(r[0],e[2]))});
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
- b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]]}},
+ b:{0:[["escama_dragon",.05]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]]}} /* 2026-12-02: faltaba el Jabalí alfa (jefe 20); sin sus colmillos no se podían fabricar las piezas del Jabalí alfa */,
  ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]};
 for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.06]]);for(var PJ=0;PJ<6;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.1]]);
 /* Subir de nivel las piezas equipadas con piedras y oro (copia de game.js) */
@@ -44,8 +44,9 @@ function upgrade(G){var did=true,n=0; /* 2026-12-02: sube también las piezas de
  function maps(){return[G.eq].concat(Object.keys(G.eqs).map(function(i){return G.eqs[i]}))}
  while(did&&n++<200){did=false;var low=null,lm=null,ls=null;
   maps().some(function(m){SLOTS.forEach(function(s){var p=m[s];if(p&&p.l<RLV[p.r][1]&&(!low||p.l<low.l)){low=p;lm=m;ls=s}});return !!low});
-  if(!low)break;var cs=3*(1+Math.floor(low.l/10)),cg=Math.round(11*low.l*Math.pow(1.13,low.l));if((G.mats.piedra_mejora||0)<cs||G.gil<cg)break;G.mats.piedra_mejora-=cs;G.gil-=cg;var kf=lvF(low.l+1)/lvF(low.l);lm[ls]={t:low.t,ty:low.ty,r:low.r,l:low.l+1,s:low.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})};did=true}
+  if(!low)break;var uc=upCost(low.l),cs=uc.s,cg=uc.g;if((G.mats.piedra_mejora||0)<cs||G.gil<cg)break;G.mats.piedra_mejora-=cs;G.gil-=cg;var kf=lvF(low.l+1)/lvF(low.l);lm[ls]={t:low.t,ty:low.ty,r:low.r,l:low.l+1,s:low.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x})};did=true}
  G.eqb=eqBonusOf(SLOTS.map(function(s){return G.eq[s]}));Object.keys(G.eqs).forEach(function(i){G.eqbs[i]=eqBonusOf(SLOTS.map(function(s){return G.eqs[i][s]}))})}
+function upCost(l){return{s:3*(1+Math.floor(l/10)),g:Math.round(11*l*Math.pow(1.13,l))}} // piedras y oro de subir una pieza del nivel l al l+1 (game.js `upCost`)
 function lvF(l){return l<LREF?l/LREF:Math.pow(1.1,l-LREF)}
 function fixedVal(t,l){var e=EQ[t];return Math.max(1,Math.round(FLAT[SLF[e[0]]][e[1]]*lvF(l)))}
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
@@ -66,7 +67,7 @@ function petN(o){var l=o.lv;return 1+(l>=10)+(l>=20)+(l>=30)}
 
 function newGame(o){o=o||{};return{own:{26:{lv:1,xp:0}},team:[26],eqb:C.eqZero(),eqs:{},eqbs:{},petB:{a:0,h:0},petSub:{a:0,h:0},
  stage:1,best:0,items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},gil:350,cry:3,mats:{wood:0,ore:0},bag:[],eq:{},
- pets:{},petEq:"",farm:{lv:{wood:1,ore:1},xp:{wood:0,ore:0},job:null,store:0,acc:0},gems:[],q:{},met:false,skill:null,skillPref:o.skill||'bleed',
+ pets:{},petEq:"",farm:{lv:{wood:1,ore:1},xp:{wood:0,ore:0},job:null,store:0,acc:0},gems:[],mg:{},tr:{26:[],24:[],25:[]},tq:{26:[],24:[],25:[]},trB:{},itd:{d:-1,g:{},b:{}},merD:-1,merC:0,q:{},met:false,skill:null,skillPref:o.skill||'bleed',
  clock:0,active:0,log:[],stageInfo:{},kills:0,wipes:0,npc:false,eqq:[]}}
 function cp(G){return G.best>=10?Math.floor(G.best/10)*10:G.best>=5?5:0}
 function lvMax(G){return Math.max(1,Math.min(P.LVMAX,C.lvOfStage(G.best)))}
@@ -85,8 +86,14 @@ function petRecalc(G){var best="",bv=-1;Object.keys(G.pets).forEach(function(k){
 /* ---------- BOTÍN ---------- */
 function matDrops(f){var l=(f.b?MD.b:MD.n)[f.k]||[];return C.zoneIx(f.n)>=1?l.concat(f.b?ZD.b:ZD.n):l}
 function addMat(G,k,n){G.mats[k]=(G.mats[k]||0)+n}
+/* LÍMITES DIARIOS DE OBJETOS (copia de game.js `ITLIM`, 2026-12-01): [botín al día, compra a Daren al día]; se renuevan a medianoche (día = clock/86400) */
+var ITLIM={potion:[30,20],antidote:[16,12],panacea:[10,8],ultra:[10,6],elixir:[6,4],phoenix:[4,2]};
+function itDay(G){var d=Math.floor(G.clock/86400);if(!G.itd||G.itd.d!==d)G.itd={d:d,g:{},b:{}};return G.itd}
+function itDropLeft(G,k){return Math.max(0,ITLIM[k][0]-(itDay(G).g[k]||0))}
+function itBuyLeft(G,k){return Math.max(0,ITLIM[k][1]-(itDay(G).b[k]||0))}
+function itGot(G,k){G.items[k]++;var o=itDay(G);o.g[k]=(o.g[k]||0)+1}
 function dropWin(G,f,first){if(first)addMat(G,"piedra_mejora",1); // 1ª victoria contra un jefe: piedra segura
- P.DROPS.forEach(function(d){if(Math.random()<d[1]*P.dropMul*(f.b?3:1)){G.items[d[0]]++;f._got=1}});if(f.b&&!f._got)G.items.ultra++;
+ P.DROPS.forEach(function(d){if(Math.random()<d[1]*P.dropMul*(f.b?3:1)&&itDropLeft(G,d[0])>0){itGot(G,d[0]);f._got=1}});if(f.b&&!f._got&&itDropLeft(G,"ultra")>0)itGot(G,"ultra");
  matDrops(f).forEach(function(d){if(Math.random()<d[1])addMat(G,d[0],1)})}
 function binom(k,p){if(k<=60){var n=0;for(var i=0;i<k;i++)if(Math.random()<p)n++;return n}var g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());return Math.max(0,Math.round(k*p+Math.sqrt(k*p*(1-p))*g))}
 /* ---------- MISIONES DE ORIN ---------- */
@@ -131,25 +138,42 @@ function expPiece(t){var e=EQ[t];return{t:t,ty:e[0],r:e[1],l:e[2],s:[[SLF[e[0]],
 function wantRecipes(G){ // recetas que mejorarían su hueco (estimadas solo con la stat fija)
  var base=heroScore(G,G.eqb),out=[];RCP.slice().sort(function(a,b){return EQ[b[0]][2]-EQ[a[0]][2]||EQ[b[0]][1]-EQ[a[0]][1]}).forEach(function(rc){var e=EQ[rc[0]],ty=e[0];
   var slots=ty==="anillo"?["anillo1","anillo2"]:[ty];slots.some(function(s){var tmp=Object.assign({},G.eq);tmp[s]=expPiece(rc[0]);var sc=heroScore(G,eqBonusOf(SLOTS.map(function(z){return tmp[z]})));if(sc>base*1.0005){out.push(rc);return true}})});return out}
-function crafting0(G){var did=true,n=0;while(did&&n<20){did=false;n++;var w=wantRecipes(G);for(var i=0;i<w.length;i++){if(canCraft(G,w[i][1])){Object.keys(w[i][1]).forEach(function(m){G.mats[m]-=w[i][1][m]});G.bag.push(rollPiece(w[i][0]));if(w[i][0]==="katana_colmillo"&&G.q.tut1&&G.q.tut1.st===1)G.q.tut1.st=2;note(G,"fabrica "+w[i][0]);equipBest(G);did=true;break}}}
+var SFUSE=50; // 50 Acero del Clan = 1 Sello del Clan (game.js `sealFuse`)
+function fuseFor(G,c){var need=(c.sello_clan||0)-(G.mats.sello_clan||0);if(need<=0)return;var k=Math.min(need,Math.floor(((G.mats.acero_clan||0)-(c.acero_clan||0))/SFUSE));if(k>0){G.mats.acero_clan-=k*SFUSE;G.mats.sello_clan=(G.mats.sello_clan||0)+k}}
+function crafting0(G){var did=true,n=0;while(did&&n<20){did=false;n++;var w=wantRecipes(G);for(var i=0;i<w.length;i++){fuseFor(G,w[i][1]);if(canCraft(G,w[i][1])){Object.keys(w[i][1]).forEach(function(m){G.mats[m]-=w[i][1][m]});G.bag.push(rollPiece(w[i][0]));if(w[i][0]==="katana_colmillo"&&G.q.tut1&&G.q.tut1.st===1)G.q.tut1.st=2;note(G,"fabrica "+w[i][0]);equipBest(G);did=true;break}}}
  if(G.q.tut1&&G.q.tut1.st===2){G.q.tut1.st=3;G.gil+=1000;G.cry+=3;G.bag.push(rollPiece(Math.random()<.5?"anillo_plata":"pend_jade"));equipBest(G)}}
 function crafting(G){crafting0(G);craftStaff(G)}
 function craftStaff(G){ // Lyra: fabrica el mejor bastón que pueda pagar y que supere al que tiene (2026-12-02)
- if(!G.own[25])return;var cur=0;G.bag.concat(Object.keys(G.eqs).map(function(i){return G.eqs[i].arma}).filter(Boolean)).forEach(function(p){if(p.ty==="baston")cur=Math.max(cur,p.l)});
+ if(!G.own[25])return;RCP.forEach(function(r){if(EQ[r[0]][0]==='baston')fuseFor(G,r[1])});var cur=0;G.bag.concat(Object.keys(G.eqs).map(function(i){return G.eqs[i].arma}).filter(Boolean)).forEach(function(p){if(p.ty==="baston")cur=Math.max(cur,p.l)});
  RCP.filter(function(r){return EQ[r[0]][0]==="baston"&&EQ[r[0]][2]>cur&&canCraft(G,r[1])&&!(EQ[r[0]][2]>30&&C.zoneIx(G.best+1)<1)}).sort(function(a,b){return EQ[b[0]][2]-EQ[a[0]][2]}).slice(0,1).forEach(function(r){Object.keys(r[1]).forEach(function(m){G.mats[m]-=r[1][m]});G.bag.push(rollPiece(r[0]));note(G,"fabrica "+r[0]);equipBest(G)})}
 function oreNeed(G){var n=0,w=0;wantRecipes(G).forEach(function(rc){if(EQ[rc[0]][2]>30&&C.zoneIx(G.best+1)<1)return;n+=rc[1].ore||0;w+=rc[1].wood||0});return{ore:Math.max(0,n-G.mats.ore),wood:Math.max(0,w-G.mats.wood)}}
+/* ---------- VENDER MATERIALES (game.js `MAT[k][2]`, `MER`, `sellMat`; 2026-12-02) ----------
+ Precios de venta y oro máximo diario de Daren (se renueva a medianoche). DECISIÓN DEL JUGADOR (no del juego): vende lo que NO necesita para las recetas que le interesan (las que mejoran su equipo y los bastones), lo más caro primero; solo a Daren (Orin aparece al azar, no se cuenta). */
+var MATP={wood:20,ore:24,colmillo_lobo:24,piel_lobo:20,colmillo_jabali:28,cuero_jabali:24,ala_murcielago:24,escama_serpiente:32,seda_arana:32,garra_oso:40,gel_limo:20,polvora:32,ectoplasma:40,colmillo_alfa:500,colmillo_jabali_alfa:500,nucleo_bestia:1200,escama_dragon:600,nucleo_golem:600,tentaculo:600,acero_clan:60,sello_clan:2400},DAREN_MAX=20000;
+function sellSurplus(G){
+ if(!G.npc)return;var d=Math.floor(G.clock/86400);if(G.merD!==d){G.merD=d;G.merC=DAREN_MAX}
+ var need={};wantRecipes(G).concat(RCP.filter(function(r){return EQ[r[0]][0]==="baston"})).forEach(function(rc){Object.keys(rc[1]).forEach(function(m){need[m]=Math.max(need[m]||0,rc[1][m])})});
+ need.acero_clan=(need.acero_clan||0)+SFUSE*2;need.sello_clan=Math.max(need.sello_clan||0,3); // reserva para fundir sellos
+ Object.keys(MATP).sort(function(a,b){return MATP[b]-MATP[a]}).forEach(function(m){var sur=(G.mats[m]||0)-(need[m]||0),k=Math.min(sur,Math.floor(G.merC/MATP[m]));if(k>0){G.mats[m]-=k;G.gil+=k*MATP[m];G.merC-=k*MATP[m]}})}
 /* ---------- INVOCAR ---------- */
+/* ÁRBOL DE HABILIDADES (tree.js, copia fiel de la red del juego): el jugador gasta sus puntos (2 por nivel) en las metas de P.treePlan y luego en estadísticas */
+function treeAll(G){T.init(G);[26,24,25].forEach(function(i){if(G.own[i]){T.spend(G,i,P.treePlan);G.trB[i]=T.bonus(G,i)}})}
+/* g = lo que necesita core.fight (estadísticas de combate) */
+function gOf(G,tm){return{own:G.own,team:tm||G.team,eqb:G.eqb,eqbs:G.eqbs,petB:G.petB,petSub:G.petSub,trB:G.trB,tq:G.tq}}
 function summon(G){while(G.cry>=3){G.cry-=3;var mis=[24,25].filter(function(x){return !G.own[x]}),id=(P.pity&&mis.length)?mis[Math.floor(Math.random()*mis.length)]:(Math.random()<.5?24:25),o=G.own[id];
- if(!o){G.own[id]={lv:Math.max(1,G.own[26].lv-2),xp:0};G.team.push(id);note(G,"invoca "+C.CH[id][0])}}}
+ if(!o){G.own[id]={lv:Math.max(1,G.own[26].lv-2),xp:0};G.team.push(id);note(G,"invoca "+C.CH[id][0]);treeAll(G)}}}
 /* ---------- FARMEO ---------- */
 var JB={wood:1/12,ore:1/14};
 function fNeed(l){return Math.round(20*Math.pow(1.25,l-1))}
 function farmFor(G,sec){var F=G.farm,j=F.job;if(!j)return;var rate=JB[j]*(1+.12*(F.lv[j]-1)),n=Math.min(P.FCAP-F.store,Math.floor(sec*rate));if(n<=0)return;F.store+=n;
  for(var i=0;i<n;i++){if(j==="ore"&&F.lv.ore>=P.FRLV&&Math.random()<P.FRP)addMat(G,"esquirla",1);F.xp[j]++;if(F.lv[j]<15&&F.xp[j]>=fNeed(F.lv[j])){F.xp[j]-=fNeed(F.lv[j]);F.lv[j]++}}}
 function collect(G){var F=G.farm;if(F.job&&F.store){addMat(G,F.job,F.store);F.store=0}
- while((G.mats.esquirla||0)>=P.GEMN){G.mats.esquirla-=P.GEMN;G.gems.push(Math.random()<.5?"prisa":"reflejos");note(G,"gema "+G.gems[G.gems.length-1])}}
+ while((G.mats.esquirla||0)>=P.GEMN){G.mats.esquirla-=P.GEMN;var ra=Math.random()<P.MGRARE,ks=ra?["prisa","reflejos"]:["escudo","relampago","hielo","foco"];G.gems.push(ks[Math.floor(Math.random()*ks.length)]);note(G,"gema "+G.gems[G.gems.length-1])}gemEquip(G)}
+/* GEMAS EQUIPADAS: 2 huecos por personaje (`gemEquip` del juego). DECISIÓN DEL JUGADOR (no del juego): las mejores primero (según magias.js: Reflejos > Prisa ≈ Escudo > Hielo > Relámpago > Foco) y por orden Kuro, Valerius, Lyra. */
+var GVAL=["reflejos","prisa","escudo","hielo","relampago","foco"];
+function gemEquip(G){var sl=[];[26,24,25].forEach(function(i){if(G.own[i]){sl.push(i);sl.push(i)}});G.mg={};var gs=G.gems.slice().sort(function(a,b){return GVAL.indexOf(a)-GVAL.indexOf(b)});gs.forEach(function(g,ix){var id=sl[ix];if(id===undefined)return;(G.mg[id]=G.mg[id]||[]).push(g)})}
 function note(G,t){G.log.push([G.clock,G.active,G.best,t])}
 function setFlat(m){['a','h','d'].forEach(function(k){FLAT[k]=FLAT[k].map(function(v,i){return Math.round(v*m[i])})})}
-module.exports={upgrade:upgrade,setFlat:setFlat,FLAT:FLAT,newGame:newGame,cp:cp,lvMax:lvMax,giveXp:giveXp,petKill:petKill,petRecalc:petRecalc,dropWin:dropWin,matDrops:matDrops,addMat:addMat,binom:binom,
+module.exports={upCost:upCost,lvF:lvF,fixedVal:fixedVal,statRange:statRange,PCT:PCT,SLP:SLP,SLF:SLF,RP:RP,NST:NST,QT:QT,DSTONE:DSTONE,RLV:RLV,MATP:MATP,SFUSE:SFUSE,ITLIM:ITLIM,DAREN_MAX:DAREN_MAX,treeAll:treeAll,gOf:gOf,gemEquip:gemEquip,sellSurplus:sellSurplus,itBuyLeft:itBuyLeft,itDay:itDay,MD:MD,ZD:ZD,RCP:RCP,PETS:PETS,upgrade:upgrade,setFlat:setFlat,FLAT:FLAT,newGame:newGame,cp:cp,lvMax:lvMax,giveXp:giveXp,petKill:petKill,petRecalc:petRecalc,dropWin:dropWin,matDrops:matDrops,addMat:addMat,binom:binom,
  qCount:qCount,qCur:qCur,orinMeet:orinMeet,equipBest:equipBest,destroySpare:destroySpare,crafting:crafting,oreNeed:oreNeed,summon:summon,farmFor:farmFor,collect:collect,note:note,fightTeam:fightTeam,
  heroScore:heroScore,rollPiece:rollPiece,EQ:EQ,eqBonusOf:eqBonusOf,SLOTS:SLOTS,petStars:petStars,QS:QS};
