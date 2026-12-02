@@ -505,6 +505,7 @@ function canLoop(){return S.stage<=cp()}
 function autoOk(){return INC?fastOk():S.stage<=S.best}
 function autoLockTxt(){return INC?"La primera vez que haces una incursión, las habilidades se lanzan <b>a mano</b>. El modo automático se abre cuando la superas entera.":"La primera vez que juegas una etapa, las habilidades se lanzan <b>a mano</b>. El modo automático se abre en las etapas que ya has superado."}
 function autoLockPop(){popup('<h2>🔒 Habilidades a mano</h2><p>'+autoLockTxt()+'</p><p>Toca la carta de un personaje, entra en <b>«Habilidades»</b> y elige una. Puedes hacerlo antes de que se llene la barra amarilla: se usará sola en cuanto esté lista.</p>')}
+function LKI(t){return t+'<img class="ic" alt="" src="'+IC.lock+'">'} /* botones bloqueados con el candado nuevo puesto directamente (2026-12-02), sin esperar al cambio automático de emojis */
 var FRW=0; /* aviso al llegar a la etapa sin superar (2026-12-02, pedido del usuario): si el modo automático estaba en SÍ, el combate se PAUSA con una ventana «Continuar» (una vez por llegada: se rearma al estar en una etapa ya superada). Distinto del aviso de `tutAuto`, que no pausa. */
 function frontWarn(){if(INC||!S.auto)return;if(S.stage<=S.best){FRW=0;return}if(FRW)return;FRW=1;frontShow()}
 function frontShow(){if(document.querySelector(".ovl")){ST(frontShow,1500);return}tutPause=true;var o=document.createElement("div");o.className="ovl";o.innerHTML='<div class="win"><h2>⚔ ¡Has llegado a tu etapa '+S.stage+'!</h2><p>Aquí <b>no puedes usar habilidades automáticas</b>: es una etapa que aún no has superado y las habilidades se lanzan <b>a mano</b>.</p><p class="dim">Toca la carta de un personaje → «Habilidades» y elige una cuando su barra amarilla esté llena. El combate está en pausa hasta que continúes.</p><p><button class="btn">Continuar</button></p></div>';o.addEventListener("click",function(e){if(e.target.closest("button")){o.remove();tutPause=false}});document.body.appendChild(o)}
@@ -574,7 +575,7 @@ var prevCry;/* S.sumNew: la pestaña Invocar brilla al pasar de <3 a ≥3 crista
 function render(){spdUpd();unlCheck();syncNav();
  fitArena();
  if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;S.npcSeen=0;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");guide("daren")}
- $("ttest").hidden=!S.dev;$("tnpc").hidden=!(S.npc||S.mt);$("tnpc").classList.toggle("glow",!!(S.npc||S.mt)&&!S.npcSeen);$("tloop").textContent=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):"Repetir etapa 🔒";$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").textContent=fastOk()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):"Velocidad x2 🔒";
+ $("ttest").hidden=!S.dev;$("tnpc").hidden=!(S.npc||S.mt);$("tnpc").classList.toggle("glow",!!(S.npc||S.mt)&&!S.npcSeen);$("tloop").innerHTML=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):LKI("Repetir etapa ");$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").innerHTML=fastOk()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):LKI("Velocidad x2 ");
  if(!$("p-npc").hidden)updNpc();
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).filter(function(k){return +k!==26}).length;
@@ -2383,7 +2384,7 @@ if(cmdFor!==null)updStrip();
  var nw=performance.now(),cr=$("crt");
  if(nw<CR.lock)cr.textContent="⚡ Crítico bloqueado un instante (tocaste fuera de tiempo)";
  else cr.textContent="⚡ Prob. de crítico: "+(team().filter(function(i){return i===24||i===26}).map(function(i){return CH[i][0]+" "+Math.round(st(i).cr)+"%"}).join(" · ")||"—")+" · si sale el aro, toca justo al impactar";
- $("auto").textContent=autoOk()?"Auto habilidades: "+(S.auto?"SÍ":"NO"):"Auto habilidades 🔒";
+ $("auto").innerHTML=autoOk()?"Auto habilidades: "+(S.auto?"SÍ":"NO"):LKI("Auto habilidades ");
  var bl=team().filter(function(i){return BF[i]>0}).map(function(i){return CH[i][0]+" "+BF[i]}).join(", ");bl=bl?"Bendición celestial +30% ataque (turnos: "+bl+")":"";
  var ps=team().filter(function(i){return PSN[i]}).map(function(i){return CH[i][0]}).join(", ");
 updBadges();
