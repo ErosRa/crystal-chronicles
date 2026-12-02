@@ -124,12 +124,12 @@ function save(){try{S.t=Date.now()-AFKT*1000;localStorage.setItem("crystal-chron
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
 function st(id){var o=S.own[id],c=CH[id],m=lvM(o.lv||1),f=RF[c[3]],b=RB[c[2]];
  var q=eqBonus(id),pb=petBonus(),ps=petSub(),tr=trBonus(id);
- return{atk:(b[0]*f[0]*m*(1+q.a)+ps.a+q.fa+tr.a)*(1+pb.a),hp:(b[1]*f[1]*m*(1+q.h)+ps.h+q.fh+tr.h)*(1+pb.h),heal:c[3]==="H",def:(dBase(id)+q.d+tr.d)*(1+pb.d),vel:Math.max(VMIN,Math.min(VMAX,(vBase(id)+q.v+tr.v)*(1+pb.v))),cd:CD0+q.c+tr.c,cr:Math.min(100,PC0+q.pc+pb.c*100+tr.pc)}}
+ return{atk:(b[0]*f[0]*m*(1+q.a)+ps.a+q.fa+tr.a)*(1+pb.a),hp:(b[1]*f[1]*m*(1+q.h)+ps.h+q.fh+tr.h)*(1+pb.h),heal:c[3]==="H",def:(dBase(id)+q.d+tr.d)*(1+pb.d),vel:Math.max(VMIN,Math.min(VMAX,(vBase(id)+q.v+tr.v)*(1+pb.v))),cd:CD0+q.c+tr.c,cr:Math.min(100,PC0+q.pc+pb.c*100+tr.pc),sa:q.sa}}
 /* Estadísticas nuevas (2026-11-29). Casi no suben con el nivel: dependen del equipo.
  DEFENSA (puntos): reduce el daño directo. Reducción = def/(def+100+8*nivel del atacante), tope 75 %. No afecta a sangrado, veneno ni ataques de % de vida.
  VELOCIDAD (puntos): la barra azul tarda 300/vel segundos (100 = 3 s). Tope VMIN..VMAX.
  DAÑO CRÍTICO (%): bonus del crítico (150 % = x2,5 como antes). PROB. DE CRÍTICO (`cr`, %, base 20): probabilidad de que aparezca el aro del crítico en cada ataque (ver critRoll). Solo aliados. */
-var EQ0={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0},CD0=150,PC0=20,VMIN=40,VMAX=200,RDEF={B:6,T:10,D:3,H:4},RVEL={B:100,T:83,D:115,H:94};
+var EQ0={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0,sa:0},CD0=150,PC0=20,VMIN=40,VMAX=200,RDEF={B:6,T:10,D:3,H:4},RVEL={B:100,T:83,D:115,H:94};
 function dBase(id){var o=S.own[id],c=CH[id];return RDEF[c[3]]+c[2]*1.5+((o.lv||1)-1)*.1}
 function vBase(id){return RVEL[CH[id][3]]}
 function dred(def,L){return Math.min(.75,Math.max(0,def)/(Math.max(0,def)+100+8*L))}
@@ -457,7 +457,7 @@ var AFK_SLOW=.5;
  w = 0..1 = si tu equipo aguanta: vida del equipo frente al daño que recibe mientras mata al enemigo (con la cura de la sanadora). Por debajo de 0,6 no hay victorias; desde 1,2, todas. Antes contaba victorias contra jefes que de verdad se ganaban el 4 % de las veces. */
 function afkRate(){var f=foeOf(S.stage),tm=team(),dps=0,hp=0,heal=0,red=0,fd=foeDefAt(f,f.lv);
  tm.forEach(function(id){var s=st(id),turn=300/s.vel;hp+=s.hp;red+=dred(s.def,f.lv)/tm.length;
-  if(s.heal){var tot=0;tm.forEach(function(j){tot+=mhp(j)*LYH});heal+=tot/(turn+2.35)}
+  if(s.heal){var tot=0;tm.forEach(function(j){tot+=mhp(j)*LYH*(1+s.sa/100)});heal+=tot/(turn+2.35)}
   else dps+=s.atk*3*(1-dred(fd,S.own[id].lv||1))/(turn+(id===26?1.33:.76))+(id===24?s.atk*ULTM/CMDT[24]:0)});
  var T=eMaxOf(f)/Math.max(1e-9,dps)+4,ed=eAtkOf(f)*3*(1-red)/(300/foeVelOf(f)+.56),sv=ed<=heal?99:hp/((ed-heal)*(T-4));
  return{t:(T*1.35+3)/AFK_SLOW,w:Math.max(0,Math.min(1,(sv-.6)/.6))}}
@@ -837,7 +837,7 @@ function lyraHeal(el,vi,from,al,done){
  at(1130,function(){sw(3);var c=tip(3,.86,.05);lyGlow(c.x,c.y,110*z,110*z,750,.2);sparks(c.x,c.y,16,col);lyRing(from.x,fy,z*1.3);
   lyGlow(from.x,fy-70*z,90*z,190*z,950,.3);lyGlow(from.x,fy,170*z,52*z,1000,.2);buzz(25)});
  [1200,1450,1700].forEach(function(t,i){at(t,function(){
-  ids.forEach(function(x,j){var id=+x.dataset.id;if(!alive(id))return;var g=healNow(id,mhp(id)*LYH/3),p=C(x),b=p.y+x.offsetHeight/2-4;if(g>.5)mk("dmg g","+"+fmt(g),{x:p.x+(i-1)*14,y:p.y-40-i*6},null,900);
+  ids.forEach(function(x,j){var id=+x.dataset.id;if(!alive(id))return;var g=healNow(id,mhp(id)*LYH*sanM()/3),p=C(x),b=p.y+x.offsetHeight/2-4;if(g>.5)mk("dmg g","+"+fmt(g),{x:p.x+(i-1)*14,y:p.y-40-i*6},null,900);
    ST(function(){plusFx(p.x+(Math.random()-.5)*44,p.y-5-Math.random()*30,(i===1?22:16)*z);if(i===0){lyGlow(p.x,b,100*z,32*z,800,.3);lyMotes(p.x,b,z,5,60)}},j*90)});
   plusFx(from.x+(i-1)*34*z,from.y-35*z-i*10,20*z);
   ids.forEach(function(x){A(x,[{filter:"none"},{filter:"drop-shadow(0 0 10px "+col+") brightness(1.3)"},{filter:"none"}],600)});
@@ -1361,7 +1361,7 @@ function basicAttack(id,done,skk){
  var solo=id===25&&lyraSolo();
  if(solo){if(el&&!hdn()){var sf=C(el);mk("skill","Sin fuerzas",{x:Math.max(70,sf.x),y:sf.y-85},"#9aa7ff",1400)}done();return}
  if(id===25&&!anyHurt()){TGA[id]=.55;if(el&&!hdn()){var lp=C(el);mk("skill","Todos sanos",{x:Math.max(70,lp.x),y:lp.y-85},"#7be0a0",1400)}done();return}
- if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH)})}else{dealFoe(skk&&skk.k==="shadow"?raw*SHM:base);if(skk&&skk.k!=="shadow")applyFoeSkill(skk.k,raw)}done();return}
+ if(hdn()||!el){if(id===25){team().forEach(function(i){if(alive(i))healNow(i,mhp(i)*LYH*sanM())})}else{dealFoe(skk&&skk.k==="shadow"?raw*SHM:base);if(skk&&skk.k!=="shadow")applyFoeSkill(skk.k,raw)}done();return}
  var ani=ANI[id]||["lunge","#cfd6e0"],kind=ani[0],col=ani[1],par=ani[2]||"✦";if(skk){col=skk.col;par=skk.par}var from=C(el),to=C(foe),dx=Math.max(60,to.x-from.x-70-reach()),vp=el.querySelector(".vp");
  if(id===25){actFx(el,2350);lyraHeal(el,vp,from,allyEls(),done);return}
  var pre=(id===24||(id===26&&!skk))&&critRoll(id)?430:0;
@@ -1988,16 +1988,18 @@ function renderPets(){
    - STATS AL AZAR (p.s): salen de SLP (sin repetir) dentro del rango de la rareza; las planas también escalan con el nivel y valen RNDF (la mitad). Nº de stats por rareza: NST (común y poco común solo la fija).
    Stats: a=ataque, h=vida, d=defensa (planos), pa=% ataque (solo arma), ph=% vida, c=% daño crítico, v=velocidad (solo botas). Al añadir stats nuevas: SN, SLP, rangos y eqBonus. El nivel de armamento es FIJO: cada pieza es de un nivel y se queda así (no sube con experiencia ni luchando). Más adelante habrá mejoras +1…+5 (con objetos, dinero o piedras de mejora que saldrán de destruir equipo sobrante). */
 var NST=[1,1,2,3,4],LREF=30,
- SLF={arma:"a",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
- SLP={arma:["pa","c","pc","v","h","d"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","pc","d","h","ph"],anillo:["c","pc","h","d","ph"],colgante:["c","pc","ph","d","a"],pendientes:["c","pc","h","d","ph"]},
- SN={a:"Ataque",h:"Vida",d:"Defensa",pa:"% Ataque",ph:"% Vida",c:"Daño crítico",pc:"Prob. crítico",v:"Velocidad"},
- FLAT={a:[18,30,45,67,97],h:[105,175,264,397,571],d:[14,22,35,55,86]}, /* 2026-11-29: el equipo pesa más (set completo ≈ 12/20/30/45/65 % según rareza; antes 8/12/20/35/55) */
- PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]]},RNDF=.5;
+ SLF={arma:"a",baston:"sa",casco:"d",peto:"h",piernas:"d",botas:"h",guantes:"a",anillo:"a",colgante:"h",pendientes:"a"},
+ SLP={arma:["pa","c","pc","v","h","d"],baston:["sa","h","d","ph"],casco:["h","ph","c"],peto:["d","ph","c"],piernas:["h","ph","c"],botas:["d","v","ph","c"],guantes:["c","pc","d","h","ph"],anillo:["c","pc","h","d","ph","sa"],colgante:["c","pc","ph","d","a","sa"],pendientes:["c","pc","h","d","ph","sa"]},
+ SN={sa:"Sanación",a:"Ataque",h:"Vida",d:"Defensa",pa:"% Ataque",ph:"% Vida",c:"Daño crítico",pc:"Prob. crítico",v:"Velocidad"},
+ FLAT={sa:[10,16,24,36,52],a:[18,30,45,67,97],h:[105,175,264,397,571],d:[14,22,35,55,86]}, /* 2026-11-29: el equipo pesa más (set completo ≈ 12/20/30/45/65 % según rareza; antes 8/12/20/35/55) */
+ PCT={pa:[0,0,[3,6],[5,9],[8,14]],ph:[0,0,[3,6],[5,9],[8,14]],c:[0,0,[5,10],[8,15],[12,25]],pc:[0,0,[2,4],[3,6],[5,9]],v:[0,0,[2,4],[3,6],[5,9]],sa:[0,0,[4,8],[7,12],[10,18]]},RNDF=.5;
 /* STATS AL AZAR (sorteo): cada hueco (stat 1, 2, 3…) se sortea por separado con la MISMA tabla de probabilidades en todas las rarezas: las «especiales» (RP) con su probabilidad fija y las «normales» (a, h, d: planas, las malas) se reparten el resto. La rareza solo cambia el valor y el nº de huecos. Las stats se pueden repetir y la fija del tipo también puede salir al azar. ORD = orden fijo en que se muestran las stats en TODOS los paneles. */
-var RP={ph:.15,c:.12,v:.06,pc:.06,pa:.06},ORD=["a","h","d","pa","ph","pc","c","v"];
+var RP={ph:.15,c:.12,v:.06,pc:.06,pa:.06,sa:.06},ORD=["a","h","d","pa","ph","pc","c","v","sa"];
+/* SANACIÓN (`sa`, %; 2026-12-02, nombre elegido por el usuario): sube lo que cura Lyra (cada cura = LYH·(1+sa/100) de la vida máxima, ver `sanM`). Stat FIJA de los BASTONES (`SLF.baston`; solo por rareza, NO sube con el nivel: FLAT.sa = 10/16/24/36/52 %, por debajo de nivel 30 en línea) y al azar en anillos, colgantes y pendientes (PCT.sa). `tk(t)` = «tipo con clase»: bastón o el tipo normal. */
+function tk(t){return WSTAFF[t]?"baston":EQ[t][1]}
 function lvF(l){return l<LREF?l/LREF:Math.pow(1.1,l-LREF)} /* 2026-11-29: por debajo de nivel 30 las piezas suben en LINEA (nivel/30): la de nivel 10 da 1/3 de la de nivel 30 (antes 0,15, casi nada) */
-function fixedVal(p){var e=EQ[p.t];return Math.max(1,Math.round(FLAT[SLF[e[1]]][e[3]]*lvF(p.l)))}
-function pstats(p){return[[SLF[EQ[p.t][1]],fixedVal(p)]].concat(p.s.slice().sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])}))}
+function fixedVal(p){var e=EQ[p.t],k=SLF[tk(p.t)];return Math.max(1,Math.round(FLAT[k][e[3]]*(k==="sa"?Math.min(1,lvF(p.l)):lvF(p.l))))}
+function pstats(p){return[[SLF[tk(p.t)],fixedVal(p)]].concat(p.s.slice().sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])}))}
 function statRange(k,r,l){var p=PCT[k];if(p){var x=p[r]||p[2];return[x[0],x[1]]}var mx=FLAT[k][r]*lvF(l)*RNDF;return[Math.max(1,Math.round(mx*.7)),Math.max(1,Math.round(mx))]}
 function rollStat(k,r,l){var g=statRange(k,r,l);return Math.round(g[0]+Math.random()*(g[1]-g[0]))}
 function sPool(ty){var f=SLF[ty],a=SLP[ty].slice();if(a.indexOf(f)<0)a.push(f);return a}
@@ -2007,7 +2009,7 @@ function slotQ(ty){var pool=sPool(ty),q={},tot=0,cs=pool.filter(function(k){retu
 function pickStats(ty,m){var q=slotQ(ty),ks=Object.keys(q),out=[],i,j,x;
  for(i=0;i<m;i++){x=Math.random();for(j=0;j<ks.length-1;j++){x-=q[ks[j]];if(x<0)break}out.push(ks[j])}return out}
 function rollPiece(t){
- var e=EQ[t],r=e[3],ty=e[1],l=e[4],st=pickStats(ty,NST[r]-1).map(function(k){return[k,rollStat(k,r,l)]});
+ var e=EQ[t],r=e[3],ty=tk(t),l=e[4],st=pickStats(ty,NST[r]-1).map(function(k){return[k,rollStat(k,r,l)]});
  st.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])});
  return{u:++S.nu,t:t,l:l,s:st,n:1}} /* n:1 = pieza NUEVA (sin ver); se quita al tocarla o equiparla */
 function legacyQ(){ /* la misión antigua «Cazador de la selva» (selva1) ya no existe: si estaba completada sin recoger, se paga ahora */
@@ -2020,7 +2022,7 @@ function eqMigrate(){
   var rg=RLV[EQ[p.t][3]],nl=Math.min(rg[1],Math.max(rg[0],p.l)); /* nivel fuera del rango de su rareza (2026-11-30): se lleva al rango y las stats planas se reescalan */
   if(nl!==p.l){var kf=lvF(nl)/lvF(p.l);p.s=p.s.map(function(x){return(x[0]==="a"||x[0]==="h"||x[0]==="d")?[x[0],Math.max(1,Math.round(x[1]*kf))]:x});p.l=nl}
   var need=NST[EQ[p.t][3]]-1-p.s.length; /* REPARACIÓN (2026-12-01): una pieza guardada cuando su plantilla era de menor rareza (p. ej. los escalones de Orin, que pasaron de verde a azul) se queda sin las stats al azar que le tocan: se le sortean ahora (con su rareza y nivel) */
-  if(need>0){pickStats(EQ[p.t][1],need).forEach(function(k){p.s.push([k,rollStat(k,EQ[p.t][3],p.l)])});p.s.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])})}
+  if(need>0){pickStats(tk(p.t),need).forEach(function(k){p.s.push([k,rollStat(k,EQ[p.t][3],p.l)])});p.s.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0])})}
   return p}
  if(Array.isArray(old))old.forEach(function(p){p=fix(p);if(p)nb.push(p)});
  else if(old&&typeof old==="object")Object.keys(old).forEach(function(id){var n=+old[id]||0,i;if(EQ[id])for(i=0;i<n;i++)nb.push(rollPiece(id))});
@@ -2028,12 +2030,12 @@ function eqMigrate(){
  Object.keys(S.eq).forEach(function(k){var p=S.eq[k];if(typeof p==="string"&&EQ[p])p=rollPiece(p);p=fix(p);if(p)S.eq[k]=p;else delete S.eq[k]});
  Object.keys(S.eqc).forEach(function(id){var m=S.eqc[id];Object.keys(m).forEach(function(k){var p=m[k];if(typeof p==='string'&&EQ[p])p=rollPiece(p);p=fix(p);if(p)m[k]=p;else delete m[k]})});
  giveStaff()}
-function stLine(x){var k=x[0],v=x[1];return(k==="pa"||k==="ph"||k==="c"||k==="pc"?"+"+v+"% ":"+"+v+" ")+(k==="pa"?"Ataque":k==="ph"?"Vida":SN[k])}
+function stLine(x){var k=x[0],v=x[1];return(k==="pa"||k==="ph"||k==="c"||k==="pc"||k==="sa"?"+"+v+"% ":"+"+v+" ")+(k==="pa"?"Ataque":k==="ph"?"Vida":SN[k])}
 function eqStat(p){return pstats(p).map(stLine).join(" · ")}
 function pcHtml(p){return'<div class="dim">Nivel de armamento <b>'+p.l+'</b> <span class="dim">(máx. '+RLV[EQ[p.t][3]][1]+')</span></div>'+pstats(p).map(function(x,i){return '<div>'+(i?'':'★ ')+stLine(x)+(i?'':' <span class="dim">(fija)</span>')+'</div>'}).join("")}
-function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" (máx. "+RLV[e[3]][1]+") · Fija: "+stLine([SLF[e[1]],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
-function rngTxt(k,r,l){var g=statRange(k,r,l);return"+"+(g[0]===g[1]?g[0]:g[0]+"-"+g[1])+(k==="pa"||k==="ph"||k==="c"||k==="pc"?" %":"")}
-function probTxt(t){var e=EQ[t],r=e[3],ty=e[1],fx=SLF[ty],n=NST[r]-1,pool=sPool(ty),pr=slotQ(ty);
+function tplTxt(t){var e=EQ[t],n=NST[e[3]]-1;return"Nivel "+e[4]+" (máx. "+RLV[e[3]][1]+") · Fija: "+stLine([SLF[tk(t)],fixedVal({t:t,l:e[4]})])+(n?" · +"+n+" stat"+(n>1?"s":"")+" al azar":"")}
+function rngTxt(k,r,l){var g=statRange(k,r,l);return"+"+(g[0]===g[1]?g[0]:g[0]+"-"+g[1])+(k==="pa"||k==="ph"||k==="c"||k==="pc"||k==="sa"?" %":"")}
+function probTxt(t){var e=EQ[t],r=e[3],ty=tk(t),fx=SLF[ty],n=NST[r]-1,pool=sPool(ty),pr=slotQ(ty);
  var h='<div><b>Stat fija:</b> '+stLine([fx,fixedVal({t:t,l:e[4]})])+' (siempre igual)</div>';
  if(n<1)return h+'<div class="dim">Esta pieza solo lleva su stat fija: no tiene stats al azar.</div>';
  h+='<div class="dim">Lleva '+n+' stat'+(n>1?'s':'')+' al azar, que se sortean por separado y pueden repetirse (incluso coincidir con la fija). Probabilidad de cada stat en cada hueco:</div>';
@@ -2050,14 +2052,15 @@ function tyName(t){var e=EQ[t];return e[1]==="arma"?"Arma ("+WCN[wcl(t)]+")":TN[
 function EQM(id){if(id===26||id===undefined)return S.eq;return S.eqc[id]||(S.eqc[id]={})}
 function shn(id){return CH[id][0].split(" ")[0]}
 function giveStaff(){if(!S.own[25])return;var m=EQM(25);if(m.arma)return;if(S.bag.some(function(p){return wcl(p.t)==="baston"&&EQ[p.t][1]==="arma"}))return;m.arma=rollPiece("baston_ent")}
-function eqScore(id){id=id===undefined?26:id;var s=st(id),L=foeOf(S.stage).lv;return s.atk*(id===25?1:1+s.cr/100*(1+s.cd/100))*s.hp/(1-dred(s.def,L))*s.vel}
+function eqScore(id){id=id===undefined?26:id;var s=st(id),L=foeOf(S.stage).lv;return(id===25?1+s.sa/100:s.atk*(1+s.cr/100*(1+s.cd/100)))*s.hp/(1-dred(s.def,L))*s.vel}
+function sanM(){return S.own[25]?1+st(25).sa/100:1} /* multiplicador de las curas de Lyra por su Sanación */
 function eqBetter(p,id){if(id===undefined)return EQC.some(function(c){return S.own[c]&&canUse(c,p)&&eqBetter(p,c)});
  var m=EQM(id),ty=EQ[p.t][1],ss=ty==="anillo"?["anillo1","anillo2"]:[ty],base=eqScore(id),r=false;
  ss.forEach(function(k){var o=m[k];m[k]=p;var v=eqScore(id);if(o)m[k]=o;else delete m[k];if(v>base*1.0005)r=true});return r}
 function bagIx(u){for(var i=0;i<S.bag.length;i++)if(S.bag[i].u===u)return i;return-1}
-function eqBonus(id){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0},m=EQM(id);Object.keys(m).forEach(function(k){pstats(m[k]).forEach(function(x){var q=x[0],v=x[1];
- if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v;else if(q==="pc")o.pc+=v})});return o}
-function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% daño crít.":"",b.pc?"+"+b.pc+"% prob. crít.":""].filter(Boolean).join(" · ")||"ninguna"}
+function eqBonus(id){var o={a:0,h:0,fa:0,fh:0,d:0,v:0,c:0,pc:0,sa:0},m=EQM(id);Object.keys(m).forEach(function(k){pstats(m[k]).forEach(function(x){var q=x[0],v=x[1];
+ if(q==="a")o.fa+=v;else if(q==="h")o.fh+=v;else if(q==="pa")o.a+=v/100;else if(q==="ph")o.h+=v/100;else if(q==="d")o.d+=v;else if(q==="v")o.v+=v;else if(q==="c")o.c+=v;else if(q==="pc")o.pc+=v;else if(q==="sa")o.sa+=v})});return o}
+function eqTxt(b){return[b.fa?"+"+fmt(b.fa)+" ATQ":"",b.a?"+"+Math.round(b.a*100)+"% ATQ":"",b.fh?"+"+fmt(b.fh)+" PV":"",b.h?"+"+Math.round(b.h*100)+"% PV":"",b.d?"+"+b.d+" DEF":"",b.v?"+"+b.v+" VEL":"",b.c?"+"+b.c+"% daño crít.":"",b.pc?"+"+b.pc+"% prob. crít.":"",b.sa?"+"+b.sa+"% sanación":""].filter(Boolean).join(" · ")||"ninguna"}
 function eqSlotFor(ty,id){if(ty!=="anillo")return ty;var m=EQM(id);return!m.anillo1?"anillo1":!m.anillo2?"anillo2":"anillo1"}
 function eqPut(u){var i=bagIx(u);if(i<0)return;var id=invChar,p=S.bag[i],e=EQ[p.t];if(!canUse(id,p)){log(shn(id)+" no puede usar "+e[0]+": es un arma de otra clase.");return}
  var m=EQM(id),s=eqSlotFor(e[1],id),old=m[s];
@@ -2345,6 +2348,7 @@ function stBreak(id){
  var d1=dBase(id)+qq.d+tr.d,v1=Math.max(VMIN,Math.min(VMAX,vBase(id)+qq.v+tr.v));
  out.d={base:d0,lv:dBase(id)-d0,eq:qq.d,tree:tr.d,pas:s.def-d1,pasp:pb.d,tot:s.def};
  out.v={base:vBase(id),lv:0,eq:qq.v,tree:tr.v,pas:s.vel-v1,pasp:pb.v,tot:s.vel};
+ out.sa={base:0,lv:0,eq:qq.sa,tree:0,tot:s.sa};
  out.c={base:CD0,lv:0,eq:qq.c,tree:tr.c,tot:s.cd};
  out.p={base:PC0,lv:0,eq:qq.pc,tree:tr.pc,pas:s.cr-PC0-qq.pc-tr.pc,tot:s.cr};
  return out;
@@ -2368,6 +2372,7 @@ function renderStats(){
  h+=stBlock(ic("atk"),"Ataque",B.a)+stBlock(ic("hp"),"Vida (PV)",B.h);
  h+=stBlock(ic("def"),"Defensa",B.d,"","Quita un <b>"+Math.round(allyRed(id)*100)+" %</b> del daño de un enemigo de la etapa actual (Nv "+fl.lv+"). No frena sangrado ni veneno.");
  h+=stBlock(ic("speed"),"Velocidad",B.v,"","Su barra de turno tarda <b>"+(300/B.v.tot).toFixed(2)+" s</b> en llenarse (100 = 3 s; más es más rápido).");
+ if(id===25)h+=stBlock(ic("heal")||"💗","Sanación",B.sa,"%","Sube lo que cura Lyra: cada cura recupera un <b>"+(LYH*(1+B.sa.tot/100)*100).toFixed(1).replace(".",",")+" %</b> de la vida máxima de cada aliado (base "+LYH*100+" %). Sale del bastón (su stat fija) y de anillos, colgantes y pendientes.");
  if(id===24||id===26)h+=stBlock(ic("crit"),"Prob. de crítico",B.p,"%","Cada ataque normal tiene un <b>"+Math.round(B.p.tot)+" %</b> de que aparezca el aro del crítico. Si lo aciertas, el golpe hace más daño; si lo fallas, nada.");
  if(id===24||id===26)h+=stBlock(ic("critdmg"),"Daño crítico",B.c,"%","Un crítico hace x<b>"+(1+B.c.tot/100).toFixed(2)+"</b> de daño.");
  if(BF[id]>0)h+='<div class="stx">✨ Bendición activa (+30 % ataque, '+BF[id]+' turnos): en combate el ataque es <b>'+fmt(B.a.tot*1.3)+'</b></div>';

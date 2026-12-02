@@ -5,10 +5,10 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 var PL={pc:.6,pd:.6,sess:20,hours:[9,14,19,23],potAt:.3,mineDay:true};
 function magicOf(G){return G.gems.indexOf('prisa')>-1?{26:['prisa']}:null}
 function optFor(G,n,spd){return{skill:G.own[26].lv>=5?G.skillPref:null,pc:PL.pc,pd:PL.pd,items:G.items,magic:magicOf(G),hp:G.hp,yb:G.yb,spd:spd||1,potAt:PL.potAt,newcp:n>G.best&&(n===5||n%10===0)}}
-function mcWin(G,n,N){var w=0,tm=R.fightTeam(G),g={own:G.own,team:tm,eqb:G.eqb,petB:G.petB,petSub:G.petSub};for(var i=0;i<N;i++){var o=optFor(G,n);o.items=clone(G.items);o.hp=null;o.yb=null;o.mc=1;if(C.fight(g,n,o).win)w++}return w/N}
+function mcWin(G,n,N){var w=0,tm=R.fightTeam(G),g={own:G.own,team:tm,eqb:G.eqb,eqbs:G.eqbs,petB:G.petB,petSub:G.petSub};for(var i=0;i<N;i++){var o=optFor(G,n);o.items=clone(G.items);o.hp=null;o.yb=null;o.mc=1;if(C.fight(g,n,o).win)w++}return w/N}
 function doFight(G,n,spd){
  R.orinMeet(G,n);
- var tm=R.fightTeam(G),g={own:G.own,team:tm,eqb:G.eqb,petB:G.petB,petSub:G.petSub};
+ var tm=R.fightTeam(G),g={own:G.own,team:tm,eqb:G.eqb,eqbs:G.eqbs,petB:G.petB,petSub:G.petSub};
  var r=C.fight(g,n,optFor(G,n,spd));G.clock+=r.t;G.active+=r.t;
  var f=C.foeOf(n);
  if(r.win){G.kills++;G.gil+=P.rew(n,f.b&&n>G.best);var nw=n>G.best;if(f.b&&nw){G.cry+=P.bossCry(n)}if(nw)G.best=n;if(f.b&&nw){R.summon(G);tm=R.fightTeam(G);g.team=tm}R.qCount(G,n,1);R.petKill(G,f,1);R.dropWin(G,f,nw&&f.b);R.giveXp(G,f,1,tm);
@@ -19,7 +19,7 @@ function offline(G,away){
  R.farmFor(G,away);
  var tm=R.fightTeam(G);
  if(G.stage<=R.cp(G)&&tm.length){var f=C.foeStats(G.stage),a=0;tm.forEach(function(id){a+=C.st(G,id).atk});
-  var k;if(P.afkReal){var e=EST({own:G.own,team:tm,eqb:G.eqb,petB:G.petB,petSub:G.petSub},G.stage),wp=Math.max(0,Math.min(1,(e.surv-.6)/.6));k=Math.floor(Math.min(away,8*3600)/((e.T*1.35+3)/P.AFK_SLOW)*wp)}else k=Math.floor(Math.min(away,8*3600)/(f.max/(a*3/2.6)+2.5)*P.AFK_SLOW);
+  var k;if(P.afkReal){var e=EST({own:G.own,team:tm,eqb:G.eqb,eqbs:G.eqbs,petB:G.petB,petSub:G.petSub},G.stage),wp=Math.max(0,Math.min(1,(e.surv-.6)/.6));k=Math.floor(Math.min(away,8*3600)/((e.T*1.35+3)/P.AFK_SLOW)*wp)}else k=Math.floor(Math.min(away,8*3600)/(f.max/(a*3/2.6)+2.5)*P.AFK_SLOW);
   if(k>0){G.gil+=k*P.rew(G.stage,false);G.kills+=k;R.qCount(G,G.stage,k);R.petKill(G,f,k,1);R.giveXp(G,f,k,tm);R.matDrops(f).forEach(function(d){R.addMat(G,d[0],R.binom(k,d[1]))});G.afkK=(G.afkK||0)+k}}
  G.clock+=away}
 function sessionStart(G){R.collect(G);G.farm.job=null;if(!G.inStretch)G.hp=null;R.petRecalc(G);R.summon(G);R.equipBest(G);R.crafting(G);R.upgrade(G);

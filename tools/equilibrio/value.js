@@ -4,7 +4,7 @@ var C=require('./core.js'),R=require('./prog.js'),PY=require('./play.js');
 var G;do{G=PY.run({target:30,days:20})}while(G.best<30||G.team.length<3);
 G.team.forEach(function(i){G.own[i].lv=29});G.best=29;
 function wr(g,n,o,N){N=N||1500;var w=0,t=0;for(var i=0;i<N;i++){var oo=Object.assign({skill:'bleed',pc:.6,pd:.6,items:{},potAt:.3},o);oo.items=JSON.parse(JSON.stringify(oo.items));var r=C.fight(g,n,oo);if(r.win){w++;t+=r.t}}return (w/N*100).toFixed(0)+'% ('+(t/Math.max(1,w)).toFixed(0)+'s)'}
-function mk(m){var g={own:JSON.parse(JSON.stringify(G.own)),team:G.team.slice(),eqb:G.eqb,petB:G.petB,petSub:G.petSub};if(m.noeq)g.eqb=C.eqZero();if(m.nopet){g.petB={a:0,h:0};g.petSub={a:0,h:0}}if(m.nosub)g.petSub={a:0,h:0};if(m.team)g.team=m.team;return g}
+function mk(m){var g={own:JSON.parse(JSON.stringify(G.own)),team:G.team.slice(),eqb:G.eqb,eqbs:G.eqbs,petB:G.petB,petSub:G.petSub};if(m.noeq){g.eqb=C.eqZero();g.eqbs={}}if(m.nopet){g.petB={a:0,h:0};g.petSub={a:0,h:0}}if(m.nosub)g.petSub={a:0,h:0};if(m.team)g.team=m.team;return g}
 var s=C.st(G,26),s0=C.st(mk({noeq:1,nopet:1}),26);
 console.log('héroe lv29: atk',s.atk.toFixed(0),'(sin equipo ni mascota',s0.atk.toFixed(0)+') hp',s.hp.toFixed(0),'('+s0.hp.toFixed(0)+') def',s.def.toFixed(0),'cr',s.cr,'cd',s.cd,'vel',s.vel,' petB',JSON.stringify(G.petB),'petSub',JSON.stringify(G.petSub),'eqb',JSON.stringify(G.eqb));
 var pots={potion:5,ultra:1,phoenix:1,antidote:2};
