@@ -2398,7 +2398,7 @@ function putBadges(el,l){
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
  if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
 }
-function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[]);el.classList.toggle("shl",alive(id)&&SHL[id]>0)});var f=$("foe");if(f){putBadges(f,vict?[]:foeSt());f.classList.toggle("iced",ICE>0&&!vict)}}
+function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[]);el.classList.toggle("shl",alive(id)&&SHL[id]>0)});var f=$("foe");if(f){putBadges(f,vict?[]:foeSt());f.classList.toggle("iced",ICE>0&&!vict);var bc=f.querySelector(":scope>.sbs"),bi=f.firstChild,bs=bi&&bi.dataset&&bi.dataset.sp?EN[bi.dataset.sp]:null;if(bc)bc.style.marginBottom=bs&&bs.by?(2-bs.by*bi.offsetHeight)+"px":""}}
 /* ---- Pestaña Estadísticas: desglose de ataque y vida de cada personaje (misma fórmula que st()) ---- */
 var stSel=26,stKey="",ROLN={B:"Equilibrado",T:"Tanque",D:"Dañador",H:"Sanador"};
 function stBreak(id){
