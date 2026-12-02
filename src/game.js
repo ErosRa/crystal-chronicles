@@ -1810,7 +1810,10 @@ var SLOTS=[["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Piernas",
   katana_alfa:["Katana del alfa","arma","⚔️",3,36],filo_bestia:["Rompecráneos","arma","⚔️",4,40],
   baston_ent:["Bastón de entrenamiento","arma","⚕️",0,5],baston_roble:["Bastón de roble","arma","⚕️",1,10],baston_selva:["Bastón de la Selva","arma","⚕️",1,30],baston_colmillo:["Bastón de colmillo","arma","⚕️",2,32],
   peto_jabali_alfa:["Peto del Jabalí alfa","peto","🥋",3,36],yelmo_jabali_alfa:["Yelmo del Jabalí alfa","casco","🪖",3,36],
-  grebas_clan:["Grebas del Clan","piernas","🦿",2,32],botas_clan:["Botas del Clan","botas","👢",2,32],guantes_clan:["Guantes del Clan","guantes","🧤",2,32]},
+  grebas_clan:["Grebas del Clan","piernas","🦿",2,32],botas_clan:["Botas del Clan","botas","👢",2,32],guantes_clan:["Guantes del Clan","guantes","🧤",2,32],
+  /* COMPLETAR AZULES Y MORADAS (2026-12-02, pedido del usuario): TODOS los tipos de pieza tienen una azul y una morada fabricables, para equiparse con lo azul antes de pasar a lo morado. */
+  casco_clan:["Casco del Clan","casco","⛑️",2,32],peto_clan:["Peto del Clan","peto","🛡️",2,32],colgante_ambar:["Colgante de ámbar","colgante","📿",2,32],
+  baston_alfa:["Bastón del alfa","arma","⚕️",3,36],grebas_jabali_alfa:["Grebas del Jabalí alfa","piernas","🦿",3,36],botas_lobo_alfa:["Botas del Lobo alfa","botas","👢",3,36],guantes_lobo_alfa:["Guantes del Lobo alfa","guantes","🧤",3,36],anillo_onix:["Anillo de ónix","anillo","💍",3,36],pend_opalo:["Pendientes de ópalo","pendientes","✨",3,36]},
  invSel=null,invKey="";
 /* Equipo de las misiones de Orin: 6 escalones (nivel de armamento, rareza) × 9 huecos, generado aquí. EQ[id][5]=1 lo marca como pieza de misión (no se fabrica). Los dos últimos escalones (Nv 25 y 30) son AZULES: Orin acaba dando lo más cercano al nivel 30, que es el máximo de las azules (no se pueden subir más). Moradas y legendarias (nivel 31+) solo se fabrican. (Antes: 25 y 30 eran verdes; cambiado el 2026-11-30 porque el máximo verde es 20.) */
 var QT=[[5,0],[10,0],[15,1],[20,1],[25,2],[30,2]],QTY=[["arma","Katana","🗡️"],["casco","Casco","🪖"],["peto","Peto","🥋"],["piernas","Pantalones","👖"],["botas","Botas","🥾"],["guantes","Guantes","🧤"],["anillo","Anillo","💍"],["colgante","Colgante","📿"],["pendientes","Pendientes","✨"]];
@@ -1851,9 +1854,11 @@ var PDM_N=.06,PDM_B=.1,PDM_I;for(PDM_I=0;PDM_I<10;PDM_I++)MD.n[PDM_I]=(MD.n[PDM_
 var F30=[["arma","Katana de la Selva","🗡️",{ore:30,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}],["casco","Casco de la Selva","🪖",{ore:18,cuero_jabali:6,ala_murcielago:4}],["peto","Peto de la Selva","🥋",{ore:24,cuero_jabali:8,piel_lobo:8,escama_serpiente:4}],["piernas","Grebas de la Selva","🦿",{ore:20,cuero_jabali:6,piel_lobo:6,seda_arana:3}],["botas","Botas de la Selva","👢",{ore:16,piel_lobo:6,cuero_jabali:4,gel_limo:4}],["guantes","Guantes de la Selva","🧤",{ore:14,piel_lobo:5,cuero_jabali:4,polvora:3}],["anillo","Anillo de la Selva","💍",{ore:14,escama_serpiente:5,seda_arana:4,ectoplasma:2}],["colgante","Colgante de la Selva","📿",{ore:20,ectoplasma:4,garra_oso:4,colmillo_alfa:1}],["pendientes","Pendientes de la Selva","✨",{ore:14,ala_murcielago:6,garra_oso:3,gel_limo:4}]];
 F30.forEach(function(f){EQ["f30_"+f[0]]=[f[1],f[0],f[2],1,30];RCP.push(["f30_"+f[0],f[3]])});
 /* BASTONES (2026-12-02): armas de Lyra y de futuros personajes con bastón. Mismo hueco «arma», otra clase (`wcl`). */
-RCP.push(["baston_roble",{wood:20,ore:8}],["baston_colmillo",{ore:20,wood:15,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["baston_selva",{ore:30,wood:12,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}]);
+RCP.push(["casco_clan",{ore:12,cuero_jabali:5,ala_murcielago:3,acero_clan:10}],["peto_clan",{ore:20,cuero_jabali:8,piel_lobo:6,escama_serpiente:3,acero_clan:12}],["colgante_ambar",{ore:14,ectoplasma:3,garra_oso:3,acero_clan:10}],
+ ["baston_alfa",{ore:30,wood:25,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["grebas_jabali_alfa",{colmillo_jabali_alfa:1,cuero_jabali:8,ore:24,acero_clan:15,sello_clan:1}],["botas_lobo_alfa",{colmillo_alfa:1,piel_lobo:8,ore:18,acero_clan:15,sello_clan:1}],["guantes_lobo_alfa",{colmillo_alfa:1,piel_lobo:6,polvora:4,ore:18,acero_clan:15,sello_clan:1}],["anillo_onix",{colmillo_alfa:1,ore:14,ectoplasma:4,seda_arana:3,acero_clan:15,sello_clan:1}],["pend_opalo",{colmillo_jabali_alfa:1,ala_murcielago:6,garra_oso:4,ore:14,acero_clan:15,sello_clan:1}],
+ ["baston_roble",{wood:20,ore:8}],["baston_colmillo",{ore:20,wood:15,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["baston_selva",{ore:30,wood:12,colmillo_lobo:8,colmillo_jabali:6,colmillo_alfa:1}]);
 /* MADERA EN LAS RECETAS (2026-12-01, pedido del usuario; antes la madera solo se vendía): mangos de las armas y armazón de la ropa. Las joyas (anillos, colgantes, pendientes) no llevan. */
-var WOODC={f30_arma:12,f30_casco:6,f30_peto:6,f30_piernas:6,f30_botas:6,f30_guantes:6,katana_colmillo:15,katana_alfa:25,filo_bestia:40,peto_jabali_alfa:10,yelmo_jabali_alfa:10,grebas_clan:10,botas_clan:10,guantes_clan:10};
+var WOODC={f30_arma:12,f30_casco:6,f30_peto:6,f30_piernas:6,f30_botas:6,f30_guantes:6,katana_colmillo:15,katana_alfa:25,filo_bestia:40,peto_jabali_alfa:10,yelmo_jabali_alfa:10,grebas_clan:10,botas_clan:10,guantes_clan:10,casco_clan:10,peto_clan:10,grebas_jabali_alfa:10,botas_lobo_alfa:10,guantes_lobo_alfa:10};
 RCP.forEach(function(r){if(WOODC[r[0]])r[1].wood=WOODC[r[0]]});
 /* Sustituir emojis por iconos propios en los datos (solo si hay icono) */
 (function(){
@@ -2045,7 +2050,7 @@ function probTxt(t){var e=EQ[t],r=e[3],ty=tk(t),fx=SLF[ty],n=NST[r]-1,pool=sPool
  return h}
 /* PIEZA NUEVA Y MEJOR (2026-11-30): en la Mochila, una pieza recién conseguida (`p.n`) solo se marca «⬆ NUEVO» si además MEJORA al equipo (puntuación `eqScore` > la actual al ponérsela en su hueco; en anillos, probando los dos). Si es peor, no se marca nada. */
 /* EQUIPO POR PERSONAJE (2026-12-02, idea del usuario): cada personaje tiene sus 10 huecos. Kuro en `S.eq`; Valerius (24) y Lyra (25) en `S.eqc[id]` (antes: solo el protagonista llevaba equipo). Las piezas son COMPARTIDAS: una pieza está en la Mochila o en UN solo personaje, y se pasa de uno a otro sin gastar nada. Solo el arma tiene clase: espada (katanas; Kuro y Valerius) o bastón (Lyra y futuros con bastón), ver `wcl`/`CWC`. */
-var WSTAFF={baston_ent:1,baston_roble:1,baston_selva:1,baston_colmillo:1},CWC={26:"espada",24:"espada",25:"baston"},WCN={espada:"espada",baston:"bastón"},EQC=[26,24,25],invChar=26;
+var WSTAFF={baston_ent:1,baston_roble:1,baston_selva:1,baston_colmillo:1,baston_alfa:1},CWC={26:"espada",24:"espada",25:"baston"},WCN={espada:"espada",baston:"bastón"},EQC=[26,24,25],invChar=26;
 function wcl(t){return WSTAFF[t]?"baston":"espada"}
 function canUse(id,p){return EQ[p.t][1]!=="arma"||wcl(p.t)===(CWC[id]||"espada")}
 function tyName(t){var e=EQ[t];return e[1]==="arma"?"Arma ("+WCN[wcl(t)]+")":TN[e[1]]}
