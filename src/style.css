@@ -84,9 +84,11 @@ button:focus-visible,.foe:focus-visible{outline:3px solid var(--gold);outline-of
 .pc.droptgt{outline:3px dashed #7be0a0}
 .plv{position:absolute;top:4px;right:6px;font-size:12px;color:#b49aff}
 .xbar{height:5px;background:#1a1040;margin-top:3px}.xbar i{display:block;height:100%;background:#b49aff}.pxt{font-size:11px;line-height:1.15;color:#c9b8ff}.xbar.xlg{height:12px;border:1px solid #6a52c0;margin:6px 0}
-.crcue{position:absolute;width:150px;height:150px;border:4px solid #ffe14a;border-radius:50%;translate:-50% -50%;pointer-events:none;box-shadow:0 0 14px #ffe14a,inset 0 0 12px #ffe14a;animation:crcue linear forwards;z-index:7}
+.crcue{--a:255px;--b:63px;position:absolute;width:var(--a);height:var(--a);border:4px solid #ffe14a;border-radius:50%;translate:-50% -50%;pointer-events:none;box-shadow:0 0 14px #ffe14a,inset 0 0 12px #ffe14a;animation:crcue linear forwards;z-index:7}
 .crcue::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff6c8}
-@keyframes crcue{from{transform:scale(1.7);opacity:.25}to{transform:scale(.42);opacity:1}}
+/* 2026-12-04 (pedido del usuario: «el círculo del crítico no se entiende»): el aro grande se encoge (antes con `scale`, ahora cambiando `width/height`) hasta llegar a un CÍRCULO PEQUEÑO BLANCO FIJO en el centro (`::before`, del tamaño final del aro): ese es el momento de tocar. Vale igual para el crítico (amarillo) y la esquiva perfecta (azul). Tamaños: crítico 255→63 px (antes 150 px ×1,7→×0,42), esquiva 187→46 px (antes 110 px). */
+@keyframes crcue{from{width:var(--a);height:var(--a);opacity:.25}to{width:var(--b);height:var(--b);opacity:1}}
+.crcue::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--b) + 8px);height:calc(var(--b) + 8px);box-sizing:border-box;translate:-50% -50%;border:3px solid #fff;border-radius:50%;box-shadow:0 0 8px #fff,0 0 3px #fff inset}
 .team{display:flex;justify-content:center;gap:8px;margin:8px 0;flex-wrap:wrap}
 .slot{width:92px;padding:6px;border:2px dashed #5a6af0;border-radius:8px;font-size:18px}
 .slot .e{font-size:40px;line-height:1}
@@ -373,7 +375,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .npcface img.orin,.npcmini img.orin,.npcface img.npcimg,.npcmini img.npcimg{image-rendering:auto}.qtut p{margin:6px 0}
 .rum{position:absolute;left:50%;top:8px;translate:-50% 0;max-width:94%;padding:2px 10px;border-radius:10px;background:#0b1470c0;border:1px solid #5a6af0;color:#cfd6ff;font-size:15px;white-space:nowrap;text-align:center;pointer-events:none;z-index:9;animation:rum 5.2s ease-in-out forwards}
 @keyframes rum{0%{opacity:0;transform:translateY(-6px)}12%{opacity:.95;transform:none}82%{opacity:.95}100%{opacity:0}}
-.crcue.dgcue{border-color:#5aa8ff;box-shadow:0 0 14px #5aa8ff,inset 0 0 12px #5aa8ff;width:110px;height:110px}.crcue.dgcue::after{background:#d8ecff}
+.crcue.dgcue{--a:187px;--b:46px;border-color:#5aa8ff;box-shadow:0 0 14px #5aa8ff,inset 0 0 12px #5aa8ff}.crcue.dgcue::after{background:#d8ecff}
 .gslots{display:flex;gap:8px;margin-top:8px}.gslot{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:2px dashed #5a6af0;border-radius:8px;background:#0a1250aa;color:inherit;font:inherit;cursor:pointer}.gslot.on{border-style:solid;border-color:#5aa8ff;background:#10307aaa}.gslot .gic{font-size:26px}.gslot small{color:#9aa7ff;font-size:14px}
 .gem{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;padding:6px 8px;border:1px solid #5a6af0;border-radius:8px}.gem small{display:block}.gem .btn{flex:none}
 .stx .gblk{display:block}.stx .gslots{display:flex}.stx .gblk b{margin-left:0;text-align:left}.gslot b{margin-left:0!important;text-align:center!important}

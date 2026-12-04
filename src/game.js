@@ -1871,7 +1871,7 @@ function healTick(){
 function tutCritStart(go){
  var f=C($("foe")),r=document.createElement("div"),ms=1400;r.className="crcue";r.style.left=f.x+"px";r.style.top=f.y+"px";r.style.animationDuration=ms+"ms";$("fx").appendChild(r);syncAnim();
  TCW={r:r,t:performance.now()+ms/SPD-250,go:go};
- $("aw").classList.add("slowmo");$("tutc").innerHTML="👆 ¡Espera a que el aro dorado se cierre sobre el enemigo y toca la arena para hacer un golpe crítico!";$("tutc").hidden=false;
+ $("aw").classList.add("slowmo");$("tutc").innerHTML="👆 ¡Toca la arena justo cuando el aro dorado llegue al círculo blanco del centro!";$("tutc").hidden=false;
 }
 function tutCritEnd(){
  if(!TCW)return;TCW.r.remove();TCW=null;$("aw").classList.toggle("slowmo",cmdFor!==null);$("tutc").hidden=true;
