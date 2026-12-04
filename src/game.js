@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",mute:{},dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){trMigrate();Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k];else delete S.own[k].rad}); /* Radiante eliminado (2026-12-01): se borra de las partidas guardadas */S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!Array.isArray(S.route))S.route=[];S.route=S.route.filter(function(n){return n>=1&&n<=cp()});if(!S.route.length)S.lpR=0;if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
 var HDEF="Kuro",HMAX=14;
@@ -583,7 +583,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","fri","tut","about","test"]]],lastIn={};
+var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","fri","chat","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -3080,7 +3080,7 @@ function clStart(){
   clAsk(c)},function(){clStarted="";clMsg("Sin conexión con la nube.")});
 }
 function clInit(){
- var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();
+ var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();var pc=$("p-chat");if(pc){pc.addEventListener("click",chClick);pc.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="chi")chSend()})}chUI();
  try{if(sessionStorage.getItem("ccNube")){sessionStorage.removeItem("ccNube");clMt="✓ Partida actualizada desde la nube.";log("☁ Partida actualizada desde la nube.")}}catch(e){}
  var L=window.supabase;if(!L||!L.createClient){clUI();return}
  try{SB=L.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;clUI();return}
@@ -3088,11 +3088,12 @@ function clInit(){
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
   onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
   clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}clUI();frUI();if(CU){clStart();frLoad()}},0)});
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();chUI();if(CU){clStart();frLoad();chSub()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
  setInterval(function(){try{if(CU&&!document.hidden)frLoad()}catch(e){}},45000);
+ setInterval(function(){try{if(CU&&chVis()&&!document.hidden)chLoad()}catch(e){}},10000);
  document.addEventListener("visibilitychange",function(){if(document.hidden)try{clUp()}catch(e){}});window.addEventListener("pagehide",function(){try{clUp()}catch(e){}});
  $("cloud").addEventListener("click",function(e){var b=e.target.closest("button[data-cl]");if(!b||!SB)return;var k=b.dataset.cl;
   if(k.indexOf("in:")===0){save();clMsg("Abriendo el inicio de sesión…");SB.auth.signInWithOAuth({provider:k.slice(3),options:{redirectTo:location.origin+location.pathname}})}
@@ -3134,7 +3135,7 @@ function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
    return SB.from("profiles").select("user_id,nick,stage").in("user_id",ids).then(function(p){
     if(p.error)throw p.error;var m={};(p.data||[]).forEach(function(x){m[x.user_id]=x});
     frL=rows.map(function(x){var id=x.a===me?x.b:x.a,q=m[id]||{};return {id:id,nick:q.nick||"?",stage:q.stage|0,ok:x.status==="ok",mine:x.a===me}})})})
- }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
+ }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();if(chVis())chUI();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
 function frPush(){if(!SB||!CU||!frP||frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
 function frFin(ok,t){frMsg=ok?t:"No se pudo: "+t;frUI()}
 function frAccept(id){SB.from("friends").update({status:"ok"}).eq("a",id).eq("b",CU.id).then(function(r){frMsg=r.error?"No se pudo aceptar: "+r.error.message:"✓ Ahora sois amigos.";frLoad();frUI()})}
@@ -3148,9 +3149,10 @@ function frAdd(){var v=($("fra").value||"").trim();if(v.length<3){frMsg="Escribe
  SB.from("profiles").select("user_id,nick,stage").ilike("nick",v.replace(/[\\%_]/g,"\\$&")).maybeSingle().then(function(r){
   if(r.error||!r.data){frMsg="No hay nadie con ese apodo.";frUI();return}
   var u=r.data;if(u.user_id===CU.id){frMsg="Ese apodo es el tuyo 🙂";frUI();return}
-  var ex=frL.filter(function(x){return x.id===u.user_id})[0];
-  if(ex){if(!ex.ok&&!ex.mine){frAccept(u.user_id);return}frMsg=ex.ok?"Ya sois amigos.":"Ya le enviaste una solicitud.";frUI();return}
-  SB.from("friends").insert({a:CU.id,b:u.user_id,status:"pending"}).then(function(r2){frMsg=r2.error?"No se pudo enviar: "+r2.error.message:"✓ Solicitud enviada a "+u.nick+".";frLoad();frUI()})})}
+  frReq(u.user_id,u.nick)})}
+function frReq(uid,nick){var ex=frL.filter(function(x){return x.id===uid})[0];
+ if(ex){if(!ex.ok&&!ex.mine){frAccept(uid);return}frMsg=ex.ok?"Ya sois amigos.":"Ya le enviaste una solicitud.";frUI();return}
+ SB.from("friends").insert({a:CU.id,b:uid,status:"pending"}).then(function(r2){frMsg=r2.error?"No se pudo enviar: "+r2.error.message:"✓ Solicitud enviada a "+nick+".";frLoad();frUI()})}
 function frCard(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x)return;
  var o=document.createElement("div");o.className="ovl";
  o.innerHTML='<div class="win"><h2>'+esc(x.nick)+'</h2><p>Etapa '+x.stage+'<br>'+(frOn[id]?'🟢 Conectado ahora':'⚪ No conectado')+'</p><div class="sumrow" style="justify-content:center"><button class="btn" data-k="del" style="border-color:#ff6a6a">Quitar de amigos</button><button class="btn" data-k="x">Cerrar</button></div></div>';
@@ -3166,6 +3168,46 @@ function frClick(e){var b=e.target.closest("[data-fr]");if(!b||!SB)return;var k=
  else if(k.indexOf("ok:")===0)frAccept(k.slice(3));
  else if(k.indexOf("no:")===0)frDel(k.slice(3));
  else if(k.indexOf("info:")===0)frCard(k.slice(5))}
+/* CHAT GENERAL (2026-12-04; detalle en docs/progresion.md, SQL en docs/supabase_chat.sql). Tabla `chat` (id, user_id, nick, msg ≤200, created_at) con RLS: la leen todos los jugadores con cuenta y cada uno solo escribe con SU apodo (`profiles`) y borra lo suyo; un disparador limita a 1 mensaje cada 2 s. Llegan en tiempo real (canal de cambios de Supabase) y, por si falla, se recargan cada 10 s con la pestaña abierta. Silenciar a alguien es solo local (`S.mute`). */
+var chM=[],chCh=null,chBusy=false,chErr="";
+function chVis(){var p=$("p-chat");return !!p&&!p.hidden}
+function chMute(){return S.mute||(S.mute={})}
+function chHora(d){try{return new Date(d).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
+function chUI(){var l=$("chl");if(!l)return;var n=$("chn"),f=$("chf"),me=CU&&CU.id,nm=Object.keys(chMute()).length,t="",show=false;
+ if(!SB)t="El chat necesita la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).";
+ else if(!CU)t="Entra con tu cuenta (Discord o Google) en la pestaña Partida para chatear.";
+ else if(frP===undefined)t="Cargando…";
+ else if(!frP)t="Para escribir necesitas un apodo. Elígelo en la pestaña Amigos.";
+ else show=true;
+ n.innerHTML=(t?esc(t):"")+(!SB||!CU||frP===undefined?"":(!frP?' <button class="btn" data-ch="fri">Ir a Amigos</button>':""))+(chErr?'<div class="dim">'+esc(chErr)+'</div>':"")+(show&&nm?'<div class="dim">Silenciados: '+nm+' <button class="btn" data-ch="unmute">Quitar silencios</button></div>':"");
+ f.hidden=!show;
+ var near=l.scrollHeight-l.scrollTop-l.clientHeight<60,mu=chMute(),rows=chM.filter(function(m){return !mu[m.user_id]});
+ l.innerHTML=rows.length?rows.map(function(m){return '<div class="chr'+(m.user_id===me?" me":"")+'" data-ch="m:'+m.id+'"><b>'+esc(m.nick)+'</b> <span class="dim">'+chHora(m.created_at)+'</span><div>'+esc(m.msg)+'</div></div>'}).join(""):'<p class="dim">'+(CU?"Todavía no hay mensajes. ¡Escribe el primero!":"")+'</p>';
+ if(near)l.scrollTop=l.scrollHeight}
+function chLoad(){if(!SB||!CU)return;
+ SB.from("chat").select("id,user_id,nick,msg,created_at").order("id",{ascending:false}).limit(50).then(function(r){
+  if(r.error){chErr="No se pudo leer el chat: "+r.error.message;chUI();return}
+  var first=!chM.length;chM=(r.data||[]).reverse();if(chErr.indexOf("leer")>-1)chErr="";chUI();if(first){var l=$("chl");if(l)l.scrollTop=l.scrollHeight}},function(){})}
+function chSub(){if(chCh||!SB||!CU)return;
+ chCh=SB.channel("chat-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat"},function(p){var m=p.new;if(m&&!chM.some(function(x){return x.id===m.id})){chM.push(m);if(chM.length>80)chM.shift();if(chVis())chUI()}})
+  .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat"},function(p){var id=p.old&&p.old.id;if(id==null)return;chM=chM.filter(function(x){return x.id!==id});if(chVis())chUI()}).subscribe()}
+function chSend(){var i=$("chi"),v=(i.value||"").replace(/\s+/g," ").trim().slice(0,200);if(!v||!frP||chBusy||!CU)return;chBusy=true;
+ SB.from("chat").insert({nick:frP.nick,msg:v}).select("id,user_id,nick,msg,created_at").then(function(r){chBusy=false;
+  if(r.error){chErr=/Espera/.test(r.error.message)?"Espera un momento antes de enviar otro mensaje.":"No se pudo enviar: "+r.error.message;chUI();return}
+  chErr="";i.value="";var m=r.data&&r.data[0];if(m&&!chM.some(function(x){return x.id===m.id}))chM.push(m);chUI();var l=$("chl");if(l)l.scrollTop=l.scrollHeight},function(){chBusy=false;chErr="Sin conexión con la nube.";chUI()})}
+function chCard(id){var m=chM.filter(function(x){return String(x.id)===id})[0];if(!m||!CU)return;
+ var mine=m.user_id===CU.id,mu=!!chMute()[m.user_id],fr=frL.some(function(x){return x.id===m.user_id}),
+  o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>'+esc(m.nick)+'</h2><p class="dim">'+esc(m.msg)+'</p><div class="sumrow" style="justify-content:center">'+(mine?'<button class="btn" data-k="del" style="border-color:#ff6a6a">Borrar mi mensaje</button>':(fr?"":'<button class="btn" data-k="add">Añadir amigo</button>')+'<button class="btn" data-k="mute">'+(mu?"Quitar silencio":"Silenciar")+'</button>')+'<button class="btn" data-k="x">Cerrar</button></div></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.k;o.remove();
+  if(k==="del")SB.from("chat").delete().eq("id",m.id).then(function(r){if(r.error){chErr="No se pudo borrar: "+r.error.message}else chM=chM.filter(function(x){return x.id!==m.id});chUI()});
+  else if(k==="add"){frReq(m.user_id,m.nick);chErr="✓ Solicitud enviada a "+m.nick+" (mira la pestaña Amigos).";chUI()}
+  else if(k==="mute"){var q=chMute();if(q[m.user_id])delete q[m.user_id];else q[m.user_id]=1;save();chUI()}});
+ document.body.appendChild(o)}
+function chClick(e){var b=e.target.closest("[data-ch]");if(!b)return;var k=b.dataset.ch;
+ if(k==="fri")goPanel("fri");else if(k==="send")chSend();
+ else if(k==="unmute"){S.mute={};save();chUI()}
+ else if(k.indexOf("m:")===0)chCard(k.slice(2))}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={entrar:function(p){if(!SB)return false;save();SB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});return true},sesion:function(){return CU?clName():""},codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
@@ -3179,7 +3221,7 @@ function init(){
  $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick,false);$("p-sk").addEventListener("click",function(e){if(trMoved&&e.target.closest("#trv")){e.stopPropagation();e.preventDefault();trMoved=false}},true);$("p-sk").addEventListener("input",function(e){if(e.target.id==="trzr"){var v=$("trv");if(v){var rc=v.getBoundingClientRect();trZoomAt(e.target.value/100,rc.left+rc.width/2,rc.top+rc.height/2)}}});$("p-sk").addEventListener("pointerdown",trDown);window.addEventListener("pointermove",trMove);window.addEventListener("pointerup",trUp);window.addEventListener("pointercancel",trUp);$("p-sk").addEventListener("wheel",trWheel,{passive:false});$("p-mg").addEventListener("click",mgClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]"),gf=e.target.closest("button[data-go]"),sf=e.target.closest("button[data-sf]");if(sf){if(!sf.disabled)sealFuse(false)}else if(gf){goPanel(gf.dataset.go)}else if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
-  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="fri"){if(frP)frMsg="";else frTried=0;frUI();frLoad()}
+  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="chat"){chErr="";chUI();chLoad()}if(b.dataset.p==="fri"){if(frP)frMsg="";else frTried=0;frUI();frLoad()}
   document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
   document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});gdone(b.dataset.p);fitArena();render()});window.addEventListener("resize",fitArena);
 

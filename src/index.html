@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=350">
+<link rel="stylesheet" href="style.css?v=351">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda en este dispositivo. Para no perderla ni perder el avance si cambias de móvil, entra con tu cuenta en Más → Partida (guardado en la nube) o copia el código de vez en cuando.</p><button class="btn" id="splok">Entendido</button></div></div></div>
@@ -76,6 +76,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <button class="tab" id="tnpc" role="tab" data-p="npc" aria-selected="false" aria-label="NPCs" hidden><span class="ti">🧙</span><span class="tl">NPCs</span></button>
   <button class="tab" role="tab" data-p="save" aria-selected="false" aria-label="Partida"><span class="ti">💾</span><span class="tl">Partida</span></button>
   <button class="tab" role="tab" data-p="fri" aria-selected="false" aria-label="Amigos"><span class="ti">🤝</span><span class="tl">Amigos</span></button>
+  <button class="tab" role="tab" data-p="chat" aria-selected="false" aria-label="Chat"><span class="ti">💬</span><span class="tl">Chat</span></button>
   <button class="tab" role="tab" data-p="tut" aria-selected="false" aria-label="Tutoriales"><span class="ti">❓</span><span class="tl">Tutorial</span></button>
   <button class="tab" role="tab" data-p="about" aria-selected="false" aria-label="Novedades"><span class="ti">📰</span><span class="tl">Novedades</span></button>
  <button class="tab" id="ttest" role="tab" data-p="test" aria-selected="false" aria-label="Pruebas" hidden><span class="ti">🧪</span><span class="tl">Pruebas</span></button>
@@ -185,6 +186,13 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <div id="frb"></div>
  </div>
 
+ <div class="win panel" id="p-chat" hidden>
+  <h2>💬 Chat</h2>
+  <div id="chn" class="dim"></div>
+  <div class="chl" id="chl"></div>
+  <div class="sumrow" id="chf" hidden><input id="chi" maxlength="200" placeholder="Escribe un mensaje" autocomplete="off"><button class="btn" data-ch="send">Enviar</button></div>
+ </div>
+
  <div class="win panel" id="p-about" hidden>
   <h2>📰 Novedades</h2>
   <div id="aboutv"></div>
@@ -243,6 +251,6 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
 </div>
 <script src="sprites.js?v=320"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="game.js?v=417"></script>
+<script src="game.js?v=418"></script>
 </body>
 </html>
