@@ -168,7 +168,7 @@ var EARLY={2:1.25,3:1.5,4:1.6,5:1.55,6:1.25,7:1.1,8:1.1}; /* 2026-12-02 (estudio
 function eAtkOf(f){return EHIT*lvM(f.lv)*(f.xa?1:EARLY[f.lv]||1)*Math.min(1,(f.lv+4)/19)*(f.v?.95:f.b?1.1*(BATKN[f.n]||1):NATK)*(1+.5*Math.min(1,Math.max(0,(f.lv-10)/20)))/3*lateK(f,MIDA,LATEA)*clanK(f)*(f.xa||1)}
 /* ORO POR VICTORIA (2026-12-01, pedido del usuario): 8 × 1,08 por etapa; los jefes dan ×8 SOLO la primera vez que se vencen (`S.stage>S.best`); repetidos dan lo normal de su etapa (así no compensa farmear jefes). Antes: 8 × 1,15 por etapa (se duplicaba cada 5 etapas) y ×8 siempre; cambiado porque a partir de la etapa 30 sobraba oro (el jefe de la 30 repetido daba >1 millón por hora) y vender materiales era calderilla. */
 function rew(){return Math.ceil(8*Math.pow(1.08,S.stage-1)*(boss()&&S.stage>S.best?8:1))}
-function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;PROV=0;BRK=0;PVA=false;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
+function spawn(){if(lose){STC(loseT);lose=0;vHide()}if(vict){STC(victT);vict=0;vHide()}eHP=eMax();FB=[];FP=0;RFL={};ICE=0;eUlt=false;eSlam=0;PROV=0;BRK=0;PVA=false;REVU=false;gen++;busy=false;TGE=0;tutCritEnd();team().forEach(function(id){TGA[id]=Math.random()*.35});var f=$("foe");if(f)f.style.visibility="";wandRoll();rumor();bestiaIntro()}
 function pick(w){var r=Math.random()*w.reduce(function(a,b){return a+b},0);for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
 function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
@@ -994,14 +994,14 @@ function bless(){team().forEach(function(i){if(alive(i))BF[i]=BUFT+(i===25?1:0)}
 var AH={},YB={},TGA={},PSN={},STN={},CQ={},TGE=0,busy=false,ACTOR=null,gen=0,BF={},BUFT=3,cmdFor=null,cmdStep=0,cmdIt=null,partyKey="";
 var CMDT={24:28,25:24,26:20},IBAR=.5; /* los objetos gastan media barra amarilla (antes la entera: usar pociones hacía perder el ataque final y la Bendición) */
 function mgBar(m){return MG[m]&&MG[m].r?1:IBAR} /* magia común = media barra amarilla (1 segmento); rara = la barra entera (2) */
-function skCost(id,s){return(id===24&&vKey(s)==="cross")||(id===25&&lKey(s)==="prov")?IBAR:1} /* barra amarilla que gasta una habilidad: el Golpe quebrantador y Provocar solo 1 segmento (media barra), el resto la barra entera */
+function skCost(id,s){if(id===25&&lKey(s)==="rev")return 1.5;return(id===24&&vKey(s)==="cross")||(id===25&&lKey(s)==="prov")?IBAR:1} /* barra amarilla que gasta una habilidad: el Golpe quebrantador y Provocar solo 1 segmento (media barra), el resto la barra entera */
 function qReady(id,q){return (YB[id]||0)>=(q&&q.t==="item"?IBAR:q&&q.t==="magic"?mgBar(q.m):q&&q.t==="skill"?skCost(id,q.s):1)}
 /* Habilidades del protagonista (26): se desbloquean en su red de habilidades (ver «ÁRBOL DE HABILIDADES DE KURO» más abajo). */
 var HSK={bleed:{k:"bleed",n:"Tajo sangrante",ic:ic("bleed"),col:"#e0314b",par:"🩸",d:"Tu golpe hace sangrar al enemigo: 3 turnos de daño según tu ataque. Se acumula (hasta 4 a la vez). Ideal contra enemigos normales."},venom:{k:"venom",n:"Estocada venenosa",ic:ic("venom"),col:"#5be06a",par:"☠",d:"Tu golpe envenena al enemigo: 5 turnos de daño del 3% de su vida máxima (la mitad en jefes) y su ataque baja un 10%. No se acumula, se renueva. Ideal contra jefes."},shadow:{k:"shadow",n:"Sombras",ic:ic("shadow"),col:"#9a7bff",par:"🌑",d:"Kuro se esfuma entre las sombras y reaparece junto al enemigo con un tajo de ×1,8 de daño que ignora su defensa. Ideal contra enemigos con mucha defensa."}};
 /* Habilidades de Valerius (24) en su red: `ult` (Ataque final, ver `ult()`) y `cross` (Golpe quebrantador, ver `crossCut()`). */
 var VSK={ult:{k:"ult",n:"Ataque final",ic:ic("ultimate"),col:"#9a8aff",d:"Valerius se eleva y se lanza contra el enemigo con el Filo del Olvido: dos golpes que, juntos, hacen 5 veces el daño de su ataque normal."},cross:{k:"cross",n:"Golpe quebrantador",ic:ic("cross"),col:"#a58bff",d:"Dos cortes en cruz (1,5 veces el daño de su ataque normal) que le bajan la defensa al enemigo un 75 % durante 3 turnos suyos: todo el equipo le hace más daño. Gasta solo 1 segmento de la barra amarilla."}};
 /* Habilidades de Lyra (25) en su red: `bless` (Bendición celestial, ver `lyraBuff()`) y `prov` (Provocar, ver `provoke()`). */
-var LSK={bless:{k:"bless",n:"Bendición celestial",ic:ic("bless"),col:"#ffd36a",d:"Lyra bendice al equipo: +30 % de ataque durante 3 turnos de cada uno."},prov:{k:"prov",n:"Provocar",ic:ic("taunt"),col:"#ffc840",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 30 % menos de daño. Gasta solo 1 segmento de la barra amarilla."}};
+var LSK={bless:{k:"bless",n:"Bendición celestial",ic:ic("bless"),col:"#ffd36a",d:"Lyra bendice al equipo: +30 % de ataque durante 3 turnos de cada uno."},prov:{k:"prov",n:"Provocar",ic:ic("taunt"),col:"#ffc840",d:"Durante 2 turnos del enemigo, sus ataques van contra Lyra y ella recibe un 30 % menos de daño. Gasta solo 1 segmento de la barra amarilla."},rev:{k:"rev",n:"Revivir",ic:ic("revive")||"🕊️",col:"#fff1a8",d:"Lyra devuelve a la vida a todos los aliados caídos con la vida completa. Gasta 3 segmentos de la barra amarilla y solo se puede usar una vez por combate."}};
 function skl(id){if(id===26){var k=kuroSk()[0];return k?HSK[k]:null}if(id===24){var k2=vSk()[0];return k2?VSK[k2]:null}if(id===25){var k3=lSk()[0];return k3?LSK[k3]:null}return null}
 /* ===== ÁRBOL DE HABILIDADES DE KURO (2026-12-01, pedido del usuario) =====
  Versión 1 (2026-12-01): red de 8 brazos × 5 anillos (41 nodos), 1 punto por nivel, 3 habilidades, antes árbol de 2 ramas (S.sk[26][5], SKT). Versión 2 (2026-12-01, pedido del usuario: más grande y laberíntica): 12 brazos × 7 anillos = 84 nodos + centro, 2 PUNTOS POR NIVEL, nodos pequeños con la mitad de valor, «paredes» (`TRWALL`) y enlaces entre brazos solo en algunos sitios (hay que rodear), cada brazo con su estilo (`TRARM`). 7 habilidades repartidas por brazos distintos: 3 reales (Tajo sangrante, Estocada venenosa, Sombras; 6 puntos) y 4 «Próximamente» en gris (`soon1..4`, aún sin diseñar, no se pueden desbloquear). 2 nodos de barra amarilla (10 puntos, en el anillo exterior). Solo se puede desbloquear un nodo pegado a uno ya desbloqueado (o al centro). Se pueden DESBLOQUEAR todas las habilidades pero solo llevar EQUIPADAS 4 a la vez (`TREQ`, `S.tq[26]`). Restablecer es gratis. S.tr[id] = nodos desbloqueados (solo Kuro por ahora). Coste total ≈ 133 puntos > 80 de nivel 40: hay que elegir. */
@@ -1017,7 +1017,7 @@ var TRSTAT={a:["Ataque",ic("atk"),15],h:["Vida",ic("hp"),90],d:["Defensa",ic("de
   24:{mode:"maze",na:8,nr:10,cx:720,r0:110,rs:62,ex:["1_11"],
    sk:{"3_1":"ult","6_4":"cross","1_5":"soon1","4_6":"soon2","7_8":"soon3","2_9":"soon4","5_10":"soon5"},bar:{"0_10":"bar1","4_10":"bar2"},cost:{ult:2}},
   25:{mode:"spiral",na:10,nr:8,cx:780,r0:100,rs:8,ex:["1_9"],entry:[0,3,6,8],brk:[8,17,26,33,41,49,58,66,74], /* ESPIRAL (Lyra): un solo camino largo que gira alrededor del centro (10 nodos por vuelta, 8 vueltas) con 9 cortes en el camino y atajos entre vueltas vecinas; al centro se entra por 4 sitios */
-   sk:{"3_1":"bless","7_5":"prov","8_2":"soon1","3_4":"soon2","1_5":"soon3","6_7":"soon4","4_8":"soon5"},bar:{"9_8":"bar1","0_8":"bar2"},cost:{bless:2}}},
+   sk:{"3_1":"bless","7_5":"prov","8_2":"soon1","3_4":"soon2","1_5":"soon3","6_7":"rev","4_8":"soon5"},bar:{"9_8":"bar1","0_8":"bar2"},cost:{bless:2}}},
  TRG={},TR0={a:0,h:0,d:0,v:0,c:0,pc:0,seg:0};
 function trN(v){return String(v).replace(".",",")}
 function trBuild(id){
@@ -1053,7 +1053,8 @@ function trHas(id,n){return trL(id).indexOf(n)>-1}
 function trSpent(id){var N=TRG[id].N;return trL(id).reduce(function(s,n){return s+(N[n]?N[n].cost:0)},0)}
 function trPts(id){return((S.own[id]&&S.own[id].lv)||1)*TRPL-trSpent(id)}
 function trAvail(id,n){var g=TRG[id];return !!g&&!!g.N[n]&&n!=="c"&&!trHas(id,n)&&g.A[n].some(function(m){return m==="c"||trHas(id,m)})}
-function trCan(id,n){return trAvail(id,n)&&TRG[id].N[n].kind!=="z"&&trPts(id)>=TRG[id].N[n].cost}
+function trNeed(id,n){var N=TRG[id]&&TRG[id].N[n];return N&&N.kind==="k"&&N.sk==="rev"&&trBonus(id).seg<1?"Para esta habilidad necesitas 3 segmentos de barra amarilla. Desbloquea primero un segmento extra de barra en el árbol (los nodos de barra, muy lejos del centro).":""} /* requisito de una habilidad (2026-12-04): Revivir gasta 3 segmentos, así que no se puede desbloquear sin algún nodo de barra */
+function trCan(id,n){return trAvail(id,n)&&TRG[id].N[n].kind!=="z"&&!trNeed(id,n)&&trPts(id)>=TRG[id].N[n].cost}
 var trCache={};
 function trBonus(id){
  if(!TRG[id])return TR0;var l=trL(id),k=l.join(","),c=trCache[id];if(c&&c.k===k)return c.v;
@@ -1104,8 +1105,21 @@ function trInit24(){ /* Valerius (2026-12-01): al tener red propia, sus habilida
  trBuy(24,(S.own[24].lv||1)>=10?["ult","cross"]:["ult"])}
 var FB=[],FP=0;
 /* PROVOCAR (Lyra, Nv PRLV; 2026-12-01): durante PRT turnos del enemigo sus ataques van contra Lyra y ella recibe x PRRED de daño. PROV = turnos que quedan; PVA = true mientras dura un turno enemigo provocado. */
+var REVU=false; /* REVIVIR (Lyra, 2026-12-04): REVU = ya se usó en este combate (una vez por combate; se guarda con la pelea y se limpia en `spawn`) */
 var PRT=2,PRRED=.7,PROV=0,PVA=false,PRSK={n:LSK.prov.n,d:LSK.prov.d};
 function provOk(id){return id===25&&!!S.own[25]&&lSk().indexOf("prov")>-1}
+function revCan(id){return id===25&&alive(25)&&!REVU&&team().some(function(i){return !alive(i)})}
+function revive(id,done){
+ var dead=team().filter(function(i){return !alive(i)}),g=gen,el=elOf(id);REVU=true;
+ function apply(){dead.forEach(function(i){AH[i]=mhp(i);TGA[i]=0;delete CQ[i]});render()}
+ log(CH[id][0]+" usa Revivir: "+dead.map(function(i){return CH[i][0].split(" ")[0]}).join(" y ")+" vuelve"+(dead.length>1?"n":"")+" a la vida con la vida completa.");
+ if(hdn()||!el){apply();done();return}
+ var vp=el.querySelector(".vp"),z=zf(el),from=C(el),fy=from.y+el.offsetHeight/2-4,col="#fff1a8",cur;el._ly=true;actFx(el,1700);
+ mk("skill","🕊️ Revivir",{x:Math.max(70,from.x),y:from.y-85},col,1500);
+ A(vp,[{transform:"none"},{transform:"translateY(-18px)",offset:.5},{transform:"none"}],500);
+ cur=lyPose(el,vp,LY.buff);dustAt(from.x,fy,8,z*1.2);lyRing(from.x,fy,z*2,1);lyGlow(from.x,fy-55*z,120*z,170*z,900,.3,1);skRing(from.x,fy,2.4,col,700);
+ ST(function(){if(g!==gen)return;dead.forEach(function(i){var te=elOf(i);if(!te)return;var tp=C(te);lyGlow(tp.x,tp.y,110*z,170*z,800,.3,1);skRing(tp.x,tp.y+20,2,col,600);plusFx(tp.x,tp.y-30,24);mk("fxp","🕊️ ¡Revive!",{x:tp.x,y:tp.y-60},col,1000);A(te,[{filter:"none"},{filter:"drop-shadow(0 0 14px "+col+") brightness(1.5)"},{filter:"none"}],800)});apply();buzz([30,30,60])},650);
+ ST(function(){if(cur)cur.remove();vp.style.visibility="";lyEnd(el,vp);if(done)done()},1500)}
 function lKey(s){var l=lSk();if(s&&l.indexOf(s)>-1)return s;return l.indexOf("bless")>-1?"bless":l[0]||null} /* Lyra: habilidad que se lanzaría con la orden `s` ("" = la Bendición si la lleva, si no la primera equipada) */
 function skName(id,k){return id===25?(LSK[lKey(k)]||{n:"Habilidad"}).n:id===24?(VSK[vKey(k)]||{n:"Habilidad"}).n:id===26?(HSK[kKey(k)]||{n:"Habilidad"}).n:skl(id).n}
 function provoke(id,done){
@@ -1207,14 +1221,14 @@ function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
 function fightSave(force){
  var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
  try{if(INC||vict||lose||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
-  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,sn:STN,eh:eHP,bt:BF,fb:FB,fp:FP,pv:PROV,bk:BRK}))}catch(e){}
+  localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,sn:STN,eh:eHP,bt:BF,fb:FB,fp:FP,pv:PROV,bk:BRK,rv:REVU?1:0}))}catch(e){}
 }
 function fightRestore(){
  try{var r=localStorage.getItem(FK);if(!r)return;var d=JSON.parse(r);
   if(!d||d.st!==S.stage||S.stage<=cp()||d.tm!==team().join(","))return;
   var ids=team();if(!ids.some(function(i){return (d.ah[i]||0)>0}))return;
   ids.forEach(function(i){AH[i]=Math.max(0,Math.min(mhp(i),+d.ah[i]||0));if(d.yb&&d.yb[i]!==undefined)YB[i]=Math.min(ybMax(i),+d.yb[i]||0);if(d.ps&&d.ps[i])PSN[i]=true;if(d.sn&&d.sn[i]>0)STN[i]=Math.min(9,+d.sn[i]||0)});
-  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));PROV=Math.max(0,Math.min(PRT,+d.pv||0));BRK=Math.max(0,Math.min(BRT,+d.bk||0));BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
+  eHP=Math.max(1,Math.min(eMax(),+d.eh||eMax()));FB=(d.fb||[]).filter(function(b){return b&&b.t>0&&b.d>0}).slice(0,4).map(function(b){return{t:Math.min(3,+b.t),d:+b.d}});FP=Math.max(0,Math.min(5,+d.fp||0));PROV=Math.max(0,Math.min(PRT,+d.pv||0));BRK=Math.max(0,Math.min(BRT,+d.bk||0));REVU=!!d.rv;BF={};if(d.bt)ids.forEach(function(i){BF[i]=Math.max(0,Math.min(BUFT+1,+d.bt[i]||0))});
  }catch(e){}
 }
 /* DERROTA (2026-11-30): al caer los tres, el combate se queda quieto `LOSE_MS` con el cartel (`defShow`) y los personajes arrodillados; la etapa nueva se fija en el acto (así recargar no sirve para esquivar la caída) pero la curación y el nuevo enemigo llegan al acabar el cartel. */
@@ -1382,7 +1396,7 @@ function allyTurn(id){
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
  if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
- if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-skCost(id,pk));if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
+ if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-skCost(id,pk));if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="rev"&&revCan(id))revive(id,done);else if(pk==="rev"){YB[id]=(YB[id]||0)+skCost(id,pk);basicAttack(id,done)}else if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
@@ -2539,11 +2553,11 @@ function auCond(id,c){var me=AH[id]/mhp(id),f=eHP/eMax(),F=curFoe(),n=+c.replace
  if(c.indexOf("ally")===0)return allyUnder(id,n);if(c.indexOf("flt")===0)return f<n;if(c.indexOf("fgt")===0)return f>n;return false}
 /* Kuro: kKey(s) = habilidad que se lanzaría con la orden `s` ("" = la elige el juego: jefe → veneno, Sombras, sangrado; enemigo normal → sangrado, Sombras, veneno; salta la que no sirve ahora, p. ej. veneno ya puesto) */
 function kKey(s){var l=kuroSk();if(s&&l.indexOf(s)>-1)return s;var f=curFoe(),o=(f.b||f.v)?["venom","shadow","bleed"]:["bleed","shadow","venom"],i;o=o.filter(function(k){return l.indexOf(k)>-1});for(i=0;i<o.length;i++)if(!(o[i]==="venom"&&FP>1))return o[i];return o[0]||null}
-function auCan(id,s){if(id===25)s=lKey(s)||s;if(s==="prov")return provOk(id)&&PROV<=0&&!lyraSolo();if(id===24){var vk=vKey(s);return vk!==null&&!(vk==="cross"&&BRK>0)}var sk=skl(id);if(!sk)return false;
+function auCan(id,s){if(id===25)s=lKey(s)||s;if(s==="rev")return revCan(id)&&ybMax(id)>=1.5;if(s==="prov")return provOk(id)&&PROV<=0&&!lyraSolo();if(id===24){var vk=vKey(s);return vk!==null&&!(vk==="cross"&&BRK>0)}var sk=skl(id);if(!sk)return false;
  if(id===25)return!lyraSolo()&&!team().every(function(i){return !alive(i)||BF[i]>1});if(id===26){var k=kKey(s);return k!==null&&!(k==="venom"&&FP>1)}return true}
 /* qué lanza el automático en este turno: "" / "prov", o null = nada */
 function auPick(id){var a=auCfg(id),i,r;
- if(a.m!=="mine"){if(auCan(id,"prov")&&AH[id]>mhp(id)*.5&&allyUnder(id,.5))return"prov";if(id===25)return lSk().indexOf("bless")>-1&&auCan(id,"bless")?"bless":null;return auCan(id,"")?(id===26?kKey(""):""):null}
+ if(a.m!=="mine"){if(auCan(id,"rev")&&(YB[id]||0)>=1.5)return"rev";if(auCan(id,"prov")&&AH[id]>mhp(id)*.5&&allyUnder(id,.5))return"prov";if(id===25)return lSk().indexOf("bless")>-1&&auCan(id,"bless")?"bless":null;return auCan(id,"")?(id===26?kKey(""):""):null}
  for(i=0;i<a.r.length;i++){r=a.r[i];if(!auCond(id,r.c))continue;if(r.s==="hold")return null;if(auCan(id,r.s))return r.s}
  return null}
 function auName(id,s){return s==="hold"?"Guardar la barra":(!s)?"La que elija el juego":skName(id,s)}
@@ -2599,14 +2613,14 @@ function treeHtml(id){
  h+='<div class="trs"><b>✨ Poder del árbol</b><div>'+(bl.length?bl.join(""):'<span class="dim">Todavía nada: desbloquea nodos pequeños para ganar estadísticas.</span>')+'</div><div class="dim">Habilidades despertadas: '+(lrn.length?lrn.map(function(k){return skInfo(id,k).ic+' '+skInfo(id,k).n}).join(" · "):"ninguna todavía")+'</div></div>';
  h+='<div class="tre"><span>🎯 Equipadas <b>'+eqs.length+'/'+TREQ+'</b></span>'+[0,1,2,3].map(function(i){var k=eqs[i];return k?'<button class="tqs on" data-a="tqc" data-k="'+k+'" aria-label="Quitar '+skInfo(id,k).n+'" style="border-color:'+skInfo(id,k).col+'"><span>'+skInfo(id,k).ic+'</span><small>'+skInfo(id,k).n+'</small></button>':(lrn.length>eqs.length?'<button class="tqs free" data-a="tpk" aria-label="Elegir una habilidad"><span>＋</span><small>elegir</small></button>':'<button class="tqs" disabled><span>·</span><small>vacío</small></button>')}).join("")+'</div><div class="dim" style="font-size:15px">Toca un hueco libre (＋) para elegir una de tus habilidades desbloqueadas; toca una equipada para quitarla. Las habilidades que desbloqueas se equipan solas si hay hueco.</div>';
  var cut=h.length;h+='<div class="trz"><button class="btn" data-a="tzm" aria-label="Alejar">−</button><input type="range" id="trzr" min="25" max="150" value="'+Math.round(trZ*100)+'" aria-label="Zoom"><button class="btn" data-a="tzp" aria-label="Acercar">+</button><span class="dim" id="trzl">'+Math.round(trZ*100)+' %</span><button class="btn" data-a="tzf">Ver todo</button></div><div class="dim" style="font-size:15px">Arrastra para moverte; pellizca, usa la rueda del ratón o la barra para acercar y alejar. Toca un nodo para ver qué da.</div><div class="trv" id="trv"><div class="trw" id="trw" style="width:'+W*trZ+'px;height:'+W*trZ+'px"><div class="trc" style="width:'+W+'px;height:'+W+'px;transform:scale('+trZ+')"><svg viewBox="0 0 '+W+' '+W+'">'+g.E.map(function(e){var A1=g.N[e[0]],B1=g.N[e[1]],on=(e[0]==="c"||trHas(id,e[0]))&&(e[1]==="c"||trHas(id,e[1]));return '<line class="'+(on?"on":"")+'" x1="'+A1.x+'" y1="'+A1.y+'" x2="'+B1.x+'" y2="'+B1.y+'"/>'}).join("")+'</svg>';
- Object.keys(g.N).forEach(function(k){var N=g.N[k],on=k==="c"||trHas(id,k),can=trCan(id,k),near=!on&&trAvail(id,k)&&!can,sk=N.kind==="k",ic=sk?skInfo(id,N.sk).ic:N.ic;
+ Object.keys(g.N).forEach(function(k){var N=g.N[k],on=k==="c"||trHas(id,k),can=trCan(id,k),near=!on&&trAvail(id,k)&&!can&&!trNeed(id,k),sk=N.kind==="k",ic=sk?skInfo(id,N.sk).ic:N.ic;
   h+='<button class="tn2 '+N.kind+(sk&&eqs.indexOf(N.sk)>-1?" eqd":"")+(on?" on":can?" can":near?" near":"")+(k===skNode?" sel":"")+'" style="left:'+N.x+'px;top:'+N.y+'px" data-n="'+k+'" aria-label="'+(sk?skInfo(id,N.sk).n:N.t)+'"><span>'+ic+'</span>'+(N.cost>1?'<small>'+N.cost+'</small>':'')+'</button>'});
  h+='</div></div></div>';
  var tail=h;h=""; /* la tarjeta de info sale FLOTANDO sobre la red (2026-12-02; antes: debajo de la red, había que bajar) */
   var N=g.N[skNode]||g.N.c,on=N.id==="c"||trHas(id,N.id),sk=N.kind==="k",hk=sk?skInfo(id,N.sk):null;
  h+='<div class="skc'+(on?" on":"")+'"><div class="skt"><span class="ski"'+(hk?' style="border-color:'+hk.col+'"':"")+'>'+(hk?hk.ic:N.ic)+'</span><b>'+(hk?hk.n:N.t)+'</b></div><div class="dim">'+(hk?hk.d:N.d)+'</div><div class="sko">'+(N.id==="c"?"":N.kind==="z"?"Habilidad · próximamente":sk?"Habilidad · cuesta "+N.cost+" puntos":N.kind==="b"?"Cuesta "+N.cost+" puntos":"")+'</div>';
  if(N.kind==="z")h+='<div class="sko">🔒 Todavía no se puede desbloquear.</div>';
- else if(N.id!=="c"){if(on)h+='<div class="sko">✔ Desbloqueado</div>'+(sk?(eqs.indexOf(N.sk)>-1?'<button class="btn" data-a="tqs" data-k="'+N.sk+'">Quitar de las equipadas</button>':eqs.length<TREQ?'<button class="btn" data-a="tqe" data-k="'+N.sk+'">Equipar ('+eqs.length+'/'+TREQ+')</button>':'<div class="sko">Ya llevas '+TREQ+' equipadas: quita una (toca su hueco de arriba) para equipar esta.</div>'):"");else if(trCan(id,N.id))h+='<button class="btn" data-a="tunl" data-k="'+N.id+'">Desbloquear ('+N.cost+' '+(N.cost>1?"puntos":"punto")+')</button>';else if(trAvail(id,N.id))h+='<div class="sko">Te faltan '+(N.cost-pts)+' punto'+(N.cost-pts>1?"s":"")+'.</div>';else h+='<div class="sko">Bloqueado: desbloquea antes un nodo pegado a este.</div>'}
+ else if(N.id!=="c"){if(on)h+='<div class="sko">✔ Desbloqueado</div>'+(sk?(eqs.indexOf(N.sk)>-1?'<button class="btn" data-a="tqs" data-k="'+N.sk+'">Quitar de las equipadas</button>':eqs.length<TREQ?'<button class="btn" data-a="tqe" data-k="'+N.sk+'">Equipar ('+eqs.length+'/'+TREQ+')</button>':'<div class="sko">Ya llevas '+TREQ+' equipadas: quita una (toca su hueco de arriba) para equipar esta.</div>'):"");else if(trCan(id,N.id))h+='<button class="btn" data-a="tunl" data-k="'+N.id+'">Desbloquear ('+N.cost+' '+(N.cost>1?"puntos":"punto")+')</button>';else if(trAvail(id,N.id)&&trNeed(id,N.id))h+='<div class="sko">🔒 '+trNeed(id,N.id)+'</div>';else if(trAvail(id,N.id))h+='<div class="sko">Te faltan '+(N.cost-pts)+' punto'+(N.cost-pts>1?"s":"")+'.</div>';else h+='<div class="sko">Bloqueado: desbloquea antes un nodo pegado a este.</div>'}
  return tail.replace('<div class="trv" id="trv">','<div class="trh"><div class="trv" id="trv">')+(skNode!=="c"?h.replace('<div class="skt">','<button class="tcl" data-a="tclose" aria-label="Cerrar">✕</button><div class="skt">')+'</div>':"")+'</div>'}
 /* El apartado de gemas está en gris y bloqueado hasta tener la primera gema (2026-11-30): esquirlas → fusionarlas → tutorial → gema → tutorial de magias. Sin pistas de dónde salen las esquirlas (es un secreto). */
 function gemUnl(){return S.gems.length>0||S.tutGem>=1}
@@ -2799,7 +2813,7 @@ function renderCmd(){
  }else if(cmdStep===4){ /* submenú de habilidades (2026-12-01): siempre dos huecos; lo que falta sale con candado */
   var lk=function(n,s){return '<button class="btn" disabled>🔒 '+n+'<small>'+s+'</small></button>'};
   if(id===26)h+=sk?kuroSk().map(function(k){var q2=HSK[k];return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(skCost(id,k)*2)+"✦ "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):(S.own[26].lv||1)<5?lk("Habilidad · Nivel 5","Podrás desbloquearla en Personajes → Habilidades."):kuroLearned().length?lk("Equipa una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades."):lk("Desbloquea una habilidad","Gasta tus puntos en Personajes → Habilidades.");
-  else h+=sk?eqSk(id).map(function(k){var q2=skInfo(id,k);return '<button class="btn" data-a="skill" data-s="'+k+'">'+segTag(skCost(id,k)*2)+q2.ic+" "+q2.n+"<small>"+q2.d+"</small></button>"}).join(""):lk(trLearned(id).length?"Equipa una habilidad":"Desbloquea una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades.");
+  else h+=sk?eqSk(id).map(function(k){var q2=skInfo(id,k),bad=id===25&&k==="rev"&&(REVU||ybMax(id)<1.5);return '<button class="btn" data-a="skill" data-s="'+k+'"'+(bad?" disabled":"")+'>'+segTag(skCost(id,k)*2)+q2.ic+" "+q2.n+"<small>"+q2.d+(bad?(REVU?" Ya la has usado en este combate.":" Necesitas una barra de 3 segmentos: desbloquea un nodo de barra amarilla en el árbol."):"")+"</small></button>"}).join(""):lk(trLearned(id).length?"Equipa una habilidad":"Desbloquea una habilidad","Elige hasta "+TREQ+" en Personajes → Habilidades.");
   h+='<button class="btn" data-a="back">« Volver</button>';
  }else if(cmdStep===3){
   h+='<div class="cg">'+magics(id).map(function(m){return '<button class="btn" data-a="mg" data-m="'+m+'">'+segTag(MG[m].r?2:1)+MG[m].ic+' '+MG[m].n+(MG[m].r?' <span class="rar">· Rara</span>':'')+'<small>'+MG[m].d+'</small></button>'}).join("")+'</div><button class="btn" data-a="back">« Volver</button>';
@@ -2954,7 +2968,7 @@ function askConfirm(title,msg,yes,cb){
 }
 function resetAll(){
  STC(victT);vHide();vict=0;
- S=fresh();S.verSeen=VERSION;fkey="";fsKey={};AH={};YB={};TGA={};PSN={};STN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;PROV=0;BRK=0;PVA=false;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
+ S=fresh();S.verSeen=VERSION;fkey="";fsKey={};AH={};YB={};TGA={};PSN={};STN={};CQ={};TGE=0;BF={};HT={};SHL={};FOT={};ICE=0;PROV=0;BRK=0;PVA=false;REVU=false;busy=false;gen++;lastRes=[];cmdFor=null;partyKey="";arenaKey="";mapKey="";mapCur=0;
  try{localStorage.removeItem("crystal-chronicles")}catch(e){}
  S.gift=1;giftStart();dirty=true;initHP();spawn();closeCmd();$("log").innerHTML="";
  var bt=document.querySelector('.tab[data-p="battle"]');if(bt)bt.click();

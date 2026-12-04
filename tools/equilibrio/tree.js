@@ -2,7 +2,7 @@
 // 2026-12-02: antes el simulador NO tenía el árbol. Si cambias la red en game.js (nodos, costes, brazos, habilidades), cámbiala aquí igual.
 'use strict';
 var TRSTAT={a:15,h:90,d:4,pc:.5,c:3,v:.5},TREQ=4,TRPL=2,TRCS=6,TRCB=10,
- REAL={26:["bleed","venom","shadow"],24:["ult","cross"],25:["bless","prov"]}, // habilidades REALES de cada red (el resto son «Próximamente», grises y no se pueden desbloquear)
+ REAL={26:["bleed","venom","shadow"],24:["ult","cross"],25:["bless","prov","rev"]}, // habilidades REALES de cada red (el resto son «Próximamente», grises y no se pueden desbloquear)
  TRCFG={
   26:{mode:"web",na:12,nr:7,cx:640,r0:120,rs:75,del:["2_7","7_7","11_7"],
    sk:{"1_3":"bleed","5_5":"shadow","8_4":"venom","3_7":"soon1","6_7":"soon2","10_6":"soon3","0_7":"soon4"},bar:{"4_7":"bar1","9_7":"bar2"},
@@ -10,7 +10,7 @@ var TRSTAT={a:15,h:90,d:4,pc:.5,c:3,v:.5},TREQ=4,TRPL=2,TRCS=6,TRCB=10,
   24:{mode:"maze",na:8,nr:10,cx:720,r0:110,rs:62,ex:["1_11"],
    sk:{"3_1":"ult","6_4":"cross","1_5":"soon1","4_6":"soon2","7_8":"soon3","2_9":"soon4","5_10":"soon5"},bar:{"0_10":"bar1","4_10":"bar2"},cost:{ult:2}},
   25:{mode:"spiral",na:10,nr:8,cx:780,r0:100,rs:8,ex:["1_9"],entry:[0,3,6,8],brk:[8,17,26,33,41,49,58,66,74],
-   sk:{"3_1":"bless","7_5":"prov","8_2":"soon1","3_4":"soon2","1_5":"soon3","6_7":"soon4","4_8":"soon5"},bar:{"9_8":"bar1","0_8":"bar2"},cost:{bless:2}}},
+   sk:{"3_1":"bless","7_5":"prov","8_2":"soon1","3_4":"soon2","1_5":"soon3","6_7":"rev","4_8":"soon5"},bar:{"9_8":"bar1","0_8":"bar2"},cost:{bless:2}}},
  TRG={};
 function skInfo(id,k){return REAL[id].indexOf(k)>-1}
 function trBuild(id){
