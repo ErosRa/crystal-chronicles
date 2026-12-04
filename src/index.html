@@ -25,8 +25,9 @@ function msg(q){var d=document.getElementById("spmsg");if(d)d.textContent=q}
 function fade(){var v=m?m.volume:0,iv=setInterval(function(){v-=.05;if(m&&v>0)m.volume=v;else{clearInterval(iv);if(m){m.pause();m=null}}},100)}
 function enter(){if(st===2)return;st=2;e.classList.add("out");fade();setTimeout(function(){e.remove()},700)}
 function btn(a,l,c){return'<button class="btn'+(c?" "+c:"")+'" data-a="'+a+'">'+l+'</button>'}
-function view(n){var s=saved(),h="";
- if(n==="main")h=btn("go",s?"Continuar":"Comenzar")+(s?'<div class="dim spi">'+esc(s.hero)+" · etapa "+(s.stage|0)+"</div>"+btn("new","Nueva partida"):"")+btn("load","Cargar partida")+btn("opt","Opciones");
+function view(n){var s=saved(),h="",G0=window.CCtitulo,ses=G0&&G0.sesion?G0.sesion():"";
+ if(n==="main")h=btn("go",s?"Continuar":"Comenzar")+(s?'<div class="dim spi">'+esc(s.hero)+" · etapa "+(s.stage|0)+"</div>"+btn("new","Nueva partida"):"")+btn("load","Cargar partida")+(ses?'<div class="dim spi">☁ Conectado como '+esc(ses)+'</div>':btn("login","Iniciar sesión (nube)"))+btn("opt","Opciones");
+ else if(n==="login")h='<p class="spw">Entra con tu cuenta para guardar tu partida en la nube y seguir jugando en otro dispositivo. Es opcional.</p>'+btn("lgd","Entrar con Discord")+btn("lgg","Entrar con Google")+btn("back","Volver")+'<div class="dim spm" id="spmsg"></div><p class="dim spi"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="condiciones.html" target="_blank" rel="noopener">Condiciones</a></p>';
  else if(n==="new")h='<p class="spw">⚠ Esto va a sobrescribir los datos de tu partida anterior: se borrará la partida anterior y no se puede deshacer. ¿Estás seguro? Te recomiendo copiar antes el código de tu partida.</p>'+btn("copy","Copiar mi partida")+btn("newyes","Sí, empezar de nuevo","red")+btn("back","Cancelar")+'<div class="dim spm" id="spmsg"></div>';
  else if(n==="load")h='<p class="spw">Pega aquí el código de tu partida (se copia en Más → Partida → Copiar partida).</p><textarea id="spt" class="spt" rows="4" spellcheck="false" autocomplete="off"></textarea>'+btn("loadyes","Cargar")+btn("back","Volver")+'<div class="dim spm" id="spmsg"></div>';
  else if(n==="loadc")h='<p class="spw">⚠ Esta partida sustituirá la que hay en este dispositivo (etapa '+((saved()||{}).stage|0)+" por la etapa "+pend.stage+'). No se puede deshacer. Te recomiendo copiar antes el código de la actual.</p>'+btn("copy","Copiar la actual")+btn("loadgo","Sí, cargar","red")+btn("back","Cancelar")+'<div class="dim spm" id="spmsg"></div>';
@@ -39,6 +40,8 @@ function act(a){var G=window.CCtitulo;
  if(a==="go")enter();
  else if(a==="back")view("main");
  else if(a==="new"||a==="load"||a==="opt")view(a);
+ else if(a==="login")view("login");
+ else if(a==="lgd"||a==="lgg"){if(!G||!G.entrar||!G.entrar(a==="lgd"?"discord":"google"))msg("La nube no está disponible ahora. Espera un momento y vuelve a probar.")}
  else if(a==="copy")copyCode();
  else if(a==="newyes"){if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}G.nueva();enter()}
  else if(a==="loadyes"){if(!G){msg("El juego aún está cargando; espera un momento y vuelve a probar.");return}var c=document.getElementById("spt").value,r=G.leer(c);if(!r){msg("Ese código no es válido. Cópialo entero desde Más → Partida → Copiar partida.");return}if(saved()){pend={c:c,stage:r.stage};view("loadc")}else G.cargar(c)}
@@ -234,6 +237,6 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
 </div>
 <script src="sprites.js?v=320"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="game.js?v=405"></script>
+<script src="game.js?v=406"></script>
 </body>
 </html>
