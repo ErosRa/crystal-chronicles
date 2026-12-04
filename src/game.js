@@ -120,7 +120,8 @@ function askName(first){
  document.body.appendChild(o);ST(function(){try{inp.focus();inp.select()}catch(e){}},50);
 }
 var AFKT=0; /* segundos de ausencia acumulados con la pestaña oculta, aún sin cobrar (se descuentan de S.t para no perderlos si se cierra) */
-function save(){try{S.t=Date.now()-AFKT*1000;localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}}
+var clNoSave=false; /* true tras elegir la partida de la nube: hasta recargar, nada puede volver a guardar encima (si no, save() pondría S.t=ahora y se perdería el AFK de la nube; 2026-12-04) */
+function save(){if(clNoSave)return;try{S.t=Date.now()-AFKT*1000;localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}}
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";var s=["","K","M","B","T"],i=0;while(n>=1000&&i<4){n/=1000;i++}return n.toFixed(n<10?2:1)+s[i]}
 function st(id){var o=S.own[id],c=CH[id],m=lvM(o.lv||1),f=RF[c[3]],b=RB[c[2]];
  var q=eqBonus(id),pb=petBonus(),ps=petSub(),tr=trBonus(id);
@@ -1223,7 +1224,7 @@ function nextStage(){
 /* Combate en curso guardado aparte (cada ~0,4 s y al cerrar): si recargas la página en un tramo sin superar, se recupera la vida de aliados y enemigo en vez de empezar de cero (antes era una forma de saltarse el punto de control). */
 var FK="crystal-chronicles-fight",fsT=0;
 function fightClear(){try{localStorage.removeItem(FK)}catch(e){}}
-function fightSave(force){
+function fightSave(force){if(clNoSave){fightClear();return}
  var n=Date.now();if(!force&&n-fsT<400)return;fsT=n;
  try{if(INC||vict||lose||S.stage<=cp()||!team().length){localStorage.removeItem(FK);return}
   localStorage.setItem(FK,JSON.stringify({st:S.stage,tm:team().join(","),ah:AH,yb:YB,ps:PSN,sn:STN,eh:eHP,bt:BF,fb:FB,fp:FP,pv:PROV,bk:BRK,rv:REVU?1:0}))}catch(e){}
@@ -3041,7 +3042,7 @@ function clUI0(){var b=$("cloud");if(!b)return;
  if(!CU){b.innerHTML='<p class="dim">Entra con tu cuenta y tu partida se guarda sola en la nube. En otro dispositivo, entra con la misma cuenta y sigue donde lo dejaste.</p><div class="sumrow"><button class="btn" data-cl="in:discord">Entrar con Discord</button><button class="btn" data-cl="in:google">Entrar con Google</button></div><div class="dim" id="clm"></div><p class="dim">Privacidad: al entrar, tu partida se guarda en un servidor externo (Supabase) ligada a tu cuenta; solo tú puedes leerla. El creador del juego puede ver en un panel el nombre y, si tu cuenta lo tiene, el correo de quien ha entrado. Es opcional.</p><p class="dim"><a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="condiciones.html" target="_blank" rel="noopener">Condiciones de uso</a></p>';return}
  b.innerHTML='<p>☁ Conectado como <b>'+esc(clName())+'</b>. Tu partida se sube sola cada minuto si hay cambios.</p><div class="sumrow"><button class="btn" data-cl="up">Subir ahora</button><button class="btn" data-cl="down">Bajar de la nube</button><button class="btn" data-cl="out">Salir</button></div><div class="sumrow"><button class="btn" data-cl="del">Borrar mi partida de la nube</button></div><div class="dim" id="clm"></div><p class="dim"><a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="condiciones.html" target="_blank" rel="noopener">Condiciones de uso</a></p>'}
 function clOk(o){return o&&typeof o==="object"&&typeof o.stage==="number"&&o.own&&typeof o.own==="object"}
-function clTake(c){STC(victT);S=c.data;clMark(CU.id,c.updated_at);save();location.reload()}
+function clTake(c){STC(victT);S=c.data;clNoSave=true;try{localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}fightClear();clMark(CU.id,c.updated_at);location.reload()} /* se escribe la partida de la nube TAL CUAL (con su S.t) para que al recargar el juego calcule el AFK desde la última vez que se jugó en el otro dispositivo; antes: save() le ponía la hora de ahora y ese AFK se perdía; y se borra el combate guardado, que era del otro juego */
 function clAsk(c){
  clPause=true;
  var o=document.createElement("div");o.className="ovl";
