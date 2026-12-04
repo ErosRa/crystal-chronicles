@@ -8,7 +8,7 @@ var bad=[],n=0;G('S=fresh()');
 function eq(nombre,a,b){n++;var x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)bad.push(nombre+'\n     juego:     '+String(x).slice(0,300)+'\n     simulador: '+String(y).slice(0,300))}
 function near(nombre,a,b,tol){n++;tol=tol||1e-6;if(!(Math.abs(a-b)<=tol*Math.max(1,Math.abs(a))))bad.push(nombre+'  juego: '+a+'  simulador: '+b)}
 /* 1. NÚMEROS SUELTOS (juego → parámetro del simulador) */
-[['NHP','nHp'],['NATK','nAtk'],['BHP','bossHp'],['BLVZ','bossLvZ'],['BHPN','bossHpN'],['MIDA','midA'],['MIDH','midH'],['LATEA','lateA'],['LATEH','lateH'],['EARLY','early'],['HIT_REF','HIT_REF'],['EHIT','EHIT'],
+[['NHP','nHp'],['NATK','nAtk'],['BHP','bossHp'],['BLVZ','bossLvZ'],['BHPN','bossHpN'],['BATKN','bossAtkN'],['MIDA','midA'],['MIDH','midH'],['LATEA','lateA'],['LATEH','lateH'],['EARLY','early'],['HIT_REF','HIT_REF'],['EHIT','EHIT'],
  ['LYK','LYK'],['ULTM','ULTM'],['LVMAX','LVMAX'],['FLVMAX','FLVMAX'],['CMDT','CMDT'],['IBAR','itemBar'],['SH_T','shT'],['RLM','RLM'],['ICEM','ICEM'],['ICE_T','iceT'],['FOC_N','focN'],['FOC_P','focP'],['FOC_CD','focCD'],
  ['MGRARE','MGRARE'],['HASTE','HASTE'],['HASTE_T','HASTE_T'],['RFLN','reflN'],['PRT','PRT'],['PRRED','PRRED'],['XRM','XRM'],['BRT','BRT'],['BRKD','BRKD'],['AFK_SLOW','AFK_SLOW'],['GEMN','GEMN'],['FRP','FRP'],['FRLV','FRLV'],['FCAP','FCAP'],
  ['PBASE','PBASE'],['PSTEP','PSTEP'],['DROPS','DROPS']].forEach(function(x){eq('número '+x[0]+' (simulador: P.'+x[1]+')',G(x[0]),P[x[1]])});
