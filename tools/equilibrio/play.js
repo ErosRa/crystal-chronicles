@@ -20,7 +20,7 @@ function offline(G,away){
  var tm=R.fightTeam(G);
  if(G.stage<=R.cp(G)&&tm.length){var f=C.foeStats(G.stage),a=0;tm.forEach(function(id){a+=C.st(G,id).atk});
   var k;if(P.afkReal){var e=EST(R.gOf(G,tm),G.stage),wp=Math.max(0,Math.min(1,(e.surv-.6)/.6));k=Math.floor(Math.min(away,8*3600)/((e.T*1.35+3)/P.AFK_SLOW)*wp)}else k=Math.floor(Math.min(away,8*3600)/(f.max/(a*3/2.6)+2.5)*P.AFK_SLOW);
-  if(k>0){G.gil+=k*P.rew(G.stage,false);R.ac(G,"gilAfk",k*P.rew(G.stage,false));G.kills+=k;R.qCount(G,G.stage,k);R.petKill(G,f,k,1);R.giveXp(G,f,k,tm);R.matDrops(f).forEach(function(d){R.addMat(G,d[0],R.binom(k,d[1]))});G.afkK=(G.afkK||0)+k}}
+  if(k>0){G.gil+=k*P.rew(G.stage,false);R.ac(G,"gilAfk",k*P.rew(G.stage,false));G.kills+=k;R.qCount(G,G.stage,k);R.petKill(G,f,k,1);R.giveXp(G,f,k,tm);R.matDrops(f).forEach(function(d){R.addMat(G,d[0],R.binom(k,d[1]))});R.pzDrop(G,f,k);G.afkK=(G.afkK||0)+k}}
  G.clock+=away}
 function sessionStart(G){R.collect(G);G.farm.job=null;if(!G.inStretch)G.hp=null;R.petRecalc(G);R.summon(G);R.treeAll(G);R.equipBest(G);R.crafting(G);R.destroySpare(G);R.sellSurplus(G);R.upgrade(G);
  if(G.best>=30&&!G.npc){G.npc=true;G.q.tut1={st:1}}

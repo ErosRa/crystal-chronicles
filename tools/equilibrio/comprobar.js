@@ -37,7 +37,7 @@ var gr={};G('RCP').forEach(function(r){gr[r[0]]=r[1]});var sr={};R.RCP.forEach(f
 Object.keys(gr).concat(Object.keys(sr)).forEach(function(k){eq('receta '+k,gr[k],sr[k])});
 var ge=G('EQ'),se=R.EQ;Object.keys(ge).concat(Object.keys(se)).filter(function(k,i,a){return a.indexOf(k)===i}).forEach(function(k){var a=ge[k],b=se[k];eq('pieza '+k+' (tipo, rareza, nivel)',a?[/^baston_/.test(k)?'baston':a[1],a[3],a[4]]:null,b?[b[0],b[1],b[2]]:null)});
 ['FLAT','PCT','SLP','SLF','RP','NST','QT'].forEach(function(k){eq('tabla '+k,G(k),R[k])});
-eq('RLV',G('RLV'),R.RLV);eq('DSTONE',G('DSTONE'),R.DSTONE);eq('SFUSE',G('SFUSE'),R.SFUSE);eq('ITLIM',G('ITLIM'),R.ITLIM);eq('MER daren',G('MER').daren.max,R.DAREN_MAX);
+eq('RLV',G('RLV'),R.RLV);eq('PZD',G('PZD'),R.PZD);eq('PZB',G('PZB'),R.PZB);eq('DSTONE',G('DSTONE'),R.DSTONE);eq('SFUSE',G('SFUSE'),R.SFUSE);eq('ITLIM',G('ITLIM'),R.ITLIM);eq('MER daren',G('MER').daren.max,R.DAREN_MAX);
 var mp={};Object.keys(G('MAT')).forEach(function(k){if(G('MAT')[k][2]>0)mp[k]=G('MAT')[k][2]});eq('precios de venta de materiales (MAT[k][2])',mp,R.MATP);
 for(var l=1;l<=49;l++){eq('subir pieza nivel '+l,G('upCost({l:'+l+'})'),R.upCost(l));eq('lvF('+l+')',G('lvF('+l+')'),R.lvF(l))}
 Object.keys(ge).forEach(function(k){if(!se[k])return;for(var lv=1;lv<=50;lv+=7){eq('fixedVal '+k+' Nv'+lv,G('fixedVal({t:"'+k+'",l:'+lv+'})'),R.fixedVal(k,lv))}});

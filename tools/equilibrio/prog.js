@@ -36,6 +36,11 @@ var WOODC={f30_arma:12,f30_casco:6,f30_peto:6,f30_piernas:6,f30_botas:6,f30_guan
 RCP.forEach(function(r){if(WOODC[r[0]])r[1].wood=WOODC[r[0]]});
 /* Nivel máximo por rareza (copia de game.js): lo fabricado nace en el mínimo; lo demás se queda dentro del rango. */
 var RLV=[[1,10],[11,20],[21,30],[31,40],[41,50]],CRAFTED={};
+// PIEZAS SUELTAS POR LOS ENEMIGOS (copia de game.js `PZD`/`PZB`/`pzDrops`, 2026-12-04): verde .3 % y azul .06 % en la Selva, morada .05 % en el Clan, jefes ×5; nacen en el nivel mínimo de su rareza. El juego exige `S.unl.eqp` (primera misión de Orin entregada, etapa 8): aquí `G.best>=8`.
+var PZD={0:[[1,.003],[2,.0006]],1:[[1,.003],[2,.0006],[3,.0005]]},PZB=5,PZTY=['arma','baston','casco','peto','piernas','botas','guantes','anillo','colgante','pendientes'];
+[1,2,3].forEach(function(r){PZTY.forEach(function(t){EQ[t==='baston'?'baston_dr'+r:'dr'+r+'_'+t]=[t,r,RLV[r][0],1]})});
+function pzId(r){var t=PZTY[Math.floor(Math.random()*PZTY.length)];return t==='baston'?'baston_dr'+r:'dr'+r+'_'+t}
+function pzDrop(G,f,k){if(G.best<8||f.v)return;(PZD[C.zoneIx(f.n)]||[]).forEach(function(d){var p=d[1]*(f.b?PZB:1),c=k===1?(Math.random()<p?1:0):binom(k,p),i;for(i=0;i<c;i++)G.bag.push(rollPiece(pzId(d[0])))})}
 RCP.forEach(function(r){CRAFTED[r[0]]=1});
 Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAFTED[k]?r[0]:Math.min(r[1],Math.max(r[0],e[2]))});
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
@@ -100,7 +105,7 @@ function itBuyLeft(G,k){return Math.max(0,ITLIM[k][1]-(itDay(G).b[k]||0))}
 function itGot(G,k){G.items[k]++;var o=itDay(G);o.g[k]=(o.g[k]||0)+1}
 function dropWin(G,f,first){if(first)addMat(G,"piedra_mejora",1); // 1ª victoria contra un jefe: piedra segura
  P.DROPS.forEach(function(d){if(Math.random()<d[1]*P.dropMul*(f.b?3:1)&&itDropLeft(G,d[0])>0){itGot(G,d[0]);f._got=1}});if(f.b&&!f._got&&itDropLeft(G,"ultra")>0)itGot(G,"ultra");
- matDrops(f).forEach(function(d){if(Math.random()<d[1])addMat(G,d[0],1)})}
+ matDrops(f).forEach(function(d){if(Math.random()<d[1])addMat(G,d[0],1)});pzDrop(G,f,1)}
 function binom(k,p){if(k<=60){var n=0;for(var i=0;i<k;i++)if(Math.random()<p)n++;return n}var g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());return Math.max(0,Math.round(k*p+Math.sqrt(k*p*(1-p))*g))}
 /* ---------- MISIONES DE ORIN ---------- */
 var QS=[{id:"err1",at:5,dv:8,goal:8,cry:0,tier:0,pcs:2},{id:"err2",at:8,dv:12,goal:15,cry:0,tier:1,pcs:2},{id:"err3",at:12,dv:16,goal:25,cry:1,tier:2,pcs:2},{id:"err4",at:16,dv:20,goal:40,cry:2,tier:3,pcs:2},{id:"err5",at:20,dv:25,goal:60,cry:2,tier:4,pcs:2},{id:"err6",at:25,dv:30,goal:90,cry:3,tier:5,pcs:3}];
@@ -197,6 +202,6 @@ var GVAL=["reflejos","prisa","escudo","hielo","relampago","foco"];
 function gemEquip(G){var sl=[];[26,24,25].forEach(function(i){if(G.own[i]){sl.push(i);sl.push(i)}});G.mg={};var gs=G.gems.slice().sort(function(a,b){return GVAL.indexOf(a)-GVAL.indexOf(b)});gs.forEach(function(g,ix){var id=sl[ix];if(id===undefined)return;(G.mg[id]=G.mg[id]||[]).push(g)})}
 function note(G,t){G.log.push([G.clock,G.active,G.best,t])}
 function setFlat(m){['a','h','d'].forEach(function(k){FLAT[k]=FLAT[k].map(function(v,i){return Math.round(v*m[i])})})}
-module.exports={farmPlan:farmPlan,farmStage:farmStage,teamPow:teamPow,chPow:chPow,recPow:recPow,eqPow:eqPow,trPow:trPow,TRPW:TRPW,LVPW:LVPW,lvPow:lvPow,pPow:pPow,PWREC:PWREC,PWR:PWR,ac:ac,stoneL:stoneL,upCost:upCost,lvF:lvF,fixedVal:fixedVal,statRange:statRange,PCT:PCT,SLP:SLP,SLF:SLF,RP:RP,NST:NST,QT:QT,DSTONE:DSTONE,RLV:RLV,MATP:MATP,SFUSE:SFUSE,ITLIM:ITLIM,DAREN_MAX:DAREN_MAX,treeAll:treeAll,gOf:gOf,gemEquip:gemEquip,sellSurplus:sellSurplus,itBuyLeft:itBuyLeft,itDay:itDay,MD:MD,ZD:ZD,RCP:RCP,PETS:PETS,upgrade:upgrade,setFlat:setFlat,FLAT:FLAT,newGame:newGame,cp:cp,lvMax:lvMax,giveXp:giveXp,petKill:petKill,petRecalc:petRecalc,dropWin:dropWin,matDrops:matDrops,addMat:addMat,binom:binom,
+module.exports={PZD:PZD,PZB:PZB,pzDrop:pzDrop,farmPlan:farmPlan,farmStage:farmStage,teamPow:teamPow,chPow:chPow,recPow:recPow,eqPow:eqPow,trPow:trPow,TRPW:TRPW,LVPW:LVPW,lvPow:lvPow,pPow:pPow,PWREC:PWREC,PWR:PWR,ac:ac,stoneL:stoneL,upCost:upCost,lvF:lvF,fixedVal:fixedVal,statRange:statRange,PCT:PCT,SLP:SLP,SLF:SLF,RP:RP,NST:NST,QT:QT,DSTONE:DSTONE,RLV:RLV,MATP:MATP,SFUSE:SFUSE,ITLIM:ITLIM,DAREN_MAX:DAREN_MAX,treeAll:treeAll,gOf:gOf,gemEquip:gemEquip,sellSurplus:sellSurplus,itBuyLeft:itBuyLeft,itDay:itDay,MD:MD,ZD:ZD,RCP:RCP,PETS:PETS,upgrade:upgrade,setFlat:setFlat,FLAT:FLAT,newGame:newGame,cp:cp,lvMax:lvMax,giveXp:giveXp,petKill:petKill,petRecalc:petRecalc,dropWin:dropWin,matDrops:matDrops,addMat:addMat,binom:binom,
  qCount:qCount,qCur:qCur,orinMeet:orinMeet,equipBest:equipBest,destroySpare:destroySpare,crafting:crafting,oreNeed:oreNeed,summon:summon,farmFor:farmFor,collect:collect,note:note,fightTeam:fightTeam,
  heroScore:heroScore,rollPiece:rollPiece,EQ:EQ,eqBonusOf:eqBonusOf,SLOTS:SLOTS,petStars:petStars,QS:QS};
