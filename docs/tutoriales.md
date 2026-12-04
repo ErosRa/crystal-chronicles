@@ -1,0 +1,29 @@
+# Tutoriales: lista ordenada (qué sale, cuándo y si es forzado)
+
+Índice rápido (2026-12-04, pedido del usuario: «esto tendrías que saberlo, no comprobarlo»). El detalle técnico está en `docs/interfaz.md` (secciones «Tutoriales guiados», «ORDEN DE LOS TUTORIALES GUIADOS DEL PRINCIPIO»). Al añadir o cambiar un tutorial, actualizar ESTA lista.
+
+FORZADO = pantalla en gris (`#hfx`), combate parado y solo se puede tocar lo señalado. GUIADO = el botón del menú brilla y sale «👆 Toca aquí», pero se puede ignorar.
+
+## Principio (partida nueva, en este orden)
+1. Crítico — en el primer ataque de Kuro; el combate espera al toque. Forzado (el aro espera).
+2. Carta del personaje — ventana de 6 pasos (`cardTut`), después del crítico. Ventana normal.
+3. Poción — Kuro recibe un golpe; carta → Objeto → Poción → él. FORZADO.
+4. Invocar — sin compañero y con 3 cristales; solo se puede ir a Invocar y pulsar «Invocar». FORZADO.
+5. Habilidad del compañero — carta del compañero → Habilidades → su habilidad (Valerius o Lyra ya la traen). FORZADO.
+
+## Después de superar la etapa 5 (primer punto de control)
+1. Ventana «¡Punto de control!» (`cpTut`): qué es y para qué sirve. Ventana normal (solo se cierra con su botón).
+2. Guía Farmeo (`guide("farm")`): brilla Fabricar → Farmeo y sale la ventana «¡Farmeo!». GUIADO (no forzado).
+3. Guía de la barra de etapas (`guide("map")`): se resalta la barra, «deslízala y toca la etapa 1 para viajar». GUIADO (no forzado).
+Las guías van en una cola (`S.gq`): si hay otra pendiente delante (p. ej. Habilidades), esperan su turno. El combate NO se para.
+
+## Resto (por progreso)
+- Nv 5 de Kuro: Habilidades → desbloquear Tajo sangrante (nodo → «Desbloquear el camino»). FORZADO. No se fuerza lanzarla con Kuro.
+- Primer botín → Mochila (`bag`). GUIADO.
+- Primera pieza de Orin → Mochila, equipar y subir de nivel (`eqp`, `tutEq`, `tutUp`). GUIADO.
+- Primera mascota → Mascotas (`pet`). GUIADO.
+- Etapa 10 superada → Incursiones (`inc`, `tutIncB`). GUIADO.
+- Orin (primera charla) → NPCs (`orin`). GUIADO. Llegar al Clan → NPCs con Daren (`daren`). GUIADO.
+- Primera esquirla (`esq`), primera gema → Magias (`gem`), primer Acero del Clan (`acero`), Mercado tras el jefe 30 (`mkt`). GUIADOS.
+- Veneno (`psnTut`): ventana normal la primera vez que envenenan a alguien.
+- Todos se pueden repetir desde Más → Tutorial.
