@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,tutMkt:0,tutHeal:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",mute:{},dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,tutMkt:0,tutHeal:0,tutSk:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",mute:{},dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){trMigrate();Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k];else delete S.own[k].rad}); /* Radiante eliminado (2026-12-01): se borra de las partidas guardadas */S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.tutHeal===undefined&&(sv0.best|0)>=1)S.tutHeal=2; /* tutorial de curar con poción (2026-12-04): solo para partidas que aún no han superado la etapa 1 */if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!Array.isArray(S.route))S.route=[];S.route=S.route.filter(function(n){return n>=1&&n<=cp()});if(!S.route.length)S.lpR=0;if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
 var HDEF="Kuro",HMAX=14;
@@ -1402,7 +1402,7 @@ function allyTurn(id){
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
  if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done,q.tg);return}
- if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-skCost(id,pk));if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="rev"&&revCan(id))revive(id,done);else if(pk==="rev"){YB[id]=(YB[id]||0)+skCost(id,pk);basicAttack(id,done)}else if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
+ if(act==="skill"&&sk){if(id===26&&HTUT&&HMODE==="s")HUSED=1;YB[id]=Math.max(0,(YB[id]||0)-skCost(id,pk));if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="rev"&&revCan(id))revive(id,done);else if(pk==="rev"){YB[id]=(YB[id]||0)+skCost(id,pk);basicAttack(id,done)}else if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
  basicAttack(id,done);
 }
 function actFx(el,ms){el.classList.add("act");ST(function(){el.classList.remove("act")},ms)}
@@ -1794,32 +1794,38 @@ function addXp(id,x,quiet){
 function xpFor(id,Le,mult){var d=Le-(S.own[id].lv||1);return xpWin(Le)*mult*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d))}
 function giveXp(k,quiet){var f=foeOf(S.stage),m=(f.b||f.v)?3:1;team().forEach(function(id){var t=0,i;for(i=0;i<(k||1);i++)t+=xpFor(id,f.lv,m);addXp(id,Math.round(t),quiet)});petXp(f,m,k||1)}
 /* TUTORIAL GUIADO DE CURAR CON UN OBJETO (2026-12-04, pedido del usuario): cuando ya se vio el tutorial de la carta Y el del crítico (y no hay ventanas abiertas), el protagonista recibe un golpe (se le deja a ~35 % de vida), se le asegura 1 poción y el combate se PARA hasta que el jugador haga todo el camino tocando: su carta → «Objeto» → Poción → él mismo (cada paso se resalta con `.tuth` y el cartel `#tutc` lo explica). Al elegir el objetivo se reanuda el combate y, cuando se gasta la poción, queda hecho (`S.tutHeal`=2). Si el protagonista cae o se gana el combate antes de usarla, se cancela y vuelve a empezar en el siguiente combate. HTUT: 0 = inactivo, 1 = guiando (no se guarda). Solo para partidas nuevas (`load()` lo da por hecho si ya hay etapa superada). Repetible desde Más → Tutoriales. */
-var HTUT=0,HTUTN=0,HTT=0;
+var HTUT=0,HTUTN=0,HTT=0,HMODE="h",HUSED=0; /* HMODE: "h" = curar con poción, "s" = lanzar la primera habilidad (2026-12-04, mismo motor: `S.tutSk` 0 / 1 desbloquear en el árbol (guía en `tapHint`) / 2 lanzarla / 3 hecho) */
 function healClear(){[].forEach.call(document.querySelectorAll(".tuth.ht"),function(e){e.classList.remove("tuth","ht")})}
-function healEnd(ok){HTUT=0;healClear();tutPause=false;var tc=$("tutc");if(ok){S.tutHeal=2;dirty=true;tc.innerHTML="¡Muy bien! Así se curan tus personajes en combate: carta → Objeto → poción → a quién.";tc.hidden=false;ST(function(){tc.hidden=true},3500);log("🧪 ¡Has aprendido a curar con un objeto!")}else tc.hidden=true;render()}
+function healEnd(ok){var m=HMODE;HTUT=0;healClear();tutPause=false;var tc=$("tutc");if(ok){if(m==="s")S.tutSk=3;else S.tutHeal=2;dirty=true;tc.innerHTML=m==="s"?"¡Muy bien! Usa tus habilidades así cuando la barra amarilla esté llena.":"¡Muy bien! Así se curan tus personajes en combate: carta → Objeto → poción → a quién.";tc.hidden=false;ST(function(){tc.hidden=true},3500);log(m==="s"?"✦ ¡Has lanzado tu primera habilidad!":"🧪 ¡Has aprendido a curar con un objeto!")}else tc.hidden=true;render()}
 function healStep(){
  if(!HTUT)return;
  if(lose||vict||!alive(26)||team().indexOf(26)<0){healEnd(false);return}
- if((S.items.potion||0)<HTUTN){healEnd(true);return}
+ if(HMODE==="s"?HUSED:(S.items.potion||0)<HTUTN){healEnd(true);return}
  if(hdn())return;
- var tc=$("tutc"),hl=null,msg="",nm=CH[26][0].split(" ")[0];
- if(CQ[26]){if(tutPause){tutPause=false;TGA[26]=Math.max(TGA[26]||0,.95);YB[26]=Math.max(YB[26]||0,1)}msg="✔ ¡Muy bien! "+nm+" usará la poción en cuanto le toque su turno."}
+ var s=HMODE==="s",tc=$("tutc"),hl=null,msg="",nm=CH[26][0].split(" ")[0];
+ if(CQ[26]){if(tutPause){tutPause=false;TGA[26]=Math.max(TGA[26]||0,.95);YB[26]=Math.max(YB[26]||0,ybMax(26))}msg=s?"✔ ¡Muy bien! "+nm+" lanzará la habilidad en cuanto le toque su turno.":"✔ ¡Muy bien! "+nm+" usará la poción en cuanto le toque su turno."}
  else if(cmdFor===26){tutPause=true;
-  if(cmdStep===0){hl='#cmd button[data-a="items"]';msg="👆 Toca «Objeto»."}
-  else if(cmdStep===1){hl='#cmd button[data-k="potion"]';msg="👆 Elige la Poción."}
-  else if(cmdStep===2){hl='#cmd button[data-a="tg"][data-t="26"]';msg="👆 Toca a "+nm+" para darle la poción a él."}
-  else{hl='#cmd button[data-a="back"]';msg="👆 Pulsa «« Volver» y elige «Objeto»."}}
- else{tutPause=true;if(cmdFor!==null)closeCmd();hl='#team .pc[data-id="26"]';msg="¡"+nm+" ha recibido un golpe! 👆 Toca su carta para darle una orden."}
+  if(cmdStep===0){hl=s?'#cmd button[data-a="skills"]':'#cmd button[data-a="items"]';msg=s?"👆 Toca «Habilidades».":"👆 Toca «Objeto»."}
+  else if(cmdStep===1&&!s){hl='#cmd button[data-k="potion"]';msg="👆 Elige la Poción."}
+  else if(cmdStep===2&&!s){hl='#cmd button[data-a="tg"][data-t="26"]';msg="👆 Toca a "+nm+" para darle la poción a él."}
+  else if(cmdStep===4&&s){hl='#cmd button[data-a="skill"][data-s="bleed"]';msg="👆 Elige «Tajo sangrante»."}
+  else{hl='#cmd button[data-a="back"]';msg=s?"👆 Pulsa «« Volver» y elige «Habilidades».":"👆 Pulsa «« Volver» y elige «Objeto»."}}
+ else{tutPause=true;if(cmdFor!==null)closeCmd();hl='#team .pc[data-id="26"]';msg=s?"👆 Toca la carta de "+nm+" para lanzar su habilidad.":"¡"+nm+" ha recibido un golpe! 👆 Toca su carta para darle una orden."}
  healClear();if(hl){var e=document.querySelector(hl);if(e)e.classList.add("tuth","ht")}
  if(tc.innerHTML!==msg)tc.innerHTML=msg;tc.hidden=false}
+function bleedNode(){var N=TRG[26].N,k=Object.keys(N).filter(function(x){return N[x].kind==="k"&&N[x].sk==="bleed"})[0];return k||null}
 function healTick(){
- clearTimeout(HTT);if(S.tutHeal===2&&!HTUT)return;HTT=ST0(healTick,250);
+ clearTimeout(HTT);
+ if(!S.tutSk&&!skPending()&&kuroLearned().length)S.tutSk=3; /* quien ya tiene habilidades no necesita la guía */
+ if(S.tutSk===1&&trHas(26,"bleed")){S.tutSk=2;dirty=true;if(eqSk(26).indexOf("bleed")<0)trEquip(26,"bleed");guide("skc")} /* Tajo sangrante desbloqueado: ahora a lanzarlo */
+ if(S.tutHeal===2&&S.tutSk===3&&!HTUT)return;HTT=ST0(healTick,250);
  if(HTUT){healStep();return}
- if(S.tutHeal||!S.tutCard||!S.tutCrit||!S.own[26]||!S.hero||TCW||vict||lose||INC||hdn()||busy||tutPause||cmdFor!==null||eHP<=0||team().indexOf(26)<0||!alive(26)||!elOf(26)||document.querySelector(".ovl")||!$("tutc").hidden)return;
- HTUT=1;tutPause=true;S.items.potion=Math.max(1,S.items.potion||0);HTUTN=S.items.potion;dirty=true;
- var m=mhp(26),to=Math.min(AH[26],Math.max(1,Math.round(m*.35))),loss=Math.round(AH[26]-to),el=elOf(26);AH[26]=to;YB[26]=Math.max(YB[26]||0,1);
- if(el){hurtAlly(el);var pp=C(el);mk("dmg r","-"+fmt(loss),{x:pp.x,y:pp.y-40},null,900)}
- log("💥 "+CH[26][0]+" recibe un golpe. ¡Cúralo con una poción!");render();healStep()}
+ if(!S.tutCard||!S.tutCrit||!S.own[26]||!S.hero||TCW||vict||lose||INC||hdn()||busy||tutPause||cmdFor!==null||eHP<=0||team().indexOf(26)<0||!alive(26)||!elOf(26)||document.querySelector(".ovl")||!$("tutc").hidden)return;
+ if(!S.tutHeal){HMODE="h";HTUT=1;tutPause=true;S.items.potion=Math.max(1,S.items.potion||0);HTUTN=S.items.potion;dirty=true;
+  var m=mhp(26),to=Math.min(AH[26],Math.max(1,Math.round(m*.35))),loss=Math.round(AH[26]-to),el=elOf(26);AH[26]=to;YB[26]=Math.max(YB[26]||0,1);
+  if(el){hurtAlly(el);var pp=C(el);mk("dmg r","-"+fmt(loss),{x:pp.x,y:pp.y-40},null,900)}
+  log("💥 "+CH[26][0]+" recibe un golpe. ¡Cúralo con una poción!");render();healStep();return}
+ if(S.tutSk===2&&S.tutHeal===2&&eqSk(26).indexOf("bleed")>-1&&!gcur()){HMODE="s";HUSED=0;HTUT=1;tutPause=true;YB[26]=Math.max(YB[26]||0,ybMax(26));dirty=true;log("✦ ¡Lanza tu primera habilidad!");render();healStep()}}
 /* Mini tutorial del crítico (2026-11-30): mientras no se aprenda (S.tutCrit), el ataque del protagonista PARA el combate (TCW, ver tick): el aro se cierra despacio, se queda quieto y espera el toque; entonces ataca con crítico seguro. Un toque antes de cerrarse no penaliza. (Antes: cámara lenta, máximo 3 intentos y luego no salía más.) */
 function tutCritStart(go){
  var f=C($("foe")),r=document.createElement("div"),ms=1400;r.className="crcue";r.style.left=f.x+"px";r.style.top=f.y+"px";r.style.animationDuration=ms+"ms";$("fx").appendChild(r);syncAnim();
@@ -2606,7 +2612,7 @@ function renderStats(){
 }
 function stClick(e){var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var ids=skIds(),i=ids.indexOf(stSel);stSel=ids[(i+(b.dataset.a==="prev"?ids.length-1:1))%ids.length];stKey="";render()}
 /* ---- Pestaña Habilidades ---- */
-var skSel=26,skKey="",mgSel=26,mgKey="",skAsked=false;
+var trScrG="",skSel=26,skKey="",mgSel=26,mgKey="",skAsked=false;
 /* MODO AUTOMÁTICO POR PERSONAJE (2026-12-01, pedido del usuario): S.au[id]={m:"smart"|"mine",r:[{c:condición,s:habilidad}]}. "smart" = el juego decide; "mine" = se miran las reglas de arriba abajo y manda la primera que se cumpla y se pueda usar; si ninguna, se guarda la barra. s: "" = la primera habilidad, "prov" = Provocar, "hold" = guardar la barra. */
 var AUMAX=3,AUC={always:"Siempre",ally25:"Un compañero con menos del 25 % de vida",ally50:"Un compañero con menos del 50 % de vida",ally75:"Un compañero con menos del 75 % de vida",melt:"Él mismo con menos del 50 % de vida",megt:"Él mismo con más del 50 % de vida",flt25:"Enemigo con menos del 25 % de vida",flt50:"Enemigo con menos del 50 % de vida",flt75:"Enemigo con menos del 75 % de vida",fgt25:"Enemigo con más del 25 % de vida",fgt50:"Enemigo con más del 50 % de vida",fgt75:"Enemigo con más del 75 % de vida",boss:"El enemigo es un jefe"};
 function auCfg(id){var a=S.au&&S.au[id];return a&&Array.isArray(a.r)?a:{m:"smart",r:id===25?[{c:"ally50",s:"prov"},{c:"always",s:""}]:[{c:"always",s:""}]}}
@@ -2775,7 +2781,7 @@ function lockMsg(p){
  o.addEventListener("click",function(e){if(e.target.closest("button")||e.target===o)o.remove()});document.body.appendChild(o)}
 function unlCheck(){
  var u=S.unl;if(!u)return;
- if(S.tutGem===1&&$("p-mg").hidden)guide("gem"); /* si se va sin equipar la gema, se vuelve a iluminar el camino */
+ if(S.tutSk===1&&$("p-sk").hidden)guide("sk");if(S.tutGem===1&&$("p-mg").hidden)guide("gem"); /* si se va sin equipar la gema, se vuelve a iluminar el camino */
  if(!u.sk&&S.own[26]&&(S.own[26].lv||1)>=5){u.sk=1;dirty=true}
  if(!u.mg&&gemUnl()){u.mg=1;dirty=true}
  if(!S.tutAcero&&(S.mats.acero_clan||0)>0){S.tutAcero=1;dirty=true;guide("acero")} /* primer Acero del Clan (también si cae en AFK): ilumina la Mochila y explica la fundición */
@@ -2792,7 +2798,7 @@ function popup(html,go){ /* ventana de aviso con botón «Entendido» y, si hay 
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1"&&go)goPanel(go)});document.body.appendChild(o)}
 /* ===== TUTORIALES GUIADOS (2026-11-29, idea del usuario) =====
  En vez de abrir la ventana del tutorial de golpe, se ILUMINA el menú donde se explica y sale «👆 Toca aquí»: el tutorial aparece al entrar. `guide(clave)` pone la guía en la cola `S.gq` (se guarda); la primera de la cola es la activa: `syncNav` marca con `gd` el botón del grupo (y de la subpestaña) que lleva a su pestaña y `tapHint` coloca el cartel flotante; al entrar en esa pestaña (`gdone`, en el clic de #tabs) se muestra el tutorial (GD[clave][1]) y la guía se retira. Para añadir una: entrada en GD + función `xShow` + llamar a `guide("x")` donde antes salía la ventana. */
-var GD={inc:["inc",function(){incShow()}],bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){skShow()}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],gem:["mg",function(){if(!gemSeen)gemShow()}],acero:["eq",function(){aceroShow()}],mkt:["mkt",function(){mktShow()}],esq:["npc",function(){esqShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
+var GD={inc:["inc",function(){incShow()}],bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){if(!S.tutSk){S.tutSk=1;dirty=true;skShow()}}],skc:["battle",function(){}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],gem:["mg",function(){if(!gemSeen)gemShow()}],acero:["eq",function(){aceroShow()}],mkt:["mkt",function(){mktShow()}],esq:["npc",function(){esqShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
 function guide(k){if(!GD[k])return;if(!Array.isArray(S.gq))S.gq=[];if(S.gq.indexOf(k)<0){S.gq.push(k);dirty=true}}
 function gcur(){if(!Array.isArray(S.gq))return null;while(S.gq.length&&!GD[S.gq[0]])S.gq.shift();return S.gq.length?GD[S.gq[0]]:null}
 function gdone(p){var g=gcur();if(g&&g[0]===p){S.gq.shift();dirty=true;ST0(g[1],300)}}
@@ -2825,13 +2831,23 @@ function tapHint(){
   if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
   var ri=ib.getBoundingClientRect(),upi=ri.top>40,offi=ri.bottom<0||ri.top>window.innerHeight;
   h.hidden=offi;h.textContent=upi?"👇 Empieza aquí":"👆 Empieza aquí";h.style.left=Math.min(ri.left+ri.width/2,window.innerWidth-90)+"px";h.style.top=(upi?ri.top-34:ri.bottom+6)+"px";return}
+ /* primera habilidad de Kuro (tutorial guiado, 2026-12-04): dentro de Habilidades se señala el nodo «Tajo sangrante» y luego el botón de desbloquear el camino */
+ var tk=S.tutSk===1&&!$("p-sk").hidden&&(S.gq||[]).indexOf("sk")<0&&skSel===26&&TRG[26]?bleedNode():null;
+ if(tk){
+  if(document.querySelector(".ovl")){if(h)h.hidden=true;return}
+  var sel=skNode===tk,tb=sel?document.querySelector('.skc button[data-a="tgo"],.skc button[data-a="tunl"]'):document.querySelector('#trv button[data-n="'+tk+'"]');
+  if(tb){tb.classList.add("gd");if(trScrG!==tk+sel){trScrG=tk+sel;tb.scrollIntoView({block:sel?"nearest":"center",inline:"center"})}
+   if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
+   var rk=tb.getBoundingClientRect(),uk=rk.top>40,ok2=rk.bottom<0||rk.top>window.innerHeight||rk.right<0||rk.left>window.innerWidth;
+   h.hidden=ok2;h.textContent=sel?(uk?"👇 Desbloquéala aquí":"👆 Desbloquéala aquí"):(uk?"👇 Toca «Tajo sangrante»":"👆 Toca «Tajo sangrante»");h.style.left=Math.max(70,Math.min(rk.left+rk.width/2,window.innerWidth-90))+"px";h.style.top=(uk?rk.top-34:rk.bottom+6)+"px";return}
+  if(h)h.hidden=true;return}
  var b=document.querySelector("#subtabs .gd")||document.querySelector("#gtabs .gd");
  if(!b||document.querySelector(".ovl")){if(h)h.hidden=true;return}
  if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
  var r=b.getBoundingClientRect(),below=r.bottom+46<window.innerHeight; /* por debajo del botón con el dedo hacia arriba (👆); si abajo no cabe (barra del móvil), por encima con el dedo hacia abajo (👇) */
  h.hidden=false;h.textContent=below?"👆 Toca aquí":"👇 Toca aquí";h.style.left=(r.left+r.width/2)+"px";h.style.top=(below?r.bottom+6:Math.max(4,r.top-36))+"px"}
 function farmShow(){popup('<h2>⛏️ ¡Farmeo!</h2><p>Aquí el protagonista puede <b>talar madera</b> o <b>picar mineral</b>:</p><ul><li>Toca el dibujo (el árbol o la mina) para poner al protagonista a trabajar. Para quitarlo, tócalo a él y confirma con ✔.</li><li>Mientras trabaja <b>no lucha</b>: pelean solo tus acompañantes. Por eso no lo pongas si estás solo.</li><li>Sigue trabajando <b>aunque cierres el juego</b>, hasta llenar el almacén. Luego entras y tocas el <b>cajón</b> de la esquina para recoger lo que se ha guardado.</li><li>Con la práctica sube de nivel y va más rápido.</li></ul><p class="dim">Madera y mineral sirven para fabricar y se pueden vender a los comerciantes. Más adelante conocerás a alguien que te enseñará a fabricar equipo.</p>')}
-function skShow(){popup('<h2>🌟 ¡Árbol de habilidades!</h2><p>'+CH[26][0]+' ha llegado al nivel 5 y ya tiene <b>puntos</b> para gastar en su árbol (<b>2 puntos por nivel</b>).</p><ul><li><b>Nodos pequeños</b> (1 punto): dan una mejora fija pequeña, como +ataque, +defensa, +vida o +crítico. Cada rama tiene su estilo.</li><li><b>Habilidades</b> (6 puntos): '+ic('bleed')+' Tajo sangrante, '+ic('venom')+' Estocada venenosa y '+ic('shadow')+' Sombras, repartidas por ramas distintas. Hay más en gris que llegarán en el futuro.</li><li><b>Segmentos de barra amarilla</b> (10 puntos): están muy lejos, en el borde.</li></ul><p>Puedes <b>desbloquear todas las habilidades</b> que quieras, pero solo llevar <b>'+TREQ+' equipadas</b> a la vez. Solo puedes desbloquear un nodo si está <b>pegado a otro que ya tengas</b>, y algunos caminos están cortados: hay que rodear. Arrastra el mapa con el dedo. Si te arrepientes, puedes restablecerlo gratis.</p><p class="dim">Las habilidades equipadas se usan desde el menú de combate (toca la carta del personaje → ✦ Habilidades).</p>')}
+function skShow(){popup('<h2>🌟 ¡Árbol de habilidades!</h2><p>'+CH[26][0]+' ha llegado al nivel 5 y ya tiene <b>puntos</b> para gastar en su árbol (<b>2 puntos por nivel</b>).</p><ul><li><b>Nodos pequeños</b> (1 punto): dan una mejora fija pequeña, como +ataque, +defensa, +vida o +crítico. Cada rama tiene su estilo.</li><li><b>Habilidades</b> (6 puntos): '+ic('bleed')+' Tajo sangrante, '+ic('venom')+' Estocada venenosa y '+ic('shadow')+' Sombras, repartidas por ramas distintas. Hay más en gris que llegarán en el futuro.</li><li><b>Segmentos de barra amarilla</b> (10 puntos): están muy lejos, en el borde.</li></ul><p>Puedes <b>desbloquear todas las habilidades</b> que quieras, pero solo llevar <b>'+TREQ+' equipadas</b> a la vez. Solo puedes desbloquear un nodo si está <b>pegado a otro que ya tengas</b>, y algunos caminos están cortados: hay que rodear. Arrastra el mapa con el dedo. Si te arrepientes, puedes restablecerlo gratis.</p><p class="dim">Las habilidades equipadas se usan desde el menú de combate (toca la carta del personaje → ✦ Habilidades).</p><p><b>Ahora te guío para desbloquear la primera: Tajo sangrante.</b></p>')}
 function orinShow(){popup('<h2>🧙 NPCs</h2><p>Esta pestaña reúne a los <b>personajes que vas conociendo</b> por el mundo. De cada uno verás su ficha: <b>dónde encontrarlo</b>, qué te ofrece y tus misiones con él.</p><p>Ya has conocido al primero, <b>Orin, el Errante</b>. Pulsa «Ver info» en su ficha:</p><ul><li>Verás en qué etapas de la Selva puede aparecer y tu progreso en sus misiones.</li><li>A los NPC escondidos como él <b>no se les habla desde aquí</b>: hay que encontrarlos <b>en combate</b>. Asoman por un lateral («Tss…»): tócalos.</li></ul><p class="dim">A medida que descubras a más NPC, sus fichas irán apareciendo en esta pestaña.</p>')}
 function darenShow(){popup('<div class="npcface" style="margin:0 auto 8px">'+npcImg()+'</div><h2>🏘️ ¡Has llegado al Clan Musaäshi!</h2><p>Aquí vive <b>Daren padre</b>. Pulsa «Hablar» para visitarlo:</p><ul><li><b>🛍️ Tienda:</b> vende pociones y otros objetos de uso para el combate.</li><li><b>📜 Misión:</b> te enseña a <b>fabricar equipo</b>. Con ella se abre el <b>Taller</b> (Fabricar → Taller).</li><li><b>💬 Charlar:</b> a veces suelta pistas útiles.</li></ul>')}
 function esqShow(){popup('<div class="npcface" style="margin:0 auto 8px">'+npcImg()+'</div><h2>🔷 ¡Tu primera esquirla!</h2><p>Picando mineral has sacado una <b>esquirla arcana</b>. <b>Daren padre</b> sabe qué hacer con ellas.</p><p>Pulsa <b>«Hablar»</b> y luego <b>💬 Charlar</b> para oír lo que te cuenta.</p>')}
