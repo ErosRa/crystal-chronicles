@@ -5,5 +5,5 @@ function wr(n,L,magic,N){var g=G(L,[26,24,25]),w=0;for(var i=0;i<N;i++){if(C.fig
 var N=+process.argv[2]||2000;
 [[20,19],[30,29]].forEach(function(x){
  var o=['jefe '+x[0]+' equipo Nv '+x[1]+' | sin magia '+wr(x[0],x[1],{},N)];
- ['escudo','relampago','hielo','foco','prisa','reflejos'].forEach(function(m){var mg={};mg[26]=[m];o.push(m+' '+wr(x[0],x[1],mg,N))});
+ ['cura','escudo','relampago','hielo','foco','prisa','reflejos'].forEach(function(m){var mg={};mg[26]=[m];o.push(m+' '+wr(x[0],x[1],mg,N))});
  console.log(o.join(' | '))});

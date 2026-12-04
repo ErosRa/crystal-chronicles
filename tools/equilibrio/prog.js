@@ -196,9 +196,9 @@ function fNeed(l){return Math.round(20*Math.pow(1.25,l-1))}
 function farmFor(G,sec){var F=G.farm,j=F.job;if(!j)return;var rate=JB[j]*(1+.12*(F.lv[j]-1)),n=Math.min(P.FCAP-F.store,Math.floor(sec*rate));if(n<=0)return;F.store+=n;
  for(var i=0;i<n;i++){if(j==="ore"&&F.lv.ore>=P.FRLV&&Math.random()<P.FRP)addMat(G,"esquirla",1);F.xp[j]++;if(F.lv[j]<15&&F.xp[j]>=fNeed(F.lv[j])){F.xp[j]-=fNeed(F.lv[j]);F.lv[j]++}}}
 function collect(G){var F=G.farm;if(F.job&&F.store){addMat(G,F.job,F.store);F.store=0}
- while((G.mats.esquirla||0)>=P.GEMN){G.mats.esquirla-=P.GEMN;var ra=Math.random()<P.MGRARE,ks=ra?["prisa","reflejos"]:["escudo","relampago","hielo","foco"];G.gems.push(ks[Math.floor(Math.random()*ks.length)]);note(G,"gema "+G.gems[G.gems.length-1])}gemEquip(G)}
+ while((G.mats.esquirla||0)>=P.GEMN){G.mats.esquirla-=P.GEMN;var ra=Math.random()<P.MGRARE,ks=ra?["prisa","reflejos"]:["cura","escudo","relampago","hielo","foco"];G.gems.push(ks[Math.floor(Math.random()*ks.length)]);note(G,"gema "+G.gems[G.gems.length-1])}gemEquip(G)}
 /* GEMAS EQUIPADAS: 2 huecos por personaje (`gemEquip` del juego). DECISIÓN DEL JUGADOR (no del juego): las mejores primero (según magias.js: Reflejos > Prisa ≈ Escudo > Hielo > Relámpago > Foco) y por orden Kuro, Valerius, Lyra. */
-var GVAL=["reflejos","prisa","escudo","hielo","relampago","foco"];
+var GVAL=["reflejos","prisa","escudo","hielo","relampago","foco","cura"];
 function gemEquip(G){var sl=[];[26,24,25].forEach(function(i){if(G.own[i]){sl.push(i);sl.push(i)}});G.mg={};var gs=G.gems.slice().sort(function(a,b){return GVAL.indexOf(a)-GVAL.indexOf(b)});gs.forEach(function(g,ix){var id=sl[ix];if(id===undefined)return;(G.mg[id]=G.mg[id]||[]).push(g)})}
 function note(G,t){G.log.push([G.clock,G.active,G.best,t])}
 function setFlat(m){['a','h','d'].forEach(function(k){FLAT[k]=FLAT[k].map(function(v,i){return Math.round(v*m[i])})})}

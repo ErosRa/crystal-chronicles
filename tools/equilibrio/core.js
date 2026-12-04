@@ -5,7 +5,7 @@ function defaults(){return {
  LVMAX:40,HIT_REF:142,EHIT:40,LYK:.55,ULTM:15,SHDM:1.8,XRM:1.5,BRT:3,BRKD:.75,PRT:2,PRRED:.7,FLVMAX:50,AFK_SLOW:.5,
  ehpHits:function(L){return 5+Math.min(L,30)/4},
  eAtkF:function(lv,b){return P.EHIT*lvM(lv)*((P.early&&P.early[lv])||1)*Math.min(1,(lv+P.eRampBase)/P.eRamp)*(b?1.1:1)*(1+.5*Math.min(1,Math.max(0,(lv-10)/20)))/3},
- bossHp:2.2,bossLv:2,SLAMK:.6,STUN:3,eRamp:19,eRampBase:4,hHp:1.1,midA:1.5,midH:1.3,lateA:1.5,lateH:1.25,lateRamp:3,valA:1,valH:1,early:{2:1.25,3:1.5,4:1.6,5:1.55,6:1.25,7:1.1,8:1.1},bossLvZ:[2,4],bossHpN:{10:.9,20:2,30:1.5,35:1.1,40:1.2,50:1.3},bossAtkN:{20:1.3,30:1.1},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,iceT:12,ICEM:.5,focN:3,focP:80,focCD:100, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:30,MGRARE:.15,treePlan:null,
+ bossHp:2.2,bossLv:2,SLAMK:.6,STUN:3,eRamp:19,eRampBase:4,hHp:1.1,midA:1.5,midH:1.3,lateA:1.5,lateH:1.25,lateRamp:3,valA:1,valH:1,early:{2:1.25,3:1.5,4:1.6,5:1.55,6:1.25,7:1.1,8:1.1},bossLvZ:[2,4],bossHpN:{10:.9,20:2,30:1.5,35:1.1,40:1.2,50:1.3},bossAtkN:{20:1.3,30:1.1},nHp:1.35,nAtk:1.6,itemBar:.5,dropMul:1,afkReal:true,afkPet:1,pity:true,prisaT:30,reflN:3,shT:20,SHM:.7,RLM:6,curaK:.45,iceT:12,ICEM:.5,focN:3,focP:80,focCD:100, CMDT:{24:28,25:24,26:20}, HASTE:2,HASTE_T:30,MGRARE:.15,treePlan:null,
  XLC:11.6,UPG:50,UPGB:1.127,CLK:{30:1,31:1.05,35:1.25,39:1.46,40:1.6,45:2.25,49:2.94,50:3.1},CLKB:{35:1.2,40:1.15,50:1.3},kLv:function(l){return 4.8+.4*l+(l>=30?P.XLC*(l-29)*(l-29):0)}, xpWin:function(L){return 10*L},
  petS:{lobo:[30,400,800,1400,2200,3200],jabali:[30,400,800,1400,2200,3200],alfa:[30,400,800,1400,2200,3200]},
  petU:{n:[3,10],b:[6,20]}, PBASE:10,PB:{lobo:6,jabali:6,alfa:10},PSTEP:2,
@@ -110,6 +110,7 @@ function fight(G,n,opt){
   var act='atk',pk=null,ib=a.YB>=P.itemBar,h=hurtFrac(),dead=team.map(function(i){return A[i]}).filter(function(x){return x.hp<=0});
   // decisión del jugador (primero objetos y magias comunes, luego la barra entera: magia rara o habilidad automática)
   if(ib&&dead.length&&items.phoenix>0)act='phoenix';
+  else if(ib&&h.m<(opt.curaAt||.55)&&((opt.magic&&opt.magic[a.id])||[]).indexOf('cura')>-1&&!(h.m<.15&&items.ultra>0)){act='magic';pk='cura'} // CURA (2026-12-04): magia común que no gasta objetos; el jugador la lanza en cuanto alguien baja del 55 % de vida (antes que la poción, que sale por debajo del 30 %); si alguien está casi muerto (<15 %) y hay poción ultra, se prefiere esa
   else if(ib&&h.m<(opt.potAt||.3)&&(items.ultra>0||items.potion>0||items.elixir>0))act='heal';
   else if(ib&&a.PSN&&a.hp/a.s.hp<.6&&(items.antidote>0||items.panacea>0))act='cure';
   else if(ib&&(pk=magicPick(a,false)))act='magic'; // magia COMÚN (media barra): se vuelve a lanzar cuando se acaba su efecto (Relámpago, en cuanto hay media barra)
@@ -123,6 +124,7 @@ function fight(G,n,opt){
    if(k==='potion')w.hp=Math.min(w.s.hp,w.hp+w.s.hp*.35);else if(k==='ultra')w.hp=Math.min(w.s.hp,w.hp+w.s.hp*.8);else{w.hp=w.s.hp;w.YB=w.ym}dur=1}
   else if(act==='cure'){var k2=items.antidote>0?'antidote':'panacea';items[k2]--;used[k2]=(used[k2]||0)+1;a.YB=Math.max(0,a.YB-P.itemBar);a.PSN=false;dur=1}
   else if(act==='magic'){var m=pk;a.YB=Math.max(0,a.YB-((m==='prisa'||m==='reflejos')?1:P.itemBar)); // comunes = media barra, raras = entera (resta, no pone a 0: con segmentos extra sobra barra)
+   if(m==='cura'){var w2=h.w;if(w2)w2.hp=Math.min(w2.s.hp,w2.hp+w2.s.hp*P.curaK)}
    if(m==='escudo')al().forEach(function(x){x.SH=P.shT});
    if(m==='relampago')eHP-=a.s.atk*bm(a)*P.RLM; // ignora la defensa del enemigo
    if(m==='hielo')ICE=P.iceT;

@@ -10,7 +10,7 @@ function near(nombre,a,b,tol){n++;tol=tol||1e-6;if(!(Math.abs(a-b)<=tol*Math.max
 /* 1. NÚMEROS SUELTOS (juego → parámetro del simulador) */
 [['NHP','nHp'],['NATK','nAtk'],['BHP','bossHp'],['BLVZ','bossLvZ'],['BHPN','bossHpN'],['BATKN','bossAtkN'],['MIDA','midA'],['MIDH','midH'],['LATEA','lateA'],['LATEH','lateH'],['EARLY','early'],['HIT_REF','HIT_REF'],['EHIT','EHIT'],
  ['LYK','LYK'],['ULTM','ULTM'],['LVMAX','LVMAX'],['FLVMAX','FLVMAX'],['CMDT','CMDT'],['IBAR','itemBar'],['SH_T','shT'],['RLM','RLM'],['ICEM','ICEM'],['ICE_T','iceT'],['FOC_N','focN'],['FOC_P','focP'],['FOC_CD','focCD'],
- ['MGRARE','MGRARE'],['HASTE','HASTE'],['HASTE_T','HASTE_T'],['RFLN','reflN'],['PRT','PRT'],['PRRED','PRRED'],['XRM','XRM'],['BRT','BRT'],['BRKD','BRKD'],['AFK_SLOW','AFK_SLOW'],['GEMN','GEMN'],['FRP','FRP'],['FRLV','FRLV'],['FCAP','FCAP'],
+ ['MGRARE','MGRARE'],['MGCURA','curaK'],['HASTE','HASTE'],['HASTE_T','HASTE_T'],['RFLN','reflN'],['PRT','PRT'],['PRRED','PRRED'],['XRM','XRM'],['BRT','BRT'],['BRKD','BRKD'],['AFK_SLOW','AFK_SLOW'],['GEMN','GEMN'],['FRP','FRP'],['FRLV','FRLV'],['FCAP','FCAP'],
  ['PBASE','PBASE'],['PSTEP','PSTEP'],['DROPS','DROPS']].forEach(function(x){eq('número '+x[0]+' (simulador: P.'+x[1]+')',G(x[0]),P[x[1]])});
 eq('SHM del juego = Escudo de luz (.7)',G('SHM'),P.SHM);
 eq('Sombras (SHDM del juego; SHM es el del escudo)',G('typeof SHDM==="number"?SHDM:"no existe SHDM"'),P.SHDM);

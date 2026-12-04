@@ -19,6 +19,7 @@ Detalle movido desde CLAUDE.md (2026-11-29). Léelo al cambiar números de equil
 
 - 2026-12-01: copiado a `core.js` que las barras de turno siguen llenándose mientras otro actúa (NO se ha vuelto a simular). El jugador simulado usa habilidades a mano en etapas nuevas (como si jugara atento); el bloqueo del automático no le afecta. PENDIENTE al simular: revisar la dificultad con este cambio.
 
+- 2026-12-04: copiada al simulador la magia CURA (`core.js`, `curaK`=.45 = `MGCURA`, comprobada en `comprobar.js`). Regla del jugador simulado: la lanza en cuanto alguien baja del 55 % de vida (`opt.curaAt`), antes de gastar pociones (que salen por debajo del 30 %), salvo que alguien esté por debajo del 15 % y haya poción ultra. Cura al más herido. Se añadió a `magias.js` (para medir lo que ayuda) y a las gemas de `prog.js` (la última en la prioridad de equipar). SIN EJECUTAR todavía (no se ha simulado ninguna pelea con ella); el 55 % es una decisión mía, ajustable. Antes (mismo día): la gema existía en el simulador pero nunca se lanzaba.
 - 2026-12-01: copiada a `core.js` la habilidad Provocar de Lyra (Nv 10; 2 turnos enemigos, daño x0,8). NO se ha vuelto a simular.
 - 2026-12-01: en `core.js` Lyra usa la Bendición salvo `opt.lyraAuto="prov"` (como el botón AUTO del juego). Sin simular.
 - 2026-12-01: `core.js` vuelve a usar el automático «Inteligente» para Lyra (las prioridades propias no se simulan). Sin simular.

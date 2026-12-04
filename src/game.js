@@ -1083,6 +1083,11 @@ function trUnequip(id,k){S.tq[id]=eqSk(id).filter(function(x){return x!==k});if(
 function trUnlock(id,n){
  var N=TRG[id].N[n];if(!trCan(id,n))return;(S.tr[id]=S.tr[id]||[]).push(n);if(N.kind==="k"&&eqSk(id).length<TREQ)S.tq[id]=eqSk(id).concat([N.sk]);dirty=true;skKey="";mgKey="";initHP();
  log(CH[id][0]+" desbloquea "+(N.kind==="k"?skInfo(id,N.sk).n:N.t)+".");save();render()}
+function trCost(id,p){var c=0;p.forEach(function(n){c+=TRG[id].N[n].cost});return c}
+function trGo(id,n){ /* CAMINO RÁPIDO (2026-12-04, pedido del usuario): desbloquea de golpe todos los nodos que faltan hasta `n` por el camino más corto (`trPath`) si llegan los puntos */
+ var p=trPath(id,n),N=TRG[id].N[n];if(!p||!p.length||trNeed(id,n)||trPts(id)<trCost(id,p))return;
+ p.forEach(function(x){(S.tr[id]=S.tr[id]||[]).push(x)});if(N.kind==="k"&&eqSk(id).length<TREQ)S.tq[id]=eqSk(id).concat([N.sk]);dirty=true;skKey="";mgKey="";initHP();
+ log(CH[id][0]+" desbloquea "+(N.kind==="k"?skInfo(id,N.sk).n:N.t)+" ("+p.length+" nodos, "+trCost(id,p)+" puntos).");save();render()}
 function trReset(id){S.tr[id]=[];S.tq[id]=[];if(CQ[id]&&CQ[id].t==="skill")delete CQ[id];dirty=true;skKey="";mgKey="";initHP();log("Árbol de "+CH[id][0]+" restablecido: recuperas todos los puntos.");save();render()}
 function trPath(id,k){ /* camino más corto del centro a la habilidad k pasando solo por nodos pequeños; devuelve los nodos que faltan por desbloquear (o null) */
  var G=TRG[id],prev={c:null},q=["c"],path=[],m,x;
@@ -1395,7 +1400,7 @@ function allyTurn(id){
  else if(S.auto&&autoOk()&&(YB[id]||0)>=IBAR){var ap=auPick(id);if(ap!==null&&(YB[id]||0)>=skCost(id,ap)){act="skill";pk=ap}} /* modo automático (Inteligente o Mis prioridades) */
  if(act==="item"){useItem(id,q,done);return}
  if(act==="magic"&&q&&magics(id).indexOf(q.m)<0)act="atk";
- if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done);return}
+ if(act==="magic"){YB[id]=Math.max(0,(YB[id]||0)-mgBar(q.m));castMagic(id,q.m,done,q.tg);return}
  if(act==="skill"&&sk){YB[id]=Math.max(0,(YB[id]||0)-skCost(id,pk));if(id===24)pk=vKey(pk);if(id===25)pk=lKey(pk);if(pk==="rev"&&revCan(id))revive(id,done);else if(pk==="rev"){YB[id]=(YB[id]||0)+skCost(id,pk);basicAttack(id,done)}else if(pk==="prov"&&provOk(id))provoke(id,done);else if(pk==="cross"&&crossOk(id))crossCut(id,done);else useSkill(id,done,pk);return}
  basicAttack(id,done);
 }
@@ -1513,7 +1518,7 @@ function useItem(id,q,done){
 /* ===== MAGIAS Y GEMAS (2026-11-29) =====
  Al picar mineral hay una probabilidad (FRP) de sacar una «esquirla arcana»; con GEMN esquirlas se forma sola una GEMA DE MAGIA al azar (S.gems = [{u,m}], m = clave de MG). Cada personaje tiene 2 huecos de gema (S.gs[id] = [u,u]); se equipan en la pestaña Magias. Las magias de las gemas equipadas salen en el menú de combate («✨ Magia») y se usan como una habilidad (cola CQ, gastan la barra amarilla).
  REFLEJOS: los aliados vivos pueden hacer ESQUIVA PERFECTA en el siguiente ataque del enemigo: aro AZUL sobre el aliado atacado; si tocas la arena justo al impactar, no recibe daño. */
-var MG={escudo:{n:"Escudo de luz",ic:"🛡️",d:"Todo el equipo recibe un 30% menos de daño durante 20 segundos."},relampago:{n:"Relámpago",ic:"🌩️",d:"Un rayo cae sobre el enemigo y le hace mucho daño, ignorando su defensa."},hielo:{n:"Hielo",ic:"❄️",d:"El enemigo se ralentiza: tarda el doble en atacar durante 12 segundos."},foco:{n:"Foco",ic:"🎯",d:"Durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y pega mucho más fuerte."},reflejos:{n:"Reflejos",ic:"🔵",r:1,d:"Los aliados podrán esquivar por completo los 3 siguientes ataques del enemigo: toca la arena justo cuando el aro azul se cierre."},prisa:{n:"Prisa",ic:"⚡",r:1,d:"Los aliados cargan la barra amarilla el doble de rápido durante 30 segundos."}},FRP=.1,FRLV=8,GEMN=25,RFL={},HT={},SHL={},FOT={},ICE=0,SHM=.7,SH_T=20,RLM=6,ICEM=.5,ICE_T=12,FOC_N=3,FOC_P=80,FOC_CD=100,MGRARE=.15,HASTE=2,HASTE_T=30,RFLN=3,DG={win:null,lock:0};
+var MG={cura:{n:"Cura",ic:"💚",d:"Cura al aliado con menos vida un 45 % de su vida máxima (un poco más que una poción)."},escudo:{n:"Escudo de luz",ic:"🛡️",d:"Todo el equipo recibe un 30% menos de daño durante 20 segundos."},relampago:{n:"Relámpago",ic:"🌩️",d:"Un rayo cae sobre el enemigo y le hace mucho daño, ignorando su defensa."},hielo:{n:"Hielo",ic:"❄️",d:"El enemigo se ralentiza: tarda el doble en atacar durante 12 segundos."},foco:{n:"Foco",ic:"🎯",d:"Durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y pega mucho más fuerte."},reflejos:{n:"Reflejos",ic:"🔵",r:1,d:"Los aliados podrán esquivar por completo los 3 siguientes ataques del enemigo: toca la arena justo cuando el aro azul se cierre."},prisa:{n:"Prisa",ic:"⚡",r:1,d:"Los aliados cargan la barra amarilla el doble de rápido durante 30 segundos."}},MGCURA=.45,FRP=.1,FRLV=8,GEMN=25,RFL={},HT={},SHL={},FOT={},ICE=0,SHM=.7,SH_T=20,RLM=6,ICEM=.5,ICE_T=12,FOC_N=3,FOC_P=80,FOC_CD=100,MGRARE=.15,HASTE=2,HASTE_T=30,RFLN=3,DG={win:null,lock:0};
 function gemByU(u){return S.gems.filter(function(g){return g.u===u})[0]}
 function gemOwner(u){for(var k in S.gs){if((S.gs[k]||[]).indexOf(u)>-1)return+k}return null}
 function gemsOf(id){return((S.gs&&S.gs[id])||[]).map(gemByU).filter(Boolean)}
@@ -1539,8 +1544,8 @@ function gemWin(m){
 function gemEquip(id,u){var a=S.gs[id]=(S.gs[id]||[0,0]).slice(0,2);while(a.length<2)a.push(0);if(gemOwner(u)!==null)return;var i=a.indexOf(0);if(i<0){log("No quedan huecos libres: quita una gema primero.");return}a[i]=u;S.gs[id]=a;gemTutEnd();dirty=true;skKey="";mgKey="";save();render()}
 function gemUnequip(id,i){var a=S.gs[id];if(!a||!a[i])return;a[i]=0;if(CQ[id]&&CQ[id].t==="magic"&&magics(id).indexOf(CQ[id].m)<0)delete CQ[id];dirty=true;skKey="";mgKey="";save();render()}
 /* GESTO AL LANZAR UNA MAGIA (2026-12-01): antes de que salga el efecto, el que lanza CARGA unos 550 ms en su sitio: aura, anillos que se cierran en los pies y motas de luz del color de la magia, y su DIBUJO de lanzar (`MGP[id]`, de Gemini: [0] concentrándose, [1] soltando; Kuro con sellos de manos, Lyra con el bastón y la palma abierta, Valerius con la espada clavada). El dibujo se coloca encima del de reposo (que se oculta) igualando alto del personaje y posición de la cabeza (`MGI`). OJO (2026-12-02): la arena está ESCALADA con `transform` (en PC ~1,35), así que lo medido con `getBoundingClientRect` hay que dividirlo por esa escala (`sc`) antes de ponerlo en px dentro de la arena; antes no se dividía y en PC el dibujo de lanzar salía ~35 % más grande (Lyra «se hacía enorme» al usar objetos y magias). Luego un destello y sale el efecto de siempre (`castMagicFx`). Sin gesto si la pestaña está oculta (modo rápido). Antes: Kuro levantaba la espada (`LN.atk[2]`, parecía un ataque) y Valerius y Lyra solo tenían aura. */
-var MGCOL={escudo:"#ffe58a",relampago:"#cfe6ff",hielo:"#8fd8ff",foco:"#ffc83a",prisa:"#fff05a",reflejos:"#5aa8ff"},MGPRE=550;
-function castMagic(id,m,done){gesture(id,MGCOL[m]||"#ffe58a",MGPRE,function(){castMagicFx(id,m,done)})}
+var MGCOL={cura:"#7be0a0",escudo:"#ffe58a",relampago:"#cfe6ff",hielo:"#8fd8ff",foco:"#ffc83a",prisa:"#fff05a",reflejos:"#5aa8ff"},MGPRE=550;
+function castMagic(id,m,done,tg){gesture(id,MGCOL[m]||"#ffe58a",MGPRE,function(){castMagicFx(id,m,done,tg)})}
 /* gesture(id,col,ms,go): el personaje hace su gesto (aura + dibujo de lanzar) durante `ms` ms y luego llama a `go`. Lo usan las magias (MGPRE) y los objetos (más corto). El dibujo de lanzar solo se muestra cuando YA ha cargado (si no, el personaje se quedaba invisible un instante: arreglado el 2026-12-01; las poses también se precargan en `MGIM`). */
 /* imgSet(urls,cb): una <img class="vx"> por dibujo (ocultas); llama a cb(lista) cuando TODAS están decodificadas. Así el personaje solo esconde su dibujo de reposo cuando las poses nuevas se pueden pintar al instante y cambiar de pose es solo mostrar/ocultar (nunca cambiar `src`, que dejaba un hueco en blanco y el personaje «desaparecía» un instante: arreglado el 2026-12-01, 2.ª vez). Si no cargan en 600 ms, no se llama a cb y el personaje se queda en reposo. */
 function imgSet(urls,cb){
@@ -1564,8 +1569,15 @@ function gesture(id,col,ms,go){
  skDrops(c.x,fy,col,Math.round(ms/60),"ember",z);
  ST(function(){skRing(c.x,fy,z*1.6,col,520,false);sparks(c.x,fy-20*z,10,col);buzz(12);go()},ms);
  ST(function(){gone=true;if(ims)ims.forEach(function(im){im.remove()});if(vp)vp.style.visibility=""},ms+450)}
-function castMagicFx(id,m,done){
+function castMagicFx(id,m,done,tg){
  var el=elOf(id);
+ if(m==="cura"){ /* CURA (2026-12-04): magia normal (1 segmento); cura MGCURA de la vida máxima al aliado ELEGIDO (como las pociones; si ya no sirve, el vivo con menos vida en proporción; puede ser el propio lanzador) */
+  var cl=team().filter(alive).sort(function(a,b){return AH[a]/mhp(a)-AH[b]/mhp(b)}),ct=(tg!==undefined&&alive(tg)&&S.own[tg])?tg:cl.length?cl[0]:id,cg=Math.max(0,Math.min(mhp(ct),AH[ct]+mhp(ct)*MGCURA)-AH[ct]);
+  AH[ct]+=cg;log(CH[id][0]+" lanza Cura sobre "+CH[ct][0]+": +"+fmt(cg)+" de vida.");
+  var cte=elOf(ct);if(hdn()||!el||!cte){done();return}
+  actFx(el,900);var cc=C(el),ctp=C(cte);mk("skill","💚 Cura",{x:Math.max(70,cc.x),y:cc.y-85},"#7be0a0",1400);
+  ST(function(){mk("dmg g","+"+fmt(cg),{x:ctp.x,y:ctp.y-40},null,900);plusFx(ctp.x,ctp.y-30,26);plusFx(ctp.x-20,ctp.y-10,18);mk("ring","",{x:ctp.x,y:ctp.y+10},"#7be0a0",700);skAura(ctp.x,ctp.y-30,150,170,"#aef5c8",900,.7);A(cte,[{filter:"none"},{filter:"drop-shadow(0 0 12px #7be0a0) brightness(1.4)"},{filter:"none"}],800);render()},450);
+  ST(done,1000);return}
  if(m==="reflejos"){
   team().forEach(function(i){if(alive(i))RFL[i]=RFLN});log(CH[id][0]+" lanza Reflejos: los "+RFLN+" siguientes ataques del enemigo se pueden esquivar.");
   if(hdn()||!el){done();return}
@@ -2620,7 +2632,7 @@ function treeHtml(id){
   var N=g.N[skNode]||g.N.c,on=N.id==="c"||trHas(id,N.id),sk=N.kind==="k",hk=sk?skInfo(id,N.sk):null;
  h+='<div class="skc'+(on?" on":"")+'"><div class="skt"><span class="ski"'+(hk?' style="border-color:'+hk.col+'"':"")+'>'+(hk?hk.ic:N.ic)+'</span><b>'+(hk?hk.n:N.t)+'</b></div><div class="dim">'+(hk?hk.d:N.d)+'</div><div class="sko">'+(N.id==="c"?"":N.kind==="z"?"Habilidad · próximamente":sk?"Habilidad · cuesta "+N.cost+" puntos":N.kind==="b"?"Cuesta "+N.cost+" puntos":"")+'</div>';
  if(N.kind==="z")h+='<div class="sko">🔒 Todavía no se puede desbloquear.</div>';
- else if(N.id!=="c"){if(on)h+='<div class="sko">✔ Desbloqueado</div>'+(sk?(eqs.indexOf(N.sk)>-1?'<button class="btn" data-a="tqs" data-k="'+N.sk+'">Quitar de las equipadas</button>':eqs.length<TREQ?'<button class="btn" data-a="tqe" data-k="'+N.sk+'">Equipar ('+eqs.length+'/'+TREQ+')</button>':'<div class="sko">Ya llevas '+TREQ+' equipadas: quita una (toca su hueco de arriba) para equipar esta.</div>'):"");else if(trCan(id,N.id))h+='<button class="btn" data-a="tunl" data-k="'+N.id+'">Desbloquear ('+N.cost+' '+(N.cost>1?"puntos":"punto")+')</button>';else if(trAvail(id,N.id)&&trNeed(id,N.id))h+='<div class="sko">🔒 '+trNeed(id,N.id)+'</div>';else if(trAvail(id,N.id))h+='<div class="sko">Te faltan '+(N.cost-pts)+' punto'+(N.cost-pts>1?"s":"")+'.</div>';else h+='<div class="sko">Bloqueado: desbloquea antes un nodo pegado a este.</div>'}
+ else if(N.id!=="c"){if(on)h+='<div class="sko">✔ Desbloqueado</div>'+(sk?(eqs.indexOf(N.sk)>-1?'<button class="btn" data-a="tqs" data-k="'+N.sk+'">Quitar de las equipadas</button>':eqs.length<TREQ?'<button class="btn" data-a="tqe" data-k="'+N.sk+'">Equipar ('+eqs.length+'/'+TREQ+')</button>':'<div class="sko">Ya llevas '+TREQ+' equipadas: quita una (toca su hueco de arriba) para equipar esta.</div>'):"");else if(trCan(id,N.id))h+='<button class="btn" data-a="tunl" data-k="'+N.id+'">Desbloquear ('+N.cost+' '+(N.cost>1?"puntos":"punto")+')</button>';else if(trAvail(id,N.id)&&trNeed(id,N.id))h+='<div class="sko">🔒 '+trNeed(id,N.id)+'</div>';else if(trAvail(id,N.id))h+='<div class="sko">Te faltan '+(N.cost-pts)+' punto'+(N.cost-pts>1?"s":"")+'.</div>';else{var pp=trPath(id,N.id);if(!pp||!pp.length)h+='<div class="sko">Bloqueado: no hay camino hasta este nodo.</div>';else if(trNeed(id,N.id))h+='<div class="sko">🔒 '+trNeed(id,N.id)+'</div>';else{var pc=trCost(id,pp);h+='<div class="sko">Está lejos: para llegar hay que desbloquear antes '+(pp.length-1)+' nodo'+(pp.length>2?"s":"")+' del camino. En total '+pc+' punto'+(pc>1?"s":"")+'.</div>'+(pts>=pc?'<button class="btn" data-a="tgo" data-k="'+N.id+'">Desbloquear el camino ('+pc+' puntos)</button>':'<div class="sko">No tienes puntos suficientes (te faltan '+(pc-pts)+').</div>')}}}
  return tail.replace('<div class="trv" id="trv">','<div class="trh"><div class="trv" id="trv">')+(skNode!=="c"?h.replace('<div class="skt">','<button class="tcl" data-a="tclose" aria-label="Cerrar">✕</button><div class="skt">')+'</div>':"")+'</div>'}
 /* El apartado de gemas está en gris y bloqueado hasta tener la primera gema (2026-11-30): esquirlas → fusionarlas → tutorial → gema → tutorial de magias. Sin pistas de dónde salen las esquirlas (es un secreto). */
 function gemUnl(){return S.gems.length>0||S.tutGem>=1}
@@ -2668,6 +2680,7 @@ function skClick(e){
  else if(a==="tzf"){trFit();return}
  else if(a==="tclose"){skNode="c";skKey="";render();return}
  else if(a==="tunl"){trUnlock(skSel,b.dataset.k);return}
+ else if(a==="tgo"){trGo(skSel,b.dataset.k);return}
  else if(a==="tqe"){trEquip(skSel,b.dataset.k);return}
  else if(a==="tqs"){trUnequip(skSel,b.dataset.k);return}
  else if(a==="tqc"){skAskDel(skSel,b.dataset.k);return}
@@ -2821,7 +2834,7 @@ function renderCmd(){
   h+='<div class="cg">';Object.keys(ITEMS).forEach(function(k){var n=S.items[k]||0;h+='<button class="btn" data-a="it" data-k="'+k+'"'+(n?"":" disabled")+'>'+segTag(1)+(ITEMS[k].i||"")+' '+ITEMS[k].n+' ×'+n+'<small>'+ITEMS[k].d+'</small></button>'});
   h+='</div><button class="btn" data-a="back">« Volver</button>';
  }else{
-  h+='<div class="pkt">'+ITEMS[cmdIt].n+': escoge un aliado</div>'+cmdStrip(true);
+  h+='<div class="pkt">'+(cmdIt==="cura"?MG.cura.n:ITEMS[cmdIt].n)+': escoge un aliado</div>'+cmdStrip(true);
   h+='<button class="btn" data-a="back">« Volver</button>';
  }
  c.innerHTML=h;updStrip();
@@ -2859,9 +2872,11 @@ function cmdClick(e){
  else if(a==="aucfg"){var cid=cmdFor;closeCmd();skSel=cid;skNode="c";skKey="";mgKey="";goPanel("sk")}
  else if(a==="skills"){cmdStep=4;renderCmd()}
  else if(a==="magic"){cmdStep=3;renderCmd()}
+ else if(a==="mg"&&b.dataset.m==="cura"){cmdIt="cura";cmdStep=2;renderCmd()}
  else if(a==="mg"){CQ[cmdFor]={t:"magic",m:b.dataset.m};log(CH[cmdFor][0]+" lanzará "+MG[b.dataset.m].n+((YB[cmdFor]||0)>=mgBar(b.dataset.m)?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="it"){cmdIt=b.dataset.k;cmdStep=2;renderCmd()}
- else if(a==="back"){cmdStep=cmdStep===2?1:0;renderCmd()}
+ else if(a==="back"){cmdStep=cmdStep===2?(cmdIt==="cura"?3:1):0;renderCmd()}
+ else if(a==="tg"&&cmdIt==="cura"){CQ[cmdFor]={t:"magic",m:"cura",tg:+b.dataset.t};log(CH[cmdFor][0]+" lanzará Cura en "+CH[+b.dataset.t][0]+((YB[cmdFor]||0)>=mgBar("cura")?" en su turno.":" en cuanto cargue la barra amarilla."));closeCmd()}
  else if(a==="tg"){CQ[cmdFor]={t:"item",i:cmdIt,tg:+b.dataset.t};log(CH[cmdFor][0]+" usará "+ITEMS[cmdIt].n+" en "+CH[+b.dataset.t][0]+((YB[cmdFor]||0)>=IBAR?" en su turno.":" en cuanto tenga 1 segmento de barra amarilla."));closeCmd()}
  render();
 }
@@ -2892,7 +2907,7 @@ function buildMap(){
   c.classList.toggle("new",n===S.best+1);c.classList.toggle("lock",n>S.best+1); /* mapa: ✔ = superada · NUEVA = la primera sin superar (habilidades a mano) · 🔒 = aún no alcanzada */
   c.classList.toggle("past",p);var q=c.querySelector(".mnum"),tx=(ok?"✔ ":"")+n;if(q.textContent!==tx)q.textContent=tx;
   c.classList.toggle("cur",u);if(u)cur=c;c.classList.toggle("gdc",n===1&&!!gcur()&&gcur()[0]==="map");
-  c.classList.toggle("go",n<=cp()&&(!u||!!RSEL));c.classList.toggle("rt",!RSEL&&rtOn()&&S.route.indexOf(n)>=0);c.classList.toggle("rs",!!RSEL&&RSEL.indexOf(n)>=0);
+  c.classList.toggle("go",(n<=cp()||(!RSEL&&canGo(n)))&&(!u||!!RSEL));c.classList.toggle("rt",!RSEL&&rtOn()&&S.route.indexOf(n)>=0);c.classList.toggle("rs",!!RSEL&&RSEL.indexOf(n)>=0);
   if(c.classList.contains("cpt"))c.classList.toggle("cpg",n<=S.best);
  });
  if(cur&&mapCur!==S.stage){var first=!mapCur;mapCur=S.stage;
@@ -2907,7 +2922,7 @@ var mapCur=0;
  var moved=0;m.addEventListener("pointerdown",function(e){moved=0;m._x=e.clientX;m._y=e.clientY});
  m.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-m._x)+Math.abs(e.clientY-m._y)>8)moved=1});
  m.addEventListener("click",function(e){if(moved)return;var el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest(".mn");if(!c)return;var n=+c.dataset.n;if(RSEL){if(n>cp()){log(n>S.best?"Esa etapa aún no la has superado.":"Solo puedes poner en el bucle etapas anteriores al último punto de control (etapa "+cp()+").");return}var ix=RSEL.indexOf(n);if(ix<0)RSEL.push(n);else RSEL.splice(ix,1);render();return}if(n===S.stage)return;
-  if(n>cp()){log(n>S.best+1?"Esa etapa aún no la has alcanzado.":"Solo puedes viajar a etapas anteriores al último punto de control (etapa "+cp()+").");return}
+  if(n>cp()&&!canGo(n)){log(n>S.best+1?"Esa etapa aún no la has alcanzado.":"Solo puedes viajar a etapas anteriores al último punto de control (etapa "+cp()+").");return}
   rtOff();travel(n);gdone("map")});
  function up(){mapDrag=null;m.classList.remove("drag")}
  m.addEventListener("pointerup",up);m.addEventListener("pointercancel",up);
