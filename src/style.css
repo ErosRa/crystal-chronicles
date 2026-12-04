@@ -599,3 +599,6 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .mn.rt{opacity:1;filter:none;background:linear-gradient(#ffd86b00 40%,#ffd86b44);box-shadow:inset 0 -3px 0 #ffd86b;border-radius:6px}.mn.rt .mnum{color:#ffe08a}
 .lpo{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-top:8px}
 .fcard h3{display:flex;align-items:center;gap:6px}.finf{margin-left:auto;padding:0 10px;min-height:32px;font-size:18px}.jtab td,.jtab th{padding:2px 4px}
+
+/* AMIGOS (2026-12-04) */
+#p-fri input{font:inherit;color:var(--txt);background:#050a40;border:2px solid #5a6af0;border-radius:6px;padding:5px 10px;flex:1 1 140px;min-width:0}#p-fri h3{margin:10px 0 4px;font-size:18px;color:var(--gold)}.frr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border:1px solid #3a4ad0;border-radius:6px;background:#0a1260}.frr.tap{cursor:pointer}.frr.tap:hover{border-color:var(--gold)}

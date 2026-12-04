@@ -583,7 +583,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
+var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","fri","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -634,7 +634,7 @@ function render(){spdUpd();unlCheck();syncNav();
  if(dirty){buildGrid();dirty=false}
  updFarm();renderInv();renderInc();renderPets();$("tpet").classList.toggle("glow",!!S.petNew);
  if(!$("p-about").hidden&&S.verSeen!==VERSION){S.verSeen=VERSION;dirty=true;save()} /* NOVEDADES (2026-12-01): la pestaña brilla (y su grupo «Más») mientras no abras las notas de la versión actual; al subir VER en index.html vuelve a brillar sola */
- tabEl("about").classList.toggle("glow",S.verSeen!==VERSION);
+ tabEl("about").classList.toggle("glow",S.verSeen!==VERSION);tabEl("fri").classList.toggle("glow",frN>0);
 }
 var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],["punch","#ffb060","💥"],["heal","#ff8fb0","💗"],["bash","#c8a24a"],["cast","#ff7a3a","🔥"],["dash","#dfe6f0"],["heal","#9a7aff","♪"],["shot","#ffd24a","•"],["jump","#9ad0ff"],["heal","#9ad0ff","✨"],["dash","#8a2ac0","✴"],["lunge","#ff4a6a","🌹"],["cast","#6ad0e0","🌀"],["punch","#ff6a2a","🔥"],["lunge","#9ab8ff","✨"],["cast","#c8a0ff","⏳"],["lunge","#e8eef8"],["lunge","#ffe14a","⚡"],["lunge","#aef0ff","💫"],["serafiel","#a020ff","🌑"],["heal","#ffb0d0","🌸"],["bash","#aef0ff","🌋"],["lunge","#9a8aff","✦"],["heal","#7be0a0","✚"],["lunge","#6ab4ff","✦"]];
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
@@ -3062,7 +3062,7 @@ function clUp(mode,manual){
   fin=function(r){clBusy=false;
    if(r.error&&r.error.code==="23505"||(mode==="upd"&&!r.error&&(!r.data||!r.data.length))){clStarted="";clStart();return}
    if(r.error){clMsg("No se pudo subir: "+r.error.message);return}
-   var u=Array.isArray(r.data)?r.data[0]:r.data;clMark(CU.id,u.updated_at,clHash(s),S.t);clLast=s;clMsg("✓ Subida a la nube ("+clHora(u.updated_at)+").")};
+   var u=Array.isArray(r.data)?r.data[0]:r.data;clMark(CU.id,u.updated_at,clHash(s),S.t);clLast=s;clMsg("✓ Subida a la nube ("+clHora(u.updated_at)+").");try{frPush()}catch(e){}};
  if(mode==="ins")q=T.insert({user_id:CU.id,data:S,stage:S.stage|0,updated_at:at}).select("updated_at");
  else if(mode==="force")q=T.upsert({user_id:CU.id,data:S,stage:S.stage|0,updated_at:at}).select("updated_at");
  else q=T.update({data:S,stage:S.stage|0,updated_at:at}).eq("user_id",CU.id).eq("updated_at",clSync.at).select("updated_at");
@@ -3080,17 +3080,19 @@ function clStart(){
   clAsk(c)},function(){clStarted="";clMsg("Sin conexión con la nube.")});
 }
 function clInit(){
+ var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();
  try{if(sessionStorage.getItem("ccNube")){sessionStorage.removeItem("ccNube");clMt="✓ Partida actualizada desde la nube.";log("☁ Partida actualizada desde la nube.")}}catch(e){}
  var L=window.supabase;if(!L||!L.createClient){clUI();return}
  try{SB=L.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;clUI();return}
  /* CONTADOR DE JUGADORES (2026-12-04): canal «online» de Supabase con presencia; cada pestaña abierta es una conexión con clave al azar y SIN datos (no se sabe quién es). Cuenta todos los juegos abiertos, hayan entrado o no con cuenta. Si falla, el contador queda oculto. */
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
-  onC.on("presence",{event:"sync"},function(){var n=Object.keys(onC.presenceState()).length,b=$("onl");if(!b)return;$("onln").textContent=n;b.hidden=n<1});
-  onC.subscribe(function(st){if(st==="SUBSCRIBED")onC.track({o:1})})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";clUI();if(CU)clStart()},0)});
+  onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
+  clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}clUI();frUI();if(CU){clStart();frLoad()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
+ setInterval(function(){try{if(CU&&!document.hidden)frLoad()}catch(e){}},45000);
  document.addEventListener("visibilitychange",function(){if(document.hidden)try{clUp()}catch(e){}});window.addEventListener("pagehide",function(){try{clUp()}catch(e){}});
  $("cloud").addEventListener("click",function(e){var b=e.target.closest("button[data-cl]");if(!b||!SB)return;var k=b.dataset.cl;
   if(k.indexOf("in:")===0){save();clMsg("Abriendo el inicio de sesión…");SB.auth.signInWithOAuth({provider:k.slice(3),options:{redirectTo:location.origin+location.pathname}})}
@@ -3102,6 +3104,62 @@ function clInit(){
   else if(k==="out"){SB.auth.signOut({scope:"local"})}});
  clUI();
 }
+/* AMIGOS (2026-12-04; detalle en docs/progresion.md y SQL en docs/supabase_amigos.sql). Tablas `profiles` (apodo y etapa públicos, NO la partida) y `friends` (a pide, b acepta). Todo con RLS. «Conectado» sale del canal de presencia «online», que ahora también publica el id de la cuenta. frP: undefined = cargando, null = sin apodo todavía; frL = relaciones ya con apodo y etapa del otro. */
+var frP=undefined,frL=[],frOn={},frMsg="",frSt=-1,frBusy=false,frEdit=false,frN=0,frU="",clOnC=null,clOnS=0,FRRE=/^[A-Za-z0-9_ ÁÉÍÓÚÜÑáéíóúüñ]{3,16}$/;
+function frVis(){var p=$("p-fri");return !!p&&!p.hidden}
+function frUI(){var b=$("frb");if(!b)return;var h,me=CU&&CU.id;
+ if(!SB)h='<p class="dim">Los amigos necesitan la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).</p>';
+ else if(!CU)h='<p class="dim">Para tener amigos entra con tu cuenta (Discord o Google) en la pestaña Partida.</p><div class="sumrow"><button class="btn" data-fr="go">Ir a Partida</button></div>';
+ else if(frP===undefined)h='<p class="dim">Cargando…</p>';
+ else if(frP===null||frEdit)h='<p>Elige tu apodo: es el nombre que verán tus amigos (3 a 16 letras, números o espacios).</p><div class="sumrow"><input id="frn" maxlength="16" placeholder="Tu apodo" value="'+esc(frP?frP.nick:"")+'" autocomplete="off"><button class="btn" data-fr="nick">Guardar</button>'+(frP?'<button class="btn" data-fr="cx">Cancelar</button>':'')+'</div><p class="dim">Tu apodo y tu etapa los pueden ver los demás jugadores con cuenta.</p>';
+ else{var rq=frL.filter(function(x){return !x.ok&&!x.mine}),sn=frL.filter(function(x){return !x.ok&&x.mine}),fr=frL.filter(function(x){return x.ok}).sort(function(a,c){return (frOn[c.id]?1:0)-(frOn[a.id]?1:0)||a.nick.localeCompare(c.nick)});
+  h='<p>Tu apodo: <b>'+esc(frP.nick)+'</b> <button class="btn" data-fr="chg">Cambiar</button></p><div class="sumrow"><input id="fra" maxlength="16" placeholder="Apodo de tu amigo" autocomplete="off"><button class="btn" data-fr="add">Añadir amigo</button></div>';
+  if(rq.length)h+='<h3>Solicitudes para ti</h3>'+rq.map(function(x){return '<div class="frr"><span>'+esc(x.nick)+' · etapa '+x.stage+'</span><span><button class="btn" data-fr="ok:'+x.id+'">✓ Aceptar</button> <button class="btn" data-fr="no:'+x.id+'">✕</button></span></div>'}).join("");
+  if(sn.length)h+='<h3>Enviadas</h3>'+sn.map(function(x){return '<div class="frr dim"><span>Esperando a '+esc(x.nick)+'</span><button class="btn" data-fr="no:'+x.id+'">Cancelar</button></div>'}).join("");
+  h+='<h3>Amigos ('+fr.length+')</h3>'+(fr.length?fr.map(function(x){return '<div class="frr tap" data-fr="info:'+x.id+'"><span>'+(frOn[x.id]?'🟢':'⚪')+' '+esc(x.nick)+'</span><span>Etapa '+x.stage+'</span></div>'}).join(""):'<p class="dim">Todavía no tienes amigos. Escribe arriba el apodo de alguien para enviarle una solicitud.</p>')}
+ if(frMsg&&CU)h+='<div class="dim" id="frm">'+esc(frMsg)+'</div>';
+ var fa=document.activeElement,keep=fa&&fa.id&&b.contains(fa)?{i:fa.id,v:fa.value}:null;
+ b.innerHTML=h;if(keep){var el=$(keep.i);if(el){el.value=keep.v;el.focus()}}}
+function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
+ SB.from("profiles").select("nick,stage").eq("user_id",me).maybeSingle().then(function(r){
+  if(r.error)throw r.error;frP=r.data||null;if(frP)frSt=frP.stage;
+  return SB.from("friends").select("a,b,status").then(function(f){
+   if(f.error)throw f.error;var rows=f.data||[],ids=rows.map(function(x){return x.a===me?x.b:x.a});
+   if(!ids.length){frL=[];return}
+   return SB.from("profiles").select("user_id,nick,stage").in("user_id",ids).then(function(p){
+    if(p.error)throw p.error;var m={};(p.data||[]).forEach(function(x){m[x.user_id]=x});
+    frL=rows.map(function(x){var id=x.a===me?x.b:x.a,q=m[id]||{};return {id:id,nick:q.nick||"?",stage:q.stage|0,ok:x.status==="ok",mine:x.a===me}})})})
+ }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frUI();render()},function(){frBusy=false})}
+function frPush(){if(!SB||!CU||!frP||frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
+function frFin(ok,t){frMsg=ok?t:"No se pudo: "+t;frUI()}
+function frAccept(id){SB.from("friends").update({status:"ok"}).eq("a",id).eq("b",CU.id).then(function(r){frMsg=r.error?"No se pudo aceptar: "+r.error.message:"✓ Ahora sois amigos.";frLoad();frUI()})}
+function frDel(id){var me=CU.id;SB.from("friends").delete().or("and(a.eq."+me+",b.eq."+id+"),and(a.eq."+id+",b.eq."+me+")").then(function(r){frMsg=r.error?"No se pudo: "+r.error.message:"✓ Hecho.";frLoad();frUI()})}
+function frNick(){var v=($("frn").value||"").trim().replace(/\s+/g," ");
+ if(!FRRE.test(v)){frMsg="El apodo debe tener de 3 a 16 letras, números, espacios o _.";frUI();return}
+ SB.from("profiles").upsert({user_id:CU.id,nick:v,stage:S.stage|0,updated_at:new Date().toISOString()}).then(function(r){
+  if(r.error){frMsg=r.error.code==="23505"?"Ese apodo ya está cogido, prueba otro.":"No se pudo guardar: "+r.error.message;frUI();return}
+  frP={nick:v,stage:S.stage|0};frSt=S.stage|0;frEdit=false;frMsg="✓ Apodo guardado.";frUI();frLoad()})}
+function frAdd(){var v=($("fra").value||"").trim();if(v.length<3){frMsg="Escribe el apodo completo de tu amigo.";frUI();return}
+ SB.from("profiles").select("user_id,nick,stage").ilike("nick",v.replace(/[\\%_]/g,"\\$&")).maybeSingle().then(function(r){
+  if(r.error||!r.data){frMsg="No hay nadie con ese apodo.";frUI();return}
+  var u=r.data;if(u.user_id===CU.id){frMsg="Ese apodo es el tuyo 🙂";frUI();return}
+  var ex=frL.filter(function(x){return x.id===u.user_id})[0];
+  if(ex){if(!ex.ok&&!ex.mine){frAccept(u.user_id);return}frMsg=ex.ok?"Ya sois amigos.":"Ya le enviaste una solicitud.";frUI();return}
+  SB.from("friends").insert({a:CU.id,b:u.user_id,status:"pending"}).then(function(r2){frMsg=r2.error?"No se pudo enviar: "+r2.error.message:"✓ Solicitud enviada a "+u.nick+".";frLoad();frUI()})})}
+function frCard(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x)return;
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>'+esc(x.nick)+'</h2><p>Etapa '+x.stage+'<br>'+(frOn[id]?'🟢 Conectado ahora':'⚪ No conectado')+'</p><div class="sumrow" style="justify-content:center"><button class="btn" data-k="del" style="border-color:#ff6a6a">Quitar de amigos</button><button class="btn" data-k="x">Cerrar</button></div></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.k;o.remove();
+  if(k==="del")askConfirm("¿Quitar a "+esc(x.nick)+" de tus amigos?","Dejaréis de ser amigos. Para volver a serlo hay que enviar otra solicitud.","Sí, quitar",function(){frDel(id)})});
+ document.body.appendChild(o)}
+function frClick(e){var b=e.target.closest("[data-fr]");if(!b||!SB)return;var k=b.dataset.fr;
+ if(k==="go")goPanel("save");
+ else if(!CU)return;
+ else if(k==="nick")frNick();else if(k==="add")frAdd();
+ else if(k==="chg"){frEdit=true;frMsg="";frUI()}else if(k==="cx"){frEdit=false;frMsg="";frUI()}
+ else if(k.indexOf("ok:")===0)frAccept(k.slice(3));
+ else if(k.indexOf("no:")===0)frDel(k.slice(3));
+ else if(k.indexOf("info:")===0)frCard(k.slice(5))}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={entrar:function(p){if(!SB)return false;save();SB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});return true},sesion:function(){return CU?clName():""},codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
@@ -3115,7 +3173,7 @@ function init(){
  $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick,false);$("p-sk").addEventListener("click",function(e){if(trMoved&&e.target.closest("#trv")){e.stopPropagation();e.preventDefault();trMoved=false}},true);$("p-sk").addEventListener("input",function(e){if(e.target.id==="trzr"){var v=$("trv");if(v){var rc=v.getBoundingClientRect();trZoomAt(e.target.value/100,rc.left+rc.width/2,rc.top+rc.height/2)}}});$("p-sk").addEventListener("pointerdown",trDown);window.addEventListener("pointermove",trMove);window.addEventListener("pointerup",trUp);window.addEventListener("pointercancel",trUp);$("p-sk").addEventListener("wheel",trWheel,{passive:false});$("p-mg").addEventListener("click",mgClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]"),gf=e.target.closest("button[data-go]"),sf=e.target.closest("button[data-sf]");if(sf){if(!sf.disabled)sealFuse(false)}else if(gf){goPanel(gf.dataset.go)}else if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
-  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;
+  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="fri"){frMsg="";frUI();frLoad()}
   document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
   document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});gdone(b.dataset.p);fitArena();render()});window.addEventListener("resize",fitArena);
 
