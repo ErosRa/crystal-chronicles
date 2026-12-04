@@ -14,8 +14,9 @@ FORZADO = pantalla en gris (`#hfx`), combate parado y solo se puede tocar lo se�
 ## Después de superar la etapa 5 (primer punto de control)
 1. Ventana «¡Punto de control!» (`cpTut`): qué es y para qué sirve. Ventana normal (solo se cierra con su botón).
 2. Guía Farmeo (`guide("farm")`): brilla Fabricar → Farmeo y sale la ventana «¡Farmeo!». GUIADO (no forzado).
-3. Guía de la barra de etapas (`guide("map")`): se resalta la barra, «deslízala y toca la etapa 1 para viajar». GUIADO (no forzado).
-Las guías van en una cola (`S.gq`): si hay otra pendiente delante (p. ej. Habilidades), esperan su turno. El combate NO se para.
+3. Guía de la barra de etapas (`guide("map")`): «deslízala y toca la etapa 1 para viajar». FORZADO (2026-12-04, pedido del usuario): pantalla en gris con hueco solo en la barra y combate parado. El Farmeo (paso 2) se queda solo GUIADO a propósito (el usuario dijo que se ve claro así).
+4. Tutorial del BUCLE (`S.tutLp`; se arma al viajar tocando el mapa, 2026-12-04, pedido del usuario): FORZADO. «Repetir etapa» → la tarjeta solo deja «Escoger etapas en el mapa» → tocar las etapas 1, 2 y 3 → «Listo». Queda el bucle 1-2-3 en marcha. Solo se activa en una etapa libre (≤ último punto de control) y fuera de incursiones.
+Las guías van en una cola (`S.gq`): si hay otra pendiente delante (p. ej. Habilidades), esperan su turno.
 
 ## Resto (por progreso)
 - Nv 5 de Kuro: Habilidades → desbloquear Tajo sangrante (nodo → «Desbloquear el camino»). FORZADO. No se fuerza lanzarla con Kuro.

@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,tutMkt:0,tutHeal:0,tutSk:0,tutCs:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",mute:{},dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,tutMkt:0,tutHeal:0,tutSk:0,tutCs:0,tutLp:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",mute:{},dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){trMigrate();Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k];else delete S.own[k].rad}); /* Radiante eliminado (2026-12-01): se borra de las partidas guardadas */S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.tutHeal===undefined&&(sv0.best|0)>=1)S.tutHeal=2;if(sv0.tutCs===undefined&&(sv0.pulls|0)>0)S.tutCs=2; /* tutorial de curar con poción (2026-12-04): solo para partidas que aún no han superado la etapa 1 */if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!Array.isArray(S.route))S.route=[];S.route=S.route.filter(function(n){return n>=1&&n<=cp()});if(!S.route.length)S.lpR=0;if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
 var HDEF="Kuro",HMAX=14;
@@ -532,10 +532,10 @@ function rsDone(){var l=RSEL.slice().sort(function(a,c){return a-c});if(!l.lengt
  else{S.route=l;S.lpR=1;S.loop=true;if(l.indexOf(S.stage)<0)travel(l[0]);log("Bucle por trayecto: etapas "+l.join(", ")+". Al ganar la última vuelve a empezar. Tócalo otra vez para pararlo.")}
  dirty=true;render()}
 /* Al tocar «Repetir etapa» apagado: tarjeta con las opciones (solo esta etapa · repetir el trayecto anterior · escoger etapas). Desde un tramo sin superar solo deja escoger etapas (avisa de que se pierde el avance). */
-function loopAsk(){var fr=canLoop(),o=document.createElement("div");o.className="ovl";
- o.innerHTML='<div class="win"><h2>🔁 Repetir en bucle</h2>'+(fr?"":'<p class="dim">Estás en un tramo sin superar: al empezar el bucle volverás atrás y perderás el avance de este tramo.</p>')+'<div class="lpo">'+(fr?'<button class="btn" data-l="1">🔁 Solo esta etapa ('+S.stage+')</button>':"")+(S.route.length>1?'<button class="btn" data-l="2">▶ Mi trayecto anterior: '+S.route.join(", ")+'</button>':"")+'<button class="btn" data-l="3">🗺️ Escoger etapas en el mapa</button><button class="btn" data-l="0">Cancelar</button></div></div>';
- o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b&&e.target!==o)return;o.remove();var v=b?b.dataset.l:"0";
-  if(v==="1"){S.lpR=0;S.loop=true}else if(v==="2"){S.lpR=1;S.loop=true;if(S.route.indexOf(S.stage)<0)travel(S.route[0])}else if(v==="3"){RSEL=fr&&!S.route.length?[S.stage]:S.route.slice();$("map").scrollIntoView({block:"center",behavior:"smooth"})}
+function loopAsk(){var fr=canLoop(),tt=lpOn(),o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>🔁 Repetir en bucle</h2>'+(fr?"":'<p class="dim">Estás en un tramo sin superar: al empezar el bucle volverás atrás y perderás el avance de este tramo.</p>')+(tt?'<p>Puedes repetir etapas en bucle, sin parar: para farmear experiencia, oro y materiales.</p><div class="lpo"><button class="btn tuth ht" data-l="3">🗺️ Escoger etapas en el mapa</button></div></div>':'')+(tt?'<div hidden>':'')+'<div class="lpo">'+(fr?'<button class="btn" data-l="1">🔁 Solo esta etapa ('+S.stage+')</button>':"")+(S.route.length>1?'<button class="btn" data-l="2">▶ Mi trayecto anterior: '+S.route.join(", ")+'</button>':"")+'<button class="btn" data-l="3">🗺️ Escoger etapas en el mapa</button><button class="btn" data-l="0">Cancelar</button></div>'+(tt?'</div>':'')+'</div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b&&e.target!==o)return;if(tt&&(!b||b.dataset.l!=="3"))return;o.remove();var v=b?b.dataset.l:"0";
+  if(v==="1"){S.lpR=0;S.loop=true}else if(v==="2"){S.lpR=1;S.loop=true;if(S.route.indexOf(S.stage)<0)travel(S.route[0])}else if(v==="3"){RSEL=tt?[]:fr&&!S.route.length?[S.stage]:S.route.slice();$("map").scrollIntoView({block:"center",behavior:"smooth"})}
   dirty=true;render()});document.body.appendChild(o)}
 function rtOff(){if(S.lpR){S.lpR=0;S.loop=false;log("Bucle por trayecto desactivado.")}}
 /* AUTO HABILIDADES BLOQUEADO LA PRIMERA VEZ (2026-12-01, idea del usuario): solo funciona en etapas ya superadas alguna vez (aunque no llegues al punto de control) y en incursiones ya superadas enteras. No se borra la preferencia `S.auto`. */
@@ -1818,10 +1818,12 @@ function bleedNode(){var N=TRG[26].N,k=Object.keys(N).filter(function(x){return 
 /* INVOCACIÓN FORZADA (2026-12-04, pedido del usuario): al acabar el tutorial de la poción, si aún no hay compañero, el combate se para (`tutPause`) y solo se pueden usar las pestañas que llevan a Invocar (se bloquean las demás en `HUM`); la guía `sum` ilumina el camino y el botón «Invocar» (`.tuth`). Al invocar, el combate sigue y se ilumina Batalla (`GD.skc`) para el tutorial de la habilidad del compañero. */
 /* PANTALLA EN BLANCO Y NEGRO (2026-12-04, pedido del usuario): durante los tutoriales guiados y forzados (`HTUT`, `HUM`) una capa `#hfx` (fixed, `backdrop-filter:grayscale`) cubre TODA la pantalla menos un «agujero» alrededor de lo que hay que tocar (`.ht`, el cartel `#tutc`, los botones de menú que brillan y `#sc`): lo demás se ve gris y no recibe toques (el `clip-path` también recorta los toques). Se oculta si hay una ventana `.ovl` abierta o no hay nada que señalar (así nunca se queda bloqueada la pantalla). */
 var HFX=null,HFXR=0;
-function ukOn(){return S.tutSk!==3&&(S.tutSk===1||(!!gcur()&&gcur()[0]==="sk"&&skPending()))} /* tutorial forzado de desbloquear la primera habilidad de Kuro (2026-12-04) */
+function fgOn(){return Array.isArray(S.gq)&&S.gq[0]==="map"&&!!gcur()} /* guía de la barra de etapas, FORZADA (2026-12-04) */
+function lpOn(){return S.tutLp===1&&!INC&&canLoop()} /* tutorial forzado del bucle (activo solo en una etapa libre) */
+function ukOn(){return (S.tutSk!==3&&(S.tutSk===1||(!!gcur()&&gcur()[0]==="sk"&&skPending())))||fgOn()||lpOn()} /* tutorial forzado de desbloquear la primera habilidad de Kuro (2026-12-04) */
 function hfxUpdate(){
  var els=[],uk=ukOn(),on=(HTUT||HUM||uk)&&!document.querySelector(".ovl");
- if(on){els=[].slice.call(document.querySelectorAll(".ht"));if(HUM||uk)[].forEach.call(document.querySelectorAll("#gtabs .gd,#subtabs .gd"),function(e){els.push(e)});if(uk)[].forEach.call(document.querySelectorAll("#trv .tn2.gd,.skc .btn.gd"),function(e){els.push(e)});var tc=$("tutc");if(HTUT&&tc&&!tc.hidden)els.push(tc)}
+ if(on){els=[].slice.call(document.querySelectorAll(".ht"));if(HUM||uk)[].forEach.call(document.querySelectorAll("#gtabs .gd,#subtabs .gd"),function(e){els.push(e)});if(fgOn()){els.push($("map"));if(hdn()){var bg=GROUPS.filter(function(g){return g[3].indexOf("battle")>-1})[0],bb=bg&&document.querySelector('#gtabs button[data-g="'+bg[0]+'"]');if(bb)els.push(bb)}}if(lpOn()&&RSEL&&$("rstx"))els.push($("rstx"));if(uk)[].forEach.call(document.querySelectorAll("#trv .tn2.gd,.skc .btn.gd"),function(e){els.push(e)});var tc=$("tutc");if(HTUT&&tc&&!tc.hidden)els.push(tc)}
  var W=window.innerWidth,H=window.innerHeight,rs=els.map(function(e){return e.getBoundingClientRect()}).filter(function(r){return r.width>0&&r.height>0&&r.bottom>0&&r.top<H});
  if(!rs.length){if(HFX)HFX.hidden=true;return}
  if(!HFX){HFX=document.createElement("div");HFX.id="hfx";document.body.appendChild(HFX)}
@@ -1830,13 +1832,30 @@ function hfxUpdate(){
 function hfxLoop(){hfxUpdate();if(HTUT||HUM||ukOn())requestAnimationFrame(hfxLoop);else{HFXR=0;if(HFX)HFX.hidden=true}}
 function sumGroup(){return GROUPS.filter(function(g){return g[3].indexOf("sum")>-1})[0][0]}
 document.addEventListener("click",function(e){if(!HUM)return;var b=e.target.closest&&e.target.closest("#gtabs button,#subtabs button");if(!b)return;if(b.dataset.g===sumGroup()||b.dataset.p==="sum")return;e.stopPropagation();e.preventDefault()},true);
+function fHint(el,txt){var h=$("taphint");if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
+ if(!el||!txt){h.hidden=true;return}
+ var r=el.getBoundingClientRect(),up=r.top>40,off=r.bottom<0||r.top>window.innerHeight||r.right<0||r.left>window.innerWidth;
+ h.className="taphint";h.hidden=off;h.textContent=(up?"👇 ":"👆 ")+txt;h.style.left=Math.max(70,Math.min(r.left+r.width/2,window.innerWidth-90))+"px";h.style.top=(up?r.top-34:r.bottom+6)+"px"}
+/* TUTORIAL FORZADO DEL BUCLE (2026-12-04, pedido del usuario): tras viajar tocando el mapa (guía `map`), `S.tutLp`=1: se señala «Repetir etapa» → la tarjeta `loopAsk` solo deja «Escoger etapas en el mapa» → hay que tocar las etapas 1, 2 y 3 del mapa → «✅ Listo». Queda el bucle 1-2-3 en marcha (`S.tutLp`=2). Mismo sistema que los otros forzados (`#hfx`, `.ht`, combate parado por `ukOn()`). */
+function lpStep(){
+ healClear();if(document.querySelector(".ovl"))return;
+ var el=null,tx="",k="";
+ if(hdn()){var bg=GROUPS.filter(function(g){return g[3].indexOf("battle")>-1})[0];el=bg&&document.querySelector('#gtabs button[data-g="'+bg[0]+'"]');tx="Vuelve a Batalla"}
+ else if(!RSEL){el=$("tloop");tx="Toca «Repetir etapa»"}
+ else{var rest=[1,2,3].filter(function(n){return RSEL.indexOf(n)<0});
+  if(rest.length){rest.forEach(function(n){var c=document.querySelector('#map .mn[data-n="'+n+'"]');if(c)c.classList.add("tuth","ht")});el=document.querySelector('#map .mn[data-n="'+rest[0]+'"]');tx="Toca la etapa "+rest[0]+(rest.length>1?" (y la "+rest.slice(1).join(" y la ")+")":"");k="n"+rest[0]}
+  else{el=$("rsok");tx="Pulsa «Listo»"}}
+ if(el){el.classList.add("tuth","ht");if(HLK!==(k||tx)){HLK=k||tx;if(el.scrollIntoView)el.scrollIntoView({block:"nearest",inline:"nearest"})}}
+ fHint(el,tx)}
 function healTick(){
  clearTimeout(HTT);if((HTUT||HUM||ukOn())&&!HFXR){HFXR=1;hfxLoop()}
  if(!S.tutSk&&!skPending()&&kuroLearned().length)S.tutSk=3; /* quien ya tiene habilidades no necesita la guía */
  if(S.tutSk===1&&trHas(26,"bleed")){S.tutSk=3;dirty=true} /* Tajo sangrante desbloqueado: fin de la guía (ya no se fuerza lanzarla; antes sí, cambiado el 2026-12-04 a petición del usuario) */
  if(S.tutSk===1&&!$("p-sk").hidden&&skNode===bleedNode()&&!document.querySelector(".ovl")&&$("trv")&&!document.querySelector('.skc button[data-a="tgo"],.skc button[data-a="tunl"]')){S.tutSk=3;dirty=true;log("No se puede guiar el desbloqueo (faltan puntos): elige tú las mejoras del árbol.")} /* seguridad: si el camino hasta Tajo sangrante no se puede pagar, se suelta la pantalla */
+ if(S.tutLp===1&&S.lpR&&S.loop&&!RSEL&&[1,2,3].every(function(n){return S.route.indexOf(n)>-1})){S.tutLp=2;dirty=true;healClear();fHint(null);var tcl=$("tutc");tcl.innerHTML="¡Bucle activado! Las etapas 1, 2 y 3 se repiten solas. Toca «Bucle» para pararlo.";tcl.hidden=false;ST(function(){tcl.hidden=true},4500);log("🔁 ¡Has aprendido el bucle por trayecto!")}
+ if(lpOn()&&!HTUT&&!HUM)lpStep();
  if(ukOn()&&!HTUT&&!HUM){tutPause=true;HUKP=1}else if(HUKP&&!HTUT&&!HUM){HUKP=0;tutPause=false}
- if(S.tutHeal===2&&S.tutSk===3&&S.tutCs===2&&(S.tutSum||S.pulls)&&!HTUT&&!HUM&&!HUKP)return;HTT=ST0(healTick,250);
+ HTT=ST0(healTick,250); /* no se apaga nunca (2026-12-04): las guías forzadas de después (barra de etapas, bucle) también lo necesitan */
  if(HTUT){healStep();return}
  if(HUM){if(!sumPending()){HUM=0;healClear();tutPause=false;S.tutSum=1;dirty=true;if(S.tutCs===0)guide("skc");render();return}
   tutPause=true;healClear();if(!$("p-sum").hidden&&!document.querySelector(".ovl"))$("sc").classList.add("tuth","ht");return}
@@ -2823,8 +2842,9 @@ function popup(html,go){ /* ventana de aviso con botón «Entendido» y, si hay 
 var GD={inc:["inc",function(){incShow()}],bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){if(!S.tutSk){S.tutSk=1;dirty=true;skShow()}}],skc:["battle",function(){}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],gem:["mg",function(){if(!gemSeen)gemShow()}],acero:["eq",function(){aceroShow()}],mkt:["mkt",function(){mktShow()}],esq:["npc",function(){esqShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
 function guide(k){if(!GD[k])return;if(!Array.isArray(S.gq))S.gq=[];if(S.gq.indexOf(k)<0){S.gq.push(k);dirty=true}}
 function gcur(){if(!Array.isArray(S.gq))return null;while(S.gq.length&&!GD[S.gq[0]])S.gq.shift();return S.gq.length?GD[S.gq[0]]:null}
-function gdone(p){var g=gcur();if(g&&g[0]===p){S.gq.shift();dirty=true;ST0(g[1],300)}}
+function gdone(p){var g=gcur();if(g&&g[0]===p){S.gq.shift();if(p==="map"&&!S.tutLp)S.tutLp=1;dirty=true;ST0(g[1],300)}} /* al viajar tocando el mapa (fin de la guía `map`) se arma el tutorial forzado del bucle (`S.tutLp` 1) */
 function tapHint(){
+ if(lpOn())return; /* el cartel lo gestiona `lpStep` (2026-12-04) */
  var h=$("taphint"),gm=gcur(),mp=!!gm&&gm[0]==="map"&&!$("p-battle").hidden;$("map").classList.toggle("gdm",mp);
  if(mp&&!document.querySelector(".ovl")){
   if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
