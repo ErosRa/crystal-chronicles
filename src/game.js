@@ -488,6 +488,7 @@ function afk(away){
  var pl=[]; /* MASCOTAS EN EL RESUMEN (2026-12-04, pedido del usuario): estrellas nuevas, mascota nueva y niveles ganados mientras estabas fuera (antes solo salía en el registro) */
  PKEYS.forEach(function(k){var a0=S.pets[k],b0=b.pets[k]||{n:0,lv:1,xp:0};if(!a0||!PETS[k])return;var s0=petStars(k,b0.n),s1=petStars(k,a0.n),l0=b0.lv||1,l1=a0.lv||1,t=[];
   if(s1>s0)t.push(s0?'★'+s0+' → <b>★'+s1+'</b>':'<b>¡Nueva mascota!</b> ★'+s1);
+  if(a0.n>b0.n){var nx=PETS[k].s[s1];t.push(fmt(b0.n)+' → <b>'+fmt(a0.n)+'</b> victorias <b>(+'+fmt(a0.n-b0.n)+')</b>'+(nx?' · '+(s1?'★'+(s1+1):'1.ª ★')+' a las '+fmt(nx):''))} /* progreso hacia la siguiente estrella aunque no la hayas conseguido (2026-12-04, pedido del usuario) */
   if(l1>l0)t.push('Nv '+l0+' → <b>'+l1+'</b>'+([10,20,30].some(function(v){return l0<v&&l1>=v})?' · ¡nueva subestadística!':''));
   if(t.length)pl.push('<li>🐾 <b>'+PETS[k].n+'</b> <span class="dim">'+t.join(' · ')+'</span></li>')});
  if(a.bag>b.bag)mt.push("🎁 Piezas de equipo ×"+(a.bag-b.bag)+" <span class='dim'>(en la Mochila)</span>");
