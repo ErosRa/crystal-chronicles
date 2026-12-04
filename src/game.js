@@ -1370,7 +1370,7 @@ var CARDT=[
  {s:".xbar",t:"⭐ Experiencia (barra morada)",d:"Se llena con cada victoria. El número dice cuánta lleva y cuánta necesita. Al completarse, el personaje <b>sube de nivel</b> (Nv) y se hace más fuerte."},
  {s:"",t:"👆 Cómo dar órdenes",d:"Toca la carta en combate y elige qué hacer: <b>habilidades</b>, <b>objeto</b>… Mientras eliges, el tiempo va <b>muy lento</b> para que no te agobies. La orden se hace sola en cuanto la barra esté lista."}];
 function cardTut(force){
- if(!force&&(S.tutCard||!S.own[26]||!S.hero))return;
+ if(!force&&(S.tutCard||!S.tutCrit||!S.own[26]||!S.hero))return; /* 2026-12-04: va DESPUÉS del tutorial del crítico (antes iba primero y al cerrarlo el aro del crítico salía ya pequeño y se fallaba) */
  if(document.querySelector(".ovl")){ST0(function(){cardTut(force)},1500);return}
  if(!force){S.tutCard=1;dirty=true;save()}
  tutPause=true;var o=document.createElement("div"),n=0;o.className="ovl";
@@ -1794,7 +1794,7 @@ function addXp(id,x,quiet){
 function xpFor(id,Le,mult){var d=Le-(S.own[id].lv||1);return xpWin(Le)*mult*(d>=0?Math.min(1.5,1+.1*d):Math.max(.05,1+.15*d))}
 function giveXp(k,quiet){var f=foeOf(S.stage),m=(f.b||f.v)?3:1;team().forEach(function(id){var t=0,i;for(i=0;i<(k||1);i++)t+=xpFor(id,f.lv,m);addXp(id,Math.round(t),quiet)});petXp(f,m,k||1)}
 /* TUTORIAL GUIADO DE CURAR CON UN OBJETO (2026-12-04, pedido del usuario): cuando ya se vio el tutorial de la carta Y el del crítico (y no hay ventanas abiertas), el protagonista recibe un golpe (se le deja a ~35 % de vida), se le asegura 1 poción y el combate se PARA hasta que el jugador haga todo el camino tocando: su carta → «Objeto» → Poción → él mismo (cada paso se resalta con `.tuth` y el cartel `#tutc` lo explica). Al elegir el objetivo se reanuda el combate y, cuando se gasta la poción, queda hecho (`S.tutHeal`=2). Si el protagonista cae o se gana el combate antes de usarla, se cancela y vuelve a empezar en el siguiente combate. HTUT: 0 = inactivo, 1 = guiando (no se guarda). Solo para partidas nuevas (`load()` lo da por hecho si ya hay etapa superada). Repetible desde Más → Tutoriales. */
-var HTUT=0,HTUTN=0,HTT=0,HMODE="h",HUSED=0,HID=26,HUM=0; /* HMODE: "h" = curar con poción (protagonista), "s" = lanzar la habilidad del PRIMER COMPAÑERO (HID = su id; 2026-12-04, mismo motor). HUM = invocación forzada en curso. Estados guardados: `S.tutHeal` 0/2, `S.tutCs` 0/2 (habilidad del compañero), `S.tutSk` 0/1/3 (desbloquear la de Kuro en el árbol; guía en `tapHint`) */
+var HTUT=0,HTUTN=0,HTT=0,HMODE="h",HUSED=0,HID=26,HUM=0,HLK=""; /* HMODE: "h" = curar con poción (protagonista), "s" = lanzar la habilidad del PRIMER COMPAÑERO (HID = su id; 2026-12-04, mismo motor). HUM = invocación forzada en curso. Estados guardados: `S.tutHeal` 0/2, `S.tutCs` 0/2 (habilidad del compañero), `S.tutSk` 0/1/3 (desbloquear la de Kuro en el árbol; guía en `tapHint`) */
 function healClear(){[].forEach.call(document.querySelectorAll(".tuth.ht"),function(e){e.classList.remove("tuth","ht")})}
 function healEnd(ok){var m=HMODE;HTUT=0;healClear();tutPause=false;var tc=$("tutc");if(ok){if(m==="s")S.tutCs=2;else S.tutHeal=2;dirty=true;tc.innerHTML=m==="s"?"¡Muy bien! Usa las habilidades así cuando la barra amarilla esté llena.":"¡Muy bien! Así se curan tus personajes en combate: carta → Objeto → poción → a quién.";tc.hidden=false;ST(function(){tc.hidden=true},3500);log(m==="s"?"✦ ¡Has lanzado tu primera habilidad!":"🧪 ¡Has aprendido a curar con un objeto!")}else tc.hidden=true;render()}
 function healHit(id,pct){var m=mhp(id),to=Math.min(AH[id],Math.max(1,Math.round(m*pct))),loss=Math.round(AH[id]-to),el=elOf(id);AH[id]=to;if(el){hurtAlly(el);var pp=C(el);mk("dmg r","-"+fmt(loss),{x:pp.x,y:pp.y-40},null,900)}}
@@ -1812,14 +1812,25 @@ function healStep(){
   else if(cmdStep===4&&s){hl='#cmd button[data-a="skill"]:not([disabled])';msg="👆 Elige «"+sn+"»."}
   else{hl='#cmd button[data-a="back"]';msg=s?"👆 Pulsa «« Volver» y elige «Habilidades».":"👆 Pulsa «« Volver» y elige «Objeto»."}}
  else{tutPause=true;if(cmdFor!==null)closeCmd();hl='#team .pc[data-id="'+HID+'"]';msg=s?"👆 Toca la carta de "+nm+" para lanzar su habilidad.":"¡"+nm+" ha recibido un golpe! 👆 Toca su carta para darle una orden."}
- healClear();if(hl){var e=document.querySelector(hl);if(e)e.classList.add("tuth","ht")}
+ healClear();if(hl){var e=document.querySelector(hl);if(e){e.classList.add("tuth","ht");if(HLK!==hl){HLK=hl;var rr=e.getBoundingClientRect(),over=rr.bottom-(window.innerHeight-80);if(over>0)window.scrollBy(0,Math.min(over,Math.max(0,rr.top-10)))}}} /* si el botón queda tapado por la barra de abajo, se sube la pantalla lo justo (se hace una vez por paso) */
  if(tc.innerHTML!==msg)tc.innerHTML=msg;tc.hidden=false}
 function bleedNode(){var N=TRG[26].N,k=Object.keys(N).filter(function(x){return N[x].kind==="k"&&N[x].sk==="bleed"})[0];return k||null}
 /* INVOCACIÓN FORZADA (2026-12-04, pedido del usuario): al acabar el tutorial de la poción, si aún no hay compañero, el combate se para (`tutPause`) y solo se pueden usar las pestañas que llevan a Invocar (se bloquean las demás en `HUM`); la guía `sum` ilumina el camino y el botón «Invocar» (`.tuth`). Al invocar, el combate sigue y se ilumina Batalla (`GD.skc`) para el tutorial de la habilidad del compañero. */
+/* PANTALLA EN BLANCO Y NEGRO (2026-12-04, pedido del usuario): durante los tutoriales guiados y forzados (`HTUT`, `HUM`) una capa `#hfx` (fixed, `backdrop-filter:grayscale`) cubre TODA la pantalla menos un «agujero» alrededor de lo que hay que tocar (`.ht`, el cartel `#tutc`, los botones de menú que brillan y `#sc`): lo demás se ve gris y no recibe toques (el `clip-path` también recorta los toques). Se oculta si hay una ventana `.ovl` abierta o no hay nada que señalar (así nunca se queda bloqueada la pantalla). */
+var HFX=null,HFXR=0;
+function hfxUpdate(){
+ var els=[],on=(HTUT||HUM)&&!document.querySelector(".ovl");
+ if(on){els=[].slice.call(document.querySelectorAll(".ht"));if(HUM)[].forEach.call(document.querySelectorAll("#gtabs .gd,#subtabs .gd"),function(e){els.push(e)});var tc=$("tutc");if(HTUT&&tc&&!tc.hidden)els.push(tc)}
+ var W=window.innerWidth,H=window.innerHeight,rs=els.map(function(e){return e.getBoundingClientRect()}).filter(function(r){return r.width>0&&r.height>0&&r.bottom>0&&r.top<H});
+ if(!rs.length){if(HFX)HFX.hidden=true;return}
+ if(!HFX){HFX=document.createElement("div");HFX.id="hfx";document.body.appendChild(HFX)}
+ var d="M0 0H"+W+"V"+H+"H0Z"+rs.map(function(r){var w=Math.round(r.width+12),h=Math.round(r.height+12);return "M"+Math.round(r.left-6)+" "+Math.round(r.top-6)+"h"+w+"v"+h+"h-"+w+"Z"}).join("");
+ var v="path(evenodd,'"+d+"')";if(HFX.dataset.d!==v){HFX.dataset.d=v;HFX.style.clipPath=v;HFX.style.webkitClipPath=v}HFX.hidden=false}
+function hfxLoop(){hfxUpdate();if(HTUT||HUM)requestAnimationFrame(hfxLoop);else{HFXR=0;if(HFX)HFX.hidden=true}}
 function sumGroup(){return GROUPS.filter(function(g){return g[3].indexOf("sum")>-1})[0][0]}
 document.addEventListener("click",function(e){if(!HUM)return;var b=e.target.closest&&e.target.closest("#gtabs button,#subtabs button");if(!b)return;if(b.dataset.g===sumGroup()||b.dataset.p==="sum")return;e.stopPropagation();e.preventDefault()},true);
 function healTick(){
- clearTimeout(HTT);
+ clearTimeout(HTT);if((HTUT||HUM)&&!HFXR){HFXR=1;hfxLoop()}
  if(!S.tutSk&&!skPending()&&kuroLearned().length)S.tutSk=3; /* quien ya tiene habilidades no necesita la guía */
  if(S.tutSk===1&&trHas(26,"bleed")){S.tutSk=3;dirty=true} /* Tajo sangrante desbloqueado: fin de la guía (ya no se fuerza lanzarla; antes sí, cambiado el 2026-12-04 a petición del usuario) */
  if(S.tutHeal===2&&S.tutSk===3&&S.tutCs===2&&(S.tutSum||S.pulls)&&!HTUT&&!HUM)return;HTT=ST0(healTick,250);
@@ -1827,6 +1838,7 @@ function healTick(){
  if(HUM){if(!sumPending()){HUM=0;healClear();tutPause=false;S.tutSum=1;dirty=true;if(S.tutCs===0)guide("skc");render();return}
   tutPause=true;healClear();if(!$("p-sum").hidden&&!document.querySelector(".ovl"))$("sc").classList.add("tuth","ht");return}
  if(!HUM&&S.tutHeal===2&&sumPending()&&S.best<=1&&S.own[26]&&S.hero&&!TCW&&!INC&&!document.querySelector(".ovl")){HUM=1;tutPause=true;guide("sum");dirty=true;render();return}
+ if(!S.tutCard&&S.tutCrit&&S.hero&&S.own[26]&&!TCW&&!hdn()&&!document.querySelector(".ovl")&&$("tutc").hidden){cardTut();return}
  if(!S.tutCard||!S.tutCrit||!S.own[26]||!S.hero||TCW||vict||lose||INC||hdn()||busy||tutPause||cmdFor!==null||eHP<=0||team().indexOf(26)<0||!alive(26)||!elOf(26)||document.querySelector(".ovl")||!$("tutc").hidden)return;
  if(!S.tutHeal){HMODE="h";HID=26;HTUT=1;tutPause=true;S.items.potion=Math.max(1,S.items.potion||0);HTUTN=S.items.potion;dirty=true;
   healHit(26,.35);YB[26]=Math.max(YB[26]||0,1);

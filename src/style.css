@@ -617,3 +617,9 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .mki{font:inherit;color:var(--txt);background:#050a40;border:2px solid #5a6af0;border-radius:6px;padding:5px 10px;width:100%;box-sizing:border-box;margin-top:4px}.mkr{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0;padding:6px 8px;border:2px solid var(--c,#5a6af0);border-radius:8px;background:#0a1260;color:var(--txt);font:inherit;text-align:left;cursor:pointer}.mkr.off{opacity:.65}.mkr .ci{font-size:26px;flex:none}.mkr .mkn{flex:1;min-width:0}.mkr small{display:block;color:#aab6ff;font-size:14px}.mkr .mkp{white-space:nowrap;color:var(--gold);flex:none}
 /* PERFIL Y SUSURROS DE AMIGOS (2026-12-04) */
 .frm{display:grid;gap:6px;margin:8px 0}.frm .btn{text-align:left}.frb{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#e04040;color:#fff;font-size:14px;line-height:20px;text-align:center}
+
+/* Tutoriales guiados y forzados (2026-12-04): resalte fuerte del elemento a tocar y resto de la pantalla en blanco y negro (`#hfx`, ver game.js) */
+.tuth.ht{outline:3px solid #ffe14a;outline-offset:3px;animation:htp .6s ease-in-out infinite alternate}
+@keyframes htp{from{box-shadow:0 0 6px 2px rgba(255,225,74,.7)}to{box-shadow:0 0 26px 10px rgba(255,225,74,1)}}
+#hfx{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28);-webkit-backdrop-filter:grayscale(1) brightness(.7);backdrop-filter:grayscale(1) brightness(.7)}
+#hfx[hidden]{display:none}
