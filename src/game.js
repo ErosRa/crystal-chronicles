@@ -1935,7 +1935,7 @@ var MAT={wood:["Madera","🪵",20,0,"Se consigue talando con el protagonista (Fa
  MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
   b:{0:[["escama_dragon",.25]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],6:[["ala_murcielago_alfa",.05],["ala_murcielago",.6]]}}, /* jefe 6 = Murciélago alfa (etapa 35): Ala de murciélago alfa (material propio, 5 %, como los otros alfa) + alas normales */
  /* Drops extra SOLO en la zona 2 en adelante (enemigos de nivel > 30). Con ellos se fabrican las piezas azules, moradas y legendarias (nivel de armamento > 30). */
- ZD={n:[["acero_clan",.25]],b:[["sello_clan",.15]]},
+ ZD={n:[["acero_clan",.25]],b:[["acero_clan",.25],["sello_clan",.15]]}, /* 2026-12-04 (pedido del usuario): los jefes del Clan (también los alfa) sueltan TAMBIÉN Acero del Clan, igual que los normales (antes solo Sello) */
  /* Recetas: [pieza, {material:cantidad}] agrupadas por tipo. Craftear es instantáneo. */
  RCP=[["katana_colmillo",{ore:20,colmillo_lobo:8,colmillo_jabali:4,acero_clan:10}],["katana_alfa",{ore:30,colmillo_alfa:2,colmillo_lobo:6,piel_lobo:4,acero_clan:20,sello_clan:1}],["filo_bestia",{nucleo_bestia:2,colmillo_alfa:3,ore:120,garra_oso:30,colmillo_lobo:40,piel_lobo:30,colmillo_jabali:30,cuero_jabali:30,acero_clan:60,sello_clan:3}],
   
