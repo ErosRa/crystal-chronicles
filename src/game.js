@@ -647,7 +647,7 @@ function ST(f,ms){var id=++TMN;TM[id]={f:f,rem:ms||0};tmArm(id);return id}
 function tmArm(id){var o=TM[id];o.at=Date.now();o.h=setTimeout(function(){delete TM[id];o.f()},o.rem/SPD)}
 function STC(id){var o=TM[id];if(o){clearTimeout(o.h);delete TM[id]}}
 function setSpd(v){if(v===SPD)return;GT();var old=SPD,n=Date.now(),p=performance.now(),ks=Object.keys(TM);ks.forEach(function(id){var o=TM[id];clearTimeout(o.h);o.rem=Math.max(0,o.rem-(n-o.at)*old)});SPD=v;ks.forEach(tmArm);[CR.win,DG.win,TCW].forEach(function(w){if(w&&w.t>p)w.t=p+(w.t-p)*old/v});syncAnim()} /* las ventanas de crítico, esquiva y tutorial se mueven con el golpe */
-function inArena(e){return !!(e&&e.closest&&(e.closest('#aw')||!e.closest('.panel')))}
+function inArena(e){return !!(e&&e.closest&&!e.closest('.nospd')&&(e.closest('#aw')||!e.closest('.panel')))} /* .nospd = ventana que NO debe ir a velocidad x2 aunque cuelgue del body (2026-12-04: perfil de un amigo/ranking, `frView`; antes sus personajes se movían a x2 si tenías la velocidad x2 puesta) */
 function clk(e){return inArena(e)?GT():Date.now()}
 function syncAnim(){if(SPD===1&&!spdOn)return;document.getAnimations().forEach(function(a){var t=a.effect&&a.effect.target,v=!t||inArena(t)?SPD:1;if(a.playbackRate!==v)a.playbackRate=v});spdOn=SPD!==1}
 function fastOk(){return INC?!!((S.inc.done&&S.inc.done[INC.id])||(S.inc.u[INC.id]||0)>0):canLoop()} /* velocidad x2: en etapas libres; en una incursión, solo cuando ya la has superado una vez entera (2026-11-30) */
@@ -3438,7 +3438,7 @@ function frDoll(c,sel){var h='<div class="doll"><img class="dfig'+(c.id===24?" v
  return h+'</div></div><div class="frr dim" id="frdt">'+frDet(c,sel)+'</div>'}
 function frDet(c,sel){var p=sel&&c.eq.filter(function(q){return q.s===sel})[0],sl=SLOTS.filter(function(x){return x[0]===sel})[0];
  return p?'<span><b style="color:var(--r'+(p.r|0)+')">'+esc(p.n)+'</b> <span class="dim">Nv '+(p.l|0)+'</span><br>'+esc(p.t)+'</span>':(sl?'<span>'+sl[2]+' '+sl[1]+': vacío</span>':'<span>Toca una pieza para ver sus datos.</span>')}
-function frView(id,kind,nick){var x=frL.filter(function(y){return y.id===id})[0]||(nick?{nick:nick}:null);if(!x||!CU)return;var o=document.createElement("div"),d=null,ci=0,sl="";o.className="ovl";
+function frView(id,kind,nick){var x=frL.filter(function(y){return y.id===id})[0]||(nick?{nick:nick}:null);if(!x||!CU)return;var o=document.createElement("div"),d=null,ci=0,sl="";o.className="ovl nospd";
  o.innerHTML='<div class="win long"><h2>'+esc(x.nick)+chTag(id)+'</h2><p class="dim">Cargando…</p></div>';
  function draw(){var h='<h2>'+esc(x.nick)+chTag(id)+'</h2>';
   if(!d){h+='<p class="dim">Todavía no hay datos de este jugador: tiene que abrir el juego con la versión nueva y haber entrado con su cuenta (y, si no es tu amigo, no estar oculto del ranking).</p>'}
