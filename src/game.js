@@ -3088,7 +3088,7 @@ function clInit(){
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
   onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
   clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();chUI();chwShow();if(CU){clStart();frLoad();chSub()}},0)});
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();chUI();chwShow();if(CU){clStart();frLoad();chSub();chStaff()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
@@ -3117,7 +3117,7 @@ function frUI(){var b=$("frb");if(!b)return;var h,me=CU&&CU.id;
   h='<p>Tu apodo: <b>'+esc(frP.nick)+'</b> <button class="btn" data-fr="chg">Cambiar</button></p><div class="sumrow"><input id="fra" maxlength="16" placeholder="Apodo de tu amigo" autocomplete="off"><button class="btn" data-fr="add">Añadir amigo</button></div>';
   if(rq.length)h+='<h3>Solicitudes para ti</h3>'+rq.map(function(x){return '<div class="frr"><span>'+esc(x.nick)+' · etapa '+x.stage+'</span><span><button class="btn" data-fr="ok:'+x.id+'">✓ Aceptar</button> <button class="btn" data-fr="no:'+x.id+'">✕</button></span></div>'}).join("");
   if(sn.length)h+='<h3>Enviadas</h3>'+sn.map(function(x){return '<div class="frr dim"><span>Esperando a '+esc(x.nick)+'</span><button class="btn" data-fr="no:'+x.id+'">Cancelar</button></div>'}).join("");
-  h+='<h3>Amigos ('+fr.length+')</h3>'+(fr.length?fr.map(function(x){return '<div class="frr tap" data-fr="info:'+x.id+'"><span>'+(frOn[x.id]?'🟢':'⚪')+' '+esc(x.nick)+'</span><span>Etapa '+x.stage+'</span></div>'}).join(""):'<p class="dim">Todavía no tienes amigos. Escribe arriba el apodo de alguien para enviarle una solicitud.</p>')}
+  h+='<h3>Amigos ('+fr.length+')</h3>'+(fr.length?fr.map(function(x){return '<div class="frr tap" data-fr="info:'+x.id+'"><span>'+(frOn[x.id]?'🟢':'⚪')+' '+esc(x.nick)+chTag(x.id)+'</span><span>Etapa '+x.stage+'</span></div>'}).join(""):'<p class="dim">Todavía no tienes amigos. Escribe arriba el apodo de alguien para enviarle una solicitud.</p>')}
  if(frMsg&&CU)h+='<div class="dim" id="frm">'+esc(frMsg)+'</div>';
  var fa=document.activeElement,keep=fa&&fa.id&&b.contains(fa)?{i:fa.id,v:fa.value}:null;
  b.innerHTML=h;if(keep){var el=$(keep.i);if(el){el.value=keep.v;el.focus()}}}
@@ -3127,7 +3127,7 @@ function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
   var pre=Promise.resolve();
   /* APODO AUTOMÁTICO (2026-12-04, pedido del usuario): sin apodo todavía, se usa el nombre del protagonista; si ya lo tiene otra persona o no vale, se pide uno (con ese nombre ya escrito). Solo se intenta una vez por sesión. */
   if(!frP&&!frTried){frTried=1;var nk=cleanName(S.hero||CH[26][0]);
-   if(FRRE.test(nk))pre=SB.from("profiles").upsert({user_id:me,nick:nk,stage:S.stage|0,updated_at:new Date().toISOString()}).then(function(q){if(q.error)frMsg=q.error.code==="23505"?"El nombre de tu protagonista («"+nk+"») ya lo usa otra persona: elige otro apodo.":"No se pudo crear tu apodo: "+q.error.message;else{frP={nick:nk,stage:S.stage|0};frSt=S.stage|0;frMsg="✓ Tu apodo es «"+nk+"», el nombre de tu protagonista. Puedes cambiarlo cuando quieras."}});
+   if(FRRE.test(nk))pre=SB.from("profiles").upsert({user_id:me,nick:nk,stage:S.stage|0,updated_at:new Date().toISOString()}).then(function(q){if(q.error)frMsg=/no permitido/.test(q.error.message)?"El nombre de tu protagonista no está permitido como apodo: elige otro.":q.error.code==="23505"?"El nombre de tu protagonista («"+nk+"») ya lo usa otra persona: elige otro apodo.":"No se pudo crear tu apodo: "+q.error.message;else{frP={nick:nk,stage:S.stage|0};frSt=S.stage|0;frMsg="✓ Tu apodo es «"+nk+"», el nombre de tu protagonista. Puedes cambiarlo cuando quieras."}});
    else frMsg="El nombre de tu protagonista no sirve como apodo (3 a 16 letras, números o espacios): elige uno."}
   return pre.then(function(){return SB.from("friends").select("a,b,status")}).then(function(f){
    if(f.error)throw f.error;var rows=f.data||[],ids=rows.map(function(x){return x.a===me?x.b:x.a});
@@ -3143,7 +3143,7 @@ function frDel(id){var me=CU.id;SB.from("friends").delete().or("and(a.eq."+me+",
 function frNick(){var v=($("frn").value||"").trim().replace(/\s+/g," ");
  if(!FRRE.test(v)){frMsg="El apodo debe tener de 3 a 16 letras, números, espacios o _.";frUI();return}
  SB.from("profiles").upsert({user_id:CU.id,nick:v,stage:S.stage|0,updated_at:new Date().toISOString()}).then(function(r){
-  if(r.error){frMsg=r.error.code==="23505"?"Ese apodo ya está cogido, prueba otro.":"No se pudo guardar: "+r.error.message;frUI();return}
+  if(r.error){frMsg=r.error.code==="23505"?"Ese apodo ya está cogido, prueba otro.":/no permitido/.test(r.error.message)?"Ese apodo no está permitido, elige otro.":"No se pudo guardar: "+r.error.message;frUI();return}
   frP={nick:v,stage:S.stage|0};frSt=S.stage|0;frEdit=false;frMsg="✓ Apodo guardado.";frUI();frLoad()})}
 function frAdd(){var v=($("fra").value||"").trim();if(v.length<3){frMsg="Escribe el apodo completo de tu amigo.";frUI();return}
  SB.from("profiles").select("user_id,nick,stage").ilike("nick",v.replace(/[\\%_]/g,"\\$&")).maybeSingle().then(function(r){
@@ -3169,7 +3169,9 @@ function frClick(e){var b=e.target.closest("[data-fr]");if(!b||!SB)return;var k=
  else if(k.indexOf("no:")===0)frDel(k.slice(3));
  else if(k.indexOf("info:")===0)frCard(k.slice(5))}
 /* CHAT GENERAL (2026-12-04; detalle en docs/progresion.md, SQL en docs/supabase_chat.sql). Tabla `chat` (id, user_id, nick, msg ≤200, created_at) con RLS: la leen todos los jugadores con cuenta y cada uno solo escribe con SU apodo (`profiles`) y borra lo suyo; un disparador limita a 1 mensaje cada 2 s. Llegan en tiempo real (canal de cambios de Supabase) y, por si falla, se recargan cada 10 s con la pestaña abierta. Silenciar a alguien es solo local (`S.mute`). */
-var chM=[],chCh=null,chBusy=false,chErr="";
+var chM=[],chCh=null,chBusy=false,chErr="",chSt={}; /* chSt = quién lleva etiqueta de desarrollador (tabla `staff`, la cargan todos al entrar; solo se edita desde el panel de Supabase) */
+function chStaff(){if(!SB||!CU)return;SB.from("staff").select("user_id,titulo").then(function(r){if(r.error)return;chSt={};(r.data||[]).forEach(function(x){chSt[x.user_id]=x.titulo||"Desarrollador"});chUI();frUI()},function(){})}
+function chTag(id){return chSt[id]?' <span class="chdev">🛠️ '+esc(chSt[id])+"</span>":""}
 function chVis(){var p=$("p-chat");return !!p&&!p.hidden}
 function chMute(){return S.mute||(S.mute={})}
 function chHora(d){try{return new Date(d).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
@@ -3183,7 +3185,7 @@ function chDraw(q){var l=$(q+"l");if(!l)return;var n=$(q+"n"),f=$(q+"f"),me=CU&&
  n.innerHTML=(t?esc(t):"")+(!SB||!CU||frP===undefined?"":(!frP?' <button class="btn" data-ch="fri">Ir a Amigos</button>':""))+(chErr?'<div class="dim">'+esc(chErr)+'</div>':"")+(show&&nm?'<div class="dim">Silenciados: '+nm+' <button class="btn" data-ch="unmute">Quitar silencios</button></div>':"");
  f.hidden=!show;
  var near=l.scrollHeight-l.scrollTop-l.clientHeight<60,mu=chMute(),rows=chM.filter(function(m){return !mu[m.user_id]});
- l.innerHTML=rows.length?rows.map(function(m){return '<div class="chr'+(m.user_id===me?" me":"")+'" data-ch="m:'+m.id+'"><b>'+esc(m.nick)+'</b> <span class="dim">'+chHora(m.created_at)+'</span><div>'+esc(m.msg)+'</div></div>'}).join(""):'<p class="dim">'+(CU?"Todavía no hay mensajes. ¡Escribe el primero!":"")+'</p>';
+ l.innerHTML=rows.length?rows.map(function(m){return '<div class="chr'+(m.user_id===me?" me":"")+(chSt[m.user_id]?" dev":"")+'" data-ch="m:'+m.id+'"><b>'+esc(m.nick)+'</b>'+chTag(m.user_id)+' <span class="dim">'+chHora(m.created_at)+'</span><div>'+esc(m.msg)+'</div></div>'}).join(""):'<p class="dim">'+(CU?"Todavía no hay mensajes. ¡Escribe el primero!":"")+'</p>';
  if(near)l.scrollTop=l.scrollHeight}
 function chLoad(){if(!SB||!CU)return;
  SB.from("chat").select("id,user_id,nick,msg,created_at").order("id",{ascending:false}).limit(50).then(function(r){
@@ -3194,7 +3196,7 @@ function chSub(){if(chCh||!SB||!CU)return;
   .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat"},function(p){var id=p.old&&p.old.id;if(id==null)return;chM=chM.filter(function(x){return x.id!==id});chUI()}).subscribe()}
 function chSend(q){var i=$(q==="cw"?"cwi":"chi"),v=(i.value||"").replace(/\s+/g," ").trim().slice(0,200);if(!v||!frP||chBusy||!CU)return;chBusy=true;
  SB.from("chat").insert({nick:frP.nick,msg:v}).select("id,user_id,nick,msg,created_at").then(function(r){chBusy=false;
-  if(r.error){chErr=/Espera/.test(r.error.message)?"Espera un momento antes de enviar otro mensaje.":"No se pudo enviar: "+r.error.message;chUI();return}
+  if(r.error){chErr=/Espera/.test(r.error.message)?"Espera un momento antes de enviar otro mensaje.":/no permitido/.test(r.error.message)?"Ese mensaje contiene palabras no permitidas.":"No se pudo enviar: "+r.error.message;chUI();return}
   chErr="";i.value="";var m=r.data&&r.data[0];if(m&&!chM.some(function(x){return x.id===m.id}))chM.push(m);chUI();["chl","cwl"].forEach(function(k){var l=$(k);if(l)l.scrollTop=l.scrollHeight})},function(){chBusy=false;chErr="Sin conexión con la nube.";chUI()})}
 function chCard(id){var m=chM.filter(function(x){return String(x.id)===id})[0];if(!m||!CU)return;
  var mine=m.user_id===CU.id,mu=!!chMute()[m.user_id],fr=frL.some(function(x){return x.id===m.user_id}),
