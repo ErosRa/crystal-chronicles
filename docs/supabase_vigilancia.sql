@@ -1,5 +1,5 @@
 -- VIGILANCIA (2026-12-04). Pegar ENTERO en Supabase > SQL Editor > Create a new snippet > Run. Se puede ejecutar más de una vez.
--- Necesita haber ejecutado antes supabase_antitrampas.sql. Crea «vistas» (tablas ya preparadas, con apodos) que luego se abren en Table Editor.
+-- Necesita haber ejecutado antes supabase_antitrampas.sql (la versión con market_intentos). Vistas: v_cuentas, v_actividad_hoy, v_retenido, v_reportes y v_intentos (intentos imposibles rechazados; los graves bloquean la cuenta a los 5 en 24 h). Crea «vistas» (tablas ya preparadas, con apodos) que luego se abren en Table Editor.
 -- Los jugadores NO pueden verlas (se les quita el permiso); solo las ves tú desde el panel.
 -- Para bloquear a alguien: Table Editor > profiles > casilla `banned` de su fila.
 
@@ -27,8 +27,13 @@ group by p.nick, p.banned
 order by sum(m.gold) desc;
 
 create or replace view public.v_cuentas as
-select p.nick as jugador, p.banned as bloqueado, p.exento, p.created_at as creada, p.best as mejor_etapa, p.stage as etapa_actual, p.updated_at as ultima_vez
+select p.nick as jugador, p.banned as bloqueado, p.exento, p.created_at as creada, p.best as mejor_etapa, p.stage as etapa_actual, p.updated_at as ultima_vez, p.ban_motivo
 from public.profiles p
 order by p.created_at desc;
 
-revoke all on public.v_reportes, public.v_actividad_hoy, public.v_retenido, public.v_cuentas from anon, authenticated;
+create or replace view public.v_intentos as
+select p.nick as jugador, p.banned as bloqueado, p.ban_motivo, i.at as cuando, i.motivo, i.grave, i.detalle
+from public.market_intentos i join public.profiles p on p.user_id = i.user_id
+order by i.at desc;
+
+revoke all on public.v_intentos, public.v_reportes, public.v_actividad_hoy, public.v_retenido, public.v_cuentas from anon, authenticated;

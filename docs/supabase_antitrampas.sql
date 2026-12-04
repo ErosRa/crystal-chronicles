@@ -8,11 +8,14 @@
 --   4) Topes (decisión del usuario): 10 anuncios a la vez, 10 anuncios al día y 1 pieza legendaria al día por cuenta.
 --   5) Cuenta nueva (no exenta): el mercado se abre a las 24 h de crearla (aunque venga de otro dispositivo con la partida avanzada).
 --   6) Retención del oro de las ventas: 6 h (24 h si la cuenta tiene menos de 7 días; 0 si es exenta). En ese margen puedes ver el registro y frenarlo.
---   7) Reportes: botón «Reportar» en los anuncios (tabla market_reports; solo la lees tú desde el panel).
+--   7) Intentos imposibles: cada pieza/gema inventada que el servidor rechaza se apunta en market_intentos (vista v_intentos). A los 5 «graves» en 24 h la cuenta se BLOQUEA sola
+--      (banned = true, ban_motivo = 'auto'); tú la revisas después y la desbloqueas si fue un error. Los desarrolladores (tabla staff) nunca se bloquean solos.
+--   8) Reportes: botón «Reportar» en los anuncios (tabla market_reports; solo la lees tú desde el panel).
 
 -- 1) CUENTAS
 alter table public.profiles add column if not exists created_at timestamptz not null default now();
 alter table public.profiles add column if not exists banned boolean not null default false;
+alter table public.profiles add column if not exists ban_motivo text;
 do $$ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'exento') then
     alter table public.profiles add column exento boolean not null default false;
@@ -25,9 +28,9 @@ create or replace function public.profiles_guard() returns trigger language plpg
 begin
   if auth.uid() is not null then
     if tg_op = 'INSERT' then
-      new.exento := false; new.banned := false; new.created_at := now();
+      new.exento := false; new.banned := false; new.created_at := now(); new.ban_motivo := null;
     else
-      new.exento := old.exento; new.banned := old.banned; new.created_at := old.created_at;
+      new.exento := old.exento; new.banned := old.banned; new.created_at := old.created_at; new.ban_motivo := old.ban_motivo;
     end if;
   end if;
   return new;
@@ -159,6 +162,32 @@ begin
     (select min(p.release_at) from public.market_pending p where p.user_id = me);
 end $$;
 
+create table if not exists public.market_intentos (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  user_id uuid not null,
+  motivo text not null,
+  detalle jsonb,
+  grave boolean not null default true   -- false = puede ser una lista desfasada (objeto que no está en market_keys): no cuenta para el bloqueo automático
+);
+create index if not exists market_intentos_user_idx on public.market_intentos (user_id, at desc);
+alter table public.market_intentos enable row level security;
+revoke all on public.market_intentos from anon, authenticated;
+
+-- Apunta un intento imposible y bloquea la cuenta si ya van 5 graves en 24 h (salvo desarrolladores).
+create or replace function public.market_intento(u uuid, p_motivo text, p_detalle jsonb, p_grave boolean) returns void language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  insert into public.market_intentos (user_id, motivo, detalle, grave) values (u, p_motivo, p_detalle, p_grave);
+  insert into public.market_log (user_id, action, detail) values (u, 'intento', jsonb_build_object('motivo', p_motivo, 'grave', p_grave));
+  if p_grave then
+    select count(*) into n from public.market_intentos where user_id = u and grave and at > now() - interval '24 hours';
+    if n >= 5 and not exists (select 1 from public.staff s where s.user_id = u) then
+      update public.profiles set banned = true, ban_motivo = 'auto: ' || n || ' intentos imposibles en el mercado' where user_id = u and not banned;
+    end if;
+  end if;
+end $$;
+
 -- Mercado abierto para ti: etapa 30 superada, cuenta no bloqueada y (si es nueva) 24 h de antigüedad.
 create or replace function public.market_puede(u uuid) returns text language plpgsql stable security definer set search_path = public as $$
 declare p public.profiles;
@@ -172,8 +201,10 @@ begin
 end $$;
 
 -- 5) PONER A LA VENTA (con comprobaciones)
+-- Ahora devuelve jsonb ({id} si va bien, {error} si el objeto es imposible) para poder apuntar el intento: un raise exception desharía el apunte.
+drop function if exists public.market_list(text, text, int, jsonb, bigint, uuid);
 create or replace function public.market_list(p_kind text, p_key text, p_qty int, p_payload jsonb, p_price bigint, p_dest uuid)
-returns bigint language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public as $$
 declare me uuid := auth.uid(); nick text; n int; nid bigint; why text; k public.market_keys; lv int; ns int;
 begin
   if me is null then raise exception 'Entra con tu cuenta'; end if;
@@ -181,16 +212,16 @@ begin
   if why is not null then raise exception '%', why; end if;
   select p.nick into nick from public.profiles p where p.user_id = me;
   select * into k from public.market_keys where kind = p_kind and key = p_key;
-  if not found then raise exception 'Ese objeto no se puede vender'; end if;
+  if not found then perform public.market_intento(me, 'objeto que no existe', jsonb_build_object('kind', p_kind, 'key', p_key), false); return jsonb_build_object('error', 'Ese objeto no se puede vender (si es nuevo, recarga el juego)'); end if;
   if p_kind = 'eq' then
-    if p_qty <> 1 or p_payload is null or jsonb_typeof(p_payload) <> 'object' or p_payload->>'t' is distinct from p_key then raise exception 'Pieza no válida'; end if;
-    begin lv := round((p_payload->>'l')::numeric)::int; exception when others then raise exception 'Pieza no válida'; end;
-    if lv < k.lmin or lv > k.lmax then raise exception 'Pieza no válida (nivel imposible)'; end if;
-    if jsonb_typeof(p_payload->'s') <> 'array' then raise exception 'Pieza no válida'; end if;
+    if p_qty <> 1 or p_payload is null or jsonb_typeof(p_payload) <> 'object' or p_payload->>'t' is distinct from p_key then perform public.market_intento(me, 'pieza mal formada', jsonb_build_object('key', p_key, 'payload', p_payload), true); return jsonb_build_object('error', 'Pieza no válida'); end if;
+    begin lv := round((p_payload->>'l')::numeric)::int; exception when others then lv := -1; end;
+    if lv < k.lmin or lv > k.lmax then perform public.market_intento(me, 'nivel imposible', jsonb_build_object('key', p_key, 'payload', p_payload), true); return jsonb_build_object('error', 'Pieza no válida (nivel imposible)'); end if;
+    if jsonb_typeof(p_payload->'s') <> 'array' then perform public.market_intento(me, 'pieza mal formada', jsonb_build_object('key', p_key, 'payload', p_payload), true); return jsonb_build_object('error', 'Pieza no válida'); end if;
     ns := jsonb_array_length(p_payload->'s');
-    if ns > k.nst then raise exception 'Pieza no válida (demasiadas estadísticas)'; end if;
+    if ns > k.nst then perform public.market_intento(me, 'demasiadas estadísticas', jsonb_build_object('key', p_key, 'payload', p_payload), true); return jsonb_build_object('error', 'Pieza no válida (demasiadas estadísticas)'); end if;
   elsif p_kind = 'gem' then
-    if p_qty <> 1 or p_payload is null or p_payload->>'m' is distinct from p_key then raise exception 'Gema no válida'; end if;
+    if p_qty <> 1 or p_payload is null or p_payload->>'m' is distinct from p_key then perform public.market_intento(me, 'gema mal formada', jsonb_build_object('key', p_key, 'payload', p_payload), true); return jsonb_build_object('error', 'Gema no válida'); end if;
   end if;
   if p_dest is not null then
     if p_dest = me then raise exception 'No puedes dirigirlo a ti mismo'; end if;
@@ -209,7 +240,7 @@ begin
   insert into public.market_listings (seller, seller_nick, kind, key, qty, payload, price, dest)
     values (me, nick, p_kind, p_key, p_qty, p_payload, p_price, p_dest) returning id into nid;
   insert into public.market_log (user_id, action, listing_id, detail) values (me, 'list', nid, jsonb_build_object('kind', p_kind, 'key', p_key, 'qty', p_qty, 'price', p_price, 'dest', p_dest));
-  return nid;
+  return jsonb_build_object('id', nid);
 end $$;
 
 -- 6) COMPRAR (con bloqueo, espera de cuenta nueva y retención del oro del vendedor)
@@ -266,6 +297,7 @@ begin
   insert into public.market_log (user_id, action, listing_id, detail) values (me, 'report', p_id, jsonb_build_object('seller', l.seller));
 end $$;
 
+revoke all on function public.market_intento(uuid, text, jsonb, boolean) from public, anon, authenticated;
 revoke all on function public.market_flush(uuid), public.market_wallet_info(), public.market_puede(uuid), public.es_baneado(uuid), public.market_report(bigint, text) from public, anon;
 grant execute on function public.market_wallet_info(), public.market_report(bigint, text) to authenticated;
 grant execute on function public.es_baneado(uuid) to authenticated;

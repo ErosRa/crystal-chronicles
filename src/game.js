@@ -3312,6 +3312,7 @@ function mkSell(e,q,price,dest){if(mkBusy)return;var pl=null,ix,nm=mkInfo(e.k,e.
  var fail=function(t){mkBusy=false;mkBack(e,q);save();mkMsg=t;mkRender();render()};
  SB.rpc("market_list",{p_kind:e.k,p_key:e.key,p_qty:q,p_payload:pl,p_price:price,p_dest:dest||null}).then(function(r){
   if(r.error){fail("No se pudo poner a la venta: "+r.error.message);return}
+  if(r.data&&r.data.error){fail("No se pudo poner a la venta: "+r.data.error);return}
   mkBusy=false;mkMsg="✓ A la venta. Lo ves en «Mis anuncios».";log("🏪 Pones a la venta: "+nm+(q>1?" ×"+q:"")+" por "+mkFmt(price)+" oro.");mkLoad()},function(){fail("Sin conexión con la nube: no se ha puesto a la venta.")})}
 function mkBuy(l){if(mkBusy)return;if((S.gil|0)<l.price){mkMsg="No tienes suficiente oro.";mkRender();return}
  if(!mkOk(l.kind,l.key,l.qty,l.payload)){mkMsg="Este objeto es de una versión más nueva del juego: recarga la página.";mkRender();return}
