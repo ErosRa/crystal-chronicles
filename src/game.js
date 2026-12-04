@@ -3029,10 +3029,11 @@ function svImport(){
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
 /* GUARDADO EN LA NUBE (2026-12-04, Supabase; detalle en docs/progresion.md). Opcional: sin cuenta todo sigue igual (localStorage + código). Con cuenta, la partida `S` se sube a la tabla `saves` (una fila por jugador, protegida por RLS) y se baja en otro dispositivo. `cc-sync` guarda la marca `updated_at` de la última versión de la nube que este dispositivo vio: si al subir ya no coincide, otro dispositivo subió algo → se pregunta qué partida conservar (nunca se pisa en silencio). Las claves de aquí son PÚBLICAS (publishable); la secreta nunca va en el código. */
-var SBU="https://pmobltfpdbayvwvrmuhg.supabase.co",SBK="sb_publishable_EaMXlOceZ2T5_IVNZm3H1Q_zhaILDzj",SB=null,CU=null,SYNK="cc-sync",clSync=null,clLast="",clBusy=false,clPause=false,clStarted="",clMt="";
+var SBU="https://pmobltfpdbayvwvrmuhg.supabase.co",SBK="sb_publishable_EaMXlOceZ2T5_IVNZm3H1Q_zhaILDzj",SB=null,CU=null,SYNK="cc-sync",clSync=null,clLast="",clBusy=false,clPause=false,clStarted="",clMt="",clH=null; /* clH = huella de la partida de este dispositivo nada más arrancar (antes del AFK); clSync.h = huella de la última subida/sincronización: si coinciden, aquí no se ha jugado desde entonces y se baja la nube sin preguntar (2026-12-04) */
 try{clSync=JSON.parse(localStorage.getItem(SYNK)||"null")}catch(e){}
-function clMark(u,at){clSync={u:u,at:at};try{localStorage.setItem(SYNK,JSON.stringify(clSync))}catch(e){}}
+function clMark(u,at,h){clSync={u:u,at:at,h:h==null?null:h};try{localStorage.setItem(SYNK,JSON.stringify(clSync))}catch(e){}}
 function clMsg(t){clMt=t;var m=$("clm");if(m)m.textContent=t}
+function clHash(s){var h=5381,i=0;for(;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h}
 function clStr(){var t=S.t;S.t=0;var j=JSON.stringify(S);S.t=t;return j}
 function clName(){var m=(CU&&CU.user_metadata)||{};return (m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||m.user_name||"tu cuenta"}
 function clHora(d){try{return new Date(d).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
@@ -3042,7 +3043,7 @@ function clUI0(){var b=$("cloud");if(!b)return;
  if(!CU){b.innerHTML='<p class="dim">Entra con tu cuenta y tu partida se guarda sola en la nube. En otro dispositivo, entra con la misma cuenta y sigue donde lo dejaste.</p><div class="sumrow"><button class="btn" data-cl="in:discord">Entrar con Discord</button><button class="btn" data-cl="in:google">Entrar con Google</button></div><div class="dim" id="clm"></div><p class="dim">Privacidad: al entrar, tu partida se guarda en un servidor externo (Supabase) ligada a tu cuenta; solo tú puedes leerla. El creador del juego puede ver en un panel el nombre y, si tu cuenta lo tiene, el correo de quien ha entrado. Es opcional.</p><p class="dim"><a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="condiciones.html" target="_blank" rel="noopener">Condiciones de uso</a></p>';return}
  b.innerHTML='<p>☁ Conectado como <b>'+esc(clName())+'</b>. Tu partida se sube sola cada minuto si hay cambios.</p><div class="sumrow"><button class="btn" data-cl="up">Subir ahora</button><button class="btn" data-cl="down">Bajar de la nube</button><button class="btn" data-cl="out">Salir</button></div><div class="sumrow"><button class="btn" data-cl="del">Borrar mi partida de la nube</button></div><div class="dim" id="clm"></div><p class="dim"><a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="condiciones.html" target="_blank" rel="noopener">Condiciones de uso</a></p>'}
 function clOk(o){return o&&typeof o==="object"&&typeof o.stage==="number"&&o.own&&typeof o.own==="object"}
-function clTake(c){STC(victT);S=c.data;clNoSave=true;try{localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}fightClear();clMark(CU.id,c.updated_at);location.reload()} /* se escribe la partida de la nube TAL CUAL (con su S.t) para que al recargar el juego calcule el AFK desde la última vez que se jugó en el otro dispositivo; antes: save() le ponía la hora de ahora y ese AFK se perdía; y se borra el combate guardado, que era del otro juego */
+function clTake(c){STC(victT);S=c.data;clNoSave=true;try{localStorage.setItem("crystal-chronicles",JSON.stringify(S))}catch(e){}fightClear();clMark(CU.id,c.updated_at,null);try{sessionStorage.setItem("ccNube","1")}catch(e){}location.reload()} /* se escribe la partida de la nube TAL CUAL (con su S.t) para que al recargar el juego calcule el AFK desde la última vez que se jugó en el otro dispositivo; antes: save() le ponía la hora de ahora y ese AFK se perdía; y se borra el combate guardado, que era del otro juego */
 function clAsk(c){
  clPause=true;
  var o=document.createElement("div");o.className="ovl";
@@ -3061,7 +3062,7 @@ function clUp(mode,manual){
   fin=function(r){clBusy=false;
    if(r.error&&r.error.code==="23505"||(mode==="upd"&&!r.error&&(!r.data||!r.data.length))){clStarted="";clStart();return}
    if(r.error){clMsg("No se pudo subir: "+r.error.message);return}
-   var u=Array.isArray(r.data)?r.data[0]:r.data;clMark(CU.id,u.updated_at);clLast=s;clMsg("✓ Subida a la nube ("+clHora(u.updated_at)+").")};
+   var u=Array.isArray(r.data)?r.data[0]:r.data;clMark(CU.id,u.updated_at,clHash(s));clLast=s;clMsg("✓ Subida a la nube ("+clHora(u.updated_at)+").")};
  if(mode==="ins")q=T.insert({user_id:CU.id,data:S,stage:S.stage|0,updated_at:at}).select("updated_at");
  else if(mode==="force")q=T.upsert({user_id:CU.id,data:S,stage:S.stage|0,updated_at:at}).select("updated_at");
  else q=T.update({data:S,stage:S.stage|0,updated_at:at}).eq("user_id",CU.id).eq("updated_at",clSync.at).select("updated_at");
@@ -3074,10 +3075,12 @@ function clStart(){
   var c=r.data;
   if(!c){clUp("ins",true);return}
   if(clSync&&clSync.u===CU.id&&clSync.at===c.updated_at){clMsg("✓ Sincronizado con la nube.");return}
+  if(clSync&&clSync.u===CU.id&&clSync.h!=null&&clSync.h===clH&&clOk(c.data)){clTake(c);return} /* este dispositivo no ha cambiado desde la última sincronización y la nube es más nueva: se baja sola */
   if(!S.hero&&S.stage<=1&&!S.kills&&clOk(c.data)){clTake(c);return}
   clAsk(c)},function(){clStarted="";clMsg("Sin conexión con la nube.")});
 }
 function clInit(){
+ try{if(sessionStorage.getItem("ccNube")){sessionStorage.removeItem("ccNube");clMt="✓ Partida actualizada desde la nube.";log("☁ Partida actualizada desde la nube.")}}catch(e){}
  var L=window.supabase;if(!L||!L.createClient){clUI();return}
  try{SB=L.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;clUI();return}
  /* CONTADOR DE JUGADORES (2026-12-04): canal «online» de Supabase con presencia; cada pestaña abierta es una conexión con clave al azar y SIN datos (no se sabe quién es). Cuenta todos los juegos abiertos, hayan entrado o no con cuenta. Si falla, el contador queda oculto. */
@@ -3100,7 +3103,7 @@ function clInit(){
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={entrar:function(p){if(!SB)return false;save();SB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});return true},sesion:function(){return CU?clName():""},codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
- load();S.gift=1;giftStart();buildShop();initNpc();initTut();aboutInit();buildFarm();initInv();$("tprev").onclick=function(){rtOff();var n=S.stage-1;
+ load();S.gift=1;giftStart();clH=clHash(clStr());buildShop();initNpc();initTut();aboutInit();buildFarm();initInv();$("tprev").onclick=function(){rtOff();var n=S.stage-1;
   if(S.stage>cp()&&cp()>=1){n=S.stage>cp()+1?cp()+1:cp();var pc=n===cp();askConfirm(pc?"¿Volver al punto de control?":"¿Volver al inicio del tramo?","¡Cuidado! Volverás a la etapa "+n+(pc?" (el último punto de control)":" (la primera después del punto de control, así no tienes que avanzar)")+" y perderás el avance de este tramo. ¿Seguro?","Sí, volver",function(){log(pc?"Vuelves al punto de control: etapa "+n+".":"Vuelves al inicio del tramo: etapa "+n+".");travel(n)});return}
   travel(n)};$("tnext").onclick=function(){rtOff();travel(S.stage+1)};$("stage").addEventListener("click",function(e){if(e.target.closest(".pw"))powShow()});$("tspd").onclick=function(){if(!fastOk()){log(INC?"En una incursión, la velocidad x2 se abre cuando la superas entera por primera vez.":"La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(RSEL)return;if(!canLoop()&&cp()>=1){loopAsk();return}if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}if(S.loop){if(S.lpR)rtOff();else S.loop=false;render();return}loopAsk()};$("rsok").onclick=rsDone;$("rsno").onclick=function(){RSEL=null;log("Elección del bucle cancelada.");render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
