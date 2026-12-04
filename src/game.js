@@ -583,7 +583,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["mkt","🏪","Mercado",["mkt"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["soc","🤝","Social",["fri","chat"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
+var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["mkt","🏪","Mercado",["mkt"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["soc","🤝","Social",["fri","chat","rank"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -3084,7 +3084,7 @@ function clStart(){
   clAsk(c)},function(){clStarted="";clMsg("Sin conexión con la nube.")});
 }
 function clInit(){
- var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();var pc=$("p-chat");if(pc){pc.addEventListener("click",chClick);pc.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="chi")chSend("ch")})}var cw=$("chw");if(cw){cw.addEventListener("click",function(e){chwClick(e);chClick(e)});cw.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="cwi")chSend("cw")})}document.addEventListener("click",function(e){if(window.innerWidth>=760||!chwOn()||!chwOpen())return;if(e.target.closest("#chw,.ovl"))return;chwSet(false)},true);var pm=$("p-mkt");if(pm){pm.addEventListener("click",mkClick);pm.addEventListener("input",function(e){if(e.target.id==="mkq"){mkQ=e.target.value;mkRender()}})}chUI();chwShow();mkRender();
+ var pk=$("p-rank");if(pk)pk.addEventListener("click",rkClick);var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();var pc=$("p-chat");if(pc){pc.addEventListener("click",chClick);pc.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="chi")chSend("ch")})}var cw=$("chw");if(cw){cw.addEventListener("click",function(e){chwClick(e);chClick(e)});cw.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="cwi")chSend("cw")})}document.addEventListener("click",function(e){if(window.innerWidth>=760||!chwOn()||!chwOpen())return;if(e.target.closest("#chw,.ovl"))return;chwSet(false)},true);var pm=$("p-mkt");if(pm){pm.addEventListener("click",mkClick);pm.addEventListener("input",function(e){if(e.target.id==="mkq"){mkQ=e.target.value;mkRender()}})}chUI();chwShow();mkRender();
  try{if(sessionStorage.getItem("ccNube")){sessionStorage.removeItem("ccNube");clMt="✓ Partida actualizada desde la nube.";log("☁ Partida actualizada desde la nube.")}}catch(e){}
  var L=window.supabase;if(!L||!L.createClient){clUI();return}
  try{SB=L.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;clUI();return}
@@ -3092,7 +3092,7 @@ function clInit(){
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
   onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
   clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frBt=-1;frSn="";frUn={};frCv=null;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}if(!CU&&frWCh){try{SB.removeChannel(frWCh)}catch(e){}frWCh=null}clUI();frUI();if(!CU){mkL=[];mkMine=[];mkG=0}chUI();chwShow();mkRender();if(CU){clStart();frLoad();chSub();chStaff();mkWallet();frWSub();frUnLoad()}},0)});
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frBt=-1;frPw=-1;frSn="";frUn={};frCv=null;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}if(!CU&&frWCh){try{SB.removeChannel(frWCh)}catch(e){}frWCh=null}clUI();frUI();if(!CU){mkL=[];mkMine=[];mkG=0}chUI();chwShow();mkRender();rkUI();if(CU){clStart();frLoad();chSub();chStaff();mkWallet();frWSub();frUnLoad()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
@@ -3111,7 +3111,7 @@ function clInit(){
  clUI();
 }
 /* AMIGOS (2026-12-04; detalle en docs/progresion.md y SQL en docs/supabase_amigos.sql). Tablas `profiles` (apodo y etapa públicos, NO la partida) y `friends` (a pide, b acepta). Todo con RLS. «Conectado» sale del canal de presencia «online», que ahora también publica el id de la cuenta. frP: undefined = cargando, null = sin apodo todavía; frL = relaciones ya con apodo y etapa del otro. */
-var frP=undefined,frL=[],frOn={},frMsg="",frSt=-1,frBusy=false,frEdit=false,frN=0,frU="",frTried=0,frBt=-1,frErr="",clOnC=null,clOnS=0,FRRE=/^[A-Za-z0-9_ ÁÉÍÓÚÜÑáéíóúüñ]{3,16}$/;
+var frP=undefined,frL=[],frOn={},frMsg="",frSt=-1,frPw=-1,frBusy=false,frEdit=false,frN=0,frU="",frTried=0,frBt=-1,frErr="",clOnC=null,clOnS=0,FRRE=/^[A-Za-z0-9_ ÁÉÍÓÚÜÑáéíóúüñ]{3,16}$/;
 function frVis(){var p=$("p-fri");return !!p&&!p.hidden}
 function frUI(){var b=$("frb");if(!b)return;var h,me=CU&&CU.id;
  if(!SB)h='<p class="dim">Los amigos necesitan la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).</p>';
@@ -3141,7 +3141,7 @@ function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
     if(p.error)throw p.error;var m={};(p.data||[]).forEach(function(x){m[x.user_id]=x});
     frL=rows.map(function(x){var id=x.a===me?x.b:x.a,q=m[id]||{};return {id:id,nick:q.nick||"?",stage:q.stage|0,ok:x.status==="ok",mine:x.a===me}})})})
  }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();chUI();if(mkVis())mkRender();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
-function frPush(){if(!SB||!CU||!frP)return;var bt=S.best|0;if(frBt!==bt){frBt=bt;SB.from("profiles").update({best:bt}).eq("user_id",CU.id).then(function(){})} /* etapa más alta superada: el servidor la usa para abrir el mercado (profiles.best, ver supabase_mercado.sql); si la columna aún no existe el error se ignora */
+function frPush(){if(!SB||!CU||!frP)return;var bt=S.best|0,pw=teamPow()|0;if(frBt!==bt||frPw!==pw){frBt=bt;frPw=pw;SB.from("profiles").update({best:bt,power:pw}).eq("user_id",CU.id).then(function(){})} /* etapa más alta superada: el servidor la usa para abrir el mercado (profiles.best, ver supabase_mercado.sql); si la columna aún no existe el error se ignora */
  var sn="";try{sn=JSON.stringify(frSnap())}catch(e){}if(sn&&sn!==frSn){frSn=sn;SB.from("profile_public").upsert({user_id:CU.id,data:JSON.parse(sn),updated_at:new Date().toISOString()}).then(function(){},function(){})} /* foto del perfil para los amigos (equipo, mascotas, estadísticas); si la tabla aún no existe, el error se ignora */
  if(frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
 function frFin(ok,t){frMsg=ok?t:"No se pudo: "+t;frUI()}
@@ -3362,6 +3362,42 @@ function mkClick(e){var b=e.target.closest("[data-mk]");if(!b)return;var k=b.dat
  else if(k.indexOf("c:")===0){mkCat=k.slice(2);mkRender()}
  else if(k.indexOf("s:")===0)mkCard(+k.slice(2),true);
  else if(k.indexOf("b:")===0||k.indexOf("m:")===0)mkCard(k.slice(2),false)}
+/* RANKING (2026-12-04, pendiente nº 28; SQL en docs/supabase_ranking.sql). Pestaña «Ranking» del grupo Social: dos listas, 🏔️ Etapa más alta (`profiles.best`) y 💪 Poder (`profiles.power` = `teamPow()`), top 50 más tu posición, con filtro «Solo mis amigos» y un interruptor para ocultarte (`profiles.oculto`). Las listas las da el servidor (`ranking_top`, `ranking_mi`), que ya quita bloqueados, ocultos y cuentas nuevas de menos de 24 h, y recorta las subidas demasiado rápidas. Tocar a alguien: si es amigo, su tarjeta de amigo; si no, una tarjeta con 👀 Personajes y equipo, 🐾 Mascotas y ➕ Añadir amigo (el perfil de quien sale en el ranking lo puede ver cualquiera). */
+var rkK="best",rkAm=false,rkL=[],rkMe=null,rkErr="",rkLd=false,rkMsg="";
+function rkVis(){var p=$("p-rank");return !!p&&!p.hidden}
+function rkLoad(){if(!SB||!CU){rkUI();return}if(rkLd)return;rkLd=true;var k=rkK;rkErr="";rkUI();
+ SB.rpc("ranking_top",{p_kind:k,p_amigos:rkAm}).then(function(a){if(a.error)throw a.error;if(k!==rkK){rkLd=false;return rkLoad()}rkL=a.data||[];return SB.rpc("ranking_mi",{p_kind:k})}).then(function(b){
+  if(!b)return;if(b.error)throw b.error;var d=Array.isArray(b.data)?b.data[0]:b.data;rkMe=d||null;rkLd=false;rkUI()},function(e){rkLd=false;rkErr=String(e&&e.message||e);rkUI()})}
+function rkUI(){var b=$("rkb");if(!b)return;var h,me=CU&&CU.id;
+ if(!SB)h='<p class="dim">El ranking necesita la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).</p>';
+ else if(!CU)h='<p class="dim">Para salir en el ranking entra con tu cuenta (Discord o Google) en la pestaña Partida.</p><div class="sumrow"><button class="btn" data-rk="go">Ir a Partida</button></div>';
+ else if(frP===null)h='<p class="dim">Primero elige tu apodo en la pestaña Amigos: es el nombre con el que sales en el ranking.</p><div class="sumrow"><button class="btn" data-rk="fri">Ir a Amigos</button></div>';
+ else{h='<div class="bgtabs"><button class="bgt'+(rkK==="best"?" on":"")+'" data-rk="k:best">🏔️ Etapa más alta</button><button class="bgt'+(rkK==="pow"?" on":"")+'" data-rk="k:pow">💪 Poder</button></div><div class="sumrow"><button class="btn'+(rkAm?" on":"")+'" data-rk="am">'+(rkAm?"✓ ":"")+'Solo mis amigos</button><button class="btn" data-rk="re">🔄 Actualizar</button></div>';
+  if(rkErr)h+='<p>No se pudo cargar el ranking.</p><p class="dim">'+esc(rkErr)+'</p>';
+  else if(rkLd&&!rkL.length)h+='<p class="dim">Cargando…</p>';
+  else{var fid={};frL.forEach(function(x){if(x.ok)fid[x.id]=1});
+   if(rkMe)h+='<div class="frr" style="border-color:var(--gold)"><span>'+(rkMe.oculto?'🙈 Estás oculto: nadie te ve en la lista.':(rkMe.pos?'Tu puesto: <b>#'+rkMe.pos+'</b> de '+rkMe.total:'Todavía no sales en la lista (las cuentas nuevas aparecen a las 24 h).'))+'</span><span><b>'+fmt(+rkMe.valor)+'</b></span></div>';
+   h+=rkL.length?rkL.map(function(r){var mine=r.user_id===me,m=r.pos<=3?["🥇","🥈","🥉"][r.pos-1]:"#"+r.pos;return '<div class="frr tap'+(mine?" rkme":"")+'" data-rk="p:'+r.user_id+'"><span>'+m+' '+esc(r.nick)+chTag(r.user_id)+(fid[r.user_id]?' 🤝':'')+'</span><b>'+fmt(+r.valor)+'</b></div>'}).join(""):'<p class="dim">'+(rkAm?"Ninguno de tus amigos sale todavía.":"Todavía no hay nadie en el ranking.")+'</p>';
+   h+='<div class="sumrow" style="justify-content:center"><button class="btn" data-rk="hide">'+(rkMe&&rkMe.oculto?"👁️ Volver a aparecer en el ranking":"🙈 Ocultarme del ranking")+'</button></div>'}}
+ if(rkMsg&&CU)h+='<div class="dim">'+esc(rkMsg)+'</div>';
+ b.innerHTML=h}
+function rkCard(id){var r=rkL.filter(function(x){return x.user_id===id})[0];if(!r)return;
+ if(frL.some(function(x){return x.id===id&&x.ok})){frCard(id);return}
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>'+esc(r.nick)+chTag(id)+'</h2><p>'+(rkK==="pow"?"💪 Poder <b>":"🏔️ Etapa más alta <b>")+fmt(+r.valor)+'</b> · Puesto #'+r.pos+'</p><div class="frm"><button class="btn" data-k="c">👀 Personajes y equipo</button><button class="btn" data-k="p">🐾 Mascotas</button>'+(id===CU.id?'':'<button class="btn" data-k="add">➕ Añadir amigo</button>')+'</div><div class="sumrow" style="justify-content:center"><button class="btn" data-k="x">Cerrar</button></div></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.k;o.remove();
+  if(k==="c")frView(id,"c",r.nick);else if(k==="p")frView(id,"p",r.nick);
+  else if(k==="add"){frReq(id,r.nick);rkMsg="✓ Solicitud enviada a "+r.nick+" (mira la pestaña Amigos).";rkUI()}});
+ document.body.appendChild(o)}
+function rkHide(){var v=!(rkMe&&rkMe.oculto);SB.from("profiles").update({oculto:v}).eq("user_id",CU.id).then(function(r){rkMsg=r.error?"No se pudo cambiar: "+r.error.message:(v?"🙈 Ya no sales en el ranking (tus amigos siguen viendo tu perfil).":"👁️ Vuelves a salir en el ranking.");rkLoad()},function(){rkMsg="Sin conexión con la nube.";rkUI()})}
+function rkClick(e){var b=e.target.closest("[data-rk]");if(!b)return;var k=b.dataset.rk;
+ if(k==="go")goPanel("save");else if(k==="fri")goPanel("fri");
+ else if(!CU)return;
+ else if(k.indexOf("k:")===0){rkK=k.slice(2);rkL=[];rkMsg="";rkLoad()}
+ else if(k==="am"){rkAm=!rkAm;rkMsg="";rkL=[];rkLoad()}
+ else if(k==="re"){rkMsg="";rkLoad()}
+ else if(k==="hide")rkHide();
+ else if(k.indexOf("p:")===0)rkCard(k.slice(2))}
 /* PERFIL DE AMIGOS Y SUSURROS (2026-12-04, pedido del usuario: «chafardear a tu amigo al 100 %»; SQL en docs/supabase_social.sql). Tocar un amigo abre su tarjeta: 💬 Susurrar (mensajes privados solo entre amigos, en directo, con globito de no leídos), 👀 Personajes y equipo y 🐾 Mascotas. El perfil es una FOTO (`frSnap`) que el juego de cada uno calcula y sube a `profile_public` (la leen solo sus amigos): nivel y estadísticas de cada personaje, cada pieza equipada con su nivel y estadísticas, y las mascotas desbloqueadas con estrellas, nivel y si van equipadas. Son textos ya calculados, así que se ve igual aunque las versiones del juego sean distintas. */
 var frPP={},frUn={},frCv=null,frWCh=null,frSn="";
 function frUnT(){var n=0,k;for(k in frUn)n+=frUn[k];return n}
@@ -3395,10 +3431,10 @@ function frWhisper(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x|
  frUn[id]=0;SB.rpc("whisper_read",{p_from:id}).then(function(){frUI();render()},function(){})}
 function frPcRows(c){return SLOTS.map(function(sl){var p=c.eq.filter(function(q){return q.s===sl[0]})[0];
  return p?'<div class="frr" style="border-color:var(--r'+(p.r|0)+')"><span>'+esc(p.i)+' <b>'+esc(p.n)+'</b> <span class="dim">Nv '+(p.l|0)+'</span><br><small class="dim">'+esc(p.t)+'</small></span></div>':'<div class="frr dim"><span>'+sl[2]+' '+sl[1]+': vacío</span></div>'}).join("")}
-function frView(id,kind){var x=frL.filter(function(y){return y.id===id})[0];if(!x||!CU)return;var o=document.createElement("div"),d=null,ci=0;o.className="ovl";
+function frView(id,kind,nick){var x=frL.filter(function(y){return y.id===id})[0]||(nick?{nick:nick}:null);if(!x||!CU)return;var o=document.createElement("div"),d=null,ci=0;o.className="ovl";
  o.innerHTML='<div class="win long"><h2>'+esc(x.nick)+chTag(id)+'</h2><p class="dim">Cargando…</p></div>';
  function draw(){var h='<h2>'+esc(x.nick)+chTag(id)+'</h2>';
-  if(!d){h+='<p class="dim">Todavía no hay datos: tu amigo tiene que abrir el juego con la versión nueva y haber entrado con su cuenta.</p>'}
+  if(!d){h+='<p class="dim">Todavía no hay datos de este jugador: tiene que abrir el juego con la versión nueva y haber entrado con su cuenta (y, si no es tu amigo, no estar oculto del ranking).</p>'}
   else{h+='<p class="dim">Etapa '+(d.stage|0)+' (máx. '+(d.best|0)+')</p><div class="bgtabs"><button class="bgt'+(kind==="c"?" on":"")+'" data-v="tc">👤 Personajes</button><button class="bgt'+(kind==="p"?" on":"")+'" data-v="tp">🐾 Mascotas</button></div>';
    if(kind==="c"){var cs=d.cs||[];if(ci>=cs.length)ci=0;
     if(!cs.length)h+='<p class="dim">No tiene personajes todavía.</p>';
@@ -3411,7 +3447,7 @@ function frView(id,kind){var x=frL.filter(function(y){return y.id===id})[0];if(!
   h+='<div class="sumrow" style="justify-content:center"><button class="btn" data-v="back">◀ Volver</button><button class="btn" data-v="x">Cerrar</button></div>';
   o.firstChild.innerHTML=h}
  o.addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.v;
-  if(k==="x")o.remove();else if(k==="back"){o.remove();frCard(id)}else if(k==="tc"){kind="c";draw()}else if(k==="tp"){kind="p";draw()}else if(k.indexOf("c:")===0){ci=+k.slice(2);draw()}});
+  if(k==="x")o.remove();else if(k==="back"){o.remove();if(frL.some(function(y){return y.id===id}))frCard(id);else rkCard(id)}else if(k==="tc"){kind="c";draw()}else if(k==="tp"){kind="p";draw()}else if(k.indexOf("c:")===0){ci=+k.slice(2);draw()}});
  document.body.appendChild(o);
  SB.from("profile_public").select("data").eq("user_id",id).maybeSingle().then(function(r){d=r.data&&r.data.data&&typeof r.data.data==="object"?r.data.data:null;draw()},function(){draw()})}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
@@ -3427,7 +3463,7 @@ function init(){
  $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick,false);$("p-sk").addEventListener("click",function(e){if(trMoved&&e.target.closest("#trv")){e.stopPropagation();e.preventDefault();trMoved=false}},true);$("p-sk").addEventListener("input",function(e){if(e.target.id==="trzr"){var v=$("trv");if(v){var rc=v.getBoundingClientRect();trZoomAt(e.target.value/100,rc.left+rc.width/2,rc.top+rc.height/2)}}});$("p-sk").addEventListener("pointerdown",trDown);window.addEventListener("pointermove",trMove);window.addEventListener("pointerup",trUp);window.addEventListener("pointercancel",trUp);$("p-sk").addEventListener("wheel",trWheel,{passive:false});$("p-mg").addEventListener("click",mgClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]"),gf=e.target.closest("button[data-go]"),sf=e.target.closest("button[data-sf]");if(sf){if(!sf.disabled)sealFuse(false)}else if(gf){goPanel(gf.dataset.go)}else if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
-  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="mkt"){mkMsg="";frPush();mkRender();mkLoad()}if(b.dataset.p==="chat"){chErr="";chUI();chLoad()}if(b.dataset.p==="fri"){if(frP)frMsg="";else frTried=0;frUI();frLoad()}
+  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="mkt"){mkMsg="";frPush();mkRender();mkLoad()}if(b.dataset.p==="chat"){chErr="";chUI();chLoad()}if(b.dataset.p==="rank"){rkMsg="";rkUI();rkLoad()}if(b.dataset.p==="fri"){if(frP)frMsg="";else frTried=0;frUI();frLoad()}
   document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
   document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});gdone(b.dataset.p);fitArena();chwShow();if(b.dataset.p==="chat"){chUnread=0;chwBadge()}render()});window.addEventListener("resize",fitArena);
 
@@ -3492,7 +3528,7 @@ $("ln").onclick=function(){
   else{S.own[25]={n:1};addComp(25);giveStaff();banner(25)}
   dirty=true;arenaKey="";fitTeam();render()};
   function goStage(n){S.stage=Math.max(1,n);spawn();tHP=tstats().hp;log("Saltas a la etapa "+S.stage+" (prueba).");render()}
-  $("tg").onclick=function(){S.gil+=10000;log("+10.000 oro (prueba).");render()};$("tinr").onclick=function(){S.inc.n=0;S.inc.mx=0;S.inc.d=incDay();log("Entradas de incursión renovadas (prueba).");incKey="";render()};$("tpm").onclick=function(){S.mats.piedra_mejora=(S.mats.piedra_mejora||0)+10;log("+10 piedras de mejora (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
+  $("gset").onclick=function(){var v=$("gon").value.trim(),n=Math.floor(+v);if(v===""||!isFinite(n)||n<0)return;S.gil=Math.min(n,Number.MAX_SAFE_INTEGER);log("Oro fijado a "+fmt(S.gil)+" (prueba).");save();render()};$("gon").onkeydown=function(e){if(e.key==="Enter")$("gset").onclick()};$("tg").onclick=function(){S.gil+=10000;log("+10.000 oro (prueba).");render()};$("tinr").onclick=function(){S.inc.n=0;S.inc.mx=0;S.inc.d=incDay();log("Entradas de incursión renovadas (prueba).");incKey="";render()};$("tpm").onclick=function(){S.mats.piedra_mejora=(S.mats.piedra_mejora||0)+10;log("+10 piedras de mejora (prueba).");render()};$("tc").onclick=function(){S.cry+=10;log("+10 cristales (prueba).");render()};
   (function(){var h="";for(var i=1;i<=FLMAX;i++)h+="<option value=\""+i+"\">Nivel de oficio "+i+"</option>";$("tfl").innerHTML=h})();
   $("tfg").onclick=function(){var j=$("tfj").value,n=+$("tfl").value;var f=fLv(26,j);f.lv=n;f.xp=0;dirty=true;save();log(JOBS[j].n+": nivel de oficio "+n+" para "+CH[26][0]+" (prueba).");render()};
   var TPRI={26:["a","c","pc","v","h","d"],24:["a","h","d","pc","c","v"],25:["a","h","d","v","pc","c"]}; /* prioridad de estadísticas del botón «Rellenar el árbol» (2026-12-02) */

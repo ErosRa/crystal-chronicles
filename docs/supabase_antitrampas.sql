@@ -1,5 +1,6 @@
 -- ANTITRAMPAS (2026-12-04, pendiente nº 24). Pegar ENTERO en Supabase > SQL Editor > Create a new snippet > Run. Se puede ejecutar más de una vez.
 -- Necesita haber ejecutado antes: supabase_amigos, supabase_chat, supabase_palabras, supabase_social y supabase_mercado.
+-- (Si vuelves a ejecutar este archivo, ejecuta DESPUÉS supabase_ranking.sql: redefine profiles_guard.)
 -- Qué hace (detalle en docs/progresion.md, «Antitrampas»):
 --   1) Cuentas: columnas created_at, exento y banned en profiles. Las cuentas que YA existen quedan «exentas» (se saltan la espera de 24 h y las retenciones de oro);
 --      las que se creen desde ahora, no. Solo tú puedes cambiar exento/banned (desde el panel o este editor): el juego no puede.

@@ -106,7 +106,7 @@ Hoy TODOS los iconos son emojis del sistema (se ven distinto según el móvil y 
 
 ### ICONOS NUEVOS PENDIENTES (se rellena SOLO desde aquí, a partir de las 3 hojas de arriba)
 Regla (orden del usuario, 2026-12-01): cada habilidad, objeto, material, magia, estado, nodo, pestaña, etc. NUEVO que necesite su propio icono se apunta aquí EN EL MOMENTO, y mientras tanto usa un emoji PROVISIONAL (anotado entre paréntesis). Cuando haya 32 pendientes (casi una hoja, el usuario lo cambió de 36 a 32 el 2026-12-01), AVISAR al usuario y darle el prompt (misma parte común que las hojas 1-3, ver arriba). Al implementarse, borrarlos de esta lista y de este apartado.
-Pendientes ahora (26/32; el 26 es nuevo), los 10 primeros a REPETIR o MEJORAR (el emoji provisional se ve entre paréntesis; si no hay emoji, se queda el icono actual hasta que llegue el nuevo):
+Pendientes ahora (27/32; el 27 es nuevo), los 10 primeros a REPETIR o MEJORAR (el emoji provisional se ve entre paréntesis; si no hay emoji, se queda el icono actual hasta que llegue el nuevo):
 1. Reflejos (magia; 🔵): el de la hoja 2 salió como una bota con rayas, igual que velocidad.
 2. Antídoto (objeto): casi igual que la Panacea (dos botellas verdes con hoja). Hacerlo distinto (p. ej. frasco azul claro con una gota).
 3. Colmillo de jabalí (material): se parece mucho al de lobo; hacer un colmillo grueso y recto, con la raíz marrón.
@@ -133,6 +133,7 @@ Pendientes ahora (26/32; el 26 es nuevo), los 10 primeros a REPETIR o MEJORAR (e
 24. Pestaña «Chat» (💬 provisional, 2026-12-04; grupo «Social»; también el botón del chat flotante en Batalla): un globo de diálogo, mismo estilo que los demás iconos de menú.
 25. Grupo «Social» del menú (🤝 provisional, 2026-12-04): dos siluetas con un globo de diálogo, o dos manos estrechándose; azul sobre azul NO (que se vea).
 26. Grupo/pestaña «Mercado» (🏪 provisional, 2026-12-04): un puesto o mostrador de tienda, o una bolsa de monedas con una balanza; que se vea sobre azul.
+27. Pestaña «Ranking» (🏆 provisional, 2026-12-04; grupo «Social»; sin icono propio todavía): una copa o un podio con tres escalones, mismo estilo que los demás iconos de menú.
 Candidatos a icono nuevo que aún NO existen (sin contar hasta que se necesiten): zona Selva (árbol), zona Clan (aldea), AFK (dormir), diálogo, tiempo ralentizado (reloj de arena), dado/probabilidad, entrada de incursión (puerta), hacha, pico, fuego/Llamarada, estrella vacía, dificultad (3), victoria, derrota, revivir, mascota equipada, pieza nueva, equipar, pausa.
 
 ### ICONOS PROPIOS: ESTADO (2026-12-01)

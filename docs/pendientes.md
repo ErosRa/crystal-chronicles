@@ -40,7 +40,7 @@ NUMERACIÓN (orden del usuario, 2026-12-02): los números van SEGUIDOS, sin salt
 
 26. COMPARTIR UN OBJETO EN EL CHAT tocándolo (aparcado por el usuario, 2026-12-04). La tarjeta del chat ya existe.
 27. VER HABILIDADES Y MAGIAS DEL AMIGO (aparcado por el usuario, 2026-12-04). Habría que añadirlas a la foto `frSnap` del perfil (ver `docs/progresion.md`, «Perfil de amigos»).
-28. RANKING ENTRE JUGADORES (aparcado por el usuario, 2026-12-04: se puede poner, más adelante). Antes, el punto 24 (antitrampas). Tablón de noticias: solo propuesto.
+28. RANKING — PRIMERA VERSIÓN HECHA (2026-12-04, etapa y poder; ver `docs/progresion.md` «RANKING»; falta ejecutar `docs/supabase_ranking.sql` y probarlo con cuentas reales). Sin hacer: ranking de Colección y tablón de noticias (solo propuestos).
 
 Ideas más pequeñas en cada `docs/*.md` (buscar «PENDIENTE»).
 

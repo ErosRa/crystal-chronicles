@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/icono_64.png">
 <link rel="apple-touch-icon" href="assets/img/icono_180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=355">
+<link rel="stylesheet" href="style.css?v=356">
 </head>
 <body>
 <div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda en este dispositivo. Para no perderla ni perder el avance si cambias de móvil, entra con tu cuenta en Más → Partida (guardado en la nube) o copia el código de vez en cuando.</p><button class="btn" id="splok">Entendido</button></div></div></div>
@@ -78,6 +78,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <button class="tab" role="tab" data-p="save" aria-selected="false" aria-label="Partida"><span class="ti">💾</span><span class="tl">Partida</span></button>
   <button class="tab" role="tab" data-p="fri" aria-selected="false" aria-label="Amigos"><span class="ti">🤝</span><span class="tl">Amigos</span></button>
   <button class="tab" role="tab" data-p="chat" aria-selected="false" aria-label="Chat"><span class="ti">💬</span><span class="tl">Chat</span></button>
+  <button class="tab" role="tab" data-p="rank" aria-selected="false" aria-label="Ranking"><span class="ti">🏆</span><span class="tl">Ranking</span></button>
   <button class="tab" role="tab" data-p="tut" aria-selected="false" aria-label="Tutoriales"><span class="ti">❓</span><span class="tl">Tutorial</span></button>
   <button class="tab" role="tab" data-p="about" aria-selected="false" aria-label="Novedades"><span class="ti">📰</span><span class="tl">Novedades</span></button>
  <button class="tab" id="ttest" role="tab" data-p="test" aria-selected="false" aria-label="Pruebas" hidden><span class="ti">🧪</span><span class="tl">Pruebas</span></button>
@@ -192,6 +193,11 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <div id="mkb"></div>
  </div>
 
+ <div class="win panel" id="p-rank" hidden>
+  <h2>🏆 Ranking</h2>
+  <div id="rkb"></div>
+ </div>
+
  <div class="win panel" id="p-chat" hidden>
   <h2>💬 Chat</h2>
   <div id="chn" class="dim"></div>
@@ -237,6 +243,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
   <div class="sumrow"><button class="btn" id="sm10">Etapa −10</button><button class="btn" id="sp10">Etapa +10</button><input type="number" id="sn" min="1" placeholder="Etapa nº" style="width:110px;font-size:18px"><button class="btn" id="sgo">Ir a esa etapa</button><button class="btn" id="sbest">Ir a mi mejor etapa</button></div>
   <h2 style="font-size:16px;margin-top:8px">Recursos</h2>
   <div class="sumrow"><button class="btn" id="tg">+10.000 oro</button><button class="btn" id="tc">+10 cristales</button><button class="btn" id="tpm">+10 piedras de mejora</button><button class="btn" id="tinr">Renovar entradas de incursión</button></div>
+  <div class="sumrow"><input type="number" id="gon" min="0" step="1" placeholder="Oro exacto" style="width:150px;font-size:18px"><button class="btn" id="gset">Fijar oro a esa cantidad</button></div>
   <h2 style="font-size:16px;margin-top:8px">Materiales, gemas y objetos</h2>
   <div class="sumrow"><button class="btn" id="tmf">🌳 +50 madera y mineral</button><button class="btn" id="tm">🦷 +50 materiales de enemigos</button><button class="btn" id="tmr">🌙 +5 materiales raros</button></div>
   <div class="sumrow"><button class="btn" id="tsh">🔷 +50 esquirlas arcanas</button><button class="btn" id="tge">💠 +1 gema de cada magia</button></div>
@@ -266,6 +273,6 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
 </div>
 <script src="sprites.js?v=320"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="game.js?v=428"></script>
+<script src="game.js?v=431"></script>
 </body>
 </html>
