@@ -1822,15 +1822,19 @@ var HFX=null,HFXR=0;
 function fgOn(){return Array.isArray(S.gq)&&S.gq[0]==="map"&&!!gcur()&&!hdn()} /* solo se fuerza estando en Batalla (2026-12-04, queja del usuario: tras la guía del Farmeo la pantalla quedaba gris y no dejaba probar el farmeo; antes se forzaba en cualquier pestaña) */ /* guía de la barra de etapas, FORZADA (2026-12-04) */
 function lpOn(){return S.tutLp===1&&!INC&&canLoop()} /* tutorial forzado del bucle (activo solo en una etapa libre) */
 function ukOn(){return (S.tutSk!==3&&(S.tutSk===1||(!!gcur()&&gcur()[0]==="sk"&&skPending())))||fgOn()||lpOn()} /* tutorial forzado de desbloquear la primera habilidad de Kuro (2026-12-04) */
+var HFB=false,HFE=[]; /* HFB = hay tutorial forzado en pantalla; HFE = lo único que se puede tocar (2026-12-04: la capa gris ya no bloquea ella, ver el bloqueo de abajo) */
 function hfxUpdate(){
  var els=[],uk=ukOn(),on=(HTUT||HUM||uk)&&!document.querySelector(".ovl");
  if(on){els=[].slice.call(document.querySelectorAll(".ht"));if(HUM||uk)[].forEach.call(document.querySelectorAll("#gtabs .gd,#subtabs .gd"),function(e){els.push(e)});if(fgOn()){els.push($("map"));if(hdn()){var bg=GROUPS.filter(function(g){return g[3].indexOf("battle")>-1})[0],bb=bg&&document.querySelector('#gtabs button[data-g="'+bg[0]+'"]');if(bb)els.push(bb)}}if(lpOn()&&RSEL&&$("rstx"))els.push($("rstx"));if(uk)[].forEach.call(document.querySelectorAll("#trv .tn2.gd,.skc .btn.gd"),function(e){els.push(e)});var tc=$("tutc");if(HTUT&&tc&&!tc.hidden)els.push(tc)}
+ HFB=on;HFE=els;
  var W=window.innerWidth,H=window.innerHeight,rs=els.map(function(e){return e.getBoundingClientRect()}).filter(function(r){return r.width>0&&r.height>0&&r.bottom>0&&r.top<H});
  if(!rs.length){if(HFX)HFX.hidden=true;return}
  if(!HFX){HFX=document.createElement("div");HFX.id="hfx";document.body.appendChild(HFX)}
  var d="M0 0H"+W+"V"+H+"H0Z"+rs.map(function(r){var w=Math.round(r.width+12),h=Math.round(r.height+12);return "M"+Math.round(r.left-6)+" "+Math.round(r.top-6)+"h"+w+"v"+h+"h-"+w+"Z"}).join("");
  var v="path(evenodd,'"+d+"')";if(HFX.dataset.d!==v){HFX.dataset.d=v;HFX.style.clipPath=v;HFX.style.webkitClipPath=v}HFX.hidden=false}
-function hfxLoop(){hfxUpdate();if(HTUT||HUM||ukOn())requestAnimationFrame(hfxLoop);else{HFXR=0;if(HFX)HFX.hidden=true}}
+/* BLOQUEO DE TOQUES DURANTE LOS TUTORIALES FORZADOS (2026-12-04, queja del usuario: la barra de etapas no se podía deslizar con el dedo): antes bloqueaba la propia capa `#hfx` con un hueco (`clip-path`), pero en el móvil el hueco deja pasar el toque y NO el deslizar. Ahora `#hfx` es solo visual (`pointer-events:none`) y este escuchador (fase de captura) corta todo toque que no caiga dentro de `HFE`. */
+["pointerdown","touchstart","mousedown","click"].forEach(function(t){document.addEventListener(t,function(e){if(!HFB||!e.target||!e.target.closest)return;if(document.querySelector(".ovl"))return;for(var i=0;i<HFE.length;i++)if(HFE[i]&&HFE[i].contains(e.target))return;e.stopPropagation();if(e.cancelable)e.preventDefault()},{capture:true,passive:false})});
+function hfxLoop(){hfxUpdate();if(HTUT||HUM||ukOn())requestAnimationFrame(hfxLoop);else{HFXR=0;HFB=false;HFE=[];if(HFX)HFX.hidden=true}}
 function sumGroup(){return GROUPS.filter(function(g){return g[3].indexOf("sum")>-1})[0][0]}
 document.addEventListener("click",function(e){if(!HUM)return;var b=e.target.closest&&e.target.closest("#gtabs button,#subtabs button");if(!b)return;if(b.dataset.g===sumGroup()||b.dataset.p==="sum")return;e.stopPropagation();e.preventDefault()},true);
 function fHint(el,txt){var h=$("taphint");if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}

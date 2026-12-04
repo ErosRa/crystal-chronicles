@@ -623,5 +623,5 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 /* Tutoriales guiados y forzados (2026-12-04): resalte fuerte del elemento a tocar y resto de la pantalla en blanco y negro (`#hfx`, ver game.js) */
 .tuth.ht{outline:3px solid #ffe14a;outline-offset:3px;animation:htp .6s ease-in-out infinite alternate}
 @keyframes htp{from{box-shadow:0 0 6px 2px rgba(255,225,74,.7)}to{box-shadow:0 0 26px 10px rgba(255,225,74,1)}}
-#hfx{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28);-webkit-backdrop-filter:grayscale(1) brightness(.7);backdrop-filter:grayscale(1) brightness(.7)}
+#hfx{position:fixed;inset:0;z-index:55;pointer-events:none;background:rgba(0,0,0,.28);-webkit-backdrop-filter:grayscale(1) brightness(.7);backdrop-filter:grayscale(1) brightness(.7)}
 #hfx[hidden]{display:none}
