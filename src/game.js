@@ -292,10 +292,10 @@ function wandShow(ex){
  var a=$("arena");if(!a||zoneIx(S.stage)!==0||!a.style.backgroundImage)return;
  var W=a.offsetWidth,H=a.offsetHeight,sc=Math.max(W/1375,H/768),ox=(W-1375*sc)/2,oy=H-768*sc,
   X=function(x){return Math.round(x*sc+ox)},Y=function(y){return Math.round(y*sc+oy)},
-  ww=Math.round(220*sc),wh=Math.round(ww*364/340),ex=X(930),fy=Y(385),wst=S.stage,
+  ww=Math.round(220*sc),wh=Math.round(ww*364/340),wx=X(930),fy=Y(385),wst=S.stage,
   wl=document.createElement("div"),w=document.createElement("div");
  wl.className="wwl";wl.id="wwl";wl.style.backgroundImage='url("'+ORIN.m+'")';wl.style.left=(ox+MURO.x*sc)+"px";wl.style.top=(oy+MURO.y*sc)+"px";wl.style.width=(MURO.w*sc)+"px";wl.style.height=(MURO.h*sc)+"px";
- w.className="wand";w.id="wand";w.style.width=ww+"px";w.style.left=(ex-8-Math.round(.4*ww))+"px";w.style.top=(fy-Math.round(.35*wh))+"px";
+ w.className="wand";w.id="wand";w.style.width=ww+"px";w.style.left=(wx-8-Math.round(.4*ww))+"px";w.style.top=(fy-Math.round(.35*wh))+"px";
  w.innerHTML=wandImg().replace('class="orin wf"','class="orin wf"').replace('class="orin"','class="orin wf"');
  /* El globo «Tss…» va APARTE, por encima de todo (z-index 15): los enemigos grandes (araña, oso, Bestia) tapaban a Orin y no se le podía pulsar (2026-11-30). Pulsar el globo = pulsar a Orin. Además `.foe` ya no recibe toques (pointer-events:none) y los atraviesan hasta Orin. */
  var bb=document.createElement("div");bb.className="wb wb2";bb.id="wbb";bb.textContent="Tss…";bb.style.left=(parseFloat(w.style.left)-50)+"px";bb.style.top=(parseFloat(w.style.top)-36)+"px";

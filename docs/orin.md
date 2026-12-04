@@ -15,3 +15,6 @@ Error: cuando Orin se asoma de paso en etapas con un enemigo GRANDE (araña, oso
 ## PAUSA AL TOCAR A ORIN Y GLOBO «¡VIAJERO, VEN AQUÍ!» (hecho 2026-11-30, pedido urgente del usuario)
 - Pausa: `wandTalk` pone `tutPause=true` al abrir la ventana de Orin y el botón de cerrar («Hasta luego», `data-w="x"`) la quita. Antes: el combate seguía mientras hablabas con él (podías ganar o caer con la ventana abierta); cambiado porque el usuario quería poder hablar con calma.
 - Globo: el globo aparte `#wbb` sale con «Tss…» y a los 1,1 s cambia a «¡Viajero, ven aquí!» (en `wandShow`; `clampB` lo mantiene dentro de la arena en pantallas estrechas). Antes: solo «Tss…»; cambiado para llamar más la atención. Subido `?v=` a 254.
+
+## ERROR: ORIN NO DABA LA MISIÓN (arreglado 2026-12-04)
+- Síntoma: en la etapa 5 (y en las demás de `APP`) Orin salía, pero no ofrecía el encargo. Causa: en `wandShow` la variable interior `ex` (posición X en pantalla) pisaba al parámetro `ex` («visita de paso»), así que `wandTalk` siempre recibía un número (verdadero) y TODA aparición se trataba como visita de paso; en esas solo da misión si `S.best>=at` (`S.best` = etapa más alta SUPERADA), y en la etapa 5 aún no la has superado. Arreglo: la variable interior se llama `wx`. Antes: `ex`; cambiado porque ocultaba el parámetro. Subido `?v=` a 439.
