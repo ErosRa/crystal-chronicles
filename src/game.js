@@ -1841,6 +1841,8 @@ function hfxUpdate(){
 function hfxLoop(){hfxUpdate();if(HTUT||HUM||ukOn())requestAnimationFrame(hfxLoop);else{HFXR=0;HFB=false;HFE=[];if(HFX)HFX.hidden=true}}
 function sumGroup(){return GROUPS.filter(function(g){return g[3].indexOf("sum")>-1})[0][0]}
 document.addEventListener("click",function(e){if(!HUM)return;var b=e.target.closest&&e.target.closest("#gtabs button,#subtabs button");if(!b)return;if(b.dataset.g===sumGroup()||b.dataset.p==="sum")return;e.stopPropagation();e.preventDefault()},true);
+/* Lleva la pantalla hasta el elemento señalado por un tutorial forzado (2026-12-04, pedido del usuario: que baje sola hasta que se vea el botón): al cambiar de paso, o si el elemento queda fuera de la pantalla, se desplaza suave hasta centrarlo (como al tocar el mapa). Con un margen de 1,2 s para no pelear con el dedo. */
+var FSC=0;function fScr(el,key){if(!el||!el.scrollIntoView)return;var r=el.getBoundingClientRect(),off=r.top<50||r.bottom>window.innerHeight-60,ch=HLK!==key;if(ch||(off&&Date.now()-FSC>1200)){HLK=key;FSC=Date.now();el.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"})}}
 function fHint(el,txt){var h=$("taphint");if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
  if(!el||!txt){h.hidden=true;return}
  var r=el.getBoundingClientRect(),up=r.top>40,off=r.bottom<0||r.top>window.innerHeight||r.right<0||r.left>window.innerWidth;
@@ -1854,10 +1856,10 @@ function lpStep(){
  else{var rest=[1,2,3].filter(function(n){return RSEL.indexOf(n)<0});
   if(rest.length){rest.forEach(function(n){var c=document.querySelector('#map .mn[data-n="'+n+'"]');if(c)c.classList.add("tuth","ht")});el=document.querySelector('#map .mn[data-n="'+rest[0]+'"]');tx="Toca la etapa "+rest[0]+(rest.length>1?" (y la "+rest.slice(1).join(" y la ")+")":"");k="n"+rest[0]}
   else{el=$("rsok");tx="Pulsa «Listo»"}}
- if(el){el.classList.add("tuth","ht");if(HLK!==(k||tx)){HLK=k||tx;if(el.scrollIntoView)el.scrollIntoView({block:"nearest",inline:"nearest"})}}
+ if(el){el.classList.add("tuth","ht");fScr(el,k||tx)}
  fHint(el,tx)}
 function healTick(){
- clearTimeout(HTT);if((HTUT||HUM||ukOn())&&!HFXR){HFXR=1;hfxLoop()}
+ clearTimeout(HTT);if(fgOn()&&!document.querySelector(".ovl"))fScr($("map"),"map");if((HTUT||HUM||ukOn())&&!HFXR){HFXR=1;hfxLoop()}
  if(!S.tutSk&&!skPending()&&kuroLearned().length)S.tutSk=3; /* quien ya tiene habilidades no necesita la guía */
  if(S.tutSk===1&&trHas(26,"bleed")){S.tutSk=3;dirty=true} /* Tajo sangrante desbloqueado: fin de la guía (ya no se fuerza lanzarla; antes sí, cambiado el 2026-12-04 a petición del usuario) */
  if(S.tutSk===1&&!$("p-sk").hidden&&skNode===bleedNode()&&!document.querySelector(".ovl")&&$("trv")&&!document.querySelector('.skc button[data-a="tgo"],.skc button[data-a="tunl"]')){S.tutSk=3;dirty=true;log("No se puede guiar el desbloqueo (faltan puntos): elige tú las mejoras del árbol.")} /* seguridad: si el camino hasta Tajo sangrante no se puede pagar, se suelta la pantalla */
