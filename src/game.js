@@ -3027,6 +3027,70 @@ function svImport(){
  if(!o){$("svm").textContent="Ese código no es válido. Copia el código completo desde la pestaña Partida del otro dispositivo.";return}
  askConfirm("¿Cargar esta partida?","Sustituirá la partida de este dispositivo (etapa "+S.stage+") por la del código (etapa "+o.stage+"). No se puede deshacer.","Sí, cargar",function(){S=o;save();location.reload()});
 }
+/* GUARDADO EN LA NUBE (2026-12-04, Supabase; detalle en docs/progresion.md). Opcional: sin cuenta todo sigue igual (localStorage + código). Con cuenta, la partida `S` se sube a la tabla `saves` (una fila por jugador, protegida por RLS) y se baja en otro dispositivo. `cc-sync` guarda la marca `updated_at` de la última versión de la nube que este dispositivo vio: si al subir ya no coincide, otro dispositivo subió algo → se pregunta qué partida conservar (nunca se pisa en silencio). Las claves de aquí son PÚBLICAS (publishable); la secreta nunca va en el código. */
+var SBU="https://pmobltfpdbayvwvrmuhg.supabase.co",SBK="sb_publishable_EaMXlOceZ2T5_IVNZm3H1Q_zhaILDzj",SB=null,CU=null,SYNK="cc-sync",clSync=null,clLast="",clBusy=false,clPause=false,clStarted="",clMt="";
+try{clSync=JSON.parse(localStorage.getItem(SYNK)||"null")}catch(e){}
+function clMark(u,at){clSync={u:u,at:at};try{localStorage.setItem(SYNK,JSON.stringify(clSync))}catch(e){}}
+function clMsg(t){clMt=t;var m=$("clm");if(m)m.textContent=t}
+function clStr(){var t=S.t;S.t=0;var j=JSON.stringify(S);S.t=t;return j}
+function clName(){var m=(CU&&CU.user_metadata)||{};return (m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||m.user_name||"tu cuenta"}
+function clHora(d){try{return new Date(d).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
+function clUI(){clUI0();var m=$("clm");if(m&&clMt)m.textContent=clMt}
+function clUI0(){var b=$("cloud");if(!b)return;
+ if(!SB){b.innerHTML='<p class="dim">La nube no está disponible ahora (sin conexión o bloqueada por el navegador). Puedes usar el código de abajo.</p>';return}
+ if(!CU){b.innerHTML='<p class="dim">Entra con tu cuenta y tu partida se guarda sola en la nube. En otro dispositivo, entra con la misma cuenta y sigue donde lo dejaste.</p><div class="sumrow"><button class="btn" data-cl="in:discord">Entrar con Discord</button></div><div class="dim" id="clm"></div><p class="dim">Privacidad: al entrar, tu partida se guarda en un servidor externo (Supabase) ligada a tu cuenta; solo tú puedes leerla. El creador del juego puede ver en un panel el nombre y, si tu cuenta lo tiene, el correo de quien ha entrado. Es opcional.</p>';return}
+ b.innerHTML='<p>☁ Conectado como <b>'+esc(clName())+'</b>. Tu partida se sube sola cada minuto si hay cambios.</p><div class="sumrow"><button class="btn" data-cl="up">Subir ahora</button><button class="btn" data-cl="down">Bajar de la nube</button><button class="btn" data-cl="out">Salir</button></div><div class="dim" id="clm"></div>'}
+function clOk(o){return o&&typeof o==="object"&&typeof o.stage==="number"&&o.own&&typeof o.own==="object"}
+function clTake(c){STC(victT);S=c.data;clMark(CU.id,c.updated_at);save();location.reload()}
+function clAsk(c){
+ clPause=true;
+ var o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>☁ ¿Qué partida conservas?</h2><p>La nube y este dispositivo tienen partidas distintas. La que no elijas se pierde.</p><p><b>Nube:</b> etapa '+(c.stage|0)+' · '+clHora(c.updated_at)+'<br><b>Este dispositivo:</b> etapa '+(S.stage|0)+' · '+clHora(S.t)+'</p><div class="sumrow" style="justify-content:center"><button class="btn" data-k="cloud">Usar la de la nube</button><button class="btn" data-k="local" style="border-color:#ff6a6a">Usar la de este dispositivo</button><button class="btn" data-k="later">Decidir luego</button></div></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.dataset.k;o.remove();
+  if(k==="cloud"){if(clOk(c.data))clTake(c);else{clPause=false;clMsg("La partida de la nube está dañada; no se ha cambiado nada.")}}
+  else if(k==="local"){clPause=false;clUp("force",true)}
+  else clMsg("Sincronización en pausa hasta que recargues el juego.")});
+ document.body.appendChild(o);
+}
+function clUp(mode,manual){
+ if(!SB||!CU||clPause||clBusy)return;
+ if(!mode){if(!clSync||clSync.u!==CU.id)return;mode="upd"}
+ save();var s=clStr();if(!manual&&mode==="upd"&&s===clLast)return;
+ clBusy=true;var at=new Date().toISOString(),T=SB.from("saves"),q,
+  fin=function(r){clBusy=false;
+   if(r.error&&r.error.code==="23505"||(mode==="upd"&&!r.error&&(!r.data||!r.data.length))){clStarted="";clStart();return}
+   if(r.error){clMsg("No se pudo subir: "+r.error.message);return}
+   var u=Array.isArray(r.data)?r.data[0]:r.data;clMark(CU.id,u.updated_at);clLast=s;clMsg("✓ Subida a la nube ("+clHora(u.updated_at)+").")};
+ if(mode==="ins")q=T.insert({user_id:CU.id,data:S,stage:S.stage|0,updated_at:at}).select("updated_at");
+ else if(mode==="force")q=T.upsert({user_id:CU.id,data:S,stage:S.stage|0,updated_at:at}).select("updated_at");
+ else q=T.update({data:S,stage:S.stage|0,updated_at:at}).eq("user_id",CU.id).eq("updated_at",clSync.at).select("updated_at");
+ q.then(fin,function(e){clBusy=false;clMsg("Sin conexión con la nube; se reintentará.")});
+}
+function clStart(){
+ if(!SB||!CU||clStarted===CU.id)return;clStarted=CU.id;clMsg("Comprobando la nube…");
+ SB.from("saves").select("data,stage,updated_at").eq("user_id",CU.id).maybeSingle().then(function(r){
+  if(r.error){clStarted="";clMsg("No se pudo leer la nube: "+r.error.message);return}
+  var c=r.data;
+  if(!c){clUp("ins",true);return}
+  if(clSync&&clSync.u===CU.id&&clSync.at===c.updated_at){clMsg("✓ Sincronizado con la nube.");return}
+  if(!S.hero&&S.stage<=1&&!S.kills&&clOk(c.data)){clTake(c);return}
+  clAsk(c)},function(){clStarted="";clMsg("Sin conexión con la nube.")});
+}
+function clInit(){
+ var L=window.supabase;if(!L||!L.createClient){clUI();return}
+ try{SB=L.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;clUI();return}
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";clUI();if(CU)clStart()},0)});
+ setInterval(function(){try{clUp()}catch(e){}},60000);
+ document.addEventListener("visibilitychange",function(){if(document.hidden)try{clUp()}catch(e){}});
+ $("cloud").addEventListener("click",function(e){var b=e.target.closest("button[data-cl]");if(!b||!SB)return;var k=b.dataset.cl;
+  if(k.indexOf("in:")===0){save();clMsg("Abriendo el inicio de sesión…");SB.auth.signInWithOAuth({provider:k.slice(3),options:{redirectTo:location.origin+location.pathname}})}
+  else if(k==="up"){if(!CU)return;if(!clSync||clSync.u!==CU.id){clStarted="";clStart()}else clUp("upd",true)}
+  else if(k==="down"){if(!CU)return;SB.from("saves").select("data,stage,updated_at").eq("user_id",CU.id).maybeSingle().then(function(r){
+    if(r.error||!r.data||!clOk(r.data.data)){clMsg(r.error?"No se pudo leer la nube.":"Todavía no hay partida en la nube.");return}
+    askConfirm("¿Bajar la partida de la nube?","Sustituirá la de este dispositivo (etapa "+S.stage+") por la de la nube (etapa "+(r.data.stage|0)+", "+clHora(r.data.updated_at)+"). No se puede deshacer.","Sí, bajar",function(){clTake(r.data)})})}
+  else if(k==="out"){SB.auth.signOut({scope:"local"})}});
+ clUI();
+}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
@@ -3060,7 +3124,7 @@ function init(){
   if(invSel&&(invSel.k==="bag"||invSel.k==="slot")&&!t.closest("#eqd,#eqg,#bgq")){invSel=null;renderInv();return}
   if(skNode!=="c"&&!trMoved&&!t.closest(".skc,#p-sk button,[data-n],[data-au]")){skNode="c";skKey="";render()}},true);
  $("auto").onclick=function(){if(!autoOk()){autoLockPop();return}S.auto=!S.auto;render()};
- $("svx").onclick=svExport;$("svi").onclick=svImport;
+ $("svx").onclick=svExport;$("svi").onclick=svImport;clInit();
  $("ti").onclick=function(){Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});log("+5 de cada objeto (prueba).");render()};
  $("ty").onclick=function(){team().forEach(function(id){if(alive(id))YB[id]=1});log("Barras amarillas llenas (prueba).");render()};
  $("tp").onclick=function(){team().forEach(function(id){if(alive(id))PSN[id]=true});log("Equipo envenenado (prueba).");render()};
@@ -3118,7 +3182,7 @@ $("ln").onclick=function(){
   $("sm10").onclick=function(){goStage(S.stage-10)};$("sp10").onclick=function(){goStage(S.stage+10)};$("sgo").onclick=function(){var n=parseInt($("sn").value,10);if(n>0)goStage(n)};$("sn").onkeydown=function(e){if(e.key==="Enter")$("sgo").onclick()};$("sbest").onclick=function(){goStage(S.best||1)};
   [["tlmax",LVMAX],["tl1",1]].forEach(function(b){$(b[0]).onclick=function(){Object.keys(S.own).forEach(function(id){S.own[id].lv=b[1];S.own[id].xp=0});dirty=true;initHP();skKey="";mgKey="";save();log("Nivel de todos: "+b[1]+" (prueba).");tstat();render()}});
   $("sm").onclick=function(){goStage(S.stage-1)};$("sp").onclick=function(){goStage(S.stage+1)};$("s1st").onclick=function(){goStage(1)};$("s31").onclick=function(){goStage(31)};
-  $("reset").onclick=function(){askConfirm("¿Borrar la partida?","Perderás todos tus personajes, objetos, mejoras, cristales y el progreso de etapas. Empezarás desde cero y no se puede deshacer.","Sí, borrar todo",resetAll)};
+  $("reset").onclick=function(){askConfirm("¿Borrar la partida?","Perderás todos tus personajes, objetos, mejoras, cristales y el progreso de etapas. Empezarás desde cero y no se puede deshacer."+(CU?" Como has entrado en la nube, en un minuto también se sustituirá la copia de la nube.":""),"Sí, borrar todo",resetAll)};
  if($("hren"))$("hren").onclick=function(){askName(false)};
  emoStart();
  render();if(!S.hero)askName(true);else ST0(cardTut,1500);

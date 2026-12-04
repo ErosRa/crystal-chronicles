@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="style.css?v=349">
 </head>
 <body>
-<div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda solo en este dispositivo. Para no perderla, copia el código de vez en cuando en Más → Partida → Copiar partida.</p><button class="btn" id="splok">Entendido</button></div></div></div>
+<div id="splash" aria-label="Sombra de Ángel: Réquiem"><img src="assets/img/logo_sombra_requiem.webp" alt="Sombra de Ángel: Réquiem"><p id="splt">Toca para empezar</p><div id="splm" hidden></div><button id="splv" class="splv"></button><div id="spla" hidden><div class="win"><h2>Versión de prueba</h2><p><b id="splvn"></b>: el juego está en pruebas y se le van añadiendo mejoras casi a diario. Algunas cosas pueden cambiar o fallar.</p><p class="dim">Tu partida se guarda en este dispositivo. Para no perderla ni perder el avance si cambias de móvil, entra con tu cuenta en Más → Partida (guardado en la nube) o copia el código de vez en cuando.</p><button class="btn" id="splok">Entendido</button></div></div></div>
 <script>(function(){var e=document.getElementById("splash"),T=document.getElementById("splt"),M=document.getElementById("splm"),m=null,st=0,pend="",KO="cc-opts",O={vol:30,mute:0},VER="Alfa 0.3";window.CCVER=VER;
-try{if(sessionStorage.getItem("ccSkip")){sessionStorage.removeItem("ccSkip");e.remove();return}}catch(x){}
+try{if(sessionStorage.getItem("ccSkip")){sessionStorage.removeItem("ccSkip");e.remove();return}if(/[#&?](access_token|code)=/.test(location.hash+location.search)){e.remove();return}}catch(x){} /* al volver del inicio de sesión de la nube (Discord) no se repite la pantalla de inicio */
 try{var o=JSON.parse(localStorage.getItem(KO)||"{}");if(o.v===2&&typeof o.vol==="number")O.vol=Math.max(0,Math.min(100,o.vol));O.v=2;O.mute=o.mute?1:0}catch(x){}
 function sv(){try{localStorage.setItem(KO,JSON.stringify(O))}catch(x){}}
 function vl(){return O.mute?0:O.vol/100}
@@ -182,7 +182,10 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
 
  <div class="win panel" id="p-save" hidden>
   <h2>Partida</h2>
-  <p class="dim">Para seguir jugando en otro dispositivo: pulsa «Copiar partida» y envíate el código (por ejemplo en una nota o un mensaje). En el otro dispositivo, abre esta pestaña, pega el código abajo y pulsa «Cargar partida».</p>
+  <h2 style="font-size:16px">☁ Guardado en la nube</h2>
+  <div id="cloud"></div>
+  <h2 style="font-size:16px;margin-top:12px">Copia con código</h2>
+  <p class="dim">Alternativa sin cuenta: pulsa «Copiar partida» y envíate el código (por ejemplo en una nota o un mensaje). En el otro dispositivo, abre esta pestaña, pega el código abajo y pulsa «Cargar partida».</p>
   <div class="sumrow"><button class="btn" id="svx">Copiar partida</button><button class="btn" id="svi">Cargar partida</button></div>
   <textarea id="svt" class="svt" rows="5" spellcheck="false" autocomplete="off" placeholder="Aquí aparece el código de tu partida, o pega aquí el de otro dispositivo."></textarea>
   <div class="dim" id="svm"></div>
@@ -229,6 +232,7 @@ e.addEventListener("click",function(ev){if(!ev.target.closest("#splm,#splv,#spla
  <div class="log" id="log"></div>
 </div>
 <script src="sprites.js?v=320"></script>
-<script src="game.js?v=400"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="game.js?v=402"></script>
 </body>
 </html>
