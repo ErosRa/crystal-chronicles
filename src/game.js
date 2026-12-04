@@ -2319,6 +2319,7 @@ var LYI=LY.f.concat(LY.heal.map(function(p){return p.u}),LY.buff.u,LY.bust).map(
 function lyAnim(){
  [].forEach.call(document.querySelectorAll("img.ly"),function(e){var f=LY.f[Math.floor(clk(e)/280)%LY.f.length];if(e.getAttribute("src")!==f)e.src=f})}
 function heroAnim(){syncAnim();valAnim();lyAnim();enAnim();var i=hcbIdx($("dfig")),pn=$("p-eq"),im=$("dfig");if(pn&&!pn.hidden&&im&&invChar===26&&im.dataset.f!==String(i)){im.dataset.f=i;im.src=HE.idle[i]}
+ [].forEach.call(document.querySelectorAll("img.fh"),function(e){var i=hcbIdx(e);if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.idle[i]}}); /* protagonista en el muñeco del perfil de un amigo (`frDoll`) */
  [].forEach.call(document.querySelectorAll(".hcb"),function(e){var i=hcbIdx(e);if(e.dataset.f!==String(i)){e.dataset.f=i;e.src=HE.combat[i]}})}
 function initInv(){setInterval(heroAnim,60);
  ["p-eq"].forEach(function(pid){$(pid).addEventListener("click",function(e){
@@ -3431,7 +3432,7 @@ function frWhisper(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x|
  frUn[id]=0;SB.rpc("whisper_read",{p_from:id}).then(function(){frUI();render()},function(){})}
 function frKey(p){if(p.k&&EQ[p.k])return p.k;return Object.keys(EQ).filter(function(k){return EQ[k][0]===p.n})[0]||null}
 /* Muñeco del amigo: igual que el de la Mochila (`.doll`, `.slot`, `.sl-<hueco>`), pero con los datos de su foto; el icono sale de la tabla `EQ` de ESTE juego (nunca se pinta HTML que venga de otro jugador). */
-function frDoll(c,sel){var h='<div class="doll"><img class="dfig'+(c.id===24?" vai":c.id===25?" ly":"")+'" alt="" src="'+(c.id===24?VIDLE[0]:c.id===25?LY.f[0]:HE.idle[0])+'"><div class="eqg">';
+function frDoll(c,sel){var h='<div class="doll"><img class="dfig'+(c.id===24?" vai":c.id===25?" ly":" fh")+'" alt="" src="'+(c.id===24?VIDLE[0]:c.id===25?LY.f[0]:HE.idle[0])+'"><div class="eqg">';
  SLOTS.forEach(function(sl){var p=c.eq.filter(function(q){return q.s===sl[0]})[0],k=p&&frKey(p),e=k&&EQ[k];
   h+='<button class="slot sl-'+sl[0]+(e?" full":"")+(sel===sl[0]?" on":"")+'" data-v="s:'+sl[0]+'"'+(p?' style="--c:var(--r'+(p.r|0)+')"':"")+'>'+(p?lvTag(p.l|0):"")+'<span class="ci">'+(e?e[2]:p?"❔":sl[2])+'</span><span class="cn">'+(p?esc(p.n):sl[1])+'</span></button>'});
  return h+'</div></div><div class="frr dim" id="frdt">'+frDet(c,sel)+'</div>'}
