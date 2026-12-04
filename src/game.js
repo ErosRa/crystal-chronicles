@@ -2973,6 +2973,12 @@ function init(){
  var tcn=0,tct=0;$("ttl").addEventListener("click",function(){var n=Date.now();tcn=n-tct<1500?tcn+1:1;tct=n;if(tcn>=7){tcn=0;S.dev=S.dev?0:1;if(!S.dev&&!$("p-test").hidden)document.querySelector('.tab[data-p="battle"]').click();log(S.dev?"🧪 Menú de pruebas activado.":"🧪 Menú de pruebas oculto.");save();render()}});
  $("sc").onclick=function(){if(S.cry>=3){S.cry-=3;S.tutSum=1;doPull(1)}};
  $("team").addEventListener("click",partyClick);$("cmd").addEventListener("click",cmdClick);
+ /* Pulsar FUERA del menú de habilidades/objetos lo cierra (2026-12-04, pedido del usuario; antes solo con la ✕). En fase de captura para mirar el toque antes de que el menú se repinte. Tocar una carta del equipo no cierra: la gestiona partyClick. */
+ document.addEventListener("click",function(e){if(cmdFor===null)return;var t=e.target;if(t.closest&&(t.closest("#cmd")||t.closest("#team")))return;closeCmd()},true);
+ /* Tarjetas flotantes de la Mochila (equipar/quitar pieza, `#eqd.pop`) y del árbol de Habilidades (desbloquear nodo, `.skc`): también se cierran pulsando fuera (2026-12-04, pedido del usuario). Se dejan fuera los toques sobre la propia tarjeta, las piezas/huecos (cambian la selección) y, en el árbol, los botones y los nodos; tras arrastrar el árbol (`trMoved`) no cuenta. */
+ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
+  if(invSel&&(invSel.k==="bag"||invSel.k==="slot")&&!t.closest("#eqd,#eqg,#bgq")){invSel=null;renderInv();return}
+  if(skNode!=="c"&&!trMoved&&!t.closest(".skc,#p-sk button,[data-n],[data-au]")){skNode="c";skKey="";render()}},true);
  $("auto").onclick=function(){if(!autoOk()){autoLockPop();return}S.auto=!S.auto;render()};
  $("svx").onclick=svExport;$("svi").onclick=svImport;
  $("ti").onclick=function(){Object.keys(ITEMS).forEach(function(k){S.items[k]=(S.items[k]||0)+5});log("+5 de cada objeto (prueba).");render()};
