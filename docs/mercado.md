@@ -12,7 +12,7 @@ El juego corre entero en cada dispositivo: el oro y el inventario son de la part
 ## Qué se puede vender, por fases
 - A: materiales y objetos (se apilan, lo más fácil).
 - B: equipo (piezas únicas): el anuncio guarda sus estadísticas; el servidor comprueba que son posibles (rangos máximos por hueco y nivel) para frenar piezas inventadas.
-- C: gemas y, quizá, magias. Mascotas: valorar aparte.
+- C: gemas y, quizá, magias. Mascotas: NUNCA se venden (decisión del usuario, 2026-12-04; antes: «valorar aparte»).
 - FUERA (recomendado): cristales de invocación y cartas de personaje, para proteger la progresión y una posible tienda futura.
 
 ## Piezas de código y tablas (resumen)

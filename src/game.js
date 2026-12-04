@@ -612,7 +612,7 @@ var prevCry;/* S.sumNew: la pestaña Invocar brilla al pasar de <3 a ≥3 crista
 function render(){spdUpd();unlCheck();syncNav();
  fitArena();
  if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;S.npcSeen=0;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");guide("daren")}
- $("ttest").hidden=!S.dev;$("tnpc").hidden=!(S.npc||S.mt);$("tnpc").classList.toggle("glow",!!(S.npc||S.mt)&&!S.npcSeen);$("tloop").innerHTML=canLoop()?(rtOn()?"🔁 Bucle: "+S.route.length+" etapas":"Repetir etapa: "+(S.loop?"SÍ":"NO")):LKI("Repetir etapa ");rsUpd();$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").innerHTML=fastOk()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):LKI("Velocidad x2 ");
+ $("ttest").hidden=!devOk();if(!devOk()&&!$("p-test").hidden)document.querySelector('.tab[data-p="battle"]').click();$("tnpc").hidden=!(S.npc||S.mt);$("tnpc").classList.toggle("glow",!!(S.npc||S.mt)&&!S.npcSeen);$("tloop").innerHTML=canLoop()?(rtOn()?"🔁 Bucle: "+S.route.length+" etapas":"Repetir etapa: "+(S.loop?"SÍ":"NO")):LKI("Repetir etapa ");rsUpd();$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").innerHTML=fastOk()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):LKI("Velocidad x2 ");
  if(!$("p-npc").hidden)updNpc();
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).filter(function(k){return +k!==26}).length;
@@ -3178,7 +3178,8 @@ function frClick(e){var b=e.target.closest("[data-fr]");if(!b||!SB)return;var k=
  else if(k.indexOf("info:")===0)frCard(k.slice(5))}
 /* CHAT GENERAL (2026-12-04; detalle en docs/progresion.md, SQL en docs/supabase_chat.sql). Tabla `chat` (id, user_id, nick, msg ≤200, created_at) con RLS: la leen todos los jugadores con cuenta y cada uno solo escribe con SU apodo (`profiles`) y borra lo suyo; un disparador limita a 1 mensaje cada 2 s. Llegan en tiempo real (canal de cambios de Supabase) y, por si falla, se recargan cada 10 s con la pestaña abierta. Silenciar a alguien es solo local (`S.mute`). */
 var chM=[],chCh=null,chBusy=false,chErr="",chSt={}; /* chSt = quién lleva etiqueta de desarrollador (tabla `staff`, la cargan todos al entrar; solo se edita desde el panel de Supabase) */
-function chStaff(){if(!SB||!CU)return;SB.from("staff").select("user_id,titulo").then(function(r){if(r.error)return;chSt={};(r.data||[]).forEach(function(x){chSt[x.user_id]=x.titulo||"Desarrollador"});chUI();frUI()},function(){})}
+function devOk(){var h=location.hostname;return h==="localhost"||h==="127.0.0.1"||!!(CU&&chSt[CU.id])}
+function chStaff(){if(!SB||!CU)return;SB.from("staff").select("user_id,titulo").then(function(r){if(r.error)return;chSt={};(r.data||[]).forEach(function(x){chSt[x.user_id]=x.titulo||"Desarrollador"});chUI();frUI();render()},function(){})}
 function chTag(id){return chSt[id]?' <span class="chdev">🛠️ '+esc(chSt[id])+"</span>":""}
 function chVis(){var p=$("p-chat");return !!p&&!p.hidden}
 function chMute(){return S.mute||(S.mute={})}
@@ -3431,8 +3432,7 @@ function init(){
  var tm=$("team");tm.addEventListener("pointerdown",partyDown);tm.addEventListener("pointermove",partyMove);tm.addEventListener("pointerup",partyUp);tm.addEventListener("pointercancel",partyUp);tm.addEventListener("contextmenu",function(e){e.preventDefault()});
  $("petl").addEventListener("click",function(e){var b=e.target.closest("[data-pe]");if(b)return petEquip(b.dataset.pe);b=e.target.closest("[data-pi]");if(b)petInfo(b.dataset.pi)});
  document.addEventListener("click",function(e){var b=e.target.closest(".ovl [data-pe]");if(b)petEquip(b.dataset.pe)}); /* botón Equipar/Quitar de la ventana de detalle (petInfo) */
- /* Pestaña Pruebas secreta: tocar 7 veces seguidas el título la muestra u oculta (S.dev). */
- var tcn=0,tct=0;$("ttl").addEventListener("click",function(){var n=Date.now();tcn=n-tct<1500?tcn+1:1;tct=n;if(tcn>=7){tcn=0;S.dev=S.dev?0:1;if(!S.dev&&!$("p-test").hidden)document.querySelector('.tab[data-p="battle"]').click();log(S.dev?"🧪 Menú de pruebas activado.":"🧪 Menú de pruebas oculto.");save();render()}});
+ /* Pestaña Pruebas (2026-12-04): ya NO se abre con 7 toques en el título (el repo es público, cualquiera lo veía; antes: S.dev). Solo sale en localhost o si tu cuenta de la nube está en la tabla `staff` (devOk). */
  $("sc").onclick=function(){if(S.cry>=3){S.cry-=3;S.tutSum=1;doPull(1)}};
  $("team").addEventListener("click",partyClick);$("cmd").addEventListener("click",cmdClick);
  /* Pulsar FUERA del menú de habilidades/objetos lo cierra (2026-12-04, pedido del usuario; antes solo con la ✕). En fase de captura para mirar el toque antes de que el menú se repinte. Tocar una carta del equipo no cierra: la gestiona partyClick. */
