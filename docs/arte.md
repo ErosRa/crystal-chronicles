@@ -106,7 +106,7 @@ Hoy TODOS los iconos son emojis del sistema (se ven distinto según el móvil y 
 
 ### ICONOS NUEVOS PENDIENTES (se rellena SOLO desde aquí, a partir de las 3 hojas de arriba)
 Regla (orden del usuario, 2026-12-01): cada habilidad, objeto, material, magia, estado, nodo, pestaña, etc. NUEVO que necesite su propio icono se apunta aquí EN EL MOMENTO, y mientras tanto usa un emoji PROVISIONAL (anotado entre paréntesis). Cuando haya 32 pendientes (casi una hoja, el usuario lo cambió de 36 a 32 el 2026-12-01), AVISAR al usuario y darle el prompt (misma parte común que las hojas 1-3, ver arriba). Al implementarse, borrarlos de esta lista y de este apartado.
-Pendientes ahora (21/32; el 21 es nuevo), los 10 primeros a REPETIR o MEJORAR (el emoji provisional se ve entre paréntesis; si no hay emoji, se queda el icono actual hasta que llegue el nuevo):
+Pendientes ahora (22/32; el 22 es nuevo), los 10 primeros a REPETIR o MEJORAR (el emoji provisional se ve entre paréntesis; si no hay emoji, se queda el icono actual hasta que llegue el nuevo):
 1. Reflejos (magia; 🔵): el de la hoja 2 salió como una bota con rayas, igual que velocidad.
 2. Antídoto (objeto): casi igual que la Panacea (dos botellas verdes con hoja). Hacerlo distinto (p. ej. frasco azul claro con una gota).
 3. Colmillo de jabalí (material): se parece mucho al de lobo; hacer un colmillo grueso y recto, con la raíz marrón.
@@ -128,6 +128,7 @@ Pendientes ahora (21/32; el 21 es nuevo), los 10 primeros a REPETIR o MEJORAR (e
 19. Poder de equipo (💪 provisional, 2026-12-02; línea de la etapa en Batalla y ventana del poder): un escudo con una espada cruzada y un número/brillo, o un puño con aura dorada.
 20. Habilidad «Revivir» de Lyra (🕊️ provisional, 2026-12-04; nombre del icono `revive`): una paloma blanca o una pluma de fénix con luz dorada sobre una cruz.
 21. Magia «Cura» (💚 provisional, 2026-12-04; nombre del icono `cure`): un corazón verde con destellos o una mano que suelta luz verde.
+22. Contador de jugadores conectados (👥 provisional, 2026-12-04; barra superior, junto a Colección): una silueta de dos o tres personas pequeñas.
 Candidatos a icono nuevo que aún NO existen (sin contar hasta que se necesiten): zona Selva (árbol), zona Clan (aldea), AFK (dormir), diálogo, tiempo ralentizado (reloj de arena), dado/probabilidad, entrada de incursión (puerta), hacha, pico, fuego/Llamarada, estrella vacía, dificultad (3), victoria, derrota, revivir, mascota equipada, pieza nueva, equipar, pausa.
 
 ### ICONOS PROPIOS: ESTADO (2026-12-01)
