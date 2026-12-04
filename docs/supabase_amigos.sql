@@ -38,3 +38,8 @@ create policy "amigos: ver las mias" on public.friends for select to authenticat
 create policy "amigos: pedir" on public.friends for insert to authenticated with check (a = auth.uid() and status = 'pending');
 create policy "amigos: aceptar" on public.friends for update to authenticated using (b = auth.uid()) with check (b = auth.uid() and status = 'ok');
 create policy "amigos: borrar" on public.friends for delete to authenticated using (a = auth.uid() or b = auth.uid());
+
+-- 3) Permisos de acceso a las tablas (sin esto, la API puede dar «permission denied»). Las reglas de arriba (RLS) siguen limitando quién ve qué.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.friends to authenticated;

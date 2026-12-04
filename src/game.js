@@ -113,8 +113,8 @@ function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replac
 function setHero(){CH[26][0]=S.hero?cleanName(S.hero):HDEF}
 function askName(first){
  var o=document.createElement("div");o.className="ovl";
- o.innerHTML='<div class="win"><h2>'+(first?"¿Cómo se llama tu protagonista?":"Cambiar nombre del protagonista")+'</h2>'+art(26,"p").replace('class="vp"','class="vp" style="height:200px"')+'<p class="dim">Escribe un nombre (máximo '+HMAX+' letras) o deja el que hay.</p><input id="hnm" class="hnm" type="text" maxlength="'+HMAX+'" autocomplete="off" spellcheck="false" value="'+esc(S.hero?cleanName(S.hero):HDEF)+'"><div class="sumrow" style="justify-content:center;margin-top:10px"><button class="btn" data-y="1">Aceptar</button>'+(first?"":'<button class="btn" data-y="0">Cancelar</button>')+'</div></div>';
- var inp=o.querySelector("input"),ok=function(){S.hero=cleanName(inp.value);setHero();dirty=true;partyKey="";arenaKey="";o.remove();save();if(!first)log("Tu protagonista ahora se llama "+S.hero+".");else ST0(cardTut,600);render()};
+ o.innerHTML='<div class="win"><h2>'+(first?"¿Cómo se llama tu protagonista?":"Cambiar nombre del protagonista")+'</h2>'+art(26,"p").replace('class="vp"','class="vp" style="height:200px"')+'<p class="dim">Escribe un nombre (máximo '+HMAX+' letras) o deja el que hay.'+(first?" Será también tu apodo en línea (para tus amigos); podrás cambiarlo después.":"")+'</p><input id="hnm" class="hnm" type="text" maxlength="'+HMAX+'" autocomplete="off" spellcheck="false" value="'+esc(S.hero?cleanName(S.hero):HDEF)+'"><div class="sumrow" style="justify-content:center;margin-top:10px"><button class="btn" data-y="1">Aceptar</button>'+(first?"":'<button class="btn" data-y="0">Cancelar</button>')+'</div></div>';
+ var inp=o.querySelector("input"),ok=function(){S.hero=cleanName(inp.value);setHero();dirty=true;partyKey="";arenaKey="";o.remove();save();if(!first)log("Tu protagonista ahora se llama "+S.hero+".");else ST0(cardTut,600);render();if(first)try{frLoad()}catch(e){}};
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.y==="1")ok();else o.remove()});
  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok()}});
  document.body.appendChild(o);ST(function(){try{inp.focus();inp.select()}catch(e){}},50);
@@ -3088,7 +3088,7 @@ function clInit(){
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
   onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
   clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}clUI();frUI();if(CU){clStart();frLoad()}},0)});
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}clUI();frUI();if(CU){clStart();frLoad()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
@@ -3105,13 +3105,13 @@ function clInit(){
  clUI();
 }
 /* AMIGOS (2026-12-04; detalle en docs/progresion.md y SQL en docs/supabase_amigos.sql). Tablas `profiles` (apodo y etapa públicos, NO la partida) y `friends` (a pide, b acepta). Todo con RLS. «Conectado» sale del canal de presencia «online», que ahora también publica el id de la cuenta. frP: undefined = cargando, null = sin apodo todavía; frL = relaciones ya con apodo y etapa del otro. */
-var frP=undefined,frL=[],frOn={},frMsg="",frSt=-1,frBusy=false,frEdit=false,frN=0,frU="",clOnC=null,clOnS=0,FRRE=/^[A-Za-z0-9_ ÁÉÍÓÚÜÑáéíóúüñ]{3,16}$/;
+var frP=undefined,frL=[],frOn={},frMsg="",frSt=-1,frBusy=false,frEdit=false,frN=0,frU="",frTried=0,frErr="",clOnC=null,clOnS=0,FRRE=/^[A-Za-z0-9_ ÁÉÍÓÚÜÑáéíóúüñ]{3,16}$/;
 function frVis(){var p=$("p-fri");return !!p&&!p.hidden}
 function frUI(){var b=$("frb");if(!b)return;var h,me=CU&&CU.id;
  if(!SB)h='<p class="dim">Los amigos necesitan la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).</p>';
  else if(!CU)h='<p class="dim">Para tener amigos entra con tu cuenta (Discord o Google) en la pestaña Partida.</p><div class="sumrow"><button class="btn" data-fr="go">Ir a Partida</button></div>';
- else if(frP===undefined)h='<p class="dim">Cargando…</p>';
- else if(frP===null||frEdit)h='<p>Elige tu apodo: es el nombre que verán tus amigos (3 a 16 letras, números o espacios).</p><div class="sumrow"><input id="frn" maxlength="16" placeholder="Tu apodo" value="'+esc(frP?frP.nick:"")+'" autocomplete="off"><button class="btn" data-fr="nick">Guardar</button>'+(frP?'<button class="btn" data-fr="cx">Cancelar</button>':'')+'</div><p class="dim">Tu apodo y tu etapa los pueden ver los demás jugadores con cuenta.</p>';
+ else if(frP===undefined)h=frErr?'<p>No se pudieron cargar los amigos.</p><p class="dim">'+esc(frErr)+'</p><div class="sumrow"><button class="btn" data-fr="re">Reintentar</button></div>':'<p class="dim">Cargando…</p>';
+ else if(frP===null||frEdit)h='<p>Elige tu apodo: es el nombre que verán tus amigos (3 a 16 letras, números o espacios).</p><div class="sumrow"><input id="frn" maxlength="16" placeholder="Tu apodo" value="'+esc(frP?frP.nick:(S.hero?cleanName(S.hero):""))+'" autocomplete="off"><button class="btn" data-fr="nick">Guardar</button>'+(frP?'<button class="btn" data-fr="cx">Cancelar</button>':'')+'</div><p class="dim">Tu apodo y tu etapa los pueden ver los demás jugadores con cuenta.</p>';
  else{var rq=frL.filter(function(x){return !x.ok&&!x.mine}),sn=frL.filter(function(x){return !x.ok&&x.mine}),fr=frL.filter(function(x){return x.ok}).sort(function(a,c){return (frOn[c.id]?1:0)-(frOn[a.id]?1:0)||a.nick.localeCompare(c.nick)});
   h='<p>Tu apodo: <b>'+esc(frP.nick)+'</b> <button class="btn" data-fr="chg">Cambiar</button></p><div class="sumrow"><input id="fra" maxlength="16" placeholder="Apodo de tu amigo" autocomplete="off"><button class="btn" data-fr="add">Añadir amigo</button></div>';
   if(rq.length)h+='<h3>Solicitudes para ti</h3>'+rq.map(function(x){return '<div class="frr"><span>'+esc(x.nick)+' · etapa '+x.stage+'</span><span><button class="btn" data-fr="ok:'+x.id+'">✓ Aceptar</button> <button class="btn" data-fr="no:'+x.id+'">✕</button></span></div>'}).join("");
@@ -3123,13 +3123,18 @@ function frUI(){var b=$("frb");if(!b)return;var h,me=CU&&CU.id;
 function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
  SB.from("profiles").select("nick,stage").eq("user_id",me).maybeSingle().then(function(r){
   if(r.error)throw r.error;frP=r.data||null;if(frP)frSt=frP.stage;
-  return SB.from("friends").select("a,b,status").then(function(f){
+  var pre=Promise.resolve();
+  /* APODO AUTOMÁTICO (2026-12-04, pedido del usuario): sin apodo todavía, se usa el nombre del protagonista; si ya lo tiene otra persona o no vale, se pide uno (con ese nombre ya escrito). Solo se intenta una vez por sesión. */
+  if(!frP&&!frTried&&S.hero){frTried=1;var nk=cleanName(S.hero);
+   if(FRRE.test(nk))pre=SB.from("profiles").upsert({user_id:me,nick:nk,stage:S.stage|0,updated_at:new Date().toISOString()}).then(function(q){if(q.error)frMsg=q.error.code==="23505"?"El nombre de tu protagonista («"+nk+"») ya lo usa otra persona: elige otro apodo.":"No se pudo crear tu apodo: "+q.error.message;else{frP={nick:nk,stage:S.stage|0};frSt=S.stage|0;frMsg="✓ Tu apodo es «"+nk+"», el nombre de tu protagonista. Puedes cambiarlo cuando quieras."}});
+   else frMsg="El nombre de tu protagonista no sirve como apodo (3 a 16 letras, números o espacios): elige uno."}
+  return pre.then(function(){return SB.from("friends").select("a,b,status")}).then(function(f){
    if(f.error)throw f.error;var rows=f.data||[],ids=rows.map(function(x){return x.a===me?x.b:x.a});
    if(!ids.length){frL=[];return}
    return SB.from("profiles").select("user_id,nick,stage").in("user_id",ids).then(function(p){
     if(p.error)throw p.error;var m={};(p.data||[]).forEach(function(x){m[x.user_id]=x});
     frL=rows.map(function(x){var id=x.a===me?x.b:x.a,q=m[id]||{};return {id:id,nick:q.nick||"?",stage:q.stage|0,ok:x.status==="ok",mine:x.a===me}})})})
- }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frUI();render()},function(){frBusy=false})}
+ }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
 function frPush(){if(!SB||!CU||!frP||frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
 function frFin(ok,t){frMsg=ok?t:"No se pudo: "+t;frUI()}
 function frAccept(id){SB.from("friends").update({status:"ok"}).eq("a",id).eq("b",CU.id).then(function(r){frMsg=r.error?"No se pudo aceptar: "+r.error.message:"✓ Ahora sois amigos.";frLoad();frUI()})}
@@ -3154,6 +3159,7 @@ function frCard(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x)ret
  document.body.appendChild(o)}
 function frClick(e){var b=e.target.closest("[data-fr]");if(!b||!SB)return;var k=b.dataset.fr;
  if(k==="go")goPanel("save");
+ else if(k==="re"){frErr="";frUI();frLoad()}
  else if(!CU)return;
  else if(k==="nick")frNick();else if(k==="add")frAdd();
  else if(k==="chg"){frEdit=true;frMsg="";frUI()}else if(k==="cx"){frEdit=false;frMsg="";frUI()}
