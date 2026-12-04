@@ -3231,7 +3231,7 @@ function chwShow(){var w=$("chw"),pb=$("p-battle");if(!w||!pb)return;var on=!!CU
 function chwSet(o){chwO=o;try{localStorage.setItem("cc-chw",o?"1":"0")}catch(e){}chwShow();if(o)chLoad()}
 function chwClick(e){var b=e.target.closest("[data-cw]");if(!b)return;var k=b.dataset.cw;if(k==="tog")chwSet(!chwOpen());else if(k==="big")goPanel("chat")}
 /* MERCADO (2026-12-04, pedido del usuario; propuesta y decisiones en docs/mercado.md, SQL en docs/supabase_mercado.sql). Grupo propio «Mercado» (pestaña `mkt`, panel `#mkb`). Se compra y se vende TODO menos cristales y personajes: equipo (piezas de la Mochila), materiales, objetos y gemas sin equipar. Precio libre (sin topes), comisión del 10 % al vendedor, etapa mínima 11 para vender. Todo pasa por funciones del servidor (`market_list/buy/cancel/collect`): al vender, el objeto SALE de la partida y vive en el servidor; al comprar, el servidor lo da una sola vez y el juego descuenta el oro. El oro de las ventas queda «por cobrar» (`mkG`). Lo que llega de fuera se VALIDA antes de entrar a la partida (`mkOk`/`mkPc`: pieza con nivel y stats dentro de sus rangos). */
-var mkL=[],mkMine=[],mkG=0,mkTab="buy",mkCat="eq",mkK="",mkQ="",mkMsg="",mkErr="",mkBusy=false,mkLd=false;
+var mkL=[],mkMine=[],mkG=0,mkW=0,mkNx="",mkTab="buy",mkCat="eq",mkK="",mkQ="",mkMsg="",mkErr="",mkBusy=false,mkLd=false;
 function mkVis(){var p=$("p-mkt");return !!p&&!p.hidden}
 function mkFmt(n){return (+n).toLocaleString("es-ES")}
 function mkInfo(k,key,pl){
@@ -3271,6 +3271,7 @@ function mkRender(){var b=$("mkb");if(!b)return;var h="",me=CU&&CU.id;
  else if(frP===undefined)h='<p class="dim">Cargando…</p>';
  else if(!frP)h='<p>Para usar el mercado necesitas un apodo.</p><div class="sumrow"><button class="btn" data-mk="fri">Elegir apodo</button></div>';
  else{
+  if(mkW>0)h+='<div class="frr dim"><span>⏳ Retenido: <b>'+mkFmt(mkW)+'</b> oro'+(mkNx?' (el próximo se libera a las '+chHora(mkNx)+')':'')+'. Las ventas tardan unas horas en poder cobrarse (medida antitrampas).</span></div>';
   if(mkG>0)h+='<div class="frr"><span>💰 Por cobrar: <b>'+mkFmt(mkG)+'</b> oro</span><button class="btn" data-mk="collect">Cobrar</button></div>';
   var nm=mkMine.filter(function(x){return x.status==="active"}).length;
   h+='<div class="bgtabs">'+[["buy","🛒","Comprar"],["sell","💰","Vender"],["mine","📋","Mis anuncios"+(nm?" "+nm:"")]].map(function(t){return '<button class="bgt'+(t[0]===mkTab?" on":"")+'" data-mk="t:'+t[0]+'"><span>'+t[1]+'</span> '+t[2]+'</button>'}).join("")+'</div>';
@@ -3297,9 +3298,10 @@ function mkLoad(){if(!SB||!CU||mkLd)return;mkLd=true;var me=CU.id;
  SB.from("market_listings").select("*").eq("status","active").order("id",{ascending:false}).limit(200).then(function(a){
   if(a.error)throw a.error;mkL=a.data||[];
   return SB.from("market_listings").select("*").eq("seller",me).order("id",{ascending:false}).limit(60)}).then(function(b){
-  if(b.error)throw b.error;mkMine=b.data||[];return SB.from("market_wallet").select("gold").maybeSingle()}).then(function(w){
-  mkG=w&&w.data?+w.data.gold:0;mkLd=false;mkErr="";mkRender();render()},function(e){mkLd=false;mkErr="No se pudo cargar el mercado: "+String(e&&e.message||e);mkRender()})}
-function mkWallet(){if(!SB||!CU)return;SB.from("market_wallet").select("gold").maybeSingle().then(function(w){if(w.error)return;var g=w.data?+w.data.gold:0;if(g!==mkG){mkG=g;if(mkVis())mkRender();render()}},function(){})}
+  if(b.error)throw b.error;mkMine=b.data||[];return SB.rpc("market_wallet_info")}).then(function(w){
+  mkWSet(w);mkLd=false;mkErr="";mkRender();render()},function(e){mkLd=false;mkErr="No se pudo cargar el mercado: "+String(e&&e.message||e);mkRender()})}
+function mkWSet(w){var d=w&&w.data;d=Array.isArray(d)?d[0]:d;mkG=d?+d.ready||0:0;mkW=d?+d.waiting||0:0;mkNx=d&&d.next_at?d.next_at:""}
+function mkWallet(){if(!SB||!CU)return;SB.rpc("market_wallet_info").then(function(w){if(w.error)return;var g=mkG,x=mkW;mkWSet(w);if(g!==mkG||x!==mkW){if(mkVis())mkRender();render()}},function(){})}
 function mkBack(e,q){if(e.k==="eq")S.bag.push(e.p);else if(e.k==="gem")S.gems.push(e.g);else if(e.k==="mat")S.mats[e.key]=(S.mats[e.key]||0)+q;else S.items[e.key]=(S.items[e.key]||0)+q;dirty=true;invKey="";skKey="";mgKey=""}
 function mkSell(e,q,price,dest){if(mkBusy)return;var pl=null,ix,nm=mkInfo(e.k,e.key,{m:e.key}).n;
  if(e.k==="eq"){ix=S.bag.indexOf(e.p);if(ix<0)return;S.bag.splice(ix,1);pl={t:e.p.t,l:e.p.l,s:e.p.s}}
@@ -3319,6 +3321,7 @@ function mkBuy(l){if(mkBusy)return;if((S.gil|0)<l.price){mkMsg="No tienes sufici
   var d=Array.isArray(r.data)?r.data[0]:r.data;if(!d){mkLoad();return}
   if(!mkGive(d.kind,d.key,d.qty,d.payload)){mkMsg="La compra se hizo pero el objeto no es válido: avisa al desarrollador (anuncio "+l.id+").";mkLoad();return}
   S.gil=Math.max(0,S.gil-(+d.price));save();render();mkMsg="✓ Comprado: "+nm+(l.qty>1?" ×"+l.qty:"")+(+d.price?" por "+mkFmt(d.price)+" oro.":" (regalo).");log("🏪 Compras "+nm+(l.qty>1?" ×"+l.qty:"")+(+d.price?" por "+mkFmt(d.price)+" oro.":" (regalo)."));mkLoad()},function(){mkBusy=false;mkMsg="Sin conexión con la nube: no se ha comprado.";mkRender()})}
+function mkReport(l){if(!SB||!CU)return;SB.rpc("market_report",{p_id:l.id,p_reason:""}).then(function(r){mkMsg=r.error?"No se pudo reportar: "+r.error.message:"🚩 Anuncio reportado. Gracias: lo revisará el desarrollador.";mkRender()},function(){mkMsg="Sin conexión con la nube.";mkRender()})}
 function mkCancel(l){if(mkBusy)return;mkBusy=true;
  SB.rpc("market_cancel",{p_id:l.id}).then(function(r){mkBusy=false;
   if(r.error){mkMsg="No se pudo retirar: "+r.error.message;mkLoad();return}
@@ -3345,9 +3348,9 @@ function mkCard(id,sell){var l,e,o=document.createElement("div"),h,inf;o.classNa
  inf=mkInfo(l.kind,l.key,l.payload)||{n:"Objeto de una versión nueva",i:"❔",r:-1};
  var mine=l.seller===CU.id,ok=mkOk(l.kind,l.key,l.qty,l.payload),can=!mine&&l.status==="active"&&ok&&(S.gil|0)>=l.price;
  h='<div class="win"><h2>'+inf.i+' '+esc(inf.n)+(l.qty>1?' ×'+l.qty:'')+'</h2>'+(ok?mkDet(l.kind,l.key,l.payload):'<p class="dim">Este objeto es de una versión más nueva: recarga la página.</p>')+'<p>'+(mine?"Tu anuncio":"Vendedor: <b>"+esc(l.seller_nick)+"</b>"+chTag(l.seller))+'<br>Precio: <b>'+(l.price?mkFmt(l.price)+" oro":"gratis (regalo)")+'</b>'+(mine&&l.status==="active"&&l.price?'<br><span class="dim">Si se vende, cobrarás '+mkFmt(Math.floor(l.price*0.9))+' oro.</span>':"")+'</p><div class="sumrow" style="justify-content:center">'+
-  (mine?(l.status==="active"?'<button class="btn" data-k="cancel" style="border-color:#ff6a6a">Retirar anuncio</button>':""):'<button class="btn" data-k="buy"'+(can?"":" disabled")+'>'+(l.price?"Comprar por "+mkFmt(l.price):"Recoger")+'</button>')+'<button class="btn" data-k="x">Cerrar</button></div>'+(!mine&&ok&&(S.gil|0)<l.price?'<p class="dim">Te faltan '+mkFmt(l.price-(S.gil|0))+' oro.</p>':"")+'</div>';
+  (mine?(l.status==="active"?'<button class="btn" data-k="cancel" style="border-color:#ff6a6a">Retirar anuncio</button>':""):'<button class="btn" data-k="rep" title="Reportar">🚩</button><button class="btn" data-k="buy"'+(can?"":" disabled")+'>'+(l.price?"Comprar por "+mkFmt(l.price):"Recoger")+'</button>')+'<button class="btn" data-k="x">Cerrar</button></div>'+(!mine&&ok&&(S.gil|0)<l.price?'<p class="dim">Te faltan '+mkFmt(l.price-(S.gil|0))+' oro.</p>':"")+'</div>';
  o.innerHTML=h;
- o.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b){if(ev.target===o)o.remove();return}var k=b.dataset.k;if(b.disabled)return;o.remove();if(k==="buy")mkBuy(l);else if(k==="cancel")mkCancel(l)});
+ o.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b){if(ev.target===o)o.remove();return}var k=b.dataset.k;if(b.disabled)return;o.remove();if(k==="buy")mkBuy(l);else if(k==="cancel")mkCancel(l);else if(k==="rep")mkReport(l)});
  document.body.appendChild(o)}
 function mkClick(e){var b=e.target.closest("[data-mk]");if(!b)return;var k=b.dataset.mk;
  if(k==="go")goPanel("save");else if(k==="fri")goPanel("fri");
