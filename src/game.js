@@ -634,7 +634,7 @@ function render(){spdUpd();unlCheck();syncNav();
  if(dirty){buildGrid();dirty=false}
  updFarm();renderInv();renderInc();renderPets();$("tpet").classList.toggle("glow",!!S.petNew);
  if(!$("p-about").hidden&&S.verSeen!==VERSION){S.verSeen=VERSION;dirty=true;save()} /* NOVEDADES (2026-12-01): la pestaña brilla (y su grupo «Más») mientras no abras las notas de la versión actual; al subir VER en index.html vuelve a brillar sola */
- tabEl("about").classList.toggle("glow",S.verSeen!==VERSION);tabEl("fri").classList.toggle("glow",frN>0);tabEl("mkt").classList.toggle("glow",mkG>0);
+ tabEl("about").classList.toggle("glow",S.verSeen!==VERSION);tabEl("fri").classList.toggle("glow",frN>0||frUnT()>0);tabEl("mkt").classList.toggle("glow",mkG>0);
 }
 var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],["punch","#ffb060","💥"],["heal","#ff8fb0","💗"],["bash","#c8a24a"],["cast","#ff7a3a","🔥"],["dash","#dfe6f0"],["heal","#9a7aff","♪"],["shot","#ffd24a","•"],["jump","#9ad0ff"],["heal","#9ad0ff","✨"],["dash","#8a2ac0","✴"],["lunge","#ff4a6a","🌹"],["cast","#6ad0e0","🌀"],["punch","#ff6a2a","🔥"],["lunge","#9ab8ff","✨"],["cast","#c8a0ff","⏳"],["lunge","#e8eef8"],["lunge","#ffe14a","⚡"],["lunge","#aef0ff","💫"],["serafiel","#a020ff","🌑"],["heal","#ffb0d0","🌸"],["bash","#aef0ff","🌋"],["lunge","#9a8aff","✦"],["heal","#7be0a0","✚"],["lunge","#6ab4ff","✦"]];
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
@@ -3092,11 +3092,11 @@ function clInit(){
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
   onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
   clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frBt=-1;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();if(!CU){mkL=[];mkMine=[];mkG=0}chUI();chwShow();mkRender();if(CU){clStart();frLoad();chSub();chStaff();mkWallet()}},0)});
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frBt=-1;frSn="";frUn={};frCv=null;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}if(!CU&&frWCh){try{SB.removeChannel(frWCh)}catch(e){}frWCh=null}clUI();frUI();if(!CU){mkL=[];mkMine=[];mkG=0}chUI();chwShow();mkRender();if(CU){clStart();frLoad();chSub();chStaff();mkWallet();frWSub();frUnLoad()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
- setInterval(function(){try{if(CU&&!document.hidden)frLoad()}catch(e){}},45000);
+ setInterval(function(){try{if(CU&&!document.hidden){frLoad();frUnLoad()}}catch(e){}},45000);
  setInterval(function(){try{if(CU&&chSeen()&&!document.hidden)chLoad()}catch(e){}},10000);
  setInterval(function(){try{if(CU)mkWallet()}catch(e){}},45000);setInterval(function(){try{if(CU&&mkVis()&&!document.hidden)mkLoad()}catch(e){}},20000);
  document.addEventListener("visibilitychange",function(){if(document.hidden)try{clUp()}catch(e){}});window.addEventListener("pagehide",function(){try{clUp()}catch(e){}});
@@ -3122,7 +3122,7 @@ function frUI(){var b=$("frb");if(!b)return;var h,me=CU&&CU.id;
   h='<p>Tu apodo: <b>'+esc(frP.nick)+'</b> <button class="btn" data-fr="chg">Cambiar</button></p><div class="sumrow"><input id="fra" maxlength="16" placeholder="Apodo de tu amigo" autocomplete="off"><button class="btn" data-fr="add">Añadir amigo</button></div>';
   if(rq.length)h+='<h3>Solicitudes para ti</h3>'+rq.map(function(x){return '<div class="frr"><span>'+esc(x.nick)+' · etapa '+x.stage+'</span><span><button class="btn" data-fr="ok:'+x.id+'">✓ Aceptar</button> <button class="btn" data-fr="no:'+x.id+'">✕</button></span></div>'}).join("");
   if(sn.length)h+='<h3>Enviadas</h3>'+sn.map(function(x){return '<div class="frr dim"><span>Esperando a '+esc(x.nick)+'</span><button class="btn" data-fr="no:'+x.id+'">Cancelar</button></div>'}).join("");
-  h+='<h3>Amigos ('+fr.length+')</h3>'+(fr.length?fr.map(function(x){return '<div class="frr tap" data-fr="info:'+x.id+'"><span>'+(frOn[x.id]?'🟢':'⚪')+' '+esc(x.nick)+chTag(x.id)+'</span><span>Etapa '+x.stage+'</span></div>'}).join(""):'<p class="dim">Todavía no tienes amigos. Escribe arriba el apodo de alguien para enviarle una solicitud.</p>')}
+  h+='<h3>Amigos ('+fr.length+')</h3>'+(fr.length?fr.map(function(x){return '<div class="frr tap" data-fr="info:'+x.id+'"><span>'+(frOn[x.id]?'🟢':'⚪')+' '+esc(x.nick)+chTag(x.id)+(frUn[x.id]?' <b class="frb">'+frUn[x.id]+"</b>":"")+'</span><span>Etapa '+x.stage+'</span></div>'}).join(""):'<p class="dim">Todavía no tienes amigos. Escribe arriba el apodo de alguien para enviarle una solicitud.</p>')}
  if(frMsg&&CU)h+='<div class="dim" id="frm">'+esc(frMsg)+'</div>';
  var fa=document.activeElement,keep=fa&&fa.id&&b.contains(fa)?{i:fa.id,v:fa.value}:null;
  b.innerHTML=h;if(keep){var el=$(keep.i);if(el){el.value=keep.v;el.focus()}}}
@@ -3142,6 +3142,7 @@ function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
     frL=rows.map(function(x){var id=x.a===me?x.b:x.a,q=m[id]||{};return {id:id,nick:q.nick||"?",stage:q.stage|0,ok:x.status==="ok",mine:x.a===me}})})})
  }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();chUI();if(mkVis())mkRender();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
 function frPush(){if(!SB||!CU||!frP)return;var bt=S.best|0;if(frBt!==bt){frBt=bt;SB.from("profiles").update({best:bt}).eq("user_id",CU.id).then(function(){})} /* etapa más alta superada: el servidor la usa para abrir el mercado (profiles.best, ver supabase_mercado.sql); si la columna aún no existe el error se ignora */
+ var sn="";try{sn=JSON.stringify(frSnap())}catch(e){}if(sn&&sn!==frSn){frSn=sn;SB.from("profile_public").upsert({user_id:CU.id,data:JSON.parse(sn),updated_at:new Date().toISOString()}).then(function(){},function(){})} /* foto del perfil para los amigos (equipo, mascotas, estadísticas); si la tabla aún no existe, el error se ignora */
  if(frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
 function frFin(ok,t){frMsg=ok?t:"No se pudo: "+t;frUI()}
 function frAccept(id){SB.from("friends").update({status:"ok"}).eq("a",id).eq("b",CU.id).then(function(r){frMsg=r.error?"No se pudo aceptar: "+r.error.message:"✓ Ahora sois amigos.";frLoad();frUI()})}
@@ -3160,10 +3161,11 @@ function frReq(uid,nick){var ex=frL.filter(function(x){return x.id===uid})[0];
  if(ex){if(!ex.ok&&!ex.mine){frAccept(uid);return}frMsg=ex.ok?"Ya sois amigos.":"Ya le enviaste una solicitud.";frUI();return}
  SB.from("friends").insert({a:CU.id,b:uid,status:"pending"}).then(function(r2){frMsg=r2.error?"No se pudo enviar: "+r2.error.message:"✓ Solicitud enviada a "+nick+".";frLoad();frUI()})}
 function frCard(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x)return;
- var o=document.createElement("div");o.className="ovl";
- o.innerHTML='<div class="win"><h2>'+esc(x.nick)+'</h2><p>Etapa '+x.stage+'<br>'+(frOn[id]?'🟢 Conectado ahora':'⚪ No conectado')+'</p><div class="sumrow" style="justify-content:center"><button class="btn" data-k="del" style="border-color:#ff6a6a">Quitar de amigos</button><button class="btn" data-k="x">Cerrar</button></div></div>';
+ var o=document.createElement("div"),un=frUn[id]||0;o.className="ovl";
+ o.innerHTML='<div class="win"><h2>'+esc(x.nick)+chTag(id)+'</h2><p>Etapa '+x.stage+'<br>'+(frOn[id]?'🟢 Conectado ahora':'⚪ No conectado')+'</p><div class="frm"><button class="btn" data-k="w">💬 Susurrar'+(un?' <b class="frb">'+un+'</b>':"")+'</button><button class="btn" data-k="c">👀 Personajes y equipo</button><button class="btn" data-k="p">🐾 Mascotas</button></div><div class="sumrow" style="justify-content:center"><button class="btn" data-k="del" style="border-color:#ff6a6a">Quitar de amigos</button><button class="btn" data-k="x">Cerrar</button></div></div>';
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.k;o.remove();
-  if(k==="del")askConfirm("¿Quitar a "+esc(x.nick)+" de tus amigos?","Dejaréis de ser amigos. Para volver a serlo hay que enviar otra solicitud.","Sí, quitar",function(){frDel(id)})});
+  if(k==="w")frWhisper(id);else if(k==="c")frView(id,"c");else if(k==="p")frView(id,"p");
+  else if(k==="del")askConfirm("¿Quitar a "+esc(x.nick)+" de tus amigos?","Dejaréis de ser amigos. Para volver a serlo hay que enviar otra solicitud.","Sí, quitar",function(){frDel(id)})});
  document.body.appendChild(o)}
 function frClick(e){var b=e.target.closest("[data-fr]");if(!b||!SB)return;var k=b.dataset.fr;
  if(k==="go")goPanel("save");
@@ -3207,10 +3209,11 @@ function chSend(q){var i=$(q==="cw"?"cwi":"chi"),v=(i.value||"").replace(/\s+/g,
 function chCard(id){var m=chM.filter(function(x){return String(x.id)===id})[0];if(!m||!CU)return;
  var mine=m.user_id===CU.id,mu=!!chMute()[m.user_id],fr=frL.some(function(x){return x.id===m.user_id}),
   o=document.createElement("div");o.className="ovl";
- o.innerHTML='<div class="win"><h2>'+esc(m.nick)+'</h2><p class="dim">'+esc(m.msg)+'</p><div class="sumrow" style="justify-content:center">'+(mine?'<button class="btn" data-k="del" style="border-color:#ff6a6a">Borrar mi mensaje</button>':(fr?"":'<button class="btn" data-k="add">Añadir amigo</button>')+'<button class="btn" data-k="mute">'+(mu?"Quitar silencio":"Silenciar")+'</button>')+'<button class="btn" data-k="x">Cerrar</button></div></div>';
+ o.innerHTML='<div class="win"><h2>'+esc(m.nick)+'</h2><p class="dim">'+esc(m.msg)+'</p><div class="sumrow" style="justify-content:center">'+(mine?'<button class="btn" data-k="del" style="border-color:#ff6a6a">Borrar mi mensaje</button>':(fr?'<button class="btn" data-k="fr">👤 Ver amigo</button>':'<button class="btn" data-k="add">Añadir amigo</button>')+'<button class="btn" data-k="mute">'+(mu?"Quitar silencio":"Silenciar")+'</button>')+'<button class="btn" data-k="x">Cerrar</button></div></div>';
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.k;o.remove();
   if(k==="del")SB.from("chat").delete().eq("id",m.id).then(function(r){if(r.error){chErr="No se pudo borrar: "+r.error.message}else chM=chM.filter(function(x){return x.id!==m.id});chUI()});
   else if(k==="add"){frReq(m.user_id,m.nick);chErr="✓ Solicitud enviada a "+m.nick+" (mira la pestaña Amigos).";chUI()}
+  else if(k==="fr")frCard(m.user_id);
   else if(k==="mute"){var q=chMute();if(q[m.user_id])delete q[m.user_id];else q[m.user_id]=1;save();chUI()}});
  document.body.appendChild(o)}
 function chClick(e){var b=e.target.closest("[data-ch]");if(!b)return;var k=b.dataset.ch;
@@ -3354,6 +3357,58 @@ function mkClick(e){var b=e.target.closest("[data-mk]");if(!b)return;var k=b.dat
  else if(k.indexOf("c:")===0){mkCat=k.slice(2);mkRender()}
  else if(k.indexOf("s:")===0)mkCard(+k.slice(2),true);
  else if(k.indexOf("b:")===0||k.indexOf("m:")===0)mkCard(k.slice(2),false)}
+/* PERFIL DE AMIGOS Y SUSURROS (2026-12-04, pedido del usuario: «chafardear a tu amigo al 100 %»; SQL en docs/supabase_social.sql). Tocar un amigo abre su tarjeta: 💬 Susurrar (mensajes privados solo entre amigos, en directo, con globito de no leídos), 👀 Personajes y equipo y 🐾 Mascotas. El perfil es una FOTO (`frSnap`) que el juego de cada uno calcula y sube a `profile_public` (la leen solo sus amigos): nivel y estadísticas de cada personaje, cada pieza equipada con su nivel y estadísticas, y las mascotas desbloqueadas con estrellas, nivel y si van equipadas. Son textos ya calculados, así que se ve igual aunque las versiones del juego sean distintas. */
+var frPP={},frUn={},frCv=null,frWCh=null,frSn="";
+function frUnT(){var n=0,k;for(k in frUn)n+=frUn[k];return n}
+function frSnap(){var cs=[],ps=[];
+ EQC.forEach(function(id){if(!S.own[id])return;var sx=stBreak(id),m=EQM(id),eq=[];
+  SLOTS.forEach(function(sl){var p=m[sl[0]];if(p&&EQ[p.t])eq.push({s:sl[0],n:EQ[p.t][0],i:EQ[p.t][2],r:EQ[p.t][3],l:p.l,t:eqStat(p)})});
+  cs.push({id:id,n:CH[id][0],lv:S.own[id].lv||1,a:Math.round(sx.a.tot),h:Math.round(sx.h.tot),d:Math.round(sx.d.tot),v:Math.round(sx.v.tot),c:Math.round(sx.c.tot),p:Math.round(sx.p.tot),sa:Math.round(sx.sa.tot),b:eqTxt(eqBonus(id)),eq:eq})});
+ PKEYS.forEach(function(k){var o=S.pets[k];if(!o||!PETS[k])return;var s=petStars(k,o.n);if(s<1)return;var one=petOne(k);ps.push({k:k,s:s,lv:o.lv||1,e:S.petEq===k?1:0,p:petTxt(k,s,1),a:one.a,h:one.h})});
+ return{v:1,stage:S.stage|0,best:S.best|0,hero:CH[26][0],cs:cs,ps:ps}}
+function frUnLoad(){if(!SB||!CU)return;SB.from("whispers").select("from_id").eq("to_id",CU.id).eq("read",false).limit(300).then(function(r){if(r.error)return;frUn={};(r.data||[]).forEach(function(x){frUn[x.from_id]=(frUn[x.from_id]||0)+1});frUI();render()},function(){})}
+function frWSub(){if(frWCh||!SB||!CU)return;var me=CU.id;
+ frWCh=SB.channel("whispers-"+me.slice(0,8)).on("postgres_changes",{event:"INSERT",schema:"public",table:"whispers",filter:"to_id=eq."+me},function(p){var m=p.new;if(!m)return;
+  if(frCv&&frCv.id===m.from_id){frCv.m.push(m);frCvDraw();SB.rpc("whisper_read",{p_from:m.from_id}).then(function(){},function(){})}
+  else{frUn[m.from_id]=(frUn[m.from_id]||0)+1;var x=frL.filter(function(y){return y.id===m.from_id})[0];log("💬 Susurro de "+(x?x.nick:m.from_nick)+": "+m.msg);frUI();render()}}).subscribe()}
+function frCvDraw(){if(!frCv)return;var l=$("wsl");if(!l)return;var me=CU.id,near=l.scrollHeight-l.scrollTop-l.clientHeight<60;
+ l.innerHTML=frCv.m.length?frCv.m.map(function(m){var mi=m.from_id===me;return '<div class="chr'+(mi?" me":"")+'"><b>'+(mi?"Tú":esc(frCv.nick))+'</b> <span class="dim">'+chHora(m.created_at)+'</span><div>'+esc(m.msg)+'</div></div>'}).join(""):'<p class="dim">Todavía no os habéis susurrado. ¡Escribe el primero!</p>';
+ var e=$("wse");if(e)e.textContent=frCv.err||"";if(near||frCv.first){l.scrollTop=l.scrollHeight;frCv.first=false}}
+function frSendW(){var i=$("wsi"),v=i?(i.value||"").replace(/\s+/g," ").trim().slice(0,200):"";if(!v||!frCv||!frP||frCv.busy)return;frCv.busy=true;var c=frCv;
+ SB.from("whispers").insert({from_nick:frP.nick,to_id:c.id,msg:v}).select("id,from_id,to_id,msg,created_at").then(function(r){c.busy=false;
+  if(r.error){c.err=/Espera/.test(r.error.message)?"Espera un momento antes de enviar otro susurro.":/no permitido/.test(r.error.message)?"Ese mensaje contiene palabras no permitidas.":"No se pudo enviar: "+r.error.message;frCvDraw();return}
+  c.err="";if(i)i.value="";var m=r.data&&r.data[0];if(m&&!c.m.some(function(x){return x.id===m.id}))c.m.push(m);c.first=true;frCvDraw()},function(){c.busy=false;c.err="Sin conexión con la nube.";frCvDraw()})}
+function frWhisper(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x||!CU)return;var me=CU.id,o=document.createElement("div");o.className="ovl";
+ frCv={id:id,nick:x.nick,m:[],err:"",busy:false,first:true};
+ o.innerHTML='<div class="win long"><h2>💬 '+esc(x.nick)+chTag(id)+'</h2><div class="chl" id="wsl" style="height:34vh"></div><div class="dim" id="wse"></div><div class="sumrow"><input class="mki" id="wsi" maxlength="200" placeholder="Susurro para '+esc(x.nick)+'" autocomplete="off"><button class="btn" data-w="send">Enviar</button></div><div class="sumrow" style="justify-content:center"><button class="btn" data-w="back">◀ Volver</button><button class="btn" data-w="x">Cerrar</button></div></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b){if(e.target===o){o.remove();frCv=null}return}var k=b.dataset.w;if(k==="send"){frSendW();return}o.remove();frCv=null;if(k==="back")frCard(id)});
+ o.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="wsi")frSendW()});
+ document.body.appendChild(o);frCvDraw();
+ SB.from("whispers").select("id,from_id,to_id,msg,created_at").or("and(from_id.eq."+me+",to_id.eq."+id+"),and(from_id.eq."+id+",to_id.eq."+me+")").order("id",{ascending:false}).limit(50).then(function(r){
+  if(!frCv||frCv.id!==id)return;if(r.error){frCv.err="No se pudo leer: "+r.error.message;frCvDraw();return}
+  var nw=frCv.m.filter(function(m){return !(r.data||[]).some(function(z){return z.id===m.id})});frCv.m=(r.data||[]).reverse().concat(nw);frCv.first=true;frCvDraw()},function(){});
+ frUn[id]=0;SB.rpc("whisper_read",{p_from:id}).then(function(){frUI();render()},function(){})}
+function frPcRows(c){return SLOTS.map(function(sl){var p=c.eq.filter(function(q){return q.s===sl[0]})[0];
+ return p?'<div class="frr" style="border-color:var(--r'+(p.r|0)+')"><span>'+esc(p.i)+' <b>'+esc(p.n)+'</b> <span class="dim">Nv '+(p.l|0)+'</span><br><small class="dim">'+esc(p.t)+'</small></span></div>':'<div class="frr dim"><span>'+sl[2]+' '+sl[1]+': vacío</span></div>'}).join("")}
+function frView(id,kind){var x=frL.filter(function(y){return y.id===id})[0];if(!x||!CU)return;var o=document.createElement("div"),d=null,ci=0;o.className="ovl";
+ o.innerHTML='<div class="win long"><h2>'+esc(x.nick)+chTag(id)+'</h2><p class="dim">Cargando…</p></div>';
+ function draw(){var h='<h2>'+esc(x.nick)+chTag(id)+'</h2>';
+  if(!d){h+='<p class="dim">Todavía no hay datos: tu amigo tiene que abrir el juego con la versión nueva y haber entrado con su cuenta.</p>'}
+  else{h+='<p class="dim">Etapa '+(d.stage|0)+' (máx. '+(d.best|0)+')</p><div class="bgtabs"><button class="bgt'+(kind==="c"?" on":"")+'" data-v="tc">👤 Personajes</button><button class="bgt'+(kind==="p"?" on":"")+'" data-v="tp">🐾 Mascotas</button></div>';
+   if(kind==="c"){var cs=d.cs||[];if(ci>=cs.length)ci=0;
+    if(!cs.length)h+='<p class="dim">No tiene personajes todavía.</p>';
+    else{var c=cs[ci];h+='<div class="bgchips">'+cs.map(function(q,i){return '<button class="bgc'+(i===ci?" on":"")+'" data-v="c:'+i+'">'+esc(q.n.split(" ")[0])+'</button>'}).join("")+'</div>'+
+     '<h3>'+esc(c.n)+' · Nv '+(c.lv|0)+'</h3><div class="frr dim"><span>⚔️ Ataque <b>'+fmt(c.a)+'</b> · ❤️ Vida <b>'+fmt(c.h)+'</b> · 🛡️ Defensa <b>'+fmt(c.d)+'</b><br>💨 Velocidad <b>'+fmt(c.v)+'</b> · 🎯 Crítico <b>'+c.p+'%</b> · 💥 Daño crít. <b>'+c.c+'%</b>'+(c.sa?' · 💗 Sanación <b>'+c.sa+'%</b>':"")+'</span></div>'+
+     '<p class="dim">Bonificación del equipo: '+esc(c.b||"ninguna")+'</p>'+frPcRows(c)}}
+   else{var ps=(d.ps||[]).filter(function(q){return PETS[q.k]}).sort(function(a,b){return (b.e|0)-(a.e|0)||b.s-a.s});
+    h+=ps.length?'<p class="dim">Desbloqueadas: '+ps.length+'</p>'+ps.map(function(q){var P=PETS[q.k],i,st="";for(i=0;i<P.s.length;i++)st+=i<q.s?"★":"☆";
+     return '<div class="frr'+(q.e?" tap":"")+'" style="'+(q.e?"border-color:var(--gold)":"")+'"><span style="display:flex;align-items:center;gap:8px">'+(EN[q.k]?'<img src="'+EN[q.k].i[0]+'" alt="" style="width:44px;height:44px;object-fit:contain">':"")+'<span><b>'+esc(P.n)+'</b> '+st+' <span class="dim">Nv '+(q.lv|0)+'</span>'+(q.e?' ⭐ <b>Equipada</b>':"")+'<br><small class="dim">'+esc(q.p||"")+((q.a||q.h)?" · Sub: "+(q.a?"+"+q.a+" ataque":"")+(q.a&&q.h?" y ":"")+(q.h?"+"+q.h+" vida":""):"")+'</small></span></span></div>'}).join(""):'<p class="dim">No tiene mascotas desbloqueadas.</p>'}}
+  h+='<div class="sumrow" style="justify-content:center"><button class="btn" data-v="back">◀ Volver</button><button class="btn" data-v="x">Cerrar</button></div>';
+  o.firstChild.innerHTML=h}
+ o.addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.v;
+  if(k==="x")o.remove();else if(k==="back"){o.remove();frCard(id)}else if(k==="tc"){kind="c";draw()}else if(k==="tp"){kind="p";draw()}else if(k.indexOf("c:")===0){ci=+k.slice(2);draw()}});
+ document.body.appendChild(o);
+ SB.from("profile_public").select("data").eq("user_id",id).maybeSingle().then(function(r){d=r.data&&r.data.data&&typeof r.data.data==="object"?r.data.data:null;draw()},function(){draw()})}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={entrar:function(p){if(!SB)return false;save();SB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});return true},sesion:function(){return CU?clName():""},codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){

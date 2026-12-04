@@ -612,3 +612,5 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .chdev{font-size:13px;background:#e8b84a;color:#2a1a00;border-radius:4px;padding:0 5px;font-weight:bold;vertical-align:1px;white-space:nowrap}.chr.dev{border-left:3px solid #e8b84a}
 /* MERCADO (2026-12-04) */
 .mki{font:inherit;color:var(--txt);background:#050a40;border:2px solid #5a6af0;border-radius:6px;padding:5px 10px;width:100%;box-sizing:border-box;margin-top:4px}.mkr{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0;padding:6px 8px;border:2px solid var(--c,#5a6af0);border-radius:8px;background:#0a1260;color:var(--txt);font:inherit;text-align:left;cursor:pointer}.mkr.off{opacity:.65}.mkr .ci{font-size:26px;flex:none}.mkr .mkn{flex:1;min-width:0}.mkr small{display:block;color:#aab6ff;font-size:14px}.mkr .mkp{white-space:nowrap;color:var(--gold);flex:none}
+/* PERFIL Y SUSURROS DE AMIGOS (2026-12-04) */
+.frm{display:grid;gap:6px;margin:8px 0}.frm .btn{text-align:left}.frb{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#e04040;color:#fff;font-size:14px;line-height:20px;text-align:center}
