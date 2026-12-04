@@ -581,3 +581,10 @@ img.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;obj
 .pet.row .pinf{cursor:pointer;line-height:1.15}.pet.row .pps{margin-top:2px;font-size:14px}
 .pinb{flex:0 0 auto;padding:2px 8px;margin:0!important}
 .pbx .bar.thin{max-width:none;margin:3px 0}.pbx .bar.thin i{background:#ffd86b}.pbl .bar.thin i{background:#b49aff}
+
+/* BUCLE POR TRAYECTO (2026-12-03): barra de elegir etapas, etapas marcadas (azul al elegir, dorado en el bucle) y tarjeta de opciones */
+.rsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;text-align:center;margin:6px 0;padding:6px 8px;border:2px solid #6bdcff;border-radius:8px;background:#0b1640e6;font-size:15px}.rsbar[hidden]{display:none}
+.map.rsel{box-shadow:0 0 0 2px #6bdcff,0 0 12px #6bdcff88}.map.rsel .mn.go .mic{filter:drop-shadow(0 0 4px #6bdcff)}
+.mn.rs{opacity:1;filter:none;background:#6bdcff33;box-shadow:inset 0 0 0 2px #6bdcff;border-radius:6px}.mn.rs .mnum{color:#9fe6ff;font-weight:bold}
+.mn.rt{opacity:1;filter:none;background:linear-gradient(#ffd86b00 40%,#ffd86b44);box-shadow:inset 0 -3px 0 #ffd86b;border-radius:6px}.mn.rt .mnum{color:#ffe08a}
+.lpo{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-top:8px}

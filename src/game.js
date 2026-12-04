@@ -104,9 +104,9 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){trMigrate();Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k];else delete S.own[k].rad}); /* Radiante eliminado (2026-12-01): se borra de las partidas guardadas */S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
-function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
+function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!Array.isArray(S.route))S.route=[];S.route=S.route.filter(function(n){return n>=1&&n<=cp()});if(!S.route.length)S.lpR=0;if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
 var HDEF="Kuro",HMAX=14;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cleanName(t){t=String(t||"").replace(/[<>&"`\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,HMAX).trim();return t||HDEF}
@@ -239,7 +239,7 @@ function msTxt(q){return q.ms?"Solo cuentan las victorias desde la etapa "+q.ms+
 function qById(id){return QS.filter(function(q){return q.id===id})[0]}
 function qOpen(q){return q.npc===0||(!!S.mt&&(!q.req||qs(qById(q.req)).st===3))}
 function qs(q){return S.q[q.id]||(S.q[q.id]={st:0,n:0})}
-function qCount(k){QS.forEach(function(q){var o=qs(q);if(o.st===1&&q.goal&&zoneIx(S.stage)===q.zone&&S.stage>=(q.ms||0)){o.n+=k;if(o.n>=q.goal){o.n=q.goal;o.st=2;S.loop=false;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
+function qCount(k){QS.forEach(function(q){var o=qs(q);if(o.st===1&&q.goal&&zoneIx(S.stage)===q.zone&&S.stage>=(q.ms||0)){o.n+=k;if(o.n>=q.goal){o.n=q.goal;o.st=2;log("¡Misión «"+q.n+"» cumplida! Vuelve con "+NPCS[q.npc].n+".")}}})}
 var QLVMAX=30; /* las misiones dan equipo de nivel de armamento 30 como máximo; a partir de ahí, solo crafteo (y más adelante mazmorras) */
 /* Reparto de las piezas de Orin: huecos DISTINTOS hasta cubrir los 10 (SLE; los anillos son 2); cuando ya hay uno de cada, las siguientes piezas mejoran los huecos de menor escalón. S.eqq = lista de {t:hueco,k:escalón} ya dados. */
 var SLE=["arma","casco","peto","piernas","botas","guantes","anillo","anillo","colgante","pendientes"];
@@ -456,7 +456,7 @@ function initNpc(){
  $("npcquest").addEventListener("click",function(e){var b=e.target.closest("button[data-q]");if(!b)return;var q=qById(b.dataset.id)||QS[0],o=qs(q),d=b.dataset.q;
   if(d==="acc"){o.st=1;o.n=0;log("Misión aceptada: "+q.n+".")}
   else if(d==="claim"){qClaim(q)}
-  else if(d==="go"){if(q.kind==="craft"){crCat="arma";crSub="arma";crOpen=q.item;crKey="";document.querySelector('.tab[data-p="craft"]').click();return}S.loop=true;travel(24);document.querySelector('.tab[data-p="battle"]').click();return}
+  else if(d==="go"){if(q.kind==="craft"){crCat="arma";crSub="arma";crOpen=q.item;crKey="";document.querySelector('.tab[data-p="craft"]').click();return}S.loop=true;S.lpR=0;travel(24);document.querySelector('.tab[data-p="battle"]').click();return}
   say(npcQuestLine(q));npcKey="";render()});
 }
 var AFK_SLOW=.5;
@@ -492,9 +492,19 @@ function afk(away){
   var o=document.createElement("div");o.className="ovl afkov";
   o.innerHTML='<div class="win long"><h2>💤 Mientras estabas fuera</h2><p class="dim" style="text-align:center">Has estado fuera <b>'+afkHours(away)+'</b>'+(away>8*3600?" (se cuentan 8 h como máximo)":"")+'.</p>'+(msg?'<p>'+msg+'</p>':"")+(ln.length?'<ul>'+ln.join("")+'</ul>':"")+(xl.length?'<h3>Experiencia</h3><ul>'+xl.join("")+'</ul>':"")+(mt.length?'<h3>Materiales</h3><ul><li>'+mt.join("</li><li>")+'</li></ul>':"")+(qd.length?'<h3>Misiones</h3><ul>'+qd.join("")+'</ul>':"")+'<p><button class="btn">'+(msg?"Entendido":"¡Genial!")+'</button></p></div>';
   o.addEventListener("click",function(e){if(e.target.closest("button"))o.remove()});document.body.appendChild(o)},1200)}
+/* AFK con bucle por trayecto (2026-12-03): las victorias se reparten entre las etapas elegidas (una vuelta = la suma de sus tiempos); si el equipo no aguanta la MÁS difícil (menor `w`), no hay victorias. Cada etapa da su oro, materiales, experiencia y mascotas. */
+function afkRoute(away){
+ var st0=S.stage,T=0,w=1,g=0,k=0,mt={};S.route.forEach(function(n){S.stage=n;var r=afkRate();T+=r.t;w=Math.min(w,r.w)});
+ if(w<=0){S.stage=st0;var m2="Tu equipo no pudo con alguna etapa de tu trayecto: sin conexión no consiguió victorias. Antes de salir, quita del bucle las etapas que le cuesten.";log(m2);return m2}
+ var kc=away/T*w,b=Math.floor(kc),rm=kc-b;
+ S.route.forEach(function(n){var ki=b+(Math.random()<rm?1:0);if(ki<1)return;S.stage=n;g+=ki*rew();k+=ki;S.kills+=ki;qCount(ki);petKill(ki);giveXp(ki,true);var o=matBulk(ki);Object.keys(o).forEach(function(m){mt[m]=(mt[m]||0)+o[m]})});
+ S.stage=st0;if(k<1)return "";S.gil+=g;
+ log("Mientras no estabas (bucle de "+S.route.length+" etapas): +"+fmt(g)+" oro y "+fmt(k)+" victorias."+(Object.keys(mt).length?" Materiales: "+matTxt(mt)+".":""));return ""
+}
 function afkCore(away){
  away=Math.min(away,8*3600);if(away<=30||!team().length||INC)return "";
  if(S.stage>cp()){var m1="Estabas en un tramo sin superar el punto de control: sin conexión solo se avanza repitiendo una etapa anterior al último punto de control (◀ y «Repetir etapa»).";log(m1);return m1}
+ if(rtOn())return afkRoute(away);
  var r=afkRate(),k=Math.floor(away/r.t*r.w);
  if(r.w<=0){var m2="Tu equipo no pudo con esta etapa: sin conexión no consiguió victorias. Antes de salir, déjalo en una etapa que gane con soltura.";log(m2);return m2}
  if(k<1)return "";
@@ -505,6 +515,22 @@ function cp(){return S.best>=35&&S.best<40?35:S.best>=10?Math.floor(S.best/10)*1
 function nxc(){return S.best<5?5:(S.best>=30&&S.best<35)?35:(Math.floor(S.best/10)+1)*10}
 function canGo(n){return n>=1&&n<=S.best+1&&(n<=cp()||(n===S.best+1&&(S.stage>=S.best||S.best<=cp()))||n===cp()+1)} /* a la etapa nueva solo desde la anterior: tras caer no se puede saltar directo al jefe */
 function canLoop(){return S.stage<=cp()}
+/* BUCLE POR TRAYECTO (2026-12-03, pedido del usuario): S.route = etapas sueltas elegidas en el mapa (solo anteriores o iguales al último punto de control), S.lpR=1 = el bucle es un trayecto. Al ganar se pasa a la siguiente etapa elegida y tras la última se vuelve a la primera, sin parar. */
+function rtOn(){return !INC&&S.loop&&S.lpR&&S.route.length>0&&canLoop()}
+function rtNext(n){var r=S.route,i;for(i=0;i<r.length;i++)if(r[i]>n)return r[i];return r[0]}
+var RSEL=null; /* etapas marcadas mientras eliges el trayecto en el mapa (null = no eligiendo) */
+function rsUpd(){var b=$("rsbar");if(!b)return;b.hidden=!RSEL||!!INC;if(!RSEL)return;var l=RSEL.slice().sort(function(a,c){return a-c});$("rstx").innerHTML="🗺️ Toca en el mapa las etapas del bucle (sueltas, solo hasta la 🚩 "+cp()+").<br>"+(l.length?"Elegidas: <b>"+l.join(", ")+"</b>":"<span class='dim'>Ninguna todavía.</span>")}
+function rsDone(){var l=RSEL.slice().sort(function(a,c){return a-c});if(!l.length){log("Toca al menos una etapa del mapa.");return}RSEL=null;
+ if(l.length===1){S.lpR=0;S.loop=true;if(S.stage!==l[0])travel(l[0]);log("Repites la etapa "+l[0]+".")}
+ else{S.route=l;S.lpR=1;S.loop=true;if(l.indexOf(S.stage)<0)travel(l[0]);log("Bucle por trayecto: etapas "+l.join(", ")+". Al ganar la última vuelve a empezar. Tócalo otra vez para pararlo.")}
+ dirty=true;render()}
+/* Al tocar «Repetir etapa» apagado: tarjeta con las opciones (solo esta etapa · repetir el trayecto anterior · escoger etapas). Desde un tramo sin superar solo deja escoger etapas (avisa de que se pierde el avance). */
+function loopAsk(){var fr=canLoop(),o=document.createElement("div");o.className="ovl";
+ o.innerHTML='<div class="win"><h2>🔁 Repetir en bucle</h2>'+(fr?"":'<p class="dim">Estás en un tramo sin superar: al empezar el bucle volverás atrás y perderás el avance de este tramo.</p>')+'<div class="lpo">'+(fr?'<button class="btn" data-l="1">🔁 Solo esta etapa ('+S.stage+')</button>':"")+(S.route.length>1?'<button class="btn" data-l="2">▶ Mi trayecto anterior: '+S.route.join(", ")+'</button>':"")+'<button class="btn" data-l="3">🗺️ Escoger etapas en el mapa</button><button class="btn" data-l="0">Cancelar</button></div></div>';
+ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b&&e.target!==o)return;o.remove();var v=b?b.dataset.l:"0";
+  if(v==="1"){S.lpR=0;S.loop=true}else if(v==="2"){S.lpR=1;S.loop=true;if(S.route.indexOf(S.stage)<0)travel(S.route[0])}else if(v==="3"){RSEL=fr&&!S.route.length?[S.stage]:S.route.slice();$("map").scrollIntoView({block:"center",behavior:"smooth"})}
+  dirty=true;render()});document.body.appendChild(o)}
+function rtOff(){if(S.lpR){S.lpR=0;S.loop=false;log("Bucle por trayecto desactivado.")}}
 /* AUTO HABILIDADES BLOQUEADO LA PRIMERA VEZ (2026-12-01, idea del usuario): solo funciona en etapas ya superadas alguna vez (aunque no llegues al punto de control) y en incursiones ya superadas enteras. No se borra la preferencia `S.auto`. */
 function autoOk(){return INC?fastOk():S.stage<=S.best}
 function autoLockTxt(){return INC?"La primera vez que haces una incursión, las habilidades se lanzan <b>a mano</b>. El modo automático se abre cuando la superas entera.":"La primera vez que juegas una etapa, las habilidades se lanzan <b>a mano</b>. El modo automático se abre en las etapas que ya has superado."}
@@ -579,7 +605,7 @@ var prevCry;/* S.sumNew: la pestaña Invocar brilla al pasar de <3 a ≥3 crista
 function render(){spdUpd();unlCheck();syncNav();
  fitArena();
  if(!S.npc&&zoneIx(S.stage)>=1){S.npc=1;S.npcSeen=0;log("¡Has llegado al Clan Musaäshi! Un NPC quiere verte.");guide("daren")}
- $("ttest").hidden=!S.dev;$("tnpc").hidden=!(S.npc||S.mt);$("tnpc").classList.toggle("glow",!!(S.npc||S.mt)&&!S.npcSeen);$("tloop").innerHTML=canLoop()?"Repetir etapa: "+(S.loop?"SÍ":"NO"):LKI("Repetir etapa ");$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").innerHTML=fastOk()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):LKI("Velocidad x2 ");
+ $("ttest").hidden=!S.dev;$("tnpc").hidden=!(S.npc||S.mt);$("tnpc").classList.toggle("glow",!!(S.npc||S.mt)&&!S.npcSeen);$("tloop").innerHTML=canLoop()?(rtOn()?"🔁 Bucle: "+S.route.length+" etapas":"Repetir etapa: "+(S.loop?"SÍ":"NO")):LKI("Repetir etapa ");rsUpd();$("tprev").disabled=S.stage<=1||(S.stage>cp()?cp()<1:!canGo(S.stage-1));$("tnext").disabled=S.stage>S.best||!canGo(S.stage+1);$("tspd").innerHTML=fastOk()?"Velocidad x2: "+(S.fast?"SÍ":"NO"):LKI("Velocidad x2 ");
  if(!$("p-npc").hidden)updNpc();
  $("gil").textContent=fmt(S.gil);$("cry").textContent=S.cry;$("lv").textContent=S.own[24]?"Bloquear a Valerius (prueba)":"Desbloquear a Valerius (prueba)";$("ly").textContent=S.own[25]?"Bloquear a Lyra (prueba)":"Desbloquear a Lyra (prueba)";$("ln").textContent=(S.own[26]?"Bloquear a ":"Desbloquear a ")+CH[26][0]+" (prueba)";
  var tot=Object.keys(S.own).filter(function(k){return +k!==26}).length;
@@ -1163,7 +1189,7 @@ function win(){if(vict)return;if(INC)return incWin();evt("win");fightClear();
 function nextStage(){
  if(S.stage===29&&!S.cineB){orinCine(function(){S.cineB=1;dirty=true;nextStage()});return} /* primera vez: cinemática de Orin ANTES de saltar a la etapa 30 (la Bestia); `vict` sigue puesto, así que el combate está en pausa */
  vict=0;var free=canLoop(); /* «Repetir etapa» (2026-12-02, pedido del usuario): SOLO si repites la misma etapa (S.loop en etapa libre) todos se curan al máximo y los caídos reviven llenos; al PASAR a la siguiente etapa (también en las ya superadas) la vida se mantiene: +25 % y los caídos al 30 %. Antes: en cualquier etapa libre se curaba todo al pasar a la siguiente. */
- if(!(S.loop&&free))S.stage++;
+ if(rtOn())S.stage=rtNext(S.stage);else if(!(S.loop&&free))S.stage++; /* trayecto: a la siguiente etapa elegida (tras la última, a la primera); con S.loop la vida se llena igual que en «Repetir etapa» */
  team().forEach(function(id){var m=mhp(id);if(free&&S.loop)AH[id]=m;else if((AH[id]||0)<=0)AH[id]=Math.ceil(m*.3);else AH[id]=Math.min(m,AH[id]+m*.25);delete PSN[id];delete STN[id]});
  spawn();render();frontWarn();
  var f=$("foe");if(f&&!$("p-battle").hidden)A(f,[{opacity:0,transform:"translateX(40px) scale(.9)"},{opacity:1,transform:"none"}],450);
@@ -2436,7 +2462,7 @@ function putBadges(el,l){
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
  if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
 }
-function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[]);el.classList.toggle("shl",alive(id)&&SHL[id]>0)});var f=$("foe");if(f){putBadges(f,vict?[]:foeSt());f.classList.toggle("iced",ICE>0&&!vict);var bc=f.querySelector(":scope>.sbs"),bi=f.firstChild,bs=bi&&bi.dataset&&bi.dataset.sp?EN[bi.dataset.sp]:null;if(bc)bc.style.marginBottom=bs&&bs.by?(2-bs.by*bi.offsetHeight)+"px":""}}
+function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[]);el.classList.toggle("shl",alive(id)&&SHL[id]>0)});var f=$("foe");if(f){putBadges(f,vict?[]:foeSt());f.classList.toggle("iced",ICE>0&&!vict);var bc=f.querySelector(":scope>.sbs"),bi=f.firstChild,bs=bi&&bi.dataset&&bi.dataset.sp?EN[bi.dataset.sp]:null;if(bc){var mb=bs&&bs.by?2-bs.by*bi.offsetHeight:2;mb=Math.min(mb,f.offsetTop-bc.offsetHeight-12);bc.style.marginBottom=mb!==2?mb+"px":""}}} /* enemigos muy altos (oso, 2026-12-03): si los iconos no caben encima de la cabeza (se salían por arriba de la arena y se cortaban), bajan lo justo para quedar dentro */
 /* ---- Pestaña Estadísticas: desglose de ataque y vida de cada personaje (misma fórmula que st()) ---- */
 var stSel=26,stKey="",ROLN={B:"Equilibrado",T:"Tanque",D:"Dañador",H:"Sanador"};
 function stBreak(id){
@@ -2816,13 +2842,13 @@ function buildMap(){
   }
   m.innerHTML=h;mapCells=[].slice.call(m.querySelectorAll(".mn"));mapCur=0;
  }
- var cur=null,ch=false;
+ var cur=null,ch=false;m.classList.toggle("rsel",!!RSEL);
  mapCells.forEach(function(c){
  var n=+c.dataset.n,u=n===S.stage,ok=n<=S.best,p=ok&&(n<S.stage||(u&&!!vict));
   c.classList.toggle("new",n===S.best+1);c.classList.toggle("lock",n>S.best+1); /* mapa: ✔ = superada · NUEVA = la primera sin superar (habilidades a mano) · 🔒 = aún no alcanzada */
   c.classList.toggle("past",p);var q=c.querySelector(".mnum"),tx=(ok?"✔ ":"")+n;if(q.textContent!==tx)q.textContent=tx;
   c.classList.toggle("cur",u);if(u)cur=c;c.classList.toggle("gdc",n===1&&!!gcur()&&gcur()[0]==="map");
-  c.classList.toggle("go",n<=cp()&&!u);
+  c.classList.toggle("go",n<=cp()&&(!u||!!RSEL));c.classList.toggle("rt",!RSEL&&rtOn()&&S.route.indexOf(n)>=0);c.classList.toggle("rs",!!RSEL&&RSEL.indexOf(n)>=0);
   if(c.classList.contains("cpt"))c.classList.toggle("cpg",n<=S.best);
  });
  if(cur&&mapCur!==S.stage){var first=!mapCur;mapCur=S.stage;
@@ -2836,9 +2862,9 @@ var mapCur=0;
  m.addEventListener("pointermove",function(e){if(!mapDrag)return;u();m.scrollLeft=mapDrag.s-(e.clientX-mapDrag.x)});
  var moved=0;m.addEventListener("pointerdown",function(e){moved=0;m._x=e.clientX;m._y=e.clientY});
  m.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-m._x)+Math.abs(e.clientY-m._y)>8)moved=1});
- m.addEventListener("click",function(e){if(moved)return;var el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest(".mn");if(!c)return;var n=+c.dataset.n;if(n===S.stage)return;
+ m.addEventListener("click",function(e){if(moved)return;var el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest(".mn");if(!c)return;var n=+c.dataset.n;if(RSEL){if(n>cp()){log(n>S.best?"Esa etapa aún no la has superado.":"Solo puedes poner en el bucle etapas anteriores al último punto de control (etapa "+cp()+").");return}var ix=RSEL.indexOf(n);if(ix<0)RSEL.push(n);else RSEL.splice(ix,1);render();return}if(n===S.stage)return;
   if(n>cp()){log(n>S.best+1?"Esa etapa aún no la has alcanzado.":"Solo puedes viajar a etapas anteriores al último punto de control (etapa "+cp()+").");return}
-  travel(n);gdone("map")});
+  rtOff();travel(n);gdone("map")});
  function up(){mapDrag=null;m.classList.remove("drag")}
  m.addEventListener("pointerup",up);m.addEventListener("pointercancel",up);
 })();
@@ -2924,9 +2950,9 @@ function svImport(){
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
- load();S.gift=1;giftStart();buildShop();initNpc();initTut();aboutInit();buildFarm();initInv();$("tprev").onclick=function(){var n=S.stage-1;
+ load();S.gift=1;giftStart();buildShop();initNpc();initTut();aboutInit();buildFarm();initInv();$("tprev").onclick=function(){rtOff();var n=S.stage-1;
   if(S.stage>cp()&&cp()>=1){n=S.stage>cp()+1?cp()+1:cp();var pc=n===cp();askConfirm(pc?"¿Volver al punto de control?":"¿Volver al inicio del tramo?","¡Cuidado! Volverás a la etapa "+n+(pc?" (el último punto de control)":" (la primera después del punto de control, así no tienes que avanzar)")+" y perderás el avance de este tramo. ¿Seguro?","Sí, volver",function(){log(pc?"Vuelves al punto de control: etapa "+n+".":"Vuelves al inicio del tramo: etapa "+n+".");travel(n)});return}
-  travel(n)};$("tnext").onclick=function(){travel(S.stage+1)};$("stage").addEventListener("click",function(e){if(e.target.closest(".pw"))powShow()});$("tspd").onclick=function(){if(!fastOk()){log(INC?"En una incursión, la velocidad x2 se abre cuando la superas entera por primera vez.":"La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}S.loop=!S.loop;render()};
+  travel(n)};$("tnext").onclick=function(){rtOff();travel(S.stage+1)};$("stage").addEventListener("click",function(e){if(e.target.closest(".pw"))powShow()});$("tspd").onclick=function(){if(!fastOk()){log(INC?"En una incursión, la velocidad x2 se abre cuando la superas entera por primera vez.":"La velocidad x2 solo está en etapas libres (anteriores al último punto de control).");return}S.fast=!S.fast;render()};$("tloop").onclick=function(){if(RSEL)return;if(!canLoop()&&cp()>=1){loopAsk();return}if(!canLoop()){log("No puedes repetir esta etapa hasta superar el punto de control de la etapa "+nxc()+".");return}if(S.loop){if(S.lpR)rtOff();else S.loop=false;render();return}loopAsk()};$("rsok").onclick=rsDone;$("rsno").onclick=function(){RSEL=null;log("Elección del bucle cancelada.");render()};
  var away=Math.min((Date.now()-S.t)/1000,8*3600);
  initHP();spawn();fightRestore();
  afk(away);

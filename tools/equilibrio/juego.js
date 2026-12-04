@@ -4,7 +4,7 @@
 var fs=require('fs'),vm=require('vm'),path=require('path');
 function fake(){var f=function(){return fake()};return new Proxy(f,{get:function(t,k){if(k===Symbol.toPrimitive)return function(){return 0};if(k==='length')return 0;if(k==='then')return undefined;if(k==='style'||k==='dataset'||k==='classList')return fake();return fake()},set:function(){return true},apply:function(){return fake()},construct:function(){return fake()},has:function(){return true}})}
 function load(file){
- var src=fs.readFileSync(file||path.join(__dirname,'..','..','src','game.js'),'utf8');
+ var src=fs.readFileSync(file||path.join(__dirname,'..','..','src','game.js'),'utf8').replace(/\r\n/g,'\n'); // en el PC con Windows los saltos de línea son CRLF (2026-12-03)
  // el primer IIFE termina con «init();\n})();»: se cambia init() por la salida de la función de lectura (eval directo dentro del IIFE)
  var marker="\ninit();\n})();";var i=src.indexOf(marker);if(i<0)throw new Error('game.js: no encuentro el final del IIFE (init();)');
  src=src.slice(0,i)+"\nglobalThis.__G=function(n){return eval(n)};\n})();"+src.slice(i+marker.length);
