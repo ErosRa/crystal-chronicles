@@ -104,7 +104,7 @@ function zoneIx(n){var z=0,a=0;while(z<ZN.length-1&&ZN[z].len&&n>a+ZN[z].len){a+
 function zoneStart(z){var a=1,i;for(i=0;i<z;i++)a+=ZN[i].len;return a}
 var $=function(i){return document.getElementById(i)};
 var S,eHP,tHP,dirty=true,lastRes=[];
-function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",mute:{},dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
+function fresh(){return{route:[],lpR:0,chW:0,scr:{wood:0,ore:0},bst:{wood:0,ore:0},itd:{},mer:{},tr:{},tq:{},trNew:0,tutIncB:0,tutMkt:0,inc:{d:"",n:0,mx:0,u:{},done:{}},tutInc:0,tutUp:0,cineB:0,gil:350,cry:3,stage:1,best:0,loop:false,npc:0,npcSeen:0,mt:0,eqq:[],gems:[],gnu:0,gs:{},q:{},kills:0,pulls:0,pity:0,own:{},team:[],items:{potion:3,ultra:1,panacea:1,elixir:1,antidote:2,phoenix:1},auto:false,fast:false,eq:{},eqc:{},bag:[],nu:0,pets:{},petEq:"",mute:{},dev:0,petNew:0,tutCrit:0,farm:{wood:{id:null,t:Date.now(),acc:0,store:0},ore:{id:null,t:Date.now(),acc:0,store:0,frag:0}},farmLv:{},mats:{wood:0,ore:0},hero:"",sk:{},tutSum:0,tutCard:0,tutEq:0,tutCp:0,tutAuto:0,au:{},tutPsn:0,tutAcero:0,tutEsq:0,tutGem:0,orinT:0,unl:{},unlM:2,gq:[],tutBag:0,tutPet:0,sumNew:0,t:Date.now()}}
 function cleanOwn(){trMigrate();Object.keys(S.own).forEach(function(k){if(!CH[k])delete S.own[k];else delete S.own[k].rad}); /* Radiante eliminado (2026-12-01): se borra de las partidas guardadas */S.team=S.team.filter(function(i){return CH[i]&&S.own[i]});if(S.farm)["wood","ore"].forEach(function(j){var F=S.farm[j];if(F&&F.id!==null&&(F.id!==26||!S.own[F.id])){var o=F.id;F.id=null;if(o!==26&&S.own[o]&&S.team.indexOf(o)<0)S.team.push(o)}});fixTeam()}
 function load(){try{var r=localStorage.getItem("crystal-chronicles");if(r){var sv0=JSON.parse(r);S=Object.assign(fresh(),sv0);if(sv0.unlM!==2){S.unlM=0;S.unl=Object.assign({},sv0.unl||{})}delete S.up;delete S.askill;S.items=Object.assign({potion:0,ultra:0,panacea:0,elixir:0,antidote:0,phoenix:0},S.items);var fd=fresh();S.farm=S.farm||{};["wood","ore"].forEach(function(j){S.farm[j]=Object.assign(fd.farm[j],S.farm[j])});S.farmLv=S.farmLv||{};S.eq=S.eq||{};eqMigrate();legacyQ();unlMigrate();if(S.kills>=30)S.tutCrit=1;if(typeof S.petEq!=="string")S.petEq="";if(!Array.isArray(S.route))S.route=[];S.route=S.route.filter(function(n){return n>=1&&n<=cp()});if(!S.route.length)S.lpR=0;if(!S.pets||typeof S.pets!=="object")S.pets={};S.mats=Object.assign({wood:0,ore:0},S.mats);if(typeof S.hero!=="string")S.hero="";if(!S.sk||typeof S.sk!=="object")S.sk={};if(S.sk[26]&&!HSK[S.sk[26][5]])delete S.sk[26];if(!S.best&&S.stage>1)S.best=S.stage-1;S.loop=!!S.loop;if(!S.q||typeof S.q!=="object")S.q={};cleanOwn();setHero();return}}catch(e){}S=fresh();S.verSeen=VERSION;setHero()}
 var HDEF="Kuro",HMAX=14;
@@ -393,7 +393,7 @@ var TUTS=[
 {ic:"⛏️",t:"Farmeo",d:"Madera y mineral",h:"<p>Solo el protagonista puede talar o minar. Mientras trabaja <b>no lucha</b>: el equipo pelea solo con los acompañantes.</p><p>Sigue trabajando aunque cierres el juego, hasta llenar el almacén. Los materiales servirán para fabricar equipo más adelante.</p>"},
 {ic:"✨",t:"Gemas y magias",d:"Esquirlas, gemas y magias",h:"<p>Las <b>gemas de magia</b> dan magias a tus personajes en combate. Si reúnes 25 <b>esquirlas arcanas</b> 🔷, aparecerán en tu <b>Mochila</b>: tócalas y pulsa <b>«Fusionar»</b> y se convertirán en una <b>gema de magia al azar</b>.</p><ul><li><b>Equipar:</b> en Personajes → Magias verás los 2 huecos de gema de cada personaje. Toca «Equipar» en una gema libre; toca un hueco para quitarla.</li><li><b>Usarlas:</b> toca la carta del personaje en combate y elige <b>✨ Magia</b>. Se prepara como una habilidad y gasta la barra amarilla.</li><li><b>Reflejos 🔵:</b> los aliados podrán <b>esquivar por completo</b> los <b>3 siguientes ataques</b> del enemigo. Cuando el enemigo vaya a atacar verás un <b>aro azul</b> sobre el aliado elegido: toca la arena justo cuando se cierre. Si fallas el momento, recibe el golpe.</li><li><b>Prisa ⚡:</b> todos los aliados cargan la barra amarilla el doble de rápido durante 30 segundos.</li></ul><h3>Comunes y raras</h3><p>Las magias <b>comunes</b> gastan <b>media barra amarilla</b>; las <b>raras</b> (Reflejos y Prisa) gastan la <b>barra entera</b> y salen con menos probabilidad.</p><ul><li><b>Escudo de luz 🛡️:</b> el equipo recibe un 30% menos de daño durante 20 segundos.</li><li><b>Relámpago 🌩️:</b> un rayo que hace mucho daño al enemigo, ignorando su defensa.</li><li><b>Hielo ❄️:</b> el enemigo tarda el doble en atacar durante 12 segundos.</li><li><b>Foco 🎯:</b> durante 3 turnos de cada personaje, el crítico sale el 80% de las veces y hace mucho más daño (+100%).</li></ul>"},
 {ic:"🎒",t:"Mochila",d:"Equipo, materiales, objetos y gemas",h:"<p>La <b>Mochila</b> tiene arriba el muñeco del protagonista con sus huecos (casco, peto, piernas, botas, guantes, anillos, colgante, pendientes y arma) y abajo todo lo que llevas, en apartados:</p><ul><li><b>⚔️ Equipo:</b> las piezas que no llevas puestas. Toca una y pulsa «Equipar». Con los iconos puedes filtrar por hueco.</li><li><b>🧱 Materiales:</b> separados por tipo.</li><li><b>🧪 Objetos:</b> pociones y demás, que se usan en combate.</li><li><b>💠 Gemas:</b> tus gemas de magia.</li></ul>"}];
-var POPS=[["🃏","La carta del personaje","Qué es cada barra",function(){cardTut(true)}],["🎒","Primer botín","Mochila: materiales y objetos",function(){bagShow()}],["🔮","Invocar a tu primer compañero","Para qué sirven los cristales",function(){sumShow()}],["🚩","Punto de control","Qué es y dónde farmear",function(){cpTut(null)}],["🛡️","Equiparte una pieza","Cómo usar el equipo",function(){eqShow()}],["☠","Estados negativos","Veneno y antídotos",function(){psnTut()}],["🐾","Primera mascota","Cómo funcionan",function(){petShow()}],["⛏️","Farmeo","Talar y minar",function(){farmShow()}],["💠","Primera gema","Cómo equiparla",function(){gemShow()}],["🌟","Habilidad del nivel 5","Elegir tu primera habilidad",function(){skShow()}],["🧙","NPCs","Qué hay en la pestaña NPCs",function(){orinShow()}],["🏘️","Daren padre","Tienda, crafteo y charla",function(){darenShow()}]];
+var POPS=[["🃏","La carta del personaje","Qué es cada barra",function(){cardTut(true)}],["🎒","Primer botín","Mochila: materiales y objetos",function(){bagShow()}],["🔮","Invocar a tu primer compañero","Para qué sirven los cristales",function(){sumShow()}],["🚩","Punto de control","Qué es y dónde farmear",function(){cpTut(null)}],["🛡️","Equiparte una pieza","Cómo usar el equipo",function(){eqShow()}],["☠","Estados negativos","Veneno y antídotos",function(){psnTut()}],["🐾","Primera mascota","Cómo funcionan",function(){petShow()}],["⛏️","Farmeo","Talar y minar",function(){farmShow()}],["💠","Primera gema","Cómo equiparla",function(){gemShow()}],["🌟","Habilidad del nivel 5","Elegir tu primera habilidad",function(){skShow()}],["🧙","NPCs","Qué hay en la pestaña NPCs",function(){orinShow()}],["🏘️","Daren padre","Tienda, crafteo y charla",function(){darenShow()}],["🏪","Mercado","Comprar y vender con otros jugadores",function(){mktShow(true)}]];
 function buildTut(open){
  var l=$("tutl"),v=$("tutv");
  if(open===undefined||open<0){l.hidden=false;v.hidden=true;$("tuth").textContent="Tutoriales";l.innerHTML=TUTS.map(function(t,i){return '<button class="btn" data-t="'+i+'"><span class="ti2">'+t.ic+'</span><span><b>'+t.t+'</b><small>'+t.d+'</small></span></button>'}).join("")+'<h3 style="margin:10px 0 4px">Avisos del juego</h3><div class="dim">Los avisos que salen en medio de la partida, para volver a verlos.</div>'+POPS.map(function(x,i){return '<button class="btn" data-pop="'+i+'"><span class="ti2">'+x[0]+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></button>'}).join("");return}
@@ -583,7 +583,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["soc","🤝","Social",["fri","chat"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
+var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["mkt","🏪","Mercado",["mkt"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["soc","🤝","Social",["fri","chat"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -634,7 +634,7 @@ function render(){spdUpd();unlCheck();syncNav();
  if(dirty){buildGrid();dirty=false}
  updFarm();renderInv();renderInc();renderPets();$("tpet").classList.toggle("glow",!!S.petNew);
  if(!$("p-about").hidden&&S.verSeen!==VERSION){S.verSeen=VERSION;dirty=true;save()} /* NOVEDADES (2026-12-01): la pestaña brilla (y su grupo «Más») mientras no abras las notas de la versión actual; al subir VER en index.html vuelve a brillar sola */
- tabEl("about").classList.toggle("glow",S.verSeen!==VERSION);tabEl("fri").classList.toggle("glow",frN>0);
+ tabEl("about").classList.toggle("glow",S.verSeen!==VERSION);tabEl("fri").classList.toggle("glow",frN>0);tabEl("mkt").classList.toggle("glow",mkG>0);
 }
 var ANI=[["lunge","#cfd6e0"],["cast","#a070ff","✦"],["arrow","#6bd06b","➳"],["punch","#ffb060","💥"],["heal","#ff8fb0","💗"],["bash","#c8a24a"],["cast","#ff7a3a","🔥"],["dash","#dfe6f0"],["heal","#9a7aff","♪"],["shot","#ffd24a","•"],["jump","#9ad0ff"],["heal","#9ad0ff","✨"],["dash","#8a2ac0","✴"],["lunge","#ff4a6a","🌹"],["cast","#6ad0e0","🌀"],["punch","#ff6a2a","🔥"],["lunge","#9ab8ff","✨"],["cast","#c8a0ff","⏳"],["lunge","#e8eef8"],["lunge","#ffe14a","⚡"],["lunge","#aef0ff","💫"],["serafiel","#a020ff","🌑"],["heal","#ffb0d0","🌸"],["bash","#aef0ff","🌋"],["lunge","#9a8aff","✦"],["heal","#7be0a0","✚"],["lunge","#6ab4ff","✦"]];
 var SK=["Tajo","Magia arcana","Flecha certera","Puñetazo","Sanar","Embestida","Bola de fuego","Doble corte","Canción curativa","Disparo","Salto dragón","Luz sagrada","Golpe sombra","Estocada rosa","Invocación","Puño ígneo","Tajo sagrado","Parada temporal","Iaijutsu","Relámpago","Gran tajo","Corte oscuro","Lluvia de flores","Terremoto","Filo del Olvido","Plegaria curativa","Carrera relámpago"];
@@ -1537,6 +1537,8 @@ function gemTutStart(){if(S.tutGem||S.gems.some(function(g){return gemOwner(g.u)
 function gemTutEnd(){if(S.tutGem!==1)return;S.tutGem=2;S.gq=(S.gq||[]).filter(function(k){return k!=="gem"});dirty=true;log("💠 ¡Gema equipada! En combate: toca la carta del personaje → ✨ Magia.")}
 /* TUTORIAL DEL ACERO DEL CLAN (2026-12-02, pedido del usuario): la primera vez que cae Acero del Clan, la Mochila se ilumina (guide("acero")) y al entrar explica cómo fundirlo en Sellos. */
 function aceroShow(){popup('<h2>🔩 ¡Tu primer Acero del Clan!</h2><p>Lo sueltan los enemigos del Clan Musaäshi. Se usa para fabricar equipo del Clan en el <b>Taller</b>.</p><h3>Fundir: Acero → Sello</h3><p>Algunas recetas piden <b>📜 Sellos del Clan</b>, que normalmente solo sueltan los jefes. Pero puedes <b>fundir</b> tú mismo: <b>'+SFUSE+' de Acero del Clan = 1 Sello</b>.</p><ul><li><b>En la Mochila:</b> toca el Acero del Clan (apartado 🧱 Materiales → Del Clan) y pulsa «📜 Fundir '+SFUSE+' → 1 Sello del Clan» (o «Fundir todo» si tienes mucho).</li><li><b>En el Taller:</b> si a una receta solo le falta el Sello y tienes acero de sobra, sale ahí mismo el botón para fundirlo.</li></ul><p class="dim">Ojo: el acero que fundes ya no sirve para recetas, así que mira antes cuánto te pide cada pieza.</p>')}
+/* TUTORIAL DEL MERCADO (2026-12-04, pedido del usuario): al superar al jefe de la etapa 30 el Mercado se abre y, cuando se han terminado los demás tutoriales guiados de esa etapa (cola `S.gq` vacía, Taller/NPCs ya abiertos), el grupo «Mercado» se ilumina (`guide("mkt")`, flag `S.tutMkt`) y al entrar explica cómo comprar, vender y cobrar. También se puede repetir desde Más → Tutorial. */
+function mktShow(go){popup('<h2>🏪 ¡El Mercado!</h2><p>Aquí compras y vendes con otros jugadores. Necesitas entrar con tu cuenta (<b>Más → Partida</b>) y tener un apodo (<b>Social → Amigos</b>).</p><ul><li><b>Comprar:</b> toca un anuncio y pulsa «Comprar». Puedes filtrar por tipo y buscar por nombre.</li><li><b>Vender:</b> la pestaña «Vender» es tu Mochila: toca una pieza, material, objeto o gema y pon el precio que quieras (no hay topes). Lo que llevas puesto no sale.</li><li><b>Comisión:</b> al vender, el mercado se queda el <b>10 %</b>. Si pides 1000, cobras 900.</li><li><b>Cobrar:</b> cuando alguien te compre, tu oro queda «por cobrar» y la pestaña brilla: entra y pulsa «Cobrar».</li><li><b>Regalos:</b> puedes dirigir un anuncio solo a un amigo; con precio 0 es un regalo.</li><li><b>Mis anuncios:</b> ahí ves lo que tienes a la venta y lo retiras con un toque.</li></ul><p class="dim">Los cristales y los personajes no se pueden vender.</p>',go?"mkt":null)}
 function gemShow(){gemSeen=true;popup('<h2>💠 ¡Tu primera gema de magia!</h2><p>Para usar su magia hay que <b>equiparla</b> en un personaje:</p><p>1. Con ◀ ▶ elige a quién dársela.<br>2. Pulsa <b>«Equipar»</b> en la gema (estás en <b>Personajes → Magias</b>).</p><p class="dim">Después, en combate, toca la carta de ese personaje y elige <b>✨ Magia</b>. Gasta la barra amarilla, como una habilidad.</p>')}
 function gemWin(m){
  var o=document.createElement("div");o.className="ovl";
@@ -2726,7 +2728,7 @@ function cpTut(cb){
 }
 /* ===== DESBLOQUEO PROGRESIVO DE MENÚS (2026-11-29) =====
  Los menús bloqueados se ven en gris con 🔒 (clase `lk` en el .tab original, que syncNav copia a los botones de grupo y subpestañas) y al tocarlos sale `lockMsg`. Estado: `S.unl` = {bag,eqp,sk,pet,farm,craft}. Se abren así: bag = primer botín (`dropItems`), eqp = primera pieza (`qClaim` de Orin; abre Equipo y Estadísticas), sk = protagonista Nv 5, pet = primera mascota, farm = primer punto de control (`win`), craft = llegar al Clan (`S.npc`, Daren). `unlMigrate()` abre lo que una partida vieja ya tenía. LKT[pestaña] = [clave, nombre, pista]. */
-var LKT={eq:["bag","Mochila","Se abre cuando consigas tu primer botín: los enemigos sueltan materiales y objetos al derrotarlos."],stats:["eqp","Estadísticas","Se abre cuando consigas tu primera pieza de equipo."],sk:["sk","Habilidades","Se abre cuando el protagonista llegue al nivel 5."],pet:["pet","Mascotas","Se abre cuando desbloquees tu primera mascota."],farm:["farm","Farmeo","Se abre cuando superes tu primer punto de control (etapa 5)."],mg:["mg","Magias","Se abre cuando consigas tu primera gema de magia."],craft:["craft","Taller","Se abre cuando llegues al Clan Musaäshi y conozcas a Daren padre."]};
+var LKT={mkt:["mkt","Mercado","Se abre cuando superes al jefe de la etapa 30. Hasta ahí el juego se juega sin mercado (es como el tutorial); después podrás comprar y vender con otros jugadores."],eq:["bag","Mochila","Se abre cuando consigas tu primer botín: los enemigos sueltan materiales y objetos al derrotarlos."],stats:["eqp","Estadísticas","Se abre cuando consigas tu primera pieza de equipo."],sk:["sk","Habilidades","Se abre cuando el protagonista llegue al nivel 5."],pet:["pet","Mascotas","Se abre cuando desbloquees tu primera mascota."],farm:["farm","Farmeo","Se abre cuando superes tu primer punto de control (etapa 5)."],mg:["mg","Magias","Se abre cuando consigas tu primera gema de magia."],craft:["craft","Taller","Se abre cuando llegues al Clan Musaäshi y conozcas a Daren padre."]};
 function ul(k){return !!(S.unl&&S.unl[k])}
 function unlMigrate(){
  if(!S.unl||typeof S.unl!=="object")S.unl={};
@@ -2751,6 +2753,8 @@ function unlCheck(){
  if(!S.tutAcero&&(S.mats.acero_clan||0)>0){S.tutAcero=1;dirty=true;guide("acero")} /* primer Acero del Clan (también si cae en AFK): ilumina la Mochila y explica la fundición */
  if(!S.tutEsq&&S.npc&&(S.mats.esquirla||0)>0){dirty=true;if(S.gems.length||S.tutGem)S.tutEsq=2;else{S.tutEsq=1;DLN=0;guide("esq")}} /* primera esquirla (con Daren ya conocido; si cae antes, en cuanto llegues al Clan): ilumina NPCs → Hablar → Charlar para oír su mensaje de las esquirlas (2026-12-04) */
  if(!u.craft&&S.npc){u.craft=1;dirty=true}
+ if(!u.mkt&&S.best>=30){u.mkt=1;dirty=true} /* MERCADO (2026-12-04, decisión del usuario): se abre al superar al jefe de la etapa 30 (S.best = etapa más alta superada) */
+ if(u.mkt&&!S.tutMkt&&(S.npc||S.best>=31)&&!gcur()&&!document.querySelector(".ovl")){S.tutMkt=1;dirty=true;guide("mkt")} /* tutorial del Mercado: cuando ya no quedan otras guías en cola */
  if(!u.eqp&&(S.bag.length||Object.keys(S.eq).length)){u.eqp=1;dirty=true}
  if(!u.pet)PKEYS.forEach(function(k){if(S.pets[k]&&S.pets[k].n>=PETS[k].s[0]){u.pet=1;dirty=true;if(!S.tutPet){S.tutPet=1;guide("pet")}}});
  Object.keys(LKT).forEach(function(p){var t=tabEl(p);if(t)t.classList.toggle("lk",!ul(LKT[p][0]))});
@@ -2760,7 +2764,7 @@ function popup(html,go){ /* ventana de aviso con botón «Entendido» y, si hay 
  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;o.remove();if(b.dataset.y==="1"&&go)goPanel(go)});document.body.appendChild(o)}
 /* ===== TUTORIALES GUIADOS (2026-11-29, idea del usuario) =====
  En vez de abrir la ventana del tutorial de golpe, se ILUMINA el menú donde se explica y sale «👆 Toca aquí»: el tutorial aparece al entrar. `guide(clave)` pone la guía en la cola `S.gq` (se guarda); la primera de la cola es la activa: `syncNav` marca con `gd` el botón del grupo (y de la subpestaña) que lleva a su pestaña y `tapHint` coloca el cartel flotante; al entrar en esa pestaña (`gdone`, en el clic de #tabs) se muestra el tutorial (GD[clave][1]) y la guía se retira. Para añadir una: entrada en GD + función `xShow` + llamar a `guide("x")` donde antes salía la ventana. */
-var GD={inc:["inc",function(){incShow()}],bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){skShow()}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],gem:["mg",function(){if(!gemSeen)gemShow()}],acero:["eq",function(){aceroShow()}],esq:["npc",function(){esqShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
+var GD={inc:["inc",function(){incShow()}],bag:["eq",function(){bagShow()}],eqp:["eq",function(){eqShow()}],sk:["sk",function(){skShow()}],pet:["pet",function(){petShow()}],farm:["farm",function(){farmShow()}],sum:["sum",function(){sumShow()}],orin:["npc",function(){orinShow()}],daren:["npc",function(){darenShow()}],gem:["mg",function(){if(!gemSeen)gemShow()}],acero:["eq",function(){aceroShow()}],mkt:["mkt",function(){mktShow()}],esq:["npc",function(){esqShow()}],map:["map",function(){}]}; /* map = guía de la barra de etapas (no es una pestaña): se completa al viajar tocando una etapa */
 function guide(k){if(!GD[k])return;if(!Array.isArray(S.gq))S.gq=[];if(S.gq.indexOf(k)<0){S.gq.push(k);dirty=true}}
 function gcur(){if(!Array.isArray(S.gq))return null;while(S.gq.length&&!GD[S.gq[0]])S.gq.shift();return S.gq.length?GD[S.gq[0]]:null}
 function gdone(p){var g=gcur();if(g&&g[0]===p){S.gq.shift();dirty=true;ST0(g[1],300)}}
@@ -3080,7 +3084,7 @@ function clStart(){
   clAsk(c)},function(){clStarted="";clMsg("Sin conexión con la nube.")});
 }
 function clInit(){
- var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();var pc=$("p-chat");if(pc){pc.addEventListener("click",chClick);pc.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="chi")chSend("ch")})}var cw=$("chw");if(cw){cw.addEventListener("click",function(e){chwClick(e);chClick(e)});cw.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="cwi")chSend("cw")})}document.addEventListener("click",function(e){if(window.innerWidth>=760||!chwOn()||!chwOpen())return;if(e.target.closest("#chw,.ovl"))return;chwSet(false)},true);chUI();chwShow();
+ var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();var pc=$("p-chat");if(pc){pc.addEventListener("click",chClick);pc.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="chi")chSend("ch")})}var cw=$("chw");if(cw){cw.addEventListener("click",function(e){chwClick(e);chClick(e)});cw.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="cwi")chSend("cw")})}document.addEventListener("click",function(e){if(window.innerWidth>=760||!chwOn()||!chwOpen())return;if(e.target.closest("#chw,.ovl"))return;chwSet(false)},true);var pm=$("p-mkt");if(pm){pm.addEventListener("click",mkClick);pm.addEventListener("input",function(e){if(e.target.id==="mkq"){mkQ=e.target.value;mkRender()}})}chUI();chwShow();mkRender();
  try{if(sessionStorage.getItem("ccNube")){sessionStorage.removeItem("ccNube");clMt="✓ Partida actualizada desde la nube.";log("☁ Partida actualizada desde la nube.")}}catch(e){}
  var L=window.supabase;if(!L||!L.createClient){clUI();return}
  try{SB=L.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;clUI();return}
@@ -3088,12 +3092,13 @@ function clInit(){
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
   onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
   clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();chUI();chwShow();if(CU){clStart();frLoad();chSub();chStaff()}},0)});
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frBt=-1;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();if(!CU){mkL=[];mkMine=[];mkG=0}chUI();chwShow();mkRender();if(CU){clStart();frLoad();chSub();chStaff();mkWallet()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
  setInterval(function(){try{if(CU&&!document.hidden)frLoad()}catch(e){}},45000);
  setInterval(function(){try{if(CU&&chSeen()&&!document.hidden)chLoad()}catch(e){}},10000);
+ setInterval(function(){try{if(CU)mkWallet()}catch(e){}},45000);setInterval(function(){try{if(CU&&mkVis()&&!document.hidden)mkLoad()}catch(e){}},20000);
  document.addEventListener("visibilitychange",function(){if(document.hidden)try{clUp()}catch(e){}});window.addEventListener("pagehide",function(){try{clUp()}catch(e){}});
  $("cloud").addEventListener("click",function(e){var b=e.target.closest("button[data-cl]");if(!b||!SB)return;var k=b.dataset.cl;
   if(k.indexOf("in:")===0){save();clMsg("Abriendo el inicio de sesión…");SB.auth.signInWithOAuth({provider:k.slice(3),options:{redirectTo:location.origin+location.pathname}})}
@@ -3106,7 +3111,7 @@ function clInit(){
  clUI();
 }
 /* AMIGOS (2026-12-04; detalle en docs/progresion.md y SQL en docs/supabase_amigos.sql). Tablas `profiles` (apodo y etapa públicos, NO la partida) y `friends` (a pide, b acepta). Todo con RLS. «Conectado» sale del canal de presencia «online», que ahora también publica el id de la cuenta. frP: undefined = cargando, null = sin apodo todavía; frL = relaciones ya con apodo y etapa del otro. */
-var frP=undefined,frL=[],frOn={},frMsg="",frSt=-1,frBusy=false,frEdit=false,frN=0,frU="",frTried=0,frErr="",clOnC=null,clOnS=0,FRRE=/^[A-Za-z0-9_ ÁÉÍÓÚÜÑáéíóúüñ]{3,16}$/;
+var frP=undefined,frL=[],frOn={},frMsg="",frSt=-1,frBusy=false,frEdit=false,frN=0,frU="",frTried=0,frBt=-1,frErr="",clOnC=null,clOnS=0,FRRE=/^[A-Za-z0-9_ ÁÉÍÓÚÜÑáéíóúüñ]{3,16}$/;
 function frVis(){var p=$("p-fri");return !!p&&!p.hidden}
 function frUI(){var b=$("frb");if(!b)return;var h,me=CU&&CU.id;
  if(!SB)h='<p class="dim">Los amigos necesitan la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).</p>';
@@ -3135,8 +3140,9 @@ function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
    return SB.from("profiles").select("user_id,nick,stage").in("user_id",ids).then(function(p){
     if(p.error)throw p.error;var m={};(p.data||[]).forEach(function(x){m[x.user_id]=x});
     frL=rows.map(function(x){var id=x.a===me?x.b:x.a,q=m[id]||{};return {id:id,nick:q.nick||"?",stage:q.stage|0,ok:x.status==="ok",mine:x.a===me}})})})
- }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();chUI();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
-function frPush(){if(!SB||!CU||!frP||frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
+ }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();chUI();if(mkVis())mkRender();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
+function frPush(){if(!SB||!CU||!frP)return;var bt=S.best|0;if(frBt!==bt){frBt=bt;SB.from("profiles").update({best:bt}).eq("user_id",CU.id).then(function(){})} /* etapa más alta superada: el servidor la usa para abrir el mercado (profiles.best, ver supabase_mercado.sql); si la columna aún no existe el error se ignora */
+ if(frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
 function frFin(ok,t){frMsg=ok?t:"No se pudo: "+t;frUI()}
 function frAccept(id){SB.from("friends").update({status:"ok"}).eq("a",id).eq("b",CU.id).then(function(r){frMsg=r.error?"No se pudo aceptar: "+r.error.message:"✓ Ahora sois amigos.";frLoad();frUI()})}
 function frDel(id){var me=CU.id;SB.from("friends").delete().or("and(a.eq."+me+",b.eq."+id+"),and(a.eq."+id+",b.eq."+me+")").then(function(r){frMsg=r.error?"No se pudo: "+r.error.message:"✓ Hecho.";frLoad();frUI()})}
@@ -3220,6 +3226,134 @@ function chwBadge(){var u=$("chwu");if(!u)return;u.hidden=!chUnread||chwOpen();u
 function chwShow(){var w=$("chw"),pb=$("p-battle");if(!w||!pb)return;var on=!!CU&&!pb.hidden;w.hidden=!on;if(!on)return;var o=chwOpen();$("chwp").hidden=!o;$("chwb").hidden=o;if(o){chUnread=0;chUI();var l=$("cwl");if(l)l.scrollTop=l.scrollHeight}chwBadge()}
 function chwSet(o){chwO=o;try{localStorage.setItem("cc-chw",o?"1":"0")}catch(e){}chwShow();if(o)chLoad()}
 function chwClick(e){var b=e.target.closest("[data-cw]");if(!b)return;var k=b.dataset.cw;if(k==="tog")chwSet(!chwOpen());else if(k==="big")goPanel("chat")}
+/* MERCADO (2026-12-04, pedido del usuario; propuesta y decisiones en docs/mercado.md, SQL en docs/supabase_mercado.sql). Grupo propio «Mercado» (pestaña `mkt`, panel `#mkb`). Se compra y se vende TODO menos cristales y personajes: equipo (piezas de la Mochila), materiales, objetos y gemas sin equipar. Precio libre (sin topes), comisión del 10 % al vendedor, etapa mínima 11 para vender. Todo pasa por funciones del servidor (`market_list/buy/cancel/collect`): al vender, el objeto SALE de la partida y vive en el servidor; al comprar, el servidor lo da una sola vez y el juego descuenta el oro. El oro de las ventas queda «por cobrar» (`mkG`). Lo que llega de fuera se VALIDA antes de entrar a la partida (`mkOk`/`mkPc`: pieza con nivel y stats dentro de sus rangos). */
+var mkL=[],mkMine=[],mkG=0,mkTab="buy",mkCat="eq",mkK="",mkQ="",mkMsg="",mkErr="",mkBusy=false,mkLd=false;
+function mkVis(){var p=$("p-mkt");return !!p&&!p.hidden}
+function mkFmt(n){return (+n).toLocaleString("es-ES")}
+function mkInfo(k,key,pl){
+ if(k==="eq"){var e=EQ[key];return e?{n:e[0],i:e[2],r:e[3]}:null}
+ if(k==="mat"){var m=MAT[key];return m?{n:m[0],i:m[1],r:-1}:null}
+ if(k==="item"){var t=ITEMS[key];return t?{n:t.n,i:t.i||"🧪",r:-1}:null}
+ if(k==="gem"){var g=pl&&MG[pl.m];return g?{n:g.n,i:g.ic,r:-1}:null}
+ return null}
+function mkPc(pl){if(!pl||typeof pl!=="object"||!EQ[pl.t]||!Array.isArray(pl.s))return null;var r=EQ[pl.t][3],l=Math.round(+pl.l),s=[],i,x,k,v;
+ if(!(l>=RLV[r][0]&&l<=RLV[r][1])||pl.s.length>NST[r]-1)return null;
+ for(i=0;i<pl.s.length;i++){x=pl.s[i];k=x&&x[0];v=x&&+x[1];if(typeof k!=="string"||ORD.indexOf(k)<0||!(PCT[k]||FLAT[k])||!isFinite(v)||v<=0)return null;s.push([k,Math.min(Math.round(v),statRange(k,r,l)[1])])}
+ return{t:pl.t,l:l,s:s}}
+function mkOk(k,key,q,pl){q=+q;if(!(q>=1&&q<=9999))return false;if(k==="eq")return q===1&&!!mkPc(pl);if(k==="mat")return !!MAT[key];if(k==="item")return !!ITEMS[key];if(k==="gem")return q===1&&!!(pl&&MG[pl.m]);return false}
+function mkGive(k,key,q,pl){q=+q;if(!mkOk(k,key,q,pl))return false;
+ if(k==="eq"){var c=mkPc(pl);c.u=++S.nu;c.n=1;S.bag.push(c)}
+ else if(k==="mat")S.mats[key]=(S.mats[key]||0)+q;
+ else if(k==="item")S.items[key]=(S.items[key]||0)+q;
+ else S.gems.push({u:++S.gnu,m:pl.m});
+ dirty=true;invKey="";skKey="";mgKey="";return true}
+function mkSellable(){var a=[];
+ if(mkCat==="eq")S.bag.forEach(function(p){a.push({k:"eq",key:p.t,q:1,p:p})});
+ else if(mkCat==="mat")MATK.forEach(function(m){if((S.mats[m]||0)>0)a.push({k:"mat",key:m,q:S.mats[m]})});
+ else if(mkCat==="it")Object.keys(ITEMS).forEach(function(m){if((S.items[m]||0)>0)a.push({k:"item",key:m,q:S.items[m]})});
+ else S.gems.forEach(function(g){if(gemOwner(g.u)===null)a.push({k:"gem",key:g.m,q:1,g:g})});
+ return a}
+function mkPay(l){return l.kind==="eq"||l.kind==="gem"?l.payload:null}
+function mkDet(k,key,pl){var d="";
+ if(k==="eq"){var c=mkPc(pl);d=c?'<div class="dim">'+esc(RN[EQ[key][3]])+'</div>'+pcHtml(c):'<div class="dim">Pieza no válida.</div>'}
+ else if(k==="mat")d='<div class="dim">'+esc(MAT[key][4]||"")+'</div>';
+ else if(k==="item")d='<div class="dim">'+esc(ITEMS[key].d||"")+'</div>';
+ else if(k==="gem")d='<div class="dim">'+esc(MG[pl.m].d||"")+'</div>';
+ return d}
+function mkShort(k,pl){if(k==="eq"){var c=mkPc(pl);return c?"Nv "+c.l+" · "+eqStat(c):""}return ""}
+function mkRender(){var b=$("mkb");if(!b)return;var h="",me=CU&&CU.id;
+ if(!SB)h='<p class="dim">El mercado necesita la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).</p>';
+ else if(!CU)h='<p class="dim">Para comprar y vender entra con tu cuenta (Discord o Google) en la pestaña Partida.</p><div class="sumrow"><button class="btn" data-mk="go">Ir a Partida</button></div>';
+ else if(frP===undefined)h='<p class="dim">Cargando…</p>';
+ else if(!frP)h='<p>Para usar el mercado necesitas un apodo.</p><div class="sumrow"><button class="btn" data-mk="fri">Elegir apodo</button></div>';
+ else{
+  if(mkG>0)h+='<div class="frr"><span>💰 Por cobrar: <b>'+mkFmt(mkG)+'</b> oro</span><button class="btn" data-mk="collect">Cobrar</button></div>';
+  var nm=mkMine.filter(function(x){return x.status==="active"}).length;
+  h+='<div class="bgtabs">'+[["buy","🛒","Comprar"],["sell","💰","Vender"],["mine","📋","Mis anuncios"+(nm?" "+nm:"")]].map(function(t){return '<button class="bgt'+(t[0]===mkTab?" on":"")+'" data-mk="t:'+t[0]+'"><span>'+t[1]+'</span> '+t[2]+'</button>'}).join("")+'</div>';
+  if(mkTab==="buy"){
+   h+='<div class="bgchips">'+[["","Todo"],["eq","⚔️ Equipo"],["mat","🧱 Materiales"],["item","🧪 Objetos"],["gem","💠 Gemas"]].map(function(t){return '<button class="bgc'+(t[0]===mkK?" on":"")+'" data-mk="k:'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div><div class="sumrow"><input class="mki" id="mkq" maxlength="30" placeholder="Buscar por nombre" autocomplete="off" value="'+esc(mkQ)+'"></div>';
+   var q=mkQ.toLowerCase(),rows=mkL.filter(function(l){if(l.seller===me||(mkK&&l.kind!==mkK))return false;var i=mkInfo(l.kind,l.key,l.payload);if(l.kind==="eq"&&!mkPc(l.payload))return false;return !q||(i&&i.n.toLowerCase().indexOf(q)>-1)});
+   h+=rows.length?rows.map(function(l){var i=mkInfo(l.kind,l.key,l.payload)||{n:"Objeto de una versión nueva",i:"❔",r:-1};
+    return '<button class="mkr" style="--c:'+(i.r>-1?'var(--r'+i.r+')':'#5a6af0')+'" data-mk="b:'+l.id+'"><span class="ci">'+i.i+'</span><span class="mkn"><b>'+esc(i.n)+'</b>'+(l.qty>1?' ×'+l.qty:'')+(l.dest?' 🎁 Para ti':'')+'<small>'+esc(mkShort(l.kind,l.payload))+(mkShort(l.kind,l.payload)?" · ":"")+esc(l.seller_nick)+chTag(l.seller)+'</small></span><span class="mkp">'+(l.price?mkFmt(l.price)+" oro":"Gratis")+'</span></button>'}).join(""):'<p class="dim">'+(mkLd?"Cargando…":"No hay nada a la venta con ese filtro.")+'</p>'}
+  else if(mkTab==="sell"){
+   {
+    var cats=[["eq","⚔️","Equipo",S.bag.length],["mat","🧱","Materiales",MATK.filter(function(m){return(S.mats[m]||0)>0}).length],["it","🧪","Objetos",Object.keys(ITEMS).filter(function(m){return S.items[m]>0}).length],["gem","💠","Gemas",S.gems.filter(function(g){return gemOwner(g.u)===null}).length]];
+    h+='<p class="dim">Tu Mochila: toca algo para ponerlo a la venta. Las piezas y gemas que llevas puestas no salen aquí. Comisión del 10 %.</p><div class="bgtabs">'+cats.map(function(t){return '<button class="bgt'+(t[0]===mkCat?" on":"")+'" data-mk="c:'+t[0]+'"><span>'+t[1]+'</span> '+t[2]+' <b>'+t[3]+'</b></button>'}).join("")+'</div>';
+    var sl=mkSellable();
+    h+=sl.length?'<div class="bag">'+sl.map(function(e,ix){var i=mkInfo(e.k,e.key,e.g&&{m:e.key});return '<button class="cell" style="--c:'+(i.r>-1?'var(--r'+i.r+')':'#5a6af0')+'" data-mk="s:'+ix+'">'+(e.k==="eq"?lvTag(e.p.l):"")+'<span class="ci">'+i.i+'</span><span class="cn">'+esc(i.n)+'</span>'+(e.q>1?'<span class="cs">×'+e.q+'</span>':"")+'</button>'}).join("")+'</div>':'<p class="dim">No tienes nada de esto para vender.</p>'}}
+  else{
+   var rs=mkMine.filter(function(x){return x.status!=="cancelled"}).slice(0,40);
+   h+=rs.length?rs.map(function(l){var i=mkInfo(l.kind,l.key,l.payload)||{n:"Objeto",i:"❔",r:-1},act=l.status==="active";
+    return '<button class="mkr'+(act?"":" off")+'" style="--c:'+(i.r>-1?'var(--r'+i.r+')':'#5a6af0')+'" data-mk="m:'+l.id+'"><span class="ci">'+i.i+'</span><span class="mkn"><b>'+esc(i.n)+'</b>'+(l.qty>1?' ×'+l.qty:'')+'<small>'+(act?"En venta"+(l.dest?" · solo para un amigo":""):"Vendido a "+esc(l.buyer_nick||"alguien")+" · cobras "+mkFmt(Math.floor(l.price*0.9)))+'</small></span><span class="mkp">'+(l.price?mkFmt(l.price)+" oro":"Regalo")+'</span></button>'}).join(""):'<p class="dim">No tienes anuncios. Ve a «Vender» y toca algo de tu Mochila.</p>'}
+  if(mkErr)h+='<div class="dim">'+esc(mkErr)+'</div>';
+  if(mkMsg)h+='<div class="dim" id="mkm">'+esc(mkMsg)+'</div>'}
+ var fa=document.activeElement,keep=fa&&fa.id==="mkq"&&b.contains(fa)?{v:fa.value,p:fa.selectionStart}:null;
+ b.innerHTML=h;if(keep){var el=$("mkq");if(el){el.focus();try{el.setSelectionRange(keep.p,keep.p)}catch(e){}}}}
+function mkLoad(){if(!SB||!CU||mkLd)return;mkLd=true;var me=CU.id;
+ SB.from("market_listings").select("*").eq("status","active").order("id",{ascending:false}).limit(200).then(function(a){
+  if(a.error)throw a.error;mkL=a.data||[];
+  return SB.from("market_listings").select("*").eq("seller",me).order("id",{ascending:false}).limit(60)}).then(function(b){
+  if(b.error)throw b.error;mkMine=b.data||[];return SB.from("market_wallet").select("gold").maybeSingle()}).then(function(w){
+  mkG=w&&w.data?+w.data.gold:0;mkLd=false;mkErr="";mkRender();render()},function(e){mkLd=false;mkErr="No se pudo cargar el mercado: "+String(e&&e.message||e);mkRender()})}
+function mkWallet(){if(!SB||!CU)return;SB.from("market_wallet").select("gold").maybeSingle().then(function(w){if(w.error)return;var g=w.data?+w.data.gold:0;if(g!==mkG){mkG=g;if(mkVis())mkRender();render()}},function(){})}
+function mkBack(e,q){if(e.k==="eq")S.bag.push(e.p);else if(e.k==="gem")S.gems.push(e.g);else if(e.k==="mat")S.mats[e.key]=(S.mats[e.key]||0)+q;else S.items[e.key]=(S.items[e.key]||0)+q;dirty=true;invKey="";skKey="";mgKey=""}
+function mkSell(e,q,price,dest){if(mkBusy)return;var pl=null,ix,nm=mkInfo(e.k,e.key,{m:e.key}).n;
+ if(e.k==="eq"){ix=S.bag.indexOf(e.p);if(ix<0)return;S.bag.splice(ix,1);pl={t:e.p.t,l:e.p.l,s:e.p.s}}
+ else if(e.k==="mat"){if((S.mats[e.key]||0)<q)return;S.mats[e.key]-=q}
+ else if(e.k==="item"){if((S.items[e.key]||0)<q)return;S.items[e.key]-=q}
+ else{ix=S.gems.indexOf(e.g);if(ix<0||gemOwner(e.g.u)!==null)return;S.gems.splice(ix,1);pl={m:e.key}}
+ mkBusy=true;dirty=true;invKey="";skKey="";mgKey="";save();render();
+ var fail=function(t){mkBusy=false;mkBack(e,q);save();mkMsg=t;mkRender();render()};
+ SB.rpc("market_list",{p_kind:e.k,p_key:e.key,p_qty:q,p_payload:pl,p_price:price,p_dest:dest||null}).then(function(r){
+  if(r.error){fail("No se pudo poner a la venta: "+r.error.message);return}
+  mkBusy=false;mkMsg="✓ A la venta. Lo ves en «Mis anuncios».";log("🏪 Pones a la venta: "+nm+(q>1?" ×"+q:"")+" por "+mkFmt(price)+" oro.");mkLoad()},function(){fail("Sin conexión con la nube: no se ha puesto a la venta.")})}
+function mkBuy(l){if(mkBusy)return;if((S.gil|0)<l.price){mkMsg="No tienes suficiente oro.";mkRender();return}
+ if(!mkOk(l.kind,l.key,l.qty,l.payload)){mkMsg="Este objeto es de una versión más nueva del juego: recarga la página.";mkRender();return}
+ mkBusy=true;var nm=mkInfo(l.kind,l.key,l.payload).n;
+ SB.rpc("market_buy",{p_id:l.id}).then(function(r){mkBusy=false;
+  if(r.error){mkMsg="No se pudo comprar: "+r.error.message;mkLoad();return}
+  var d=Array.isArray(r.data)?r.data[0]:r.data;if(!d){mkLoad();return}
+  if(!mkGive(d.kind,d.key,d.qty,d.payload)){mkMsg="La compra se hizo pero el objeto no es válido: avisa al desarrollador (anuncio "+l.id+").";mkLoad();return}
+  S.gil=Math.max(0,S.gil-(+d.price));save();render();mkMsg="✓ Comprado: "+nm+(l.qty>1?" ×"+l.qty:"")+(+d.price?" por "+mkFmt(d.price)+" oro.":" (regalo).");log("🏪 Compras "+nm+(l.qty>1?" ×"+l.qty:"")+(+d.price?" por "+mkFmt(d.price)+" oro.":" (regalo)."));mkLoad()},function(){mkBusy=false;mkMsg="Sin conexión con la nube: no se ha comprado.";mkRender()})}
+function mkCancel(l){if(mkBusy)return;mkBusy=true;
+ SB.rpc("market_cancel",{p_id:l.id}).then(function(r){mkBusy=false;
+  if(r.error){mkMsg="No se pudo retirar: "+r.error.message;mkLoad();return}
+  var d=Array.isArray(r.data)?r.data[0]:r.data;if(d&&mkGive(d.kind,d.key,d.qty,d.payload)){save();render();mkMsg="✓ Anuncio retirado: lo tienes otra vez en la Mochila."}else mkMsg="El anuncio se retiró pero el objeto no es válido: avisa al desarrollador (anuncio "+l.id+").";mkLoad()},function(){mkBusy=false;mkMsg="Sin conexión con la nube.";mkRender()})}
+function mkCollect(){if(mkBusy)return;mkBusy=true;
+ SB.rpc("market_collect").then(function(r){mkBusy=false;
+  if(r.error){mkMsg="No se pudo cobrar: "+r.error.message;mkRender();return}
+  var g=+r.data||0;if(g>0){S.gil+=g;save();render();mkMsg="✓ Cobras "+mkFmt(g)+" oro.";log("🏪 Cobras "+mkFmt(g)+" oro de tus ventas.")}mkG=0;mkRender();render()},function(){mkBusy=false;mkMsg="Sin conexión con la nube.";mkRender()})}
+function mkCard(id,sell){var l,e,o=document.createElement("div"),h,inf;o.className="ovl";
+ if(sell){e=mkSellable()[id];if(!e)return;inf=mkInfo(e.k,e.key,{m:e.key});
+  var fr=frL.filter(function(x){return x.ok}),mx=e.q,pl=e.k==="eq"?{t:e.p.t,l:e.p.l,s:e.p.s}:{m:e.key};
+  h='<div class="win"><h2>'+inf.i+' '+esc(inf.n)+'</h2>'+mkDet(e.k,e.key,pl)+(mx>1?'<p>Cantidad (tienes '+mx+')<input class="mki" id="mkn" type="number" min="1" max="'+mx+'" value="'+mx+'"></p>':"")+'<p>Precio TOTAL en oro<input class="mki" id="mkp" type="number" min="0" step="1" placeholder="Cuánto pides"></p>'+(fr.length?'<p>¿Quién puede comprarlo?<select class="mki" id="mkd"><option value="">Todos los jugadores</option>'+fr.map(function(x){return '<option value="'+x.id+'">Solo '+esc(x.nick)+' (un amigo)</option>'}).join("")+'</select></p>':"")+'<div class="dim" id="mkpv"></div><div class="sumrow" style="justify-content:center"><button class="btn" data-k="ok">Poner a la venta</button><button class="btn" data-k="x">Cancelar</button></div></div>';
+  o.innerHTML=h;
+  var pv=function(){var p=Math.floor(+o.querySelector("#mkp").value||0),d=o.querySelector("#mkd"),t=!p?(d&&d.value?"Con precio 0 es un regalo: no recibes oro.":"Escribe un precio."):"Recibirás "+mkFmt(Math.floor(p*0.9))+" oro (comisión del 10 %: "+mkFmt(p-Math.floor(p*0.9))+").";o.querySelector("#mkpv").textContent=t};
+  o.addEventListener("input",pv);o.addEventListener("change",pv);pv();
+  o.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b){if(ev.target===o)o.remove();return}
+   if(b.dataset.k==="x"){o.remove();return}
+   var q=o.querySelector("#mkn")?Math.floor(+o.querySelector("#mkn").value):1,p=Math.floor(+o.querySelector("#mkp").value),d=o.querySelector("#mkd"),dv=d&&d.value?d.value:"",er=o.querySelector("#mkpv");
+   if(!(q>=1&&q<=mx)){er.textContent="La cantidad tiene que estar entre 1 y "+mx+".";return}
+   if(!(p>=0&&p<=999999999999)||(p===0&&!dv)){er.textContent=p===0?"Escribe un precio (con precio 0 solo puedes regalar a un amigo).":"Ese precio no vale.";return}
+   o.remove();mkSell(e,q,p,dv)});
+  document.body.appendChild(o);return}
+ l=mkL.filter(function(x){return String(x.id)===id})[0]||mkMine.filter(function(x){return String(x.id)===id})[0];if(!l)return;
+ inf=mkInfo(l.kind,l.key,l.payload)||{n:"Objeto de una versión nueva",i:"❔",r:-1};
+ var mine=l.seller===CU.id,ok=mkOk(l.kind,l.key,l.qty,l.payload),can=!mine&&l.status==="active"&&ok&&(S.gil|0)>=l.price;
+ h='<div class="win"><h2>'+inf.i+' '+esc(inf.n)+(l.qty>1?' ×'+l.qty:'')+'</h2>'+(ok?mkDet(l.kind,l.key,l.payload):'<p class="dim">Este objeto es de una versión más nueva: recarga la página.</p>')+'<p>'+(mine?"Tu anuncio":"Vendedor: <b>"+esc(l.seller_nick)+"</b>"+chTag(l.seller))+'<br>Precio: <b>'+(l.price?mkFmt(l.price)+" oro":"gratis (regalo)")+'</b>'+(mine&&l.status==="active"&&l.price?'<br><span class="dim">Si se vende, cobrarás '+mkFmt(Math.floor(l.price*0.9))+' oro.</span>':"")+'</p><div class="sumrow" style="justify-content:center">'+
+  (mine?(l.status==="active"?'<button class="btn" data-k="cancel" style="border-color:#ff6a6a">Retirar anuncio</button>':""):'<button class="btn" data-k="buy"'+(can?"":" disabled")+'>'+(l.price?"Comprar por "+mkFmt(l.price):"Recoger")+'</button>')+'<button class="btn" data-k="x">Cerrar</button></div>'+(!mine&&ok&&(S.gil|0)<l.price?'<p class="dim">Te faltan '+mkFmt(l.price-(S.gil|0))+' oro.</p>':"")+'</div>';
+ o.innerHTML=h;
+ o.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b){if(ev.target===o)o.remove();return}var k=b.dataset.k;if(b.disabled)return;o.remove();if(k==="buy")mkBuy(l);else if(k==="cancel")mkCancel(l)});
+ document.body.appendChild(o)}
+function mkClick(e){var b=e.target.closest("[data-mk]");if(!b)return;var k=b.dataset.mk;
+ if(k==="go")goPanel("save");else if(k==="fri")goPanel("fri");
+ else if(!CU)return;
+ else if(k==="collect")mkCollect();
+ else if(k.indexOf("t:")===0){mkTab=k.slice(2);mkMsg="";mkRender()}
+ else if(k.indexOf("k:")===0){mkK=k.slice(2);mkRender()}
+ else if(k.indexOf("c:")===0){mkCat=k.slice(2);mkRender()}
+ else if(k.indexOf("s:")===0)mkCard(+k.slice(2),true);
+ else if(k.indexOf("b:")===0||k.indexOf("m:")===0)mkCard(k.slice(2),false)}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={entrar:function(p){if(!SB)return false;save();SB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});return true},sesion:function(){return CU?clName():""},codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
@@ -3233,7 +3367,7 @@ function init(){
  $("p-stats").addEventListener("click",stClick);$("p-sk").addEventListener("change",auChange);$("p-sk").addEventListener("click",skClick,false);$("p-sk").addEventListener("click",function(e){if(trMoved&&e.target.closest("#trv")){e.stopPropagation();e.preventDefault();trMoved=false}},true);$("p-sk").addEventListener("input",function(e){if(e.target.id==="trzr"){var v=$("trv");if(v){var rc=v.getBoundingClientRect();trZoomAt(e.target.value/100,rc.left+rc.width/2,rc.top+rc.height/2)}}});$("p-sk").addEventListener("pointerdown",trDown);window.addEventListener("pointermove",trMove);window.addEventListener("pointerup",trUp);window.addEventListener("pointercancel",trUp);$("p-sk").addEventListener("wheel",trWheel,{passive:false});$("p-mg").addEventListener("click",mgClick);$("p-craft").addEventListener("click",function(e){var t=e.target.closest("button[data-ct]"),u=e.target.closest("button[data-cs]"),b=e.target.closest("button[data-c]"),o=e.target.closest("button[data-co]"),f=e.target.closest("button[data-ci]"),gf=e.target.closest("button[data-go]"),sf=e.target.closest("button[data-sf]");if(sf){if(!sf.disabled)sealFuse(false)}else if(gf){goPanel(gf.dataset.go)}else if(o){crOpen=crOpen===o.dataset.co?"":o.dataset.co;crKey="";render()}else if(f){crInfo=crInfo===f.dataset.ci?"":f.dataset.ci;crKey="";render()}else if(t){crCat=t.dataset.ct;crSub="";crKey="";render()}else if(u){crSub=u.dataset.cs;crKey="";render()}else if(b&&!b.disabled)craft(b.dataset.c)});ST(skCheck,900);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
-  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="chat"){chErr="";chUI();chLoad()}if(b.dataset.p==="fri"){if(frP)frMsg="";else frTried=0;frUI();frLoad()}
+  if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="mkt"){mkMsg="";frPush();mkRender();mkLoad()}if(b.dataset.p==="chat"){chErr="";chUI();chLoad()}if(b.dataset.p==="fri"){if(frP)frMsg="";else frTried=0;frUI();frLoad()}
   document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
   document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});gdone(b.dataset.p);fitArena();chwShow();if(b.dataset.p==="chat"){chUnread=0;chwBadge()}render()});window.addEventListener("resize",fitArena);
 

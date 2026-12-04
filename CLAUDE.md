@@ -20,6 +20,7 @@ Este archivo se lee en cada mensaje: mantenerlo CORTO. El detalle técnico vive 
 - `docs/equilibrio.md` – simulador (`tools/equilibrio`), objetivos y cambios de equilibrio, pendientes.
 - `docs/lore/indice.md` – lore del libro del usuario, YA troceado en carpetas. SOLO si la tarea es de historia, nombres, diálogos, jefes o zonas: leer el índice (corto) y abrir solo el archivo que toque. NO leerlo para tareas de código, equilibrio, interfaz o arte. Repo público: solo resúmenes, nunca capítulos enteros.
 - `docs/lore.md` – resumen corto del lore + el texto original de la Selva de los Antiguos (la zona 1 del juego).
+- `docs/mercado.md` – propuesta del mercado entre jugadores (sin empezar; decisiones pendientes del usuario).
 - `docs/arte.md` – enemigos animados, recortar personajes, colocación y tamaño en la arena, Lyra/Valerius, y cómo le gustan las animaciones al usuario.
 REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que toque (o crear uno nuevo y listarlo aquí), NO en este archivo. Aquí solo van reglas generales y decisiones del usuario que afecten a todo.
 
