@@ -9,7 +9,7 @@ FORZADO = pantalla en gris (`#hfx`), combate parado y solo se puede tocar lo se�
 2. Carta del personaje — ventana de 6 pasos (`cardTut`), después del crítico. Ventana normal.
 3. Poción — Kuro recibe un golpe; carta → Objeto → Poción → él. FORZADO.
 4. Invocar — sin compañero y con 3 cristales; solo se puede ir a Invocar y pulsar «Invocar». FORZADO.
-5. Habilidad del compañero — carta del compañero → Habilidades → su habilidad (Valerius o Lyra ya la traen). FORZADO.
+5. Habilidad del compañero — carta del compañero → Habilidades → su habilidad (la 1.ª invocación es siempre Valerius, que ya trae su Ataque final). FORZADO.
 
 ## Después de superar la etapa 5 (primer punto de control)
 1. Ventana «¡Punto de control!» (`cpTut`): qué es y para qué sirve. Ventana normal (solo se cierra con su botón).

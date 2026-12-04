@@ -175,7 +175,8 @@ function pull(prem){
  var pool=[];CH.forEach(function(c,i){if(i!==26)pool.push(i)});
  /* Sin repetidos mientras te falte alguno (equilibrio 2026-11-29: con repetidos 1 de cada 4 jugadores se quedaba sin Lyra o sin Valerius y atascado en el jefe 20) */
  var mis=pool.filter(function(i){return !S.own[i]});if(mis.length)pool=mis;
- var id=pool[Math.floor(Math.random()*pool.length)],o=S.own[id],isNew=!o;
+ /* INVOCACIONES GUIADAS (2026-12-04, pedido del usuario: con Lyra la etapa 5 cuesta demasiado): la 1.ª invocación SIEMPRE es Valerius y la 2.ª (la que se hace hacia la etapa 10) SIEMPRE Lyra; desde la 3.ª, al azar sin repetidos como antes. Solo cuenta quien aún no ha invocado (S.pulls=0). */
+ var id=!S.pulls&&!S.own[24]?24:(S.pulls===1&&S.own[24]&&!S.own[25]?25:pool[Math.floor(Math.random()*pool.length)]),o=S.own[id],isNew=!o;
  if(!o){o=S.own[id]={n:0,lv:Math.max(1,((S.own[26]||{}).lv||1)-2)};if(comps().length<2)S.team.push(id);trInit24();trInit25()} /* 2026-12-04: el compañero recién invocado recibe YA su habilidad (antes: hasta recargar el juego no tenía ninguna) */
  o.n++;S.pulls++;dirty=true;if(id===25)giveStaff();
  return{id:id,isNew:isNew}
