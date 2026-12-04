@@ -1009,7 +1009,7 @@ function skl(id){if(id===26){var k=kuroSk()[0];return k?HSK[k]:null}if(id===24){
  Versión 1 (2026-12-01): red de 8 brazos × 5 anillos (41 nodos), 1 punto por nivel, 3 habilidades, antes árbol de 2 ramas (S.sk[26][5], SKT). Versión 2 (2026-12-01, pedido del usuario: más grande y laberíntica): 12 brazos × 7 anillos = 84 nodos + centro, 2 PUNTOS POR NIVEL, nodos pequeños con la mitad de valor, «paredes» (`TRWALL`) y enlaces entre brazos solo en algunos sitios (hay que rodear), cada brazo con su estilo (`TRARM`). 7 habilidades repartidas por brazos distintos: 3 reales (Tajo sangrante, Estocada venenosa, Sombras; 6 puntos) y 4 «Próximamente» en gris (`soon1..4`, aún sin diseñar, no se pueden desbloquear). 2 nodos de barra amarilla (10 puntos, en el anillo exterior). Solo se puede desbloquear un nodo pegado a uno ya desbloqueado (o al centro). Se pueden DESBLOQUEAR todas las habilidades pero solo llevar EQUIPADAS 4 a la vez (`TREQ`, `S.tq[26]`). Restablecer es gratis. S.tr[id] = nodos desbloqueados (solo Kuro por ahora). Coste total ≈ 133 puntos > 80 de nivel 40: hay que elegir. */
 /* ICONOS PROPIOS (2026-12-01): `ic(id)` = <img class="ic"> del icono `IC[id]` (sprites.js, hojas de Gemini); sin icono devuelve "" y se usa el emoji provisional (ver docs/arte.md). Los emojis de datos (MAT, ITEMS, MG, HSK, EQ, JOBS) se sustituyen por la imagen en un bloque tras `WOODC`; los textos de LOG no llevan icono (log usa textContent). */
 function ic(id,c){var u=IC[id];return u?'<img class="ic'+(c?" "+c:"")+'" src="'+u+'" alt="">':""}
-var TRSTAT={a:["Ataque",ic("atk"),15],h:["Vida",ic("hp"),90],d:["Defensa",ic("def"),4],pc:["Prob. de crítico",ic("crit"),.5],c:["Daño crítico",ic("critdmg"),3],v:["Velocidad",ic("speed"),.5]},
+var TRDF=4,TRDV=45,TRSTAT={a:["Ataque",ic("atk"),15],h:["Vida",ic("hp"),90],d:["Defensa",ic("def"),4],pc:["Prob. de crítico",ic("crit"),.5],c:["Daño crítico",ic("critdmg"),3],v:["Velocidad",ic("speed"),.5]},
  TREQ=4,TRPL=2,TRCS=6,TRCB=10, /* máx. de habilidades equipadas; puntos por nivel; coste por defecto de una habilidad y de un nodo de barra */
  /* UNA RED PROPIA POR PERSONAJE (2026-12-01, pedido del usuario: «que el diseño del laberinto sea diferente en cada personaje»). `mode`: "web" = telaraña (Kuro: brazos con enlaces entre brazos sueltos y «paredes» en los brazos); "maze" = laberinto circular (Valerius: cada anillo es un muro con huecos y solo se pasa de un anillo al siguiente por unas pocas «puertas»). `arm[brazo]` = [estadística principal, secundaria] (la secundaria sale en los anillos 3, 6, 9); `sk` = habilidades por «brazo_anillo» (soonN = aún sin diseñar, gris «Próximamente»); `bar` = nodos de barra amarilla; `cost` = coste propio de una habilidad. */
  TRCFG={
@@ -1029,12 +1029,16 @@ function trBuild(id){
  N.c={id:"c",x:c.cx,y:c.cx,ic:ic("treecenter"),t:"Inicio",d:"El centro del árbol. Desde aquí se abren todas las ramas: solo puedes desbloquear un nodo si está pegado a uno que ya tengas.",cost:0,kind:"c"};
  var CELLS=[],STT={},sm=[];for(d=0;d<na;d++)for(r=1;r<=nr;r++)if(!(c.del&&c.del.indexOf(d+"_"+r)>-1))CELLS.push([d,r]);(c.ex||[]).forEach(function(k){var p=k.split("_");CELLS.push([+p[0],+p[1]])});CELLS.forEach(function(cl){var k=cl[0]+"_"+cl[1];if(!c.sk[k]&&!c.bar[k])sm.push(k)});
  var sd=id*9301+49297,SQ=["a","h","d","v","c","pc"];sm.sort();for(var i=sm.length-1;i>0;i--){sd=(sd*9301+49297)%233280;var j=Math.floor(sd/233280*(i+1)),tt=sm[i];sm[i]=sm[j];sm[j]=tt}sm.forEach(function(k,i){STT[k]=SQ[i%6]}); /* MISMO NÚMERO DE NODOS DE CADA TIPO EN LAS TRES REDES (2026-12-02): 72 pequeños = 12 de cada estadística, repartidos al azar (siempre igual, por personaje) */
+ var FD={},ks=Object.keys(STT).sort(),isF=function(k){return +k.split("_")[1]>=nr-1},fd=ks.filter(function(k){return STT[k]==="d"&&isF(k)}),nd=ks.filter(function(k){return STT[k]==="d"&&!isF(k)}),fo=ks.filter(function(k){return STT[k]!=="d"&&isF(k)}),nn=ks.filter(function(k){return STT[k]!=="d"&&!isF(k)}),a1,b1;
+ while(fd.length<TRDF&&nd.length&&fo.length){a1=nd.pop();b1=fo.pop();STT[a1]=STT[b1];STT[b1]="d";fd.push(b1)}
+ while(fd.length>TRDF&&nn.length){b1=fd.pop();a1=nn.pop();STT[b1]=STT[a1];STT[a1]="d"}
+ fd.forEach(function(k){FD[k]=1}); /* DEFENSA FUERTE (2026-12-04, pedido del usuario): TRDF=4 de los 12 nodos de defensa se colocan en los 2 anillos de fuera (end game) y dan TRDV=45 en vez de 4 (180 + 8x4 = 212 de defensa con toda la red, una pieza legendaria); solo se intercambian tipos, siguen siendo 12 de cada */
  CELLS.forEach(function(cl){var d=cl[0],r=cl[1];
   var key=d+"_"+r,p=pos(d,r),sk=c.sk[key],br=c.bar[key],st=STT[key],i2=kid(d,r);
   if(sk&&skInfo(id,sk))N[i2]={id:i2,x:p.x,y:p.y,kind:"k",sk:sk,cost:(c.cost&&c.cost[sk])||TRCS};
   else if(sk)N[i2]={id:i2,x:p.x,y:p.y,kind:"z",ic:"🔒",t:"Habilidad por descubrir",d:"Próximamente: aquí irá una habilidad nueva de este personaje. De momento está bloqueada y no se puede desbloquear.",cost:TRCS};
   else if(br)N[i2]={id:i2,x:p.x,y:p.y,kind:"b",ic:ic("barnode"),t:"Segmento de barra amarilla",d:"+1 segmento a la barra amarilla (de 2 a "+(br==="bar1"?3:4)+" en total si los desbloqueas los dos). Más barra = más habilidades, magias y objetos seguidos. Cuesta "+TRCB+" puntos y está muy lejos del centro.",cost:TRCB};
-  else N[i2]={id:i2,x:p.x,y:p.y,kind:"s",st:st,ic:TRSTAT[st][1],t:"+"+trN(TRSTAT[st][2])+" "+TRSTAT[st][0],d:"Mejora pequeña y fija. Cuesta 1 punto.",cost:1};
+  else N[i2]={id:i2,x:p.x,y:p.y,kind:"s",st:st,val:FD[key]?TRDV:TRSTAT[st][2],big:!!FD[key],ic:TRSTAT[st][1],t:"+"+trN(FD[key]?TRDV:TRSTAT[st][2])+" "+TRSTAT[st][0],d:FD[key]?"Mejora FUERTE de defensa, de las últimas de la red. Cuesta 1 punto.":"Mejora pequeña y fija. Cuesta 1 punto.",cost:1};
   N[i2].key=key;N[i2].dir=d;N[i2].ring=r});
  Object.keys(N).forEach(function(k){A[k]=[]});
  function add(a,b){if(!A[a]||!A[b])return;E.push([a,b]);A[a].push(b);A[b].push(a)}
@@ -1060,7 +1064,7 @@ function trCan(id,n){return trAvail(id,n)&&TRG[id].N[n].kind!=="z"&&!trNeed(id,n
 var trCache={};
 function trBonus(id){
  if(!TRG[id])return TR0;var l=trL(id),k=l.join(","),c=trCache[id];if(c&&c.k===k)return c.v;
- var v={a:0,h:0,d:0,v:0,c:0,pc:0,seg:0},N=TRG[id].N;l.forEach(function(n){var x=N[n];if(!x)return;if(x.kind==="s")v[x.st]+=TRSTAT[x.st][2];else if(x.kind==="b")v.seg++});
+ var v={a:0,h:0,d:0,v:0,c:0,pc:0,seg:0},N=TRG[id].N;l.forEach(function(n){var x=N[n];if(!x)return;if(x.kind==="s")v[x.st]+=x.val;else if(x.kind==="b")v.seg++});
  trCache[id]={k:k,v:v};return v}
 function ybMax(id){return 1+.5*trBonus(id).seg} /* barra amarilla: 1 = 2 segmentos; cada nodo de barra suma medio (1 segmento) */
 function skInfo(id,k){return id===26?HSK[k]:id===24?VSK[k]:id===25?LSK[k]:null} /* ficha de una habilidad de la red (nombre n, icono ic, color col, texto d) */
