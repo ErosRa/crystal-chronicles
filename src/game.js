@@ -1843,13 +1843,15 @@ function sumGroup(){return GROUPS.filter(function(g){return g[3].indexOf("sum")>
 document.addEventListener("click",function(e){if(!HUM)return;var b=e.target.closest&&e.target.closest("#gtabs button,#subtabs button");if(!b)return;if(b.dataset.g===sumGroup()||b.dataset.p==="sum")return;e.stopPropagation();e.preventDefault()},true);
 /* Lleva la pantalla hasta el elemento señalado por un tutorial forzado (2026-12-04, pedido del usuario: que baje sola hasta que se vea el botón): al cambiar de paso, o si el elemento queda fuera de la pantalla, se desplaza suave hasta centrarlo (como al tocar el mapa). Con un margen de 1,2 s para no pelear con el dedo. */
 var FSC=0;function fScr(el,key){if(!el||!el.scrollIntoView)return;var r=el.getBoundingClientRect(),off=r.top<50||r.bottom>window.innerHeight-60,ch=HLK!==key;if(ch||(off&&Date.now()-FSC>1200)){HLK=key;FSC=Date.now();el.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"})}}
-function fHint(el,txt){var h=$("taphint");if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
+function fHint(el,txt,dn){var h=$("taphint");if(!h){h=document.createElement("div");h.id="taphint";h.className="taphint";document.body.appendChild(h)}
  if(!el||!txt){h.hidden=true;return}
- var r=el.getBoundingClientRect(),up=r.top>40,off=r.bottom<0||r.top>window.innerHeight||r.right<0||r.left>window.innerWidth;
+ var r=el.getBoundingClientRect(),up=!dn&&r.top>40,off=r.bottom<0||r.top>window.innerHeight||r.right<0||r.left>window.innerWidth;
  h.className="taphint";h.hidden=off;h.textContent=(up?"👇 ":"👆 ")+txt;h.style.left=Math.max(70,Math.min(r.left+r.width/2,window.innerWidth-90))+"px";h.style.top=(up?r.top-34:r.bottom+6)+"px"}
 /* TUTORIAL FORZADO DEL BUCLE (2026-12-04, pedido del usuario): tras viajar tocando el mapa (guía `map`), `S.tutLp`=1: se señala «Repetir etapa» → la tarjeta `loopAsk` solo deja «Escoger etapas en el mapa» → hay que tocar las etapas 1, 2 y 3 del mapa → «✅ Listo». Queda el bucle 1-2-3 en marcha (`S.tutLp`=2). Mismo sistema que los otros forzados (`#hfx`, `.ht`, combate parado por `ukOn()`). */
 function lpStep(){
- healClear();if(document.querySelector(".ovl"))return;
+ healClear();
+ if(document.querySelector(".ovl")){ /* tarjeta «Repetir en bucle» del tutorial: se ilumina su única opción y el cartel apunta ahí (antes: se quedaba el cartel viejo de «Repetir etapa» flotando sobre la tarjeta) */
+  var cb=document.querySelector('.ovl .lpo button[data-l="3"]');if(cb){cb.classList.add("tuth","ht");fHint(cb,"Toca «Escoger etapas en el mapa»",1)}else fHint(null);return}
  var el=null,tx="",k="";
  if(hdn()){var bg=GROUPS.filter(function(g){return g[3].indexOf("battle")>-1})[0];el=bg&&document.querySelector('#gtabs button[data-g="'+bg[0]+'"]');tx="Vuelve a Batalla"}
  else if(!RSEL){el=$("tloop");tx="Toca «Repetir etapa»"}

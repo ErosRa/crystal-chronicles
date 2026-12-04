@@ -28,3 +28,19 @@ Las guías van en una cola (`S.gq`): si hay otra pendiente delante (p. ej. Habil
 - Primera esquirla (`esq`), primera gema → Magias (`gem`), primer Acero del Clan (`acero`), Mercado tras el jefe 30 (`mkt`). GUIADOS.
 - Veneno (`psnTut`): ventana normal la primera vez que envenenan a alguien.
 - Todos se pueden repetir desde Más → Tutorial.
+
+## CÓMO HACER BIEN UN TUTORIAL FORZADO (receta, 2026-12-04)
+Sacada de todo lo que costó acertar con la invocación forzada, la habilidad del compañero, el desbloqueo de Kuro, la barra de etapas y el bucle. Detalle del código en `docs/interfaz.md`. Sigue estos pasos y no habrá que ir a tientas:
+
+1. **Una bandera en `S`** para el progreso (`tutHeal`, `tutCs`, `tutSk`, `tutLp`…): valor por defecto en `fresh()`, fusionada en `load()`, y en `load()` darla por hecha (2) a quien ya pasó ese punto, para que las partidas viejas no vean el tutorial.
+2. **Una función `xxOn()`** que dice «este tutorial está activo ahora» (como `fgOn`, `lpOn`, `ukOn`). Súmala a `ukOn()`: eso PARA el combate (`tutPause`) y activa la capa gris. Pon en ella TODAS las condiciones de seguridad (que no estés en una incursión, que la etapa se pueda jugar…) para que nunca se quede el juego atascado.
+3. **Marcar lo que hay que tocar** con las clases `tuth ht` (borde amarillo parpadeante). `healClear()` las quita todas en cada vuelta de `healTick`, así que el paso (`lpStep` es el modelo) las vuelve a poner en cada vuelta. Un cartel «👇 Toca aquí» con `fHint(elemento, texto)`; si taparía texto, `fHint(el,txt,1)` lo pone debajo.
+4. **La capa gris** (`#hfx`, `hfxUpdate`): añade tu elemento a la lista `els`. La capa es SOLO visual (`pointer-events:none`). El bloqueo lo hace el escuchador en fase de captura de `game.js`: corta `pointerdown`/`mousedown`/`click` fuera de lo que esté en la lista. NO bloquear `touchstart` ni usar `preventDefault`: en el móvil se pierde el deslizar con el dedo.
+5. **Que se vea solo**: llama a `fScr(elemento, clave)`: la pantalla se desplaza suave hasta centrar el elemento si no se ve (y vuelve a hacerlo si el jugador lo saca de pantalla). Nunca dejes un botón fuera de la vista.
+6. **Tarjetas (`.ovl`)**: con una tarjeta abierta la capa gris se apaga (la tarjeta ya oscurece). Dentro de la tarjeta, ilumina SOLO la opción buena con `tuth ht` y esconde (`<div hidden>`) o ignora las demás; ignora los toques fuera de la tarjeta. Cuidado: que no se quede el cartel viejo flotando encima (pasó con «Repetir etapa»).
+7. **Solo se fuerza donde se puede completar**: si el paso está en otra pestaña (Batalla, Farmeo…) no se fuerza hasta que el jugador esté en ella (`fgOn` exige `!hdn()`); si no, la pantalla se queda gris sin salida.
+8. **El bucle `healTick` no se apaga nunca** (cada 250 ms): los tutoriales de después lo necesitan. Un tutorial acaba cuando su bandera pasa a 2 o cuando se completa la acción (por eso la comprobación de fin va dentro de `healTick`).
+9. **Los menús con brillo (`.gd`)** solo se dejan como «hueco» en los tutoriales que sí los usan (invocar, desbloqueo de Kuro), no en los demás.
+10. **Probar siempre en móvil**: 420 px de ancho y, si hay algo abajo, una pantalla BAJA (520 px de alto), con toques simulados (`hasTouch`, `Input.dispatchTouchEvent`), no solo clics de ratón: el ratón pasa por huecos donde el dedo no. Probar también el deslizado de la página y de la barra de etapas.
+11. **Apuntarlo**: la fila en la lista de arriba (qué sale, cuándo, forzado o guiado) y el detalle en `docs/interfaz.md`.
+

@@ -16,7 +16,7 @@ Este archivo se lee en cada mensaje: mantenerlo CORTO. El detalle técnico vive 
 - `docs/progresion.md` – guardado (`S`), personajes y nombre del protagonista, zonas, NPCs/Daren, puntos de control, viajar, anti-trampa, AFK, invocación, equipo de combate, farmeo, mascotas, niveles, experiencia y dificultad.
 - `docs/equipo.md` – estadísticas y piezas únicas, materiales, drops y Taller, inventario por apartados, magias y gemas.
 - `docs/orin.md` – Orin el Errante: apariciones, misiones, tienda, secreto.
-- `docs/tutoriales.md` – lista ORDENADA de todos los tutoriales (qué sale, cuándo, si es forzado o solo guiado). Consultarla antes de contestar «qué tutorial sale cuándo»; mantenerla al día.
+- `docs/tutoriales.md` – lista ORDENADA de todos los tutoriales (qué sale, cuándo, si es forzado o solo guiado). Consultarla antes de contestar «qué tutorial sale cuándo»; mantenerla al día. Al final trae la RECETA para hacer un tutorial forzado nuevo (leerla antes de crear uno).
 - `docs/pendientes.md` – lista de pendientes (solo abrirla cuando toque, ver abajo).
 - `docs/equilibrio.md` – simulador (`tools/equilibrio`), objetivos y cambios de equilibrio, pendientes.
 - `docs/lore/indice.md` – lore del libro del usuario, YA troceado en carpetas. SOLO si la tarea es de historia, nombres, diálogos, jefes o zonas: leer el índice (corto) y abrir solo el archivo que toque. NO leerlo para tareas de código, equilibrio, interfaz o arte. Repo público: solo resúmenes, nunca capítulos enteros.
