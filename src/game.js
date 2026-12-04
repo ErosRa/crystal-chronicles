@@ -90,7 +90,7 @@ function enSp(k,b){var n=enKey(k,b);return n?EN[n]:null}
 Object.keys(EN).forEach(function(n){[].concat(EN[n].i,EN[n].a).forEach(function(u){new Image().src=u})});
 var ESEQ=[0,1,2,3,2,1];
 function enAnim(){var fo=$("foe"),im=fo&&fo.firstChild;if(!im||!im.dataset||!im.dataset.sp||im.dataset.atk)return;
- var u=EN[im.dataset.sp].i[ESEQ[Math.floor(GT()/(EN[im.dataset.sp].ts||220))%ESEQ.length]];if(im.getAttribute("src")!==u)im.src=u}
+ var u=EN[im.dataset.sp].i[ESEQ[Math.floor(GT()/((EN[im.dataset.sp].ts||220)*(ICE>0?1/ICEM:1)))%ESEQ.length]];if(im.getAttribute("src")!==u)im.src=u}
 function setFoe(){
  var F=curFoe(),v=F.v,b=F.b,k=F.k,cyc=F.cyc,sc=$("arena").clientWidth>=480?10:7,key=v+"|"+b+"|"+k+"|"+cyc+"|"+sc,lbl=F.name+"\nNv "+F.lv;
  var f=$("foe");
@@ -650,7 +650,7 @@ function inArena(e){return !!(e&&e.closest&&(e.closest('#aw')||!e.closest('.pane
 function clk(e){return inArena(e)?GT():Date.now()}
 function syncAnim(){if(SPD===1&&!spdOn)return;document.getAnimations().forEach(function(a){var t=a.effect&&a.effect.target,v=!t||inArena(t)?SPD:1;if(a.playbackRate!==v)a.playbackRate=v});spdOn=SPD!==1}
 function fastOk(){return INC?!!((S.inc.done&&S.inc.done[INC.id])||(S.inc.u[INC.id]||0)>0):canLoop()} /* velocidad x2: en etapas libres; en una incursión, solo cuando ya la has superado una vez entera (2026-11-30) */
-function spdUpd(){if(S.fast&&!INC&&!canLoop()){S.fast=false;log("Velocidad x2 desactivada: este tramo aún no está superado.")}BSPD=(S.fast&&fastOk())?2:1;setSpd(BSPD*(cmdFor!==null&&!hdn()?VSLOW:1))}
+function spdUpd(){if(S.fast&&!INC&&!canLoop()){S.fast=false;log("Velocidad x2 desactivada: este tramo aún no está superado.")}BSPD=(S.fast&&fastOk())?2:1;setSpd(BSPD*(cmdFor!==null&&!hdn()?VSLOW:1)*(busy&&ACTOR==="e"&&ICE>0&&!hdn()?ICEM:1))} /* con HIELO el ataque del enemigo se ve en cámara lenta (ICEM = .5; 2026-12-04): se frena todo el combate (animaciones y temporizadores) mientras él actúa; las barras y el reloj del hielo usan BSPD, no SPD, así que no cambian */
 function A(el,kf,ms,o){try{var a=el.animate(kf,Object.assign({duration:ms,easing:"ease-out"},o||{}));if(SPD!==1)a.playbackRate=SPD;return a}catch(e){}}
 function bob(el,ms){A(el,[{transform:"translateY(0)"},{transform:"translateY(-5px)"}],ms,{iterations:Infinity,direction:"alternate",easing:"ease-in-out"})}
 function KF(k,d){
@@ -1569,6 +1569,29 @@ function gesture(id,col,ms,go){
  skDrops(c.x,fy,col,Math.round(ms/60),"ember",z);
  ST(function(){skRing(c.x,fy,z*1.6,col,520,false);sparks(c.x,fy-20*z,10,col);buzz(12);go()},ms);
  ST(function(){gone=true;if(ims)ims.forEach(function(im){im.remove()});if(vp)vp.style.visibility=""},ms+450)}
+/* HIELO (2026-12-04, 2.ª versión; el usuario no quedó convencido de la 1.ª: suelo muy amplio y falso, efecto pegado al enemigo que se movía feo cuando atacaba, y cristales vectoriales planos que desentonan con el arte): la escarcha ya NO va sobre el enemigo ni en el suelo, sino en el BORDE DERECHO DE LA ARENA (donde está el enemigo), fija, y no se mueve con sus ataques. Al lanzar: una ola de frío entra desde el borde, nieve y destellos. Mientras dura: `#icefr` (ver `icyEdge`, style.css). Pendiente: imágenes propias de cristales de hielo (Gemini; ver docs/arte.md) para sustituir el degradado. */
+var FXIM=Object.keys(FXI).map(function(k){var i=new Image();i.src=FXI[k];return i}); /* precarga */
+function icyEdge(){var a=$("arena");if(!a)return;var e=$("icefr");
+ if(ICE>0&&!vict){if(e&&e.classList.contains("out"))e.classList.remove("out");
+  if(!e){e=document.createElement("div");e.id="icefr";var I=function(k,c,d){return '<img class="'+c+'" src="'+FXI[k]+'" alt="" style="animation-delay:'+d+'s">'};
+   e.innerHTML='<div class="icg"></div>'+I("corner","icc",.1)+I("ice2","ic2",.28)+I("ice3","ic3",.2)+I("ice1","ic1",0)+'<img class="tw" src="'+FXI.glint+'" alt="" style="right:9%;bottom:44%;animation-delay:.2s"><img class="tw" src="'+FXI.glint+'" alt="" style="right:30%;bottom:36%;animation-delay:1.1s"><img class="tw" src="'+FXI.glint+'" alt="" style="right:3%;bottom:68%;animation-delay:1.8s">';a.appendChild(e)}}
+ else if(e&&!e.classList.contains("out")){e.classList.add("out");ST(function(){if(e.classList.contains("out"))e.remove()},500)}}
+function iceFx(){
+ var fo=$("foe"),ar=$("arena");if(!fo||!fo.isConnected||!ar)return;
+ var f=C(fo),W=ar.offsetWidth,H=ar.offsetHeight,fw=Math.max(80,fo.offsetWidth),col="#bfe8ff",i;
+ /* ola de frío desde el borde derecho */
+ fxGo(fxEl("icewave",W,0,"width:"+W*.5+"px;height:"+H+"px"),[{transform:"translateX(0)",opacity:0},{transform:"translateX(-35%)",opacity:1,offset:.35},{transform:"translateX(-45%)",opacity:.85,offset:.7},{transform:"translateX(-30%)",opacity:0}],1500);
+ skRing(f.x,f.y,fw/34*1.3,col,800);
+ /* nieve que cae en la zona del enemigo */
+ for(i=0;i<26;i++)(function(i){ST(function(){
+  var sx=W*.55+Math.random()*W*.45,sy=-6,sz=2+Math.random()*3.5,dx=(Math.random()-.5)*40;
+  fxGo(fxEl("icesn",sx,sy,"width:"+sz*4+"px;height:"+sz*4+"px;background-image:url("+(Math.random()<.5?FXI.flake:FXI.flake2)+")"),[{transform:"translate(0,0)",opacity:0},{transform:"translate("+dx*.4+"px,"+H*.2+"px)",opacity:1,offset:.15},{transform:"translate("+dx+"px,"+H*.95+"px)",opacity:0}],1100+Math.random()*700)},Math.random()*700)})(i);
+ /* congelación del enemigo: parpadeo blanco-azulado */
+ A(fo,[{filter:"none"},{filter:"brightness(1.9) saturate(.2) drop-shadow(0 0 16px #9fe0ff)",offset:.25},{filter:"drop-shadow(0 0 8px #9fe0ff)",offset:.6},{filter:"none"}],900);
+ ST(function(){buzz([20,20,40])},300);
+ /* destellos en estrella por el lado del enemigo */
+ for(i=0;i<9;i++)(function(i){ST(function(){var gx=W*.5+Math.random()*W*.5,gy=H*.15+Math.random()*H*.7,gs=10+Math.random()*12;
+  fxGo(fxEl("glint",gx,gy,"width:"+gs*1.6+"px;height:"+gs*1.6+"px;background-image:url("+FXI.glint+")"),[{transform:"scale(0) rotate(0)",opacity:0},{transform:"scale(1) rotate(45deg)",opacity:1,offset:.4},{transform:"scale(0) rotate(90deg)",opacity:0}],650)},400+i*90)})(i)}
 function castMagicFx(id,m,done,tg){
  var el=elOf(id);
  if(m==="cura"){ /* CURA (2026-12-04): magia normal (1 segmento); cura MGCURA de la vida máxima al aliado ELEGIDO (como las pociones; si ya no sirve, el vivo con menos vida en proporción; puede ser el propio lanzador) */
@@ -1606,10 +1629,8 @@ function castMagicFx(id,m,done,tg){
   ICE=ICE_T;log(CH[id][0]+" lanza Hielo: el enemigo ataca el doble de lento durante "+ICE_T+" s.");
   if(hdn()||!el){done();return}
   actFx(el,900);var c3=C(el);mk("skill","❄️ Hielo",{x:Math.max(70,c3.x),y:c3.y-85},"#8fd8ff",1400);
-  ST(function(){var f=C($("foe"));skRing(f.x,f.y+30,2.4,"#8fd8ff",800);skAura(f.x,f.y,200,200,"#bfe8ff",900,.8);
-   for(var k=0;k<9;k++)(function(k){var a=k/9*6.283,e=fxEl("shard",f.x,f.y,"--h:"+(22+Math.random()*22)+"px;rotate:"+(a*57.3+90)+"deg");fxGo(e,[{transform:"translate(0,0) scale(.2)",opacity:0},{transform:"translate("+Math.cos(a)*46+"px,"+Math.sin(a)*46+"px) scale(1)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*58+"px,"+Math.sin(a)*58+"px) scale(1)",opacity:0}],900)})(k);
-   foeKnock(10);buzz(20)},420);
-  render();ST(done,1100);return}
+  ST(iceFx,380);
+  render();ST(done,1300);return}
  if(m==="relampago"){
   var dm=st(id).atk*bm(id)*RLM;log(CH[id][0]+" lanza Relámpago.");
   if(hdn()||!el){dealFoe(dm);done();return}
@@ -1681,8 +1702,8 @@ function enemyTurn(){
  if(BRK>0)BRK--;PVA=PROV>0&&alive(25)&&team().indexOf(25)>-1;if(PVA){PROV--;if(!hdn()){var pf=C($("foe"));mk("fxp","❗ ¡Provocado!",{x:pf.x,y:Math.max(55,pf.y-85)},"#ff5a4a",900)}} /* Provocar: este turno va contra Lyra */
  var al=allyEls().filter(function(x){return alive(+x.dataset.id)});
  if(!al.length){wipe();return}
- busy=true;ACTOR="e";var g=gen,foe=$("foe");
- function done(){if(g===gen){busy=false;PVA=false}}
+ busy=true;ACTOR="e";var g=gen,foe=$("foe");spdUpd();
+ function done(){if(g===gen){busy=false;PVA=false;spdUpd()}}
  var vic=(PVA&&al.filter(function(x){return +x.dataset.id===25})[0])||al[Math.floor(Math.random()*al.length)],vid=+vic.dataset.id,d=eAtk()*3*(1-allyRed(vid));
  if(hdn()){dealAlly(vid,d,true);maybePoison(vid);rflDown();done();return}
  if(foe.dataset.v&&!eUlt&&eHP/eMax()<=.3){eUltGo(done);return}
@@ -2508,7 +2529,7 @@ function putBadges(el,l){
  if(!c){if(!h)return;c=document.createElement("div");c.className="sbs";el.appendChild(c)}
  if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
 }
-function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[]);el.classList.toggle("shl",alive(id)&&SHL[id]>0)});var f=$("foe");if(f){putBadges(f,vict?[]:foeSt());f.classList.toggle("iced",ICE>0&&!vict);var bc=f.querySelector(":scope>.sbs"),bi=f.firstChild,bs=bi&&bi.dataset&&bi.dataset.sp?EN[bi.dataset.sp]:null;if(bc){var mb=bs&&bs.by?2-bs.by*bi.offsetHeight:2;mb=Math.min(mb,f.offsetTop-bc.offsetHeight-12);bc.style.marginBottom=mb!==2?mb+"px":""}}} /* enemigos muy altos (oso, 2026-12-03): si los iconos no caben encima de la cabeza (se salían por arriba de la arena y se cortaban), bajan lo justo para quedar dentro */
+function updBadges(){allyEls().forEach(function(el){var id=+el.dataset.id;putBadges(el,alive(id)?stOf(id):[]);el.classList.toggle("shl",alive(id)&&SHL[id]>0)});var f=$("foe");if(f){putBadges(f,vict?[]:foeSt());f.classList.toggle("iced",ICE>0&&!vict);icyEdge();var bc=f.querySelector(":scope>.sbs"),bi=f.firstChild,bs=bi&&bi.dataset&&bi.dataset.sp?EN[bi.dataset.sp]:null;if(bc){var mb=bs&&bs.by?2-bs.by*bi.offsetHeight:2;mb=Math.min(mb,f.offsetTop-bc.offsetHeight-12);bc.style.marginBottom=mb!==2?mb+"px":""}}} /* enemigos muy altos (oso, 2026-12-03): si los iconos no caben encima de la cabeza (se salían por arriba de la arena y se cortaban), bajan lo justo para quedar dentro */
 /* ---- Pestaña Estadísticas: desglose de ataque y vida de cada personaje (misma fórmula que st()) ---- */
 var stSel=26,stKey="",ROLN={B:"Equilibrado",T:"Tanque",D:"Dañador",H:"Sanador"};
 function stBreak(id){

@@ -53,6 +53,7 @@ REGLA: al añadir o cambiar un sistema, apuntar el detalle en el `docs/*.md` que
 - `src/sprites.js` – tablas globales de imágenes: `VIMG` (Valerius), `VX` (golpes de Valerius), `LY` (Lyra), `LN` (Leon), `FW` (farmeo: `f` talar, `m` minar, `tree`). Solo rutas a `assets/img/`.
 - `src/game.js` – toda la lógica, dentro de un IIFE. El fondo de zona está en `ZBG`.
 - `src/assets/img/` – sprites y fondos usados por el juego.
+- `Efectos/` – hojas ORIGINALES de efectos hechas con Gemini (p. ej. `Hielo_hoja.jpg`), de donde se recortan las imágenes de `src/assets/img/fx_*`. No las carga el juego.
 - `Leon/`, `Lyra/`, `Valerius/`, `Escenarios/` – arte original de partida (no lo carga el juego directamente).
 - `backup/` – HTML original antes de separar. No tocar.
 - `dist/Crystal_Chronicles_Idle.html` – versión de un solo archivo, GENERADA. No editar a mano.
