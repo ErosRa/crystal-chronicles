@@ -1,5 +1,7 @@
 # Tutoriales: lista ordenada (qué sale, cuándo y si es forzado)
 
+> **ESTILO DE TUTORIALES (decisión del usuario, 2026-12-04):** los tutoriales deben llevar POCA LETRA y ser INTERACTIVOS: que el jugador aprenda tocando (iluminar lo que hay que pulsar, capa gris con hueco, cartel corto «👆 Toca aquí») y no leyendo ventanas largas. Máximo una o dos frases por paso. Los de este tipo (invocar, poción, habilidad del compañero, barra de etapas, bucle) le han gustado mucho: son el modelo. Los tutoriales antiguos que son solo texto, cuando se toquen, convertirlos a este estilo. Ver la receta al final de este archivo.
+
 Índice rápido (2026-12-04, pedido del usuario: «esto tendrías que saberlo, no comprobarlo»). El detalle técnico está en `docs/interfaz.md` (secciones «Tutoriales guiados», «ORDEN DE LOS TUTORIALES GUIADOS DEL PRINCIPIO»). Al añadir o cambiar un tutorial, actualizar ESTA lista.
 
 FORZADO = pantalla en gris (`#hfx`), combate parado y solo se puede tocar lo señalado. GUIADO = el botón del menú brilla y sale «👆 Toca aquí», pero se puede ignorar.
