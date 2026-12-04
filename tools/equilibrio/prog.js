@@ -45,7 +45,7 @@ RCP.forEach(function(r){CRAFTED[r[0]]=1});
 Object.keys(EQ).forEach(function(k){var e=EQ[k],r=RLV[e[1]],q=e[3];e[2]=!q&&CRAFTED[k]?r[0]:Math.min(r[1],Math.max(r[0],e[2]))});
 var MD={n:{0:[["gel_limo",.3]],1:[["ala_murcielago",.3]],2:[["colmillo_lobo",.3],["piel_lobo",.25]],5:[["colmillo_lobo",.3],["piel_lobo",.25]],3:[["polvora",.3]],4:[["ectoplasma",.25]],6:[["colmillo_jabali",.3],["cuero_jabali",.25]],7:[["escama_serpiente",.3]],8:[["seda_arana",.3]],9:[["garra_oso",.25]]},
  b:{0:[["escama_dragon",.25]],1:[["nucleo_golem",.05]],2:[["tentaculo",.05]],3:[["colmillo_alfa",.05],["colmillo_lobo",.6],["piel_lobo",.5]],4:[["nucleo_bestia",.04],["garra_oso",.5],["cuero_jabali",.5]],5:[["colmillo_jabali_alfa",.05],["colmillo_jabali",.6],["cuero_jabali",.5]],6:[["ala_murcielago_alfa",.05],["ala_murcielago",.6]]}} /* 2026-12-02: jefe 6 = Murciélago alfa (etapa 35); faltaba el Jabalí alfa (jefe 20); sin sus colmillos no se podían fabricar las piezas del Jabalí alfa */,
- ZD={n:[["acero_clan",.25]],b:[["acero_clan",.25],["sello_clan",.15]]};
+ ZD={n:[["acero_clan",.25]],b:[["acero_clan",.25],["sello_clan",.05]]};
 for(var PI=0;PI<10;PI++)MD.n[PI]=(MD.n[PI]||[]).concat([["piedra_mejora",.12]]);for(var PJ=0;PJ<7;PJ++)MD.b[PJ]=(MD.b[PJ]||[]).concat([["piedra_mejora",.2]]);
 /* Subir de nivel las piezas equipadas con piedras y oro (copia de game.js) */
 function upgrade(G){var did=true,n=0; /* 2026-12-02: sube también las piezas de Valerius y Lyra, pero Kuro primero (usa lo que sobra) */
