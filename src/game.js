@@ -3403,7 +3403,7 @@ var frPP={},frUn={},frCv=null,frWCh=null,frSn="";
 function frUnT(){var n=0,k;for(k in frUn)n+=frUn[k];return n}
 function frSnap(){var cs=[],ps=[];
  EQC.forEach(function(id){if(!S.own[id])return;var sx=stBreak(id),m=EQM(id),eq=[];
-  SLOTS.forEach(function(sl){var p=m[sl[0]];if(p&&EQ[p.t])eq.push({s:sl[0],n:EQ[p.t][0],i:EQ[p.t][2],r:EQ[p.t][3],l:p.l,t:eqStat(p)})});
+  SLOTS.forEach(function(sl){var p=m[sl[0]];if(p&&EQ[p.t])eq.push({s:sl[0],k:p.t,n:EQ[p.t][0],r:EQ[p.t][3],l:p.l,t:eqStat(p)})});
   cs.push({id:id,n:CH[id][0],lv:S.own[id].lv||1,a:Math.round(sx.a.tot),h:Math.round(sx.h.tot),d:Math.round(sx.d.tot),v:Math.round(sx.v.tot),c:Math.round(sx.c.tot),p:Math.round(sx.p.tot),sa:Math.round(sx.sa.tot),b:eqTxt(eqBonus(id)),eq:eq})});
  PKEYS.forEach(function(k){var o=S.pets[k];if(!o||!PETS[k])return;var s=petStars(k,o.n);if(s<1)return;var one=petOne(k);ps.push({k:k,s:s,lv:o.lv||1,e:S.petEq===k?1:0,p:petTxt(k,s,1),a:one.a,h:one.h})});
  return{v:1,stage:S.stage|0,best:S.best|0,hero:CH[26][0],cs:cs,ps:ps}}
@@ -3429,9 +3429,15 @@ function frWhisper(id){var x=frL.filter(function(y){return y.id===id})[0];if(!x|
   if(!frCv||frCv.id!==id)return;if(r.error){frCv.err="No se pudo leer: "+r.error.message;frCvDraw();return}
   var nw=frCv.m.filter(function(m){return !(r.data||[]).some(function(z){return z.id===m.id})});frCv.m=(r.data||[]).reverse().concat(nw);frCv.first=true;frCvDraw()},function(){});
  frUn[id]=0;SB.rpc("whisper_read",{p_from:id}).then(function(){frUI();render()},function(){})}
-function frPcRows(c){return SLOTS.map(function(sl){var p=c.eq.filter(function(q){return q.s===sl[0]})[0];
- return p?'<div class="frr" style="border-color:var(--r'+(p.r|0)+')"><span>'+esc(p.i)+' <b>'+esc(p.n)+'</b> <span class="dim">Nv '+(p.l|0)+'</span><br><small class="dim">'+esc(p.t)+'</small></span></div>':'<div class="frr dim"><span>'+sl[2]+' '+sl[1]+': vacío</span></div>'}).join("")}
-function frView(id,kind,nick){var x=frL.filter(function(y){return y.id===id})[0]||(nick?{nick:nick}:null);if(!x||!CU)return;var o=document.createElement("div"),d=null,ci=0;o.className="ovl";
+function frKey(p){if(p.k&&EQ[p.k])return p.k;return Object.keys(EQ).filter(function(k){return EQ[k][0]===p.n})[0]||null}
+/* Muñeco del amigo: igual que el de la Mochila (`.doll`, `.slot`, `.sl-<hueco>`), pero con los datos de su foto; el icono sale de la tabla `EQ` de ESTE juego (nunca se pinta HTML que venga de otro jugador). */
+function frDoll(c,sel){var h='<div class="doll"><img class="dfig'+(c.id===24?" vai":c.id===25?" ly":"")+'" alt="" src="'+(c.id===24?VIDLE[0]:c.id===25?LY.f[0]:HE.idle[0])+'"><div class="eqg">';
+ SLOTS.forEach(function(sl){var p=c.eq.filter(function(q){return q.s===sl[0]})[0],k=p&&frKey(p),e=k&&EQ[k];
+  h+='<button class="slot sl-'+sl[0]+(e?" full":"")+(sel===sl[0]?" on":"")+'" data-v="s:'+sl[0]+'"'+(p?' style="--c:var(--r'+(p.r|0)+')"':"")+'>'+(p?lvTag(p.l|0):"")+'<span class="ci">'+(e?e[2]:p?"❔":sl[2])+'</span><span class="cn">'+(p?esc(p.n):sl[1])+'</span></button>'});
+ return h+'</div></div><div class="frr dim" id="frdt">'+frDet(c,sel)+'</div>'}
+function frDet(c,sel){var p=sel&&c.eq.filter(function(q){return q.s===sel})[0],sl=SLOTS.filter(function(x){return x[0]===sel})[0];
+ return p?'<span><b style="color:var(--r'+(p.r|0)+')">'+esc(p.n)+'</b> <span class="dim">Nv '+(p.l|0)+'</span><br>'+esc(p.t)+'</span>':(sl?'<span>'+sl[2]+' '+sl[1]+': vacío</span>':'<span>Toca una pieza para ver sus datos.</span>')}
+function frView(id,kind,nick){var x=frL.filter(function(y){return y.id===id})[0]||(nick?{nick:nick}:null);if(!x||!CU)return;var o=document.createElement("div"),d=null,ci=0,sl="";o.className="ovl";
  o.innerHTML='<div class="win long"><h2>'+esc(x.nick)+chTag(id)+'</h2><p class="dim">Cargando…</p></div>';
  function draw(){var h='<h2>'+esc(x.nick)+chTag(id)+'</h2>';
   if(!d){h+='<p class="dim">Todavía no hay datos de este jugador: tiene que abrir el juego con la versión nueva y haber entrado con su cuenta (y, si no es tu amigo, no estar oculto del ranking).</p>'}
@@ -3440,14 +3446,15 @@ function frView(id,kind,nick){var x=frL.filter(function(y){return y.id===id})[0]
     if(!cs.length)h+='<p class="dim">No tiene personajes todavía.</p>';
     else{var c=cs[ci];h+='<div class="bgchips">'+cs.map(function(q,i){return '<button class="bgc'+(i===ci?" on":"")+'" data-v="c:'+i+'">'+esc(q.n.split(" ")[0])+'</button>'}).join("")+'</div>'+
      '<h3>'+esc(c.n)+' · Nv '+(c.lv|0)+'</h3><div class="frr dim"><span>⚔️ Ataque <b>'+fmt(c.a)+'</b> · ❤️ Vida <b>'+fmt(c.h)+'</b> · 🛡️ Defensa <b>'+fmt(c.d)+'</b><br>💨 Velocidad <b>'+fmt(c.v)+'</b> · 🎯 Crítico <b>'+c.p+'%</b> · 💥 Daño crít. <b>'+c.c+'%</b>'+(c.sa?' · 💗 Sanación <b>'+c.sa+'%</b>':"")+'</span></div>'+
-     '<p class="dim">Bonificación del equipo: '+esc(c.b||"ninguna")+'</p>'+frPcRows(c)}}
+     '<p class="dim">Bonificación del equipo: '+esc(c.b||"ninguna")+'</p>'+frDoll(c,sl)}}
    else{var ps=(d.ps||[]).filter(function(q){return PETS[q.k]}).sort(function(a,b){return (b.e|0)-(a.e|0)||b.s-a.s});
     h+=ps.length?'<p class="dim">Desbloqueadas: '+ps.length+'</p>'+ps.map(function(q){var P=PETS[q.k],i,st="";for(i=0;i<P.s.length;i++)st+=i<q.s?"★":"☆";
      return '<div class="frr'+(q.e?" tap":"")+'" style="'+(q.e?"border-color:var(--gold)":"")+'"><span style="display:flex;align-items:center;gap:8px">'+(EN[q.k]?'<img src="'+EN[q.k].i[0]+'" alt="" style="width:44px;height:44px;object-fit:contain">':"")+'<span><b>'+esc(P.n)+'</b> '+st+' <span class="dim">Nv '+(q.lv|0)+'</span>'+(q.e?' ⭐ <b>Equipada</b>':"")+'<br><small class="dim">'+esc(q.p||"")+((q.a||q.h)?" · Sub: "+(q.a?"+"+q.a+" ataque":"")+(q.a&&q.h?" y ":"")+(q.h?"+"+q.h+" vida":""):"")+'</small></span></span></div>'}).join(""):'<p class="dim">No tiene mascotas desbloqueadas.</p>'}}
   h+='<div class="sumrow" style="justify-content:center"><button class="btn" data-v="back">◀ Volver</button><button class="btn" data-v="x">Cerrar</button></div>';
   o.firstChild.innerHTML=h}
  o.addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b){if(e.target===o)o.remove();return}var k=b.dataset.v;
-  if(k==="x")o.remove();else if(k==="back"){o.remove();if(frL.some(function(y){return y.id===id}))frCard(id);else rkCard(id)}else if(k==="tc"){kind="c";draw()}else if(k==="tp"){kind="p";draw()}else if(k.indexOf("c:")===0){ci=+k.slice(2);draw()}});
+  if(k==="x")o.remove();else if(k==="back"){o.remove();if(frL.some(function(y){return y.id===id}))frCard(id);else rkCard(id)}else if(k==="tc"){kind="c";draw()}else if(k==="tp"){kind="p";draw()}else if(k.indexOf("c:")===0){ci=+k.slice(2);sl="";draw()}
+  else if(k.indexOf("s:")===0){sl=k.slice(2);var cc=((d&&d.cs)||[])[ci];o.querySelectorAll(".slot").forEach(function(x){x.classList.toggle("on",x.dataset.v==="s:"+sl)});var dt=o.querySelector("#frdt");if(cc&&dt)dt.innerHTML=frDet(cc,sl)}});
  document.body.appendChild(o);
  SB.from("profile_public").select("data").eq("user_id",id).maybeSingle().then(function(r){d=r.data&&r.data.data&&typeof r.data.data==="object"?r.data.data:null;draw()},function(){draw()})}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
