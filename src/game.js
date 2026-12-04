@@ -583,7 +583,7 @@ function updShop(){
  });
 }
 /* ===== Menú agrupado: los botones de abajo son grupos y las pestañas de cada grupo salen en una fila arriba. Los .tab originales (dentro de #tabs, ocultos) siguen siendo los que mandan: aquí solo se les reenvía el clic. ===== */
-var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["mas","⚙️","Más",["save","fri","chat","tut","about","test"]]],lastIn={};
+var ICTAB={battle:"battle",inc:"raid",stats:"stats",sk:"skills",mg:"magic",pet:"pet",farm:"farm",craft:"workshop",eq:"bag",col:"book",sum:"summon",npc:"npc",save:"save",tut:"help",about:"news",test:"test"},ICGR={battle:"battle",per:"chars",fab:"craft",inv:"bag",obt:"summon",npc:"npc",mas:"more"},GROUPS=[["battle","⚔️","Batalla",["battle","inc"]],["per","👥","Personajes",["stats","sk","mg","pet"]],["fab","🔨","Fabricar",["farm","craft"]],["inv","🎒","Mochila",["eq"]],["obt","🔮","Obtener",["col","sum"]],["npc","🧙","NPCs",["npc"]],["soc","🤝","Social",["fri","chat"]],["mas","⚙️","Más",["save","tut","about","test"]]],lastIn={};
 function tabEl(p){return document.querySelector('#tabs .tab[data-p="'+p+'"]')}
 function goPanel(p){var t=tabEl(p);if(t)t.click()}
 function syncNav(){
@@ -3080,7 +3080,7 @@ function clStart(){
   clAsk(c)},function(){clStarted="";clMsg("Sin conexión con la nube.")});
 }
 function clInit(){
- var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();var pc=$("p-chat");if(pc){pc.addEventListener("click",chClick);pc.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="chi")chSend()})}chUI();
+ var pf=$("p-fri");if(pf){pf.addEventListener("click",frClick);pf.addEventListener("keydown",function(e){if(e.key!=="Enter"||!SB||!CU)return;if(e.target.id==="frn")frNick();else if(e.target.id==="fra")frAdd()})}frUI();var pc=$("p-chat");if(pc){pc.addEventListener("click",chClick);pc.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="chi")chSend("ch")})}var cw=$("chw");if(cw){cw.addEventListener("click",function(e){chwClick(e);chClick(e)});cw.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="cwi")chSend("cw")})}document.addEventListener("click",function(e){if(window.innerWidth>=760||!chwOn()||!chwOpen())return;if(e.target.closest("#chw,.ovl"))return;chwSet(false)},true);chUI();chwShow();
  try{if(sessionStorage.getItem("ccNube")){sessionStorage.removeItem("ccNube");clMt="✓ Partida actualizada desde la nube.";log("☁ Partida actualizada desde la nube.")}}catch(e){}
  var L=window.supabase;if(!L||!L.createClient){clUI();return}
  try{SB=L.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;clUI();return}
@@ -3088,12 +3088,12 @@ function clInit(){
  try{var onK="p"+Math.random().toString(36).slice(2,10),onC=SB.channel("online",{config:{presence:{key:onK}}});
   onC.on("presence",{event:"sync"},function(){var ps=onC.presenceState(),n=Object.keys(ps).length,b=$("onl");frOn={};Object.keys(ps).forEach(function(k){(ps[k]||[]).forEach(function(m){if(m&&m.u)frOn[m.u]=1})});if(frVis())frUI();if(!b)return;$("onln").textContent=n;b.hidden=n<1});
   clOnC=onC;onC.subscribe(function(st){if(st==="SUBSCRIBED"){clOnS=1;onC.track({o:1,u:CU?CU.id:null})}})}catch(e){}
- SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();chUI();if(CU){clStart();frLoad();chSub()}},0)});
+ SB.auth.onAuthStateChange(function(ev,s){setTimeout(function(){CU=s&&s.user||null;if(!CU)clStarted="";var nu=CU?CU.id:"";if(nu!==frU){frU=nu;frTried=0;frP=undefined;frL=[];frN=0;frMsg="";frEdit=false}if(clOnC&&clOnS)try{clOnC.track({o:1,u:nu||null})}catch(e){}if(!CU&&chCh){try{SB.removeChannel(chCh)}catch(e){}chCh=null;chM=[]}clUI();frUI();chUI();chwShow();if(CU){clStart();frLoad();chSub()}},0)});
  setInterval(function(){try{clUp()}catch(e){}},20000);
  /* SUBIDA AL INSTANTE EN CAMBIOS IMPORTANTES (2026-12-04, pedido del usuario: dejar farmeando algo, cerrar y no esperar 20 s): cada 1,5 s se mira una firma de lo importante (etapa, mascota, bucle, ruta, equipo, farmeo elegido, equipo puesto); si cambia, se sube sin esperar al reloj de 20 s. */
  setInterval(function(){try{if(!CU||!clSync||clBusy||clPause)return;var g=JSON.stringify([S.stage,S.petEq,S.loop,S.lpR,S.route,S.team,S.farm&&S.farm.wood&&S.farm.wood.id,S.farm&&S.farm.ore&&S.farm.ore.id,S.eq]);if(g===clSig)return;var f=clSig===null;clSig=g;if(!f)clUp()}catch(e){}},1500);
  setInterval(function(){try{if(CU&&!document.hidden)frLoad()}catch(e){}},45000);
- setInterval(function(){try{if(CU&&chVis()&&!document.hidden)chLoad()}catch(e){}},10000);
+ setInterval(function(){try{if(CU&&chSeen()&&!document.hidden)chLoad()}catch(e){}},10000);
  document.addEventListener("visibilitychange",function(){if(document.hidden)try{clUp()}catch(e){}});window.addEventListener("pagehide",function(){try{clUp()}catch(e){}});
  $("cloud").addEventListener("click",function(e){var b=e.target.closest("button[data-cl]");if(!b||!SB)return;var k=b.dataset.cl;
   if(k.indexOf("in:")===0){save();clMsg("Abriendo el inicio de sesión…");SB.auth.signInWithOAuth({provider:k.slice(3),options:{redirectTo:location.origin+location.pathname}})}
@@ -3135,7 +3135,7 @@ function frLoad(){if(!SB||!CU||frBusy)return;frBusy=true;var me=CU.id;
    return SB.from("profiles").select("user_id,nick,stage").in("user_id",ids).then(function(p){
     if(p.error)throw p.error;var m={};(p.data||[]).forEach(function(x){m[x.user_id]=x});
     frL=rows.map(function(x){var id=x.a===me?x.b:x.a,q=m[id]||{};return {id:id,nick:q.nick||"?",stage:q.stage|0,ok:x.status==="ok",mine:x.a===me}})})})
- }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();if(chVis())chUI();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
+ }).then(function(){frBusy=false;frN=frL.filter(function(x){return !x.ok&&!x.mine}).length;frPush();frErr="";frUI();chUI();render()},function(e){frBusy=false;frErr=String(e&&e.message||e||"error desconocido");frUI()})}
 function frPush(){if(!SB||!CU||!frP||frSt===(S.stage|0))return;frSt=S.stage|0;SB.from("profiles").update({stage:frSt,updated_at:new Date().toISOString()}).eq("user_id",CU.id).then(function(){})}
 function frFin(ok,t){frMsg=ok?t:"No se pudo: "+t;frUI()}
 function frAccept(id){SB.from("friends").update({status:"ok"}).eq("a",id).eq("b",CU.id).then(function(r){frMsg=r.error?"No se pudo aceptar: "+r.error.message:"✓ Ahora sois amigos.";frLoad();frUI()})}
@@ -3173,7 +3173,8 @@ var chM=[],chCh=null,chBusy=false,chErr="";
 function chVis(){var p=$("p-chat");return !!p&&!p.hidden}
 function chMute(){return S.mute||(S.mute={})}
 function chHora(d){try{return new Date(d).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
-function chUI(){var l=$("chl");if(!l)return;var n=$("chn"),f=$("chf"),me=CU&&CU.id,nm=Object.keys(chMute()).length,t="",show=false;
+function chUI(){chDraw("ch");chDraw("cw")}
+function chDraw(q){var l=$(q+"l");if(!l)return;var n=$(q+"n"),f=$(q+"f"),me=CU&&CU.id,nm=Object.keys(chMute()).length,t="",show=false;
  if(!SB)t="El chat necesita la nube, y no está disponible ahora (sin conexión o bloqueada por el navegador).";
  else if(!CU)t="Entra con tu cuenta (Discord o Google) en la pestaña Partida para chatear.";
  else if(frP===undefined)t="Cargando…";
@@ -3187,14 +3188,14 @@ function chUI(){var l=$("chl");if(!l)return;var n=$("chn"),f=$("chf"),me=CU&&CU.
 function chLoad(){if(!SB||!CU)return;
  SB.from("chat").select("id,user_id,nick,msg,created_at").order("id",{ascending:false}).limit(50).then(function(r){
   if(r.error){chErr="No se pudo leer el chat: "+r.error.message;chUI();return}
-  var first=!chM.length;chM=(r.data||[]).reverse();if(chErr.indexOf("leer")>-1)chErr="";chUI();if(first){var l=$("chl");if(l)l.scrollTop=l.scrollHeight}},function(){})}
+  var first=!chM.length;chM=(r.data||[]).reverse();if(chErr.indexOf("leer")>-1)chErr="";chUI();if(first)["chl","cwl"].forEach(function(k){var l=$(k);if(l)l.scrollTop=l.scrollHeight})},function(){})}
 function chSub(){if(chCh||!SB||!CU)return;
- chCh=SB.channel("chat-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat"},function(p){var m=p.new;if(m&&!chM.some(function(x){return x.id===m.id})){chM.push(m);if(chM.length>80)chM.shift();if(chVis())chUI()}})
-  .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat"},function(p){var id=p.old&&p.old.id;if(id==null)return;chM=chM.filter(function(x){return x.id!==id});if(chVis())chUI()}).subscribe()}
-function chSend(){var i=$("chi"),v=(i.value||"").replace(/\s+/g," ").trim().slice(0,200);if(!v||!frP||chBusy||!CU)return;chBusy=true;
+ chCh=SB.channel("chat-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat"},function(p){var m=p.new;if(m&&!chM.some(function(x){return x.id===m.id})){chM.push(m);if(chM.length>80)chM.shift();if(CU&&m.user_id!==CU.id&&!chMute()[m.user_id]&&!chSeen())chUnread++;chUI();chwBadge()}})
+  .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat"},function(p){var id=p.old&&p.old.id;if(id==null)return;chM=chM.filter(function(x){return x.id!==id});chUI()}).subscribe()}
+function chSend(q){var i=$(q==="cw"?"cwi":"chi"),v=(i.value||"").replace(/\s+/g," ").trim().slice(0,200);if(!v||!frP||chBusy||!CU)return;chBusy=true;
  SB.from("chat").insert({nick:frP.nick,msg:v}).select("id,user_id,nick,msg,created_at").then(function(r){chBusy=false;
   if(r.error){chErr=/Espera/.test(r.error.message)?"Espera un momento antes de enviar otro mensaje.":"No se pudo enviar: "+r.error.message;chUI();return}
-  chErr="";i.value="";var m=r.data&&r.data[0];if(m&&!chM.some(function(x){return x.id===m.id}))chM.push(m);chUI();var l=$("chl");if(l)l.scrollTop=l.scrollHeight},function(){chBusy=false;chErr="Sin conexión con la nube.";chUI()})}
+  chErr="";i.value="";var m=r.data&&r.data[0];if(m&&!chM.some(function(x){return x.id===m.id}))chM.push(m);chUI();["chl","cwl"].forEach(function(k){var l=$(k);if(l)l.scrollTop=l.scrollHeight})},function(){chBusy=false;chErr="Sin conexión con la nube.";chUI()})}
 function chCard(id){var m=chM.filter(function(x){return String(x.id)===id})[0];if(!m||!CU)return;
  var mine=m.user_id===CU.id,mu=!!chMute()[m.user_id],fr=frL.some(function(x){return x.id===m.user_id}),
   o=document.createElement("div");o.className="ovl";
@@ -3205,9 +3206,18 @@ function chCard(id){var m=chM.filter(function(x){return String(x.id)===id})[0];i
   else if(k==="mute"){var q=chMute();if(q[m.user_id])delete q[m.user_id];else q[m.user_id]=1;save();chUI()}});
  document.body.appendChild(o)}
 function chClick(e){var b=e.target.closest("[data-ch]");if(!b)return;var k=b.dataset.ch;
- if(k==="fri")goPanel("fri");else if(k==="send")chSend();
+ if(k==="fri")goPanel("fri");else if(k==="send")chSend("ch");else if(k==="sendw")chSend("cw");
  else if(k==="unmute"){S.mute={};save();chUI()}
  else if(k.indexOf("m:")===0)chCard(k.slice(2))}
+/* CHAT EN LA PANTALLA PRINCIPAL (2026-12-04, pedido del usuario): `#chw` es un chat flotante (mismos mensajes que la pestaña Chat, otros ids `cw*`) que solo se ve en la pestaña Batalla y con cuenta. Cerrado = botón redondo 💬 (con globito rojo de mensajes nuevos); abierto = panelito pequeño con ✕ y ⤢ (abre la pestaña Chat grande). En pantalla ancha (≥1100 px) empieza abierto; en móvil, cerrado. Lo que elija el jugador se recuerda (`cc-chw`). En móvil, pulsar fuera lo cierra (regla de tarjetas flotantes); en ancha no, para que se quede visible. */
+var chwO=null,chUnread=0;try{var chv=localStorage.getItem("cc-chw");chwO=chv==null?null:chv==="1"}catch(e){}
+function chwOpen(){return chwO===null?window.innerWidth>=1100:chwO}
+function chwOn(){var w=$("chw");return !!w&&!w.hidden}
+function chSeen(){return chVis()||(chwOn()&&chwOpen())}
+function chwBadge(){var u=$("chwu");if(!u)return;u.hidden=!chUnread||chwOpen();u.textContent=chUnread>9?"9+":chUnread}
+function chwShow(){var w=$("chw"),pb=$("p-battle");if(!w||!pb)return;var on=!!CU&&!pb.hidden;w.hidden=!on;if(!on)return;var o=chwOpen();$("chwp").hidden=!o;$("chwb").hidden=o;if(o){chUnread=0;chUI();var l=$("cwl");if(l)l.scrollTop=l.scrollHeight}chwBadge()}
+function chwSet(o){chwO=o;try{localStorage.setItem("cc-chw",o?"1":"0")}catch(e){}chwShow();if(o)chLoad()}
+function chwClick(e){var b=e.target.closest("[data-cw]");if(!b)return;var k=b.dataset.cw;if(k==="tog")chwSet(!chwOpen());else if(k==="big")goPanel("chat")}
 /* Funciones que usa el menú de la pantalla de inicio (script de index.html): ver docs/interfaz.md. */
 window.CCtitulo={entrar:function(p){if(!SB)return false;save();SB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});return true},sesion:function(){return CU?clName():""},codigo:svCode,leer:function(c){var o=svParse(c);return o?{stage:o.stage}:null},cargar:function(c){var o=svParse(c);if(!o)return false;S=o;save();try{sessionStorage.setItem("ccSkip","1")}catch(e){}location.reload();return true},nueva:resetAll};
 function init(){
@@ -3223,7 +3233,7 @@ function init(){
   if(b.classList.contains("lk")){lockMsg(b.dataset.p);return}
   if(b.dataset.p==="npc")S.npcSeen=1;if(b.dataset.p==="pet")S.petNew=0;if(b.dataset.p==="chat"){chErr="";chUI();chLoad()}if(b.dataset.p==="fri"){if(frP)frMsg="";else frTried=0;frUI();frLoad()}
   document.querySelectorAll("#tabs .tab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
-  document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});gdone(b.dataset.p);fitArena();render()});window.addEventListener("resize",fitArena);
+  document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!=="p-"+b.dataset.p});gdone(b.dataset.p);fitArena();chwShow();if(b.dataset.p==="chat"){chUnread=0;chwBadge()}render()});window.addEventListener("resize",fitArena);
 
  $("p-inc").addEventListener("click",function(e){var b=e.target.closest("button[data-inc]");if(b&&!b.disabled)incStart(b.dataset.inc,+b.dataset.d)});$("tinca").onclick=function(){askConfirm("¿Abandonar la incursión?","Se acaba esta incursión y la entrada de hoy se pierde. Te quedas con lo ganado hasta ahora.","Abandonar",function(){if(INC)incEnd(false,true)})};
  $("arena").addEventListener("pointerdown",critTap);
