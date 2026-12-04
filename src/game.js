@@ -2376,7 +2376,7 @@ function buildFarm(){
  var L=$("farml");L.innerHTML="";
  JOBK.forEach(function(j){
   var d=document.createElement("div");d.className="fcard";d.dataset.j=j;
-  d.innerHTML='<h3>'+JOBS[j].tool+' '+JOBS[j].n+' · '+JOBS[j].mat+'</h3>'+
+  d.innerHTML='<h3>'+JOBS[j].tool+' '+JOBS[j].n+' · '+JOBS[j].mat+' <button class="btn finf" data-inf="1" aria-label="Información del oficio">ℹ</button></h3>'+
    '<div class="fscene" id="fs-'+j+'" style="background-image:url('+fbg(j)+')"><img class="ftr" alt="" hidden><div class="fch" hidden></div><img class="fsp" alt="" hidden>'+
    '<button class="fbox" aria-label="Recoger '+JOBS[j].mat.toLowerCase()+'"><canvas class="fcr"></canvas><span class="fbl"></span><span class="fbb"><i></i></span></button>'+
    '<div class="fempty">👆 Toca para '+JOBS[j].n.toLowerCase()+'</div><div class="fask" hidden>¿Dejar de '+JOBS[j].n.toLowerCase()+'? <button class="btn" data-fa="yes">✔</button><button class="btn" data-fa="no">✖</button></div></div>'+
@@ -2387,6 +2387,7 @@ function buildFarm(){
  L.addEventListener("click",function(e){
   var card=e.target.closest(".fcard");if(!card)return;var j=card.dataset.j,F=S.farm[j],ask=card.querySelector(".fask");
   var b=e.target.closest("button");
+  if(b&&b.dataset.inf){jobInfo(j);return}
   if(b&&b.dataset.sc){useScroll(j);return}
   if(b&&b.classList.contains("fbox")){if(F.store){var n=F.store;farmCollect(j);fpop(j,n,1)}return}
   if(b&&b.dataset.fa==="yes"){ask.hidden=true;farmUnassign(j);return}
@@ -2396,6 +2397,12 @@ function buildFarm(){
   else{ask.hidden=false;clearTimeout(ask._t);ask._t=setTimeout(function(){ask.hidden=true},4000)}
  });
 }
+function jobInfo(j){ /* botón ℹ del oficio (2026-12-04, pedido del usuario): tabla de producción por nivel de oficio. Se cierra con «Entendido» o pulsando fuera. La producción usa la misma fórmula que fRate (sin pergamino). */
+ var F=S.farm[j],cur=F.id!==null?fLv(F.id,j).lv:0,h='<h2>'+JOBS[j].tool+' '+JOBS[j].n+': producción por nivel</h2><p class="dim">Cada nivel de oficio sube la producción un 12 % de la base. Se sube con la práctica (nivel máx. '+FLMAX+').</p><table class="jtab" style="width:100%;text-align:center"><tr><th>Nivel</th><th>'+JOBS[j].mat+' / min</th><th>Práctica para subir</th></tr>',i;
+ for(i=1;i<=FLMAX;i++)h+='<tr'+(i===cur?' style="color:var(--gold)"':'')+'><td>'+i+(i===cur?' ◀':'')+'</td><td>'+(JOBS[j].base*60*(1+.12*(i-1))).toFixed(1)+'</td><td>'+(i<FLMAX?fNeed(i):"—")+'</td></tr>';
+ h+='</table><p class="dim">Con un pergamino la producción se multiplica por '+SCRM+' mientras dura.</p>';
+ var o=document.createElement("div");o.className="ovl";o.innerHTML='<div class="win long">'+h+'<p style="text-align:center"><button class="btn">Entendido</button></p></div>';
+ o.addEventListener("click",function(e){if(e.target===o||e.target.closest("button"))o.remove()});document.body.appendChild(o)}
 function fScene(j){
  var F=S.farm[j],sc=$("fs-"+j),id=F.id,mode=id===null?"empty":(id===26?"anim":"idle"),key=mode+"|"+id;
  if(fsKey[j]===key)return;fsKey[j]=key;
