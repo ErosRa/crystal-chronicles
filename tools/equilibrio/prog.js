@@ -153,15 +153,17 @@ function wantRecipes(G){ // recetas que mejorarían el hueco de ALGÚN personaje
  RCP.slice().sort(function(a,b){return EQ[b[0]][2]-EQ[a[0]][2]||EQ[b[0]][1]-EQ[a[0]][1]}).forEach(function(rc){var e=EQ[rc[0]],ty=e[0],xp=expPiece(rc[0]);
   ids.some(function(id){var cur=id===26?G.eq:(G.eqs[id]||{}),slots=ty==="anillo"?["anillo1","anillo2"]:[ty==="baston"?"arma":ty];return slots.some(function(s){if(!slotOk(id,s,xp))return false;var tmp=Object.assign({},cur);tmp[s]=xp;var sc=charScore(G,id,eqBonusOf(SLOTS.map(function(z){return tmp[z]})));if(sc>base[id]*1.0005){out.push(rc);return true}})})});return out}
 /* PODER DE EQUIPO (copia de game.js `pPow`/`chPow`/`teamPow`/`recPow`, 2026-12-02) */
-var PWR=[1,1.5,2.2,3.2,4.5],PWREC={1:5,5:8,7:10,8:13,9:20,10:49,12:60,14:84,15:100,17:142,18:150,20:180,22:224,24:263,26:284,28:343,30:430,31:454,33:548,35:676,36:772,38:836,40:910,42:1018,44:1081,46:1153,48:1268,50:1457},TRPW=3,LVPW=5; /* 2026-12-02: el poder suma equipo + árbol + nivel; recomendado total medido con recal.js (copia de game.js) */
+var PWR=[1,1.5,2.2,3.2,4.5],PWREC={1:5,5:8,7:10,8:13,9:20,10:53,12:65,14:91,15:108,17:153,18:162,20:194,22:242,24:284,26:307,28:370,30:464,31:490,33:592,35:730,36:834,38:903,40:983,42:1099,44:1167,46:1245,48:1369,50:1574},TRPW=3,LVPW=5; /* 2026-12-02: el poder suma equipo + árbol + nivel; recomendado total medido con recal.js (copia de game.js) */
 function ipol(T,n){var ks=Object.keys(T).map(Number).sort(function(a,b){return a-b}),i;if(n<=ks[0])return T[ks[0]];for(i=1;i<ks.length;i++)if(n<=ks[i]){var a=ks[i-1],b=ks[i];return T[a]+(T[b]-T[a])*(n-a)/(b-a)}return T[ks[ks.length-1]]}
 function trPow(G,id){return G.own[id]&&T.TRG[id]&&G.tr?TRPW*T.spent(G,id):0}
 function lvPow(G,id){return G.own[id]?LVPW*(G.own[id].lv||1):0}
 function pPow(p){return Math.round((p.l||1)*PWR[p.r])}
 function eqPow(G,id){var m=id===26?G.eq:(G.eqs[id]||{}),t=0;SLOTS.forEach(function(s){if(m[s])t+=pPow(m[s])});return t}
-function chPow(G,id){return eqPow(G,id)+trPow(G,id)+lvPow(G,id)}
+var PETPW=.5,PETPQ=.25; /* copia de game.js `petPow` (2026-12-05) */
+function petPow(G,id){if(!G.own[id])return 0;var pb=Object.assign({a:0,h:0,d:0,v:0,c:0,t:0},G.petB||{}),ps=G.petSub||{a:0,h:0},s=C.st(G,id),xa=s.atk/(1+pb.a)-ps.a,xh=s.hp/(1+pb.h)-ps.h,w=PETPW*(pb.a+pb.h+pb.d+pb.v)+PETPQ*(pb.c+pb.t)+PETPW*((xa>0?ps.a/xa:0)+(xh>0?ps.h/xh:0));return Math.round((eqPow(G,id)+trPow(G,id)+lvPow(G,id))*w)}
+function chPow(G,id){return eqPow(G,id)+trPow(G,id)+lvPow(G,id)+petPow(G,id)}
 function teamPow(G){var ids=G.team.filter(function(i){return G.own[i]});return ids.length?Math.round(ids.reduce(function(a,i){return a+chPow(G,i)},0)/ids.length):0}
-function recPow(n){return Math.round(n>50?PWREC[50]+1440*(Math.pow(1.04,n-50)-1):ipol(PWREC,n))}
+function recPow(n){return Math.round(n>50?PWREC[50]+1555*(Math.pow(1.04,n-50)-1):ipol(PWREC,n))}
 /* FARMEAR A PROPÓSITO (2026-12-02, pedido del usuario; DECISIÓN DEL JUGADOR SIMULADO, no del juego): busca la receta deseada más alta a la que le falte un material de enemigo y la etapa ya superada que mejor lo da (la más alta; las de jefe solo si es material de jefe). Madera y mineral salen del farmeo; los Sellos, de fundir Acero (cuenta como 50 de Acero). Devuelve {m, n, r} o null. */
 function farmPlan(G){var w=wantRecipes(G).filter(function(rc){return !(EQ[rc[0]][2]>30&&C.zoneIx(G.best+1)<1)});
  for(var i=0;i<w.length;i++){var c=w[i][1],miss=[];Object.keys(c).forEach(function(m){if(m==="ore"||m==="wood")return;var have=G.mats[m]||0,need=c[m];if(m==="acero_clan")need+=Math.max(0,(c.sello_clan||0)-(G.mats.sello_clan||0))*SFUSE;if(m==="sello_clan")return;if(have<need)miss.push(m)});

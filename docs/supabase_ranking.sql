@@ -1,4 +1,4 @@
--- RANKING (2026-12-04, pendiente nº 28). Pegar ENTERO en Supabase > SQL Editor > Create a new snippet > Run. Se puede ejecutar más de una vez.
+-- RANKING (2026-12-04, pendiente nº 27). Pegar ENTERO en Supabase > SQL Editor > Create a new snippet > Run. Se puede ejecutar más de una vez.
 -- Necesita supabase_antitrampas.sql y supabase_social.sql. Ejecútalo SIEMPRE DESPUÉS de antitrampas (redefine `profiles_guard`).
 -- Dos rankings: etapa más alta (`best`) y poder del equipo (`power`). Salen todos los jugadores con apodo, salvo bloqueados, ocultos (interruptor en el juego) y cuentas nuevas de menos de 24 h (las exentas, siempre).
 -- Cualquiera que salga en el ranking deja que los demás vean su equipo y mascotas (decisión del usuario); quien se oculta vuelve a ser visible solo para sus amigos.

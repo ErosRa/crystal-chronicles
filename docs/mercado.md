@@ -25,7 +25,7 @@ Un «anuncio privado» dirigido a un amigo con precio 0 es un REGALO; con precio
 Tocar un objeto de la Mochila → «Vender» con precio sugerido; «Mis anuncios» con retirar a un toque; «Cobrar todo» a un toque y globito cuando hay oro por cobrar (accionable); filtros por tipo y rareza; confirmación Sí/No al comprar si el precio es alto; compartir un objeto en el chat tocándolo (la tarjeta del chat ya existe).
 
 ## Orden de trabajo propuesto
-0. Base antitrampas (pendiente nº 24): versión y fecha en cada subida, rechazar saltos imposibles.
+0. Base antitrampas (pendiente nº 23): versión y fecha en cada subida, rechazar saltos imposibles.
 1. Tablas y funciones del servidor (nivel 1).
 2. Pestaña Mercado con materiales y objetos.
 3. Equipo con validación de estadísticas.

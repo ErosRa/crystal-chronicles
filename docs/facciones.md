@@ -1,6 +1,6 @@
 # Facciones: los tres reinos (propuesta y decisiones; SIN empezar a programar)
 
-Pendiente nº 20 de `docs/pendientes.md`. Lore en `docs/lore/` (`lugares/reino_musaashi.md`, `dega.md`, `reino_demonios.md`; `pueblos/musaashi.md`, `deganos.md`, `demonios.md`). Propuesto el 2026-12-04.
+Pendiente nº 19 de `docs/pendientes.md`. Lore en `docs/lore/` (`lugares/reino_musaashi.md`, `dega.md`, `reino_demonios.md`; `pueblos/musaashi.md`, `deganos.md`, `demonios.md`). Propuesto el 2026-12-04.
 
 ## Decisiones del usuario (2026-12-04)
 - TAMAÑO: «B» = pasiva de reino + emblema + REPUTACIÓN con rangos + TIENDA y EQUIPO del reino + ranking por reino. (La opción C, campañas propias de cada reino y habilidades propias, queda para más adelante; la «guerra de reinos» semanal, para cuando haya más jugadores.)

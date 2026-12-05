@@ -1,4 +1,4 @@
--- ANTITRAMPAS (2026-12-04, pendiente nº 24). Pegar ENTERO en Supabase > SQL Editor > Create a new snippet > Run. Se puede ejecutar más de una vez.
+-- ANTITRAMPAS (2026-12-04, pendiente nº 23). Pegar ENTERO en Supabase > SQL Editor > Create a new snippet > Run. Se puede ejecutar más de una vez.
 -- Necesita haber ejecutado antes: supabase_amigos, supabase_chat, supabase_palabras, supabase_social y supabase_mercado.
 -- (Si vuelves a ejecutar este archivo, ejecuta DESPUÉS supabase_ranking.sql: redefine profiles_guard.)
 -- Qué hace (detalle en docs/progresion.md, «Antitrampas»):
